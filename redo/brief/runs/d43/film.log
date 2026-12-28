@@ -1,0 +1,633 @@
+[turn] waited 1819 s for kube
+sha256:b578016cd24f4e1e730b66b4525582c3c35399a57cb42bda355e712da42d58d4
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+node/dfz-d43f-bookshop-control-plane condition met
+Image: "bookshop:1.5" with ID "sha256:b578016cd24f4e1e730b66b4525582c3c35399a57cb42bda355e712da42d58d4" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 07:37:48 MST 2026
+Image: "registry.k8s.io/metrics-server/metrics-server:v0.9.2" with ID "sha256:b7532ed6e0bea91d08efe3392339d39b8c0cd03834220772f37ba3490492a2ca" not yet present on node "bookshop-control-plane", loading...
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+deployment.apps/metrics-server patched
+deployment "metrics-server" successfully rolled out
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+pod/crowd created
+[exit 0]
+deployment "basket" successfully rolled out
+pod/crowd condition met
+## ten in the evening
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-548b65cccb-56nxt   1/1     Running   0          6s
+bookshop-548b65cccb-7frzs   1/1     Running   0          6s
+bookshop-548b65cccb-fzwdz   1/1     Running   0          6s
+[exit 0]
+150 customers
+   5 s    167 books   337 white pages    1.0 s for a page
+  10 s      0 books   451 white pages    0.0 s for a page
+  15 s      0 books     6 white pages    0.0 s for a page
+  20 s      0 books     6 white pages    0.0 s for a page
+  25 s      0 books   153 white pages    0.0 s for a page
+  30 s      0 books   378 white pages    0.0 s for a page
+  35 s      0 books   311 white pages    0.0 s for a page
+  40 s      0 books     5 white pages    0.0 s for a page
+  45 s      0 books   154 white pages    0.0 s for a page
+$ kubectl get pods -l app=bookshop
+  50 s      0 books     5 white pages    0.0 s for a page
+NAME                        READY   STATUS             RESTARTS      AGE
+bookshop-548b65cccb-56nxt   0/1     Running            3 (24s ago)   59s
+bookshop-548b65cccb-7frzs   0/1     CrashLoopBackOff   2 (22s ago)   59s
+bookshop-548b65cccb-fzwdz   0/1     CrashLoopBackOff   2 (19s ago)   59s
+[exit 0]
+  55 s      0 books   154 white pages    0.0 s for a page
+  60 s      0 books     4 white pages    0.0 s for a page
+$ kubectl describe pod bookshop-548b65cccb-56nxt
+Name:             bookshop-548b65cccb-56nxt
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.3
+Start Time:       Mon, 28 Dec 2026 07:38:21 -0700
+Labels:           app=bookshop
+                  pod-template-hash=548b65cccb
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.9
+IPs:
+  IP:           10.244.0.9
+Controlled By:  ReplicaSet/bookshop-548b65cccb
+Containers:
+  shop:
+    Container ID:   containerd://2122faec3d36ca51bbe736e8658f07ab85f3329a39c4777750fd417db08cb5d7
+    Image:          bookshop:1.5
+    Image ID:       docker.io/library/import-2026-12-28@sha256:3045f0bee9172af15fda222d1bae7a317a7cde3a0940cc37cdb181b185c4016e
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Mon, 28 Dec 2026 07:39:20 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 07:38:49 -0700
+      Finished:     Mon, 28 Dec 2026 07:38:56 -0700
+    Ready:          True
+    Restart Count:  3
+    Limits:
+      memory:  256Mi
+    Requests:
+      memory:   128Mi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=3s #success=1 #failure=3
+    Environment Variables from:
+      shop-config  ConfigMap  Optional: false
+    Environment:   <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vsq95 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-vsq95:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  71s                default-scheduler  Successfully assigned default/bookshop-548b65cccb-56nxt to bookshop-control-plane
+  Warning  BackOff    34s (x4 over 55s)  kubelet            Back-off restarting failed container shop in pod bookshop-548b65cccb-56nxt_default(5fc8b6c7-b16c-42a1-998c-2e747accac82)
+  Normal   Pulled     12s (x4 over 70s)  kubelet            Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+  Normal   Created    12s (x4 over 70s)  kubelet            Container created
+  Normal   Started    12s (x4 over 70s)  kubelet            Container started
+  Warning  Unhealthy  9s (x11 over 70s)  kubelet            Readiness probe failed: Get "http://10.244.0.9:8000/readyz": dial tcp 10.244.0.9:8000: connect: connection refused
+[exit 0]
+$ kubectl logs bookshop-548b65cccb-56nxt --previous
+unable to retrieve container logs for containerd://c5c3b475a89319669edb0c848b26ad67414a57dd996df99909cc1a6a08c1399d[exit 0]
+## the checks
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-j79bm   1/1     Running   0          7s
+bookshop-69d854cff5-xw68c   1/1     Running   0          7s
+bookshop-69d854cff5-zhdjv   1/1     Running   0          7s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-j79bm   0/1     Running   0          22s
+bookshop-69d854cff5-xw68c   1/1     Running   0          22s
+bookshop-69d854cff5-zhdjv   1/1     Running   0          22s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-j79bm   1/1     Running   0          41s
+bookshop-69d854cff5-xw68c   1/1     Running   0          41s
+bookshop-69d854cff5-zhdjv   1/1     Running   0          41s
+[exit 0]
+$ kubectl exec bookshop-69d854cff5-zhdjv -- python stuck.py
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-69d854cff5-j79bm   1/1     Running   0             87s
+bookshop-69d854cff5-xw68c   1/1     Running   0             87s
+bookshop-69d854cff5-zhdjv   1/1     Running   1 (11s ago)   87s
+[exit 0]
+## the check that kills, run 1
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    104 books     0 white pages    2.9 s for a page
+  10 s    139 books     0 white pages    5.3 s for a page
+  15 s    137 books     9 white pages    5.9 s for a page
+  20 s     32 books   153 white pages    6.0 s for a page
+  25 s      0 books     6 white pages    0.0 s for a page
+  30 s     16 books   148 white pages    1.5 s for a page
+  35 s     34 books     0 white pages    5.3 s for a page
+  40 s     39 books    84 white pages    8.2 s for a page
+  45 s     17 books    32 white pages    7.5 s for a page
+  50 s      3 books    91 white pages   10.0 s for a page
+  55 s      0 books    60 white pages    0.0 s for a page
+  60 s      0 books    37 white pages    0.0 s for a page
+  65 s     71 books    78 white pages    3.5 s for a page
+  70 s     46 books   208 white pages    2.2 s for a page
+  75 s     39 books     9 white pages    5.6 s for a page
+  80 s     27 books   104 white pages    7.2 s for a page
+  85 s     39 books    15 white pages    6.3 s for a page
+  90 s     37 books    62 white pages    8.4 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS             RESTARTS      AGE
+bookshop-59fb884ddb-9zxkw   0/1     Running            3 (24s ago)   104s
+bookshop-59fb884ddb-j2ljb   0/1     CrashLoopBackOff   3 (11s ago)   104s
+bookshop-59fb884ddb-xlq4k   0/1     Running            3 (5s ago)    104s
+[exit 0]
+stopped 14:42:34.058 bookshop-59fb884ddb-9zxkw exit 0 Completed start number 3
+stopped 14:42:47.699 bookshop-59fb884ddb-j2ljb exit 0 Completed start number 4
+stopped 14:42:53.968 bookshop-59fb884ddb-xlq4k exit 0 Completed start number 3
+$ kubectl get events --field-selector reason=Killing
+LAST SEEN   TYPE     REASON    OBJECT                          MESSAGE
+3m23s       Normal   Killing   pod/bookshop-548b65cccb-7frzs   Stopping container shop
+3m23s       Normal   Killing   pod/bookshop-548b65cccb-fzwdz   Stopping container shop
+28s         Normal   Killing   pod/bookshop-59fb884ddb-9zxkw   Container shop failed liveness probe, will be restarted
+14s         Normal   Killing   pod/bookshop-59fb884ddb-j2ljb   Container shop failed liveness probe, will be restarted
+8s          Normal   Killing   pod/bookshop-59fb884ddb-xlq4k   Container shop failed liveness probe, will be restarted
+109s        Normal   Killing   pod/bookshop-69d854cff5-j79bm   Stopping container shop
+109s        Normal   Killing   pod/bookshop-69d854cff5-xw68c   Stopping container shop
+2m3s        Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Container shop failed liveness probe, will be restarted
+109s        Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Stopping container shop
+[exit 0]
+## the check that kills, run 2
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s     97 books     0 white pages    2.5 s for a page
+  10 s    135 books     2 white pages    5.8 s for a page
+  15 s    142 books     6 white pages    5.2 s for a page
+  20 s     58 books   306 white pages    4.6 s for a page
+  25 s      0 books     5 white pages    0.0 s for a page
+  30 s     42 books     0 white pages    6.9 s for a page
+  35 s     84 books   137 white pages    1.2 s for a page
+  40 s     86 books     0 white pages    4.2 s for a page
+  45 s    104 books     0 white pages    8.5 s for a page
+  50 s    118 books     0 white pages    8.3 s for a page
+  55 s     82 books    42 white pages    7.1 s for a page
+  60 s     27 books    51 white pages    9.2 s for a page
+  65 s      8 books    78 white pages    5.2 s for a page
+  70 s     79 books     9 white pages    5.2 s for a page
+  75 s    100 books    36 white pages    1.9 s for a page
+  80 s     97 books    57 white pages    2.5 s for a page
+  85 s     92 books    22 white pages    4.7 s for a page
+  90 s     81 books    10 white pages    7.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-59fb884ddb-2p9ft   0/1     Running   3 (28s ago)   108s
+bookshop-59fb884ddb-bgf5t   0/1     Running   3 (8s ago)    108s
+bookshop-59fb884ddb-bwsnt   1/1     Running   2 (38s ago)   108s
+[exit 0]
+stopped 14:44:40.395 bookshop-59fb884ddb-bwsnt exit 0 Completed start number 2
+stopped 14:44:50.598 bookshop-59fb884ddb-2p9ft exit 0 Completed start number 3
+stopped 14:45:10.494 bookshop-59fb884ddb-bgf5t exit 0 Completed start number 3
+$ kubectl get events --field-selector reason=Killing
+LAST SEEN   TYPE     REASON    OBJECT                          MESSAGE
+5m43s       Normal   Killing   pod/bookshop-548b65cccb-7frzs   Stopping container shop
+5m43s       Normal   Killing   pod/bookshop-548b65cccb-fzwdz   Stopping container shop
+1s          Normal   Killing   pod/bookshop-59fb884ddb-2p9ft   Container shop failed liveness probe, will be restarted
+2m48s       Normal   Killing   pod/bookshop-59fb884ddb-9zxkw   Container shop failed liveness probe, will be restarted
+2m20s       Normal   Killing   pod/bookshop-59fb884ddb-9zxkw   Stopping container shop
+11s         Normal   Killing   pod/bookshop-59fb884ddb-bgf5t   Container shop failed liveness probe, will be restarted
+41s         Normal   Killing   pod/bookshop-59fb884ddb-bwsnt   Container shop failed liveness probe, will be restarted
+2m34s       Normal   Killing   pod/bookshop-59fb884ddb-j2ljb   Container shop failed liveness probe, will be restarted
+2m28s       Normal   Killing   pod/bookshop-59fb884ddb-xlq4k   Container shop failed liveness probe, will be restarted
+2m20s       Normal   Killing   pod/bookshop-59fb884ddb-xlq4k   Stopping container shop
+4m9s        Normal   Killing   pod/bookshop-69d854cff5-j79bm   Stopping container shop
+4m9s        Normal   Killing   pod/bookshop-69d854cff5-xw68c   Stopping container shop
+4m23s       Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Container shop failed liveness probe, will be restarted
+4m9s        Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Stopping container shop
+[exit 0]
+## the check that kills, run 3
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    115 books     0 white pages    2.3 s for a page
+  10 s    134 books     0 white pages    5.4 s for a page
+  15 s    157 books     8 white pages    5.3 s for a page
+  20 s     37 books   304 white pages    3.5 s for a page
+  25 s      0 books     4 white pages    0.0 s for a page
+  30 s     45 books     0 white pages    6.7 s for a page
+  35 s     84 books   135 white pages    1.5 s for a page
+  40 s     92 books     0 white pages    5.2 s for a page
+  45 s    130 books     0 white pages    7.5 s for a page
+  50 s    138 books     0 white pages    6.9 s for a page
+  55 s     93 books    19 white pages    5.7 s for a page
+  60 s     52 books    78 white pages    4.9 s for a page
+  65 s     67 books    11 white pages    6.8 s for a page
+  70 s     65 books    66 white pages    4.6 s for a page
+  75 s     74 books    15 white pages    5.7 s for a page
+  80 s     77 books    25 white pages    4.7 s for a page
+  85 s     47 books    58 white pages    5.6 s for a page
+  90 s     90 books     0 white pages    7.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-59fb884ddb-2d4s7   1/1     Running   2 (18s ago)   103s
+bookshop-59fb884ddb-l6nf8   0/1     Running   3 (28s ago)   103s
+bookshop-59fb884ddb-qch9k   0/1     Running   3 (8s ago)    103s
+[exit 0]
+stopped 14:47:07.000 bookshop-59fb884ddb-l6nf8 exit 0 Completed start number 3
+stopped 14:47:17.220 bookshop-59fb884ddb-2d4s7 exit 0 Completed start number 2
+stopped 14:47:27.274 bookshop-59fb884ddb-qch9k exit 0 Completed start number 3
+$ kubectl get events --field-selector reason=Killing
+LAST SEEN   TYPE     REASON    OBJECT                          MESSAGE
+8m          Normal   Killing   pod/bookshop-548b65cccb-7frzs   Stopping container shop
+8m          Normal   Killing   pod/bookshop-548b65cccb-fzwdz   Stopping container shop
+22s         Normal   Killing   pod/bookshop-59fb884ddb-2d4s7   Container shop failed liveness probe, will be restarted
+2m18s       Normal   Killing   pod/bookshop-59fb884ddb-2p9ft   Container shop failed liveness probe, will be restarted
+2m15s       Normal   Killing   pod/bookshop-59fb884ddb-2p9ft   Stopping container shop
+5m5s        Normal   Killing   pod/bookshop-59fb884ddb-9zxkw   Container shop failed liveness probe, will be restarted
+4m37s       Normal   Killing   pod/bookshop-59fb884ddb-9zxkw   Stopping container shop
+2m28s       Normal   Killing   pod/bookshop-59fb884ddb-bgf5t   Container shop failed liveness probe, will be restarted
+2m17s       Normal   Killing   pod/bookshop-59fb884ddb-bgf5t   Stopping container shop
+2m58s       Normal   Killing   pod/bookshop-59fb884ddb-bwsnt   Container shop failed liveness probe, will be restarted
+2m17s       Normal   Killing   pod/bookshop-59fb884ddb-bwsnt   Stopping container shop
+4m51s       Normal   Killing   pod/bookshop-59fb884ddb-j2ljb   Container shop failed liveness probe, will be restarted
+2s          Normal   Killing   pod/bookshop-59fb884ddb-l6nf8   Container shop failed liveness probe, will be restarted
+12s         Normal   Killing   pod/bookshop-59fb884ddb-qch9k   Container shop failed liveness probe, will be restarted
+4m45s       Normal   Killing   pod/bookshop-59fb884ddb-xlq4k   Container shop failed liveness probe, will be restarted
+4m37s       Normal   Killing   pod/bookshop-59fb884ddb-xlq4k   Stopping container shop
+6m26s       Normal   Killing   pod/bookshop-69d854cff5-j79bm   Stopping container shop
+6m26s       Normal   Killing   pod/bookshop-69d854cff5-xw68c   Stopping container shop
+6m40s       Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Container shop failed liveness probe, will be restarted
+6m26s       Normal   Killing   pod/bookshop-69d854cff5-zhdjv   Stopping container shop
+[exit 0]
+$ kubectl describe pod bookshop-59fb884ddb-qch9k
+Name:             bookshop-59fb884ddb-qch9k
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.3
+Start Time:       Mon, 28 Dec 2026 07:45:52 -0700
+Labels:           app=bookshop
+                  pod-template-hash=59fb884ddb
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.21
+IPs:
+  IP:           10.244.0.21
+Controlled By:  ReplicaSet/bookshop-59fb884ddb
+Containers:
+  shop:
+    Container ID:   containerd://b26b45eb166cd0c315832f36fa391bc2f514125ee13326a9c797045cd1a5296c
+    Image:          bookshop:1.5
+    Image ID:       docker.io/library/import-2026-12-28@sha256:3045f0bee9172af15fda222d1bae7a317a7cde3a0940cc37cdb181b185c4016e
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Mon, 28 Dec 2026 07:47:27 -0700
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 07:46:57 -0700
+      Finished:     Mon, 28 Dec 2026 07:47:27 -0700
+    Ready:          False
+    Restart Count:  3
+    Limits:
+      cpu:     60m
+      memory:  1Gi
+    Requests:
+      cpu:      60m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/healthz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=3s #success=1 #failure=3
+    Environment Variables from:
+      shop-config  ConfigMap  Optional: false
+    Environment:   <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-t5rf7 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-t5rf7:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  104s                default-scheduler  Successfully assigned default/bookshop-59fb884ddb-qch9k to bookshop-control-plane
+  Warning  Unhealthy  69s (x3 over 99s)   kubelet            Liveness probe failed: Get "http://10.244.0.21:8000/healthz": dial tcp 10.244.0.21:8000: connect: connection refused
+  Warning  Unhealthy  68s (x8 over 103s)  kubelet            Readiness probe failed: Get "http://10.244.0.21:8000/readyz": dial tcp 10.244.0.21:8000: connect: connection refused
+  Warning  Unhealthy  48s (x5 over 88s)   kubelet            Liveness probe failed: Get "http://10.244.0.21:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Warning  Unhealthy  48s (x9 over 87s)   kubelet            Readiness probe failed: Get "http://10.244.0.21:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Normal   Killing    13s (x3 over 78s)   kubelet            Container shop failed liveness probe, will be restarted
+  Normal   Pulled     9s (x4 over 103s)   kubelet            Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+  Normal   Created    9s (x4 over 103s)   kubelet            Container created
+  Normal   Started    9s (x4 over 103s)   kubelet            Container started
+[exit 0]
+## Sam measures
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+45 customers
+   5 s    179 books     0 white pages    1.0 s for a page
+  10 s    224 books     0 white pages    1.0 s for a page
+  15 s    224 books     0 white pages    1.0 s for a page
+  20 s    223 books     0 white pages    1.0 s for a page
+  25 s    222 books     0 white pages    1.0 s for a page
+  30 s    222 books     0 white pages    1.0 s for a page
+  35 s    225 books     0 white pages    1.0 s for a page
+  40 s    224 books     0 white pages    1.0 s for a page
+  45 s    222 books     0 white pages    1.0 s for a page
+  50 s    223 books     0 white pages    1.0 s for a page
+  55 s    222 books     0 white pages    1.0 s for a page
+  60 s    223 books     0 white pages    1.0 s for a page
+  65 s    225 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-792vm   80m          67Mi            
+bookshop-69d854cff5-jr988   76m          48Mi            
+bookshop-69d854cff5-s6cfw   73m          59Mi            
+[exit 0]
+  70 s    223 books     0 white pages    1.0 s for a page
+  75 s    223 books     0 white pages    1.0 s for a page
+bookshop-69d854cff5-792vm now 35 MiB, most 112 MiB
+bookshop-69d854cff5-jr988 now 59 MiB, most 108 MiB
+bookshop-69d854cff5-s6cfw now 55 MiB, most 112 MiB
+150 customers
+   5 s    597 books     0 white pages    1.0 s for a page
+  10 s    745 books     0 white pages    1.0 s for a page
+  15 s    746 books     0 white pages    1.0 s for a page
+  20 s    747 books     0 white pages    1.0 s for a page
+  25 s    742 books     0 white pages    1.0 s for a page
+  30 s    747 books     0 white pages    1.0 s for a page
+  35 s    744 books     0 white pages    1.0 s for a page
+  40 s    747 books     0 white pages    1.0 s for a page
+  45 s    746 books     0 white pages    1.0 s for a page
+  50 s    744 books     0 white pages    1.0 s for a page
+  55 s    746 books     0 white pages    1.0 s for a page
+  60 s    744 books     0 white pages    1.0 s for a page
+  65 s    743 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-792vm   223m         219Mi           
+bookshop-69d854cff5-jr988   199m         203Mi           
+bookshop-69d854cff5-s6cfw   205m         219Mi           
+[exit 0]
+  70 s    750 books     0 white pages    1.0 s for a page
+  75 s    745 books     0 white pages    1.0 s for a page
+bookshop-69d854cff5-792vm now 156 MiB, most 271 MiB
+bookshop-69d854cff5-jr988 now 176 MiB, most 267 MiB
+bookshop-69d854cff5-s6cfw now 126 MiB, most 287 MiB
+$ kubectl exec bookshop-69d854cff5-792vm -- cat /sys/fs/cgroup/memory.peak
+284975104
+[exit 0]
+$ kubectl exec bookshop-69d854cff5-792vm -- cat /sys/fs/cgroup/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+[exit 0]
+## the new numbers
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+[exit 0]
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    597 books     0 white pages    1.0 s for a page
+  10 s    746 books     0 white pages    1.0 s for a page
+  15 s    744 books     0 white pages    1.0 s for a page
+  20 s    746 books     0 white pages    1.0 s for a page
+  25 s    743 books     0 white pages    1.0 s for a page
+  30 s    746 books     0 white pages    1.0 s for a page
+  35 s    746 books     0 white pages    1.0 s for a page
+  40 s    745 books     0 white pages    1.0 s for a page
+  45 s    744 books     0 white pages    1.0 s for a page
+  50 s    747 books     0 white pages    1.0 s for a page
+  55 s    745 books     0 white pages    1.0 s for a page
+  60 s    744 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-5rnrq   1/1     Running   0          83s
+bookshop-69d854cff5-645pt   1/1     Running   0          74s
+bookshop-69d854cff5-64nnk   1/1     Running   0          78s
+[exit 0]
+bookshop-69d854cff5-5rnrq now 121 MiB, most 263 MiB
+bookshop-69d854cff5-645pt now 129 MiB, most 275 MiB
+bookshop-69d854cff5-64nnk now 125 MiB, most 287 MiB
+## one copy is lost, two carry the crowd, run 1
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    596 books     0 white pages    1.0 s for a page
+  10 s    745 books     0 white pages    1.0 s for a page
+  15 s    746 books     0 white pages    1.0 s for a page
+deployment.apps/bookshop scaled
+  20 s    743 books     0 white pages    1.0 s for a page
+  25 s    745 books     0 white pages    1.0 s for a page
+  30 s    743 books     0 white pages    1.0 s for a page
+  35 s    744 books     0 white pages    1.0 s for a page
+  40 s    746 books     0 white pages    1.0 s for a page
+  45 s    750 books     0 white pages    1.0 s for a page
+  50 s    746 books     0 white pages    1.0 s for a page
+  55 s    747 books     0 white pages    1.0 s for a page
+  60 s    743 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-c6xpv   1/1     Running   0          68s
+bookshop-69d854cff5-md98j   1/1     Running   0          68s
+[exit 0]
+bookshop-69d854cff5-c6xpv now 257 MiB, most 372 MiB
+bookshop-69d854cff5-md98j now 218 MiB, most 368 MiB
+## one copy is lost, two carry the crowd, run 2
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    596 books     0 white pages    1.0 s for a page
+  10 s    747 books     0 white pages    1.0 s for a page
+  15 s    745 books     0 white pages    1.0 s for a page
+deployment.apps/bookshop scaled
+  20 s    744 books     0 white pages    1.0 s for a page
+  25 s    744 books     0 white pages    1.0 s for a page
+  30 s    749 books     0 white pages    1.0 s for a page
+  35 s    746 books     0 white pages    1.0 s for a page
+  40 s    746 books     0 white pages    1.0 s for a page
+  45 s    745 books     0 white pages    1.0 s for a page
+  50 s    747 books     0 white pages    1.0 s for a page
+  55 s    742 books     0 white pages    1.0 s for a page
+  60 s    745 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-bk4pv   1/1     Running   0          68s
+bookshop-69d854cff5-dzbfh   1/1     Running   0          68s
+[exit 0]
+bookshop-69d854cff5-bk4pv now 262 MiB, most 376 MiB
+bookshop-69d854cff5-dzbfh now 184 MiB, most 364 MiB
+## one copy is lost, two carry the crowd, run 3
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    597 books     0 white pages    1.0 s for a page
+  10 s    746 books     0 white pages    1.0 s for a page
+  15 s    744 books     0 white pages    1.0 s for a page
+deployment.apps/bookshop scaled
+  20 s    746 books     0 white pages    1.0 s for a page
+  25 s    742 books     0 white pages    1.0 s for a page
+  30 s    750 books     0 white pages    1.0 s for a page
+  35 s    745 books     0 white pages    1.0 s for a page
+  40 s    743 books     0 white pages    1.0 s for a page
+  45 s    748 books     0 white pages    1.0 s for a page
+  50 s    744 books     0 white pages    1.0 s for a page
+  55 s    747 books     0 white pages    1.0 s for a page
+  60 s    744 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-gmwnb   1/1     Running   0          67s
+bookshop-69d854cff5-rshhh   1/1     Running   0          67s
+[exit 0]
+bookshop-69d854cff5-gmwnb now 219 MiB, most 365 MiB
+bookshop-69d854cff5-rshhh now 234 MiB, most 364 MiB
+## the autoscaler
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl apply -f bookshop-hpa.yaml
+horizontalpodautoscaler.autoscaling/bookshop created
+[exit 0]
+150 customers
+   5 s    590 books     0 white pages    1.0 s for a page
+  10 s    738 books     0 white pages    1.0 s for a page
+  15 s    746 books     0 white pages    1.0 s for a page
+  20 s    745 books     0 white pages    1.0 s for a page
+  25 s    749 books     0 white pages    1.0 s for a page
+  30 s    650 books     0 white pages    1.1 s for a page
+  35 s    669 books     0 white pages    1.0 s for a page
+  40 s    738 books     0 white pages    1.0 s for a page
+  45 s    743 books     0 white pages    1.0 s for a page
+six copies are ready after 48.9 s
+  50 s    740 books     0 white pages    1.0 s for a page
+  55 s    735 books     0 white pages    1.0 s for a page
+  60 s    740 books     0 white pages    1.0 s for a page
+  65 s    609 books     0 white pages    1.2 s for a page
+  70 s    492 books     0 white pages    1.2 s for a page
+  75 s    571 books     0 white pages    1.3 s for a page
+  80 s    495 books     0 white pages    1.4 s for a page
+  85 s    665 books     0 white pages    1.1 s for a page
+  90 s    715 books     0 white pages    1.0 s for a page
+  95 s    616 books     0 white pages    1.2 s for a page
+ 100 s    742 books     0 white pages    1.0 s for a page
+ 105 s    745 books     0 white pages    1.0 s for a page
+ 110 s    740 books     0 white pages    1.0 s for a page
+ 115 s    727 books     0 white pages    1.0 s for a page
+ 120 s    703 books     0 white pages    1.0 s for a page
+ 125 s    733 books     0 white pages    1.0 s for a page
+ 130 s    745 books     0 white pages    1.0 s for a page
+ 135 s    747 books     0 white pages    1.0 s for a page
+ 141 s    799 books     0 white pages    1.0 s for a page
+ 146 s    434 books     0 white pages    1.6 s for a page
+ 151 s    618 books     0 white pages    1.2 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-8lhkq   304m         45Mi            
+bookshop-69d854cff5-b4t2j   361m         72Mi            
+bookshop-69d854cff5-ffstd   499m         101Mi           
+bookshop-69d854cff5-gdxpx   308m         69Mi            
+bookshop-69d854cff5-lwvls   469m         105Mi           
+bookshop-69d854cff5-rmtpt   281m         130Mi           
+[exit 0]
+$ kubectl get hpa -w
+NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          31s
+bookshop   Deployment/bookshop   cpu: 61%/50%   3         6         3          60s
+bookshop   Deployment/bookshop   cpu: 123%/50%   3         6         4          75s
+bookshop   Deployment/bookshop   cpu: 152%/50%   3         6         6          90s
+bookshop   Deployment/bookshop   cpu: 79%/50%    3         6         6          105s
+bookshop   Deployment/bookshop   cpu: 148%/50%   3         6         6          2m
+bookshop   Deployment/bookshop   cpu: 184%/50%   3         6         6          2m15s
+bookshop   Deployment/bookshop   cpu: 154%/50%   3         6         6          2m30s
+bookshop   Deployment/bookshop   cpu: 95%/50%    3         6         6          2m45s
+bookshop   Deployment/bookshop   cpu: 84%/50%    3         6         6          3m1s
+bookshop-69d854cff5-8lhkq now 17 MiB, most 163 MiB
+bookshop-69d854cff5-b4t2j now 15 MiB, most 261 MiB
+bookshop-69d854cff5-ffstd now 17 MiB, most 213 MiB
+bookshop-69d854cff5-gdxpx now 16 MiB, most 170 MiB
+bookshop-69d854cff5-lwvls now 15 MiB, most 262 MiB
+bookshop-69d854cff5-rmtpt now 16 MiB, most 269 MiB
+## more copies before the sale
+$ kubectl patch hpa bookshop -p {"spec":{"minReplicas":6}}
+horizontalpodautoscaler.autoscaling/bookshop patched
+[exit 0]
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 148%/50%   6         6         6          3m10s
+[exit 0]
+$ kubectl apply -f bookshop-pdb.yaml
+poddisruptionbudget.policy/bookshop created
+[exit 0]
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   2               N/A               4                     1s
+[exit 0]
+end
+Mon Dec 28 07:59:24 MST 2026

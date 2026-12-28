@@ -1,0 +1,565 @@
+{
+ "slug": "d43-concept",
+ "lesson": "d43",
+ "title": "Health, limits and more copies",
+ "claim": "Tell Kubernetes how much one copy needs, how to see that it works, and when more copies must come.",
+ "idea": "Five hundred signed novels go on sale at ten in the evening, and the crowd stops all three copies of the shop. The first copy goes over its memory limit, its customers go to the two others, and these stop too. A supermarket with three open checkouts shows one time, in steps 3 and 4, why the next checkout must open in time. After that, the story is only the work of Sam: he builds up memory, processor time, the request and the three checks from the ground, makes the crowd again in a test, sets the numbers that he measured, and lets the shop grow from three to six copies.",
+ "map": [
+  [
+   "A copy of the app",
+   "An open checkout"
+  ],
+  [
+   "The memory limit",
+   "The most that one checkout can hold on its belt"
+  ],
+  [
+   "The readiness check",
+   "The sign: this checkout is open"
+  ],
+  [
+   "The liveness check",
+   "The manager looks if the cashier still works"
+  ],
+  [
+   "The autoscaler",
+   "The manager opens one more checkout when the queues grow"
+  ]
+ ],
+ "limits": [
+  "A cashier with a full belt works slowly, but continues. A container over its memory limit is killed at once, with all requests in it. Step 4 says this.",
+  "David, the five hundred novels, the sale at ten and the price of 40 euros are examples. The crowd of the test has 150 customers, and each one loads the page again and again. Each terminal line comes from a real run on a laptop with kind (redo/brief/runs/d43).",
+  "The shop of the lab is made for this lesson: one open page holds a picture of 4 megabytes for one second. A real app needs other numbers. The mechanism is the same.",
+  "The order of the three copies and the seconds between them change from run to run. The step says what came in each run.",
+  "In the film, the shop has one file bookshop.yaml. In the lab, each state is a file of its own."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "evening",
+  "morning",
+  "running",
+  "nothing",
+  "Pending",
+  "there is"
+ ],
+ "say": {
+  "OOMKilled": "oh oh em killed",
+  "kubelet": "cube let",
+  "yaml": "yammel",
+  "kubectl": "cube control",
+  "CPU": "C P U",
+  "HPA": "H P A",
+  "web-1": "web one",
+  "web-2": "web two"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   12
+  ],
+  "job": [
+   17,
+   24
+  ],
+  "where": [
+   2,
+   6,
+   11,
+   18,
+   22,
+   27
+  ],
+  "when": [
+   25
+  ],
+  "dos": [
+   26
+  ],
+  "hard": {
+   "memory from the ground": [
+    5,
+    6,
+    7
+   ],
+   "one dead copy kills the next one": [
+    7,
+    8
+   ],
+   "memory is not like the processor": [
+    6,
+    9,
+    10
+   ],
+   "a request is not a limit": [
+    6,
+    11
+   ],
+   "three checks, three questions": [
+    12,
+    13,
+    15
+   ],
+   "three numbers decide when a check fails": [
+    14
+   ],
+   "a check can kill a healthy copy": [
+    16
+   ],
+   "a load test and its numbers": [
+    17,
+    18,
+    19
+   ],
+   "how the autoscaler calculates": [
+    20,
+    21
+   ],
+   "the autoscaler comes later than the crowd": [
+    22,
+    23
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "White page at ten",
+   "picture": "David at the desk in his room at night, his phone in his hand (cu8-room). The phone clock says 22:00. The large phone is the app of Bookshop: the page “Signed novel, 40 euros” with a line “Sale starts at 22:00”. At “white” the page is empty, white, with a small loading sign. Sign “Expected: Book in the basket”, then “Wrong: White page”. Behind the scene: a lift with its cable, seen from the front, straight and large. On the lift a plate: “at most 256 Mi”. Over the door a dial with a needle. At “crowd” people fill the cabin, and the needle goes behind the last mark: needle and plate are red. At “first copy” the cable is cut and the cabin goes dark. At “other two” two smaller lifts beside it fill up and go dark, one after the other. At “normal evening” a small line under the dial: “normal evening: less than half”. At the title the cure: six lifts beside each other, each one about one quarter full, all needles left of the middle, green.",
+   "open": {
+    "problem": "A crowd pushes one copy of the shop over its memory limit. Linux kills it, its customers go to the two other copies, and these die too.",
+    "topic": "Health, limits and more copies",
+    "promise": "You add health checks, set requests and limits, and let the number of copies grow."
+   },
+   "lines": [
+    "At ten in the evening, a bookshop starts to sell five hundred signed novels.",
+    "David is ready for his copy. But at ten, his page is white.",
+    "The shop runs in three copies. Each one gets a fixed part of the memory, its work space.",
+    "The crowd comes, the first copy needs more than its part, and the system stops it at once.",
+    "Now its customers go to the other two copies, and these die too.",
+    "On a normal evening, a copy uses less than half of its part, so nobody saw the danger.",
+    "The cure has three parts: questions about the health, the right limits, and more copies.",
+    "In this video, you build all three, and you let the number of copies grow with the crowd."
+   ]
+  },
+  {
+   "title": "Sam finds the proof",
+   "picture": "Sam at the left with his laptop, a clock: 22:05. The terminal: typed: kubectl get pods -l app=bookshop, and the three lines with NAME, READY, STATUS, RESTARTS; at “none” the column READY gets red. At “describe” the window is clear: kubectl describe pod with the name of the first copy, and only the lines Last State: Terminated, Reason: OOMKilled, Exit Code: 137. At sentence 5 OOMKilled opens into three words: out of memory, killed. At sentence 6 “137” opens into “128 + 9”, and 9 is a hand from outside that pulls the plug of the container. At sentence 7 the window is clear again: kubectl logs with --previous, with the two normal lines, and under them an empty place with the note “no error”.",
+   "more": {
+    "4": 0.5,
+    "5": 0.4,
+    "6": 0.4
+   },
+   "lines": [
+    "Sam is an engineer at the bookshop. The shop runs in a cluster, a group of servers.",
+    "With the command kubectl, he asks the cluster for the copies. Each copy lives in a Pod.",
+    "None of the three is ready, and each one was started again two or three times. Why?",
+    "The command kubectl describe pod shows the last stop: OOMKilled, and the number one three seven.",
+    "The first letters mean out of memory: the copy needed more work space than it was allowed.",
+    "The number is an exit code. This one says: somebody stopped the program from outside.",
+    "So the log, the diary of the program, has no error. The program had no time to write one."
+   ]
+  },
+  {
+   "title": "Three checkouts in a supermarket",
+   "picture": "Soft 3D: a supermarket with three open checkouts, a cashier at each one, and queues of the same length. The belts are half full. At sentence 2 a bus stops outside, and many customers come in. The belts get full. At sentence 3 the belt of the first checkout is over its edge, goods fall, and the light over this checkout goes out. At sentence 4 its queue walks to the other two. At sentence 5 the manager stands at a fourth checkout that is closed; the light goes on only after the second checkout went dark, red. Then one time in the right order: the fourth one opens while the queues still grow, green.",
+   "lines": [
+    "Think of a supermarket with three open checkouts.",
+    "A bus stops in front of the door, and many customers come at one time.",
+    "The first checkout gets too much on its belt, and it must close.",
+    "But its customers do not go home. They go to the other two checkouts.",
+    "So these get too much even faster. A new checkout must open before the first one closes."
+   ]
+  },
+  {
+   "title": "The supermarket and the shop",
+   "picture": "The supermarket stays at the left, small. At the right flat, each pair lights up together at its word: an open checkout and a container of the shop; the belt and a tall bar with the word “work space”; the sign “open” over a checkout and a small lamp at the container; the manager who looks at a cashier, and a small helper that looks at a container; the manager who opens a new checkout, and a new container. No technical name stands on the right side yet. At sentence 5: a cashier with a full belt works on, slowly, sand; the container with a full bar goes dark at once, red.",
+   "more": {
+    "4": 0.4
+   },
+   "lines": [
+    "Each checkout is one copy of the shop. Its belt is the work space of this copy.",
+    "The sign over the checkout says: open. A copy of the shop can say this too.",
+    "The manager looks if each cashier still works, and opens one more checkout when the queues grow.",
+    "The cluster can do both for the shop. But somebody must tell it how, and with which numbers.",
+    "One thing is different. A cashier with a full belt works slowly, but goes on.",
+    "A copy that needs too much work space is stopped at once, with all its customers."
+   ]
+  },
+  {
+   "title": "The work space of a program",
+   "picture": "One server as a rack, and beside it a desk, seen from the front: the memory. At sentence 1 the program of the shop takes a picture of a book from the disk (a drawer) and lays it on the desk. At “four megabytes” the picture gets the tag 4. At sentence 3 three customers, small: three pictures lie on the desk, and the sum 3 x 4 = 12 comes. At sentence 4 one customer has the page, and one picture goes away: 8. At sentence 5 the desk gets the name “memory”, blue. At the last sentence a second program comes to the same desk: the desk does not grow.",
+   "more": {
+    "3": 0.8,
+    "4": 0.8,
+    "5": 0.5
+   },
+   "lines": [
+    "What is this work space? A program puts there what it needs at this moment.",
+    "For one open page, this shop puts there a large picture of the book: four megabytes.",
+    "Three customers open the page at the same time. So the shop needs three times four: twelve.",
+    "After one second, a page is complete, and its picture goes away. Then eight are left.",
+    "This work space is called memory. More open pages need more memory.",
+    "Each server has a fixed amount of it, and all programs on the server share it."
+   ]
+  },
+  {
+   "title": "A border for each copy",
+   "picture": "The same desk with two programs: the shop, blue, and the basket, grey. At sentence 1 the pictures of the shop cover the full desk, and the basket has no place, red. At sentence 2 a line comes on the desk: the part of the shop ends here. At “memory limit” its name. At sentence 3 the editor with bookshop.yaml, only the lines limits, memory: 256Mi. The small text “1 mebibyte = a little more than 1 megabyte”. At sentence 5 the desk becomes the picture of the next steps: one container with a tall bar, 16 at its foot, and a line at the top: 256. At sentence 6 the bar grows over the line, the sign of Linux comes, and the container is dark. At the last sentence the word OOMKilled at the dark container.",
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "6": 0.6
+   },
+   "lines": [
+    "What if one program takes all of the memory? Then the other programs on this server have none.",
+    "So each copy gets a border: the most that it may use. This is its memory limit.",
+    "For the shop, the file says two hundred fifty-six mebibytes. A mebibyte is about one megabyte.",
+    "A copy with no customer needs only sixteen, so there is much room.",
+    "But memory cannot wait. A program that needs a place for a picture needs it now.",
+    "So when a copy goes over its limit, Linux, the system of the server, kills it.",
+    "This is the reason that Sam read: out of memory, killed."
+   ]
+  },
+  {
+   "title": "Normal evening, sale evening",
+   "picture": "The container with its memory bar and the line 256 Mi. At the left a counter “open pages in this copy”. At sentence 1 the counter goes to 15, and the blocks grow in the bar to about 70 Mi. At “highest” a thin mark at 110 Mi. At sentence 3 the counter grows to 50, one block after the other, and the bar gets to about 210 Mi, sand. At sentence 4 the number moves a little up and down: 47, 52, 49, 56. At 56 and more the bar touches the line, red.",
+   "more": {
+    "2": 0.4,
+    "3": 0.6
+   },
+   "lines": [
+    "Count it. On a normal evening, forty-five customers read at one time, so fifteen for each copy.",
+    "One copy then uses fifty to eighty mebibytes, and about one hundred ten at the highest moment.",
+    "At the sale, one hundred fifty come, so fifty for each copy. Now each one needs about two hundred.",
+    "This is still under the limit. But the Service, the fixed door of the shop, does not count.",
+    "It sends each customer to a copy by chance. One copy gets some more, and goes over the line."
+   ]
+  },
+  {
+   "title": "One dies, and then all",
+   "picture": "The chain in one picture. Three containers beside each other with their bars, above them a sign “150 customers”, and three streams of dots: 50, 50, 50. At “first” the left one goes over the line and goes dark. Its 50 dots divide: the other two show 75 and 75, and both bars go over the line at once, red, dark. At sentence 3 a line of time under the picture: 0 s, 1.1 s, 1.3 s, with three small marks. At sentence 4 one container comes back alone, and all 150 dots go to it: dark again. At sentence 5 a second small picture, “the same test with 120 customers”: three containers, 60 seconds, all green. At sentence 6 one of them is taken away, and the two others go dark.",
+   "more": {
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.6,
+    "6": 0.6
+   },
+   "lines": [
+    "The first copy dies, and its fifty customers load the page again.",
+    "The Service sends them to the other two. Now each one has seventy-five, and that is too much.",
+    "In a test, the second copy died about one second after the first one, and then the third one.",
+    "Each copy that comes back stands there alone, gets the full crowd, and dies again.",
+    "Is the lost copy the cause? In a second test, three copies carry one hundred twenty customers.",
+    "Nothing falls. Then one copy is taken away, and seconds later, the other two are dead."
+   ]
+  },
+  {
+   "title": "One processor, many programs",
+   "picture": "One processor as a small chip with a clock hand that goes round one time in a second. At sentence 2 two programs, blue and grey, stand in a line before it: only one is on the chip at a time. The second is a ring that is cut into parts: blue, grey, blue, grey. At sentence 3 the blue parts together are one quarter of the ring. At “one thousand” the ring gets the numbers 0 to 1000, and the blue part gets the tag 250m. At sentence 5 a second copy of the picture with more customers: the blue part grows from 250 to 500. At the last sentence the word CPU stands at the chip.",
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.6
+   },
+   "lines": [
+    "Memory is one thing that a copy needs. The second one is the processor, the part that calculates.",
+    "One processor does one thing at a time. If two programs want it, they take turns.",
+    "Look at one second. The shop calculates for one quarter of it, and then others have their turn.",
+    "Kubernetes cuts a processor into one thousand parts. So the shop uses two hundred fifty of them.",
+    "More customers mean more to calculate. With two times as many, it uses about five hundred.",
+    "In the files, the processor has the short name CPU, and the letter m stands for one part."
+   ]
+  },
+  {
+   "title": "A turn can wait",
+   "picture": "Two containers beside each other. Left “memory”: the bar goes over the line, dark, red. Right “processor”: the ring of one second from the step before, with a gate. At “one hundred” the blue part is only one tenth of the ring, and the gate closes after it. At sentence 3 the pages wait before the gate until the next round. At sentence 5 the number beside it grows from 1.0 s to 2 and 3 s, sand. The container stays on. At the last sentence the two results stand there: “killed” and “slow”.",
+   "more": {
+    "3": 0.6,
+    "5": 0.6
+   },
+   "lines": [
+    "The processor can have a limit too. But this one works in another way.",
+    "For a test, Sam gives each copy at most one hundred parts, one tenth of a processor.",
+    "When a copy has used them, Linux lets it wait until its next turn.",
+    "A turn can wait. A picture that needs its place cannot. So no copy dies of this.",
+    "But with the crowd, a page that took one second now takes two or three.",
+    "Too much memory means killed, and too much processor time means slow."
+   ]
+  },
+  {
+   "title": "A reserved place",
+   "picture": "Two servers, seen from the front as shelves, each with the number 1000 on top. At sentence 3 a copy comes and reserves 400 on the first shelf, then a second one: 800 are taken, and 200 are free. At sentence 4 the third copy stands before it, does not fit, and goes to the second shelf. At “request” the editor with bookshop.yaml, lines requests, cpu and memory. At “scheduler” a small person with a plan who writes the names on the shelves. At sentence 7 a very large copy fits on no shelf and waits, sand, with the word Pending. At the last sentence two rows: “request: kept free” and “limit: the most”.",
+   "more": {
+    "3": 0.5,
+    "4": 0.8,
+    "5": 0.5
+   },
+   "lines": [
+    "A new copy must stand on a server. But which one has room?",
+    "The cluster must know how much the copy needs, before it starts.",
+    "Take a server with one thousand mebibytes, and copies that need four hundred each.",
+    "Two of them fit. For the third one, only two hundred are free, so it goes to another server.",
+    "This number is the request: the part that a server keeps free for one copy.",
+    "The scheduler, the part of the cluster that chooses the server, reads only this number.",
+    "If no server has so much free, the copy waits. Its status is then Pending.",
+    "So the request is a reserved place, and the limit is a border."
+   ]
+  },
+  {
+   "title": "A copy that is closed",
+   "picture": "The big picture: the Service as the door of the shop with three containers behind it, each one with a small lamp. At sentence 2 the kubelet, a small helper on the server, asks the first copy: “/readyz?”, and the answer “yes” makes the lamp green. At sentence 3 the terminal: kubectl exec bookshop-69d854cff5-j79bm -- python close.py. The helper asks again: “no”. The lamp goes out, sand, and the stream of customers goes to the other two. The terminal: kubectl get pods -l app=bookshop with 0/1 for this copy, and RESTARTS 0. At sentence 6 the lamp is green again, and customers come back. At the last sentence the sign “open” of a checkout, small, for one moment.",
+   "more": {
+    "3": 0.5,
+    "4": 0.6,
+    "6": 0.4
+   },
+   "lines": [
+    "A copy can run and still not be able to serve, for example when its basket is away.",
+    "So the kubelet, the helper on each server, asks each copy again and again: can you take customers?",
+    "This is the readiness check. For a test, Sam closes one copy for a moment. It answers no.",
+    "Now the Service sends nobody to it. No customer sees a fault.",
+    "The copy is not ready, but it lives. Nobody starts it again.",
+    "Then it answers yes, and its customers come back. It is like the sign over a checkout."
+   ]
+  },
+  {
+   "title": "A copy that is stuck",
+   "picture": "The same picture. At sentence 1 the terminal: kubectl exec bookshop-69d854cff5-zhdjv -- python stuck.py; the container of this copy is on, but its wheel stands still. At sentence 2 a customer waits before it, and the page does not come. At sentence 3 a line “program: runs”, green, and under it “answers: nobody”, red. At sentence 4 the helper asks “/healthz?”: are you stuck? Three red crosses, one after the other. Then the helper takes the container out and puts a new one into the same Pod, green. The terminal: kubectl get pods -l app=bookshop, with RESTARTS 1 for this copy. At the last sentence two rows: “ready? no: no customers” and “alive? no: a new start”.",
+   "more": {
+    "3": 0.4,
+    "5": 0.8,
+    "6": 0.3
+   },
+   "lines": [
+    "Now Sam makes one copy stuck. Its program runs, but it waits for a thing that never comes.",
+    "It will never answer again. A sign that says closed does not help, because nobody opens it.",
+    "And the cluster sees a program that runs, so for the cluster, all is well.",
+    "So the kubelet needs a second question: are you still alive? This is the liveness check.",
+    "The copy does not answer. After three failures, the kubelet starts its container again.",
+    "About half a minute after the fault, the copy works, and nobody got up.",
+    "The first check stops the customers. The second one stops the container."
+   ]
+  },
+  {
+   "title": "How often, how long, how many times",
+   "picture": "A line of time from 0 to 30 seconds with three marks at 10, 20 and 30. At “every ten seconds” the marks come. At “one second” a small clock at the first mark: the answer must come before its hand goes round. At “three” the three marks get red crosses, and at the third one the container starts again. At sentence 5 below it a second line: one cross, then a tick, and nothing happens. At the last sentence the editor with the names periodSeconds, timeoutSeconds, failureThreshold, each one beside its number 10, 1, 3.",
+   "more": {
+    "4": 0.4,
+    "5": 0.8,
+    "6": 0.6
+   },
+   "lines": [
+    "When does the kubelet start a copy again? Three numbers decide this.",
+    "How often does it ask? Every ten seconds, if you write nothing else.",
+    "How long does it wait for the answer? One second.",
+    "How many failures in a row does it accept? The third one is too many.",
+    "Calculate it: three times ten seconds. So a stuck copy starts again after about thirty seconds.",
+    "One late answer does no harm, because the next good answer sets the count back to zero."
+   ]
+  },
+  {
+   "title": "A copy that starts slowly",
+   "picture": "A line of time from 0 to 60 seconds. A container that needs 40 seconds for its start: a bar that fills slowly. At sentence 2 the question comes at 5, 10 and 15 seconds: three crosses, and the container starts again from zero; the same one more time. The terminal: kubectl get pods -l app=bookshop-slow with CrashLoopBackOff and RESTARTS 3, red. At “third question” a fence comes before the two other questions. At sentence 5 the question “is your start complete?” comes every 2 seconds, and “no” does no harm. At 40 seconds comes the first yes, the fence opens, and the other two questions begin, green.",
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "6": 0.5
+   },
+   "lines": [
+    "Some programs need a long time before they can answer. Sam tries a copy that needs forty seconds.",
+    "Here the kubelet asks every five seconds. After three failures, at fifteen, it kills the copy.",
+    "The copy starts again, and gets killed again. So it never opens.",
+    "A longer wait for each question is no good cure, because then a stuck copy waits longer too.",
+    "So there is a third question, only for the start: is your start complete?",
+    "This is the startup check. Until its first yes, the other two checks wait."
+   ]
+  },
+  {
+   "title": "The check that kills",
+   "picture": "Three healthy containers with the crowd of 150. The editor lines: livenessProbe, path: /healthz, timeoutSeconds: 1, and the CPU limit 60m. At sentence 2 the answers come late: a clock beside the question goes over one second. At “three” three crosses. At sentence 4 the first container goes out, although its memory bar is far under the line. Its customers go to the others, which get slower, and one of them goes too. The terminal: kubectl describe pod, only the event: Container shop failed liveness probe, will be restarted. At the last sentence two rows: “ready? may ask the basket” and “alive? asks only the app itself, and has time”.",
+   "more": {
+    "4": 0.6
+   },
+   "lines": [
+    "Can a check do harm? Sam sends the crowd again, but each copy gets very little processor time.",
+    "The copies are healthy, but slow. An answer to the liveness check needs more than one second.",
+    "After three late answers, the kubelet kills a copy that did nothing wrong.",
+    "Its customers go to the others, these get slower, and the next check fails.",
+    "The events, the notes of the cluster, give the reason: failed liveness probe. A probe is a check.",
+    "So give this check time. And let it ask only the app: a new start does not repair a database."
+   ]
+  },
+  {
+   "title": "A crowd that is not real",
+   "picture": "The clock goes from the sale to the next morning. At sentence 2 a sign “test cluster” over a small copy of the shop, and the real shop beside it with a lock. At sentence 3 a program as a terminal: kubectl exec crowd -- python crowd.py 45. At “forty-five” 45 small figures come out of it and open the page again and again. At sentence 5 the name “load test”. At the last sentence two crowds beside each other: 45, “normal evening”, and 150, “sale”.",
+   "more": {
+    "3": 0.4,
+    "4": 0.6
+   },
+   "lines": [
+    "Now Sam can repair the shop. But which numbers are right? He does not guess, he measures.",
+    "He cannot wait for the next sale, and he must not try things with real customers.",
+    "So he uses a second cluster with the same shop, and a small program that plays the customers.",
+    "It opens the page for forty-five customers at one time, again and again.",
+    "This is a load test: you make the crowd yourself, on a day when it can do no harm.",
+    "Sam makes two crowds: one of a normal evening, and one of the sale."
+   ]
+  },
+  {
+   "title": "What one copy uses",
+   "picture": "The terminal, with the small sign “test cluster”. At sentence 1 a small collector goes from container to container and writes down two numbers. Then typed: kubectl top pods -l app=bookshop, with the columns NAME, CPU(cores), MEMORY(bytes) and three lines (normal evening: 67, 48, 59 Mi). At sentence 3 the crowd grows to 150: kubectl exec crowd -- python crowd.py 150, the command comes again, and the numbers are higher (219, 203, 219 Mi; 223m, 199m, 205m). At the last two sentences a scale from 0 to 512 with marks: quiet 16, normal evening about 60, sale about 210, and at “highest” a thin mark 287, over the old limit 256.",
+   "more": {
+    "2": 0.5,
+    "4": 0.5,
+    "6": 0.4
+   },
+   "lines": [
+    "A small helper, the metrics server, collects from each copy how much it uses now.",
+    "The command kubectl top pods shows it. On the normal evening, a copy uses about sixty mebibytes.",
+    "Then the crowd of the sale comes, one hundred fifty customers.",
+    "Now each copy uses more than two hundred, and about two hundred parts of a processor.",
+    "But this is one moment. Between two looks, the use goes up and down.",
+    "The highest value was two hundred eighty-seven. The old limit, two hundred fifty-six, was too low."
+   ]
+  },
+  {
+   "title": "The new numbers",
+   "picture": "The editor with bookshop.yaml: at “request” the lines requests, cpu: 250m, memory: 256Mi come in. At sentence 2 beside it three containers with the crowd of 150; one is taken away in grey, and the bars of the two others go up to a thin mark: 376 Mi. At “five hundred twelve” the line limits: the old 256Mi goes out, red, and 512Mi comes in, green; the line over the two bars moves up to 512. At sentence 4 the words “cpu limit” stand at the side, crossed out in grey. At sentence 5 the three checks as three short blocks: readinessProbe /readyz, livenessProbe /healthz with timeoutSeconds: 3, startupProbe /healthz; then the terminal: kubectl apply -f bookshop.yaml, answer deployment.apps/bookshop configured. At the last sentence the crowd of 150: three containers with bars at about 210 of 512 Mi, no one dark, green.",
+   "more": {
+    "2": 0.5,
+    "6": 0.5
+   },
+   "lines": [
+    "Sam writes the numbers into the file. The request is what a copy uses with the crowd.",
+    "For the limit, he takes one copy away in the test. The others go up to three hundred seventy-six.",
+    "So the new limit is five hundred twelve. Now two copies can carry the crowd, with some room.",
+    "He sets no limit for the processor, because a slow shop loses customers too.",
+    "The three checks come into the same file. Then he sends it with kubectl apply.",
+    "The crowd comes again, and this time, all three copies live."
+   ]
+  },
+  {
+   "title": "How busy is a copy?",
+   "picture": "One container with its reserved place for the processor: a frame with the tag “request 250”. At sentence 2 the used part fills one half: 125, and “50 %” comes beside it. At sentence 3 more customers come, and the part fills the full frame: 250, “100 %”. At sentence 4 it goes over the frame: 500, “200 %”, sand. At the last sentence a second container with an empty frame and a question mark: “of what?”.",
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "4": 0.5
+   },
+   "lines": [
+    "Three copies carry this crowd now. But they are quite busy. How do you say how busy?",
+    "Compare what a copy uses with its request. It reserved two hundred fifty parts of the processor.",
+    "If it uses one hundred twenty-five, that is fifty percent. If it uses all, that is one hundred.",
+    "It can also go over it, when the server has free time. The request is no border.",
+    "A copy at fifty percent has room for more customers. This is what Sam wants.",
+    "But without a request, nobody can calculate this number."
+   ]
+  },
+  {
+   "title": "The number of copies follows the crowd",
+   "picture": "Three containers, each one with a dial at 100 %. At sentence 2 the calculation, one part after the other: 3 copies, 100 % each, that is 300 in all. At “fifty” 300 : 50 = 6, and three more containers come: six dials at 50 %. At sentence 4 a small machine that goes in a circle takes the pen out of the hand of Sam: it reads the dials, calculates, and writes the number into the Deployment. At “autoscaler” its name and the letters HPA. At sentence 6 the editor with bookshop-hpa.yaml, lines minReplicas: 3, maxReplicas: 6, averageUtilization: 50; two fences at 3 and 6.",
+   "more": {
+    "2": 1.0,
+    "4": 0.6
+   },
+   "lines": [
+    "Say that three copies are at one hundred percent. How many copies do you need for fifty?",
+    "Three times one hundred is three hundred. Divide it by fifty: six copies.",
+    "Sam can calculate this and change the number by hand. But he does not look at it all day.",
+    "So the cluster has a small program for it. Every fifteen seconds, it calculates again.",
+    "It is called an autoscaler. Kubernetes writes HPA, for Horizontal Pod Autoscaler.",
+    "Sam gives it two borders: never less than three copies, and never more than six."
+   ]
+  },
+  {
+   "title": "Three become six",
+   "picture": "The terminal: kubectl apply -f bookshop-hpa.yaml, answer horizontalpodautoscaler.autoscaling/bookshop created. Then the crowd of 150 comes. Typed: kubectl get hpa -w, and the real lines come one after the other, with the columns TARGETS and REPLICAS: cpu: 0%/50% and 3; 61% and 3; 123% and 4; 152% and 6. Beside the terminal the containers: three, then the new ones come in, until six. The bars of memory go down from about 210 to about 100 Mi. At the last sentence a clock: five minutes, and the containers go back to three.",
+   "more": {
+    "3": 0.8,
+    "4": 0.8
+   },
+   "lines": [
+    "Sam sends the autoscaler to the cluster, and then the crowd.",
+    "With the option w, the command kubectl get hpa shows each change.",
+    "The use goes up, and the autoscaler asks for more copies.",
+    "After about fifty seconds, six copies are ready, and they share the crowd.",
+    "Now each copy has about twenty-five customers, and its memory is about one quarter full.",
+    "When the crowd goes, the autoscaler waits five minutes, and then it takes copies away again."
+   ]
+  },
+  {
+   "title": "The autoscaler comes late",
+   "picture": "A line of time: “22:00 the crowd is there” at the left, “measure”, “decide”, “start”, and at the right “six copies ready”. The gap between them is red: about 50 s. At sentence 3 the old shop with the limit of 256 Mi and the autoscaler: three dark containers, and no fourth one ever comes, red. At sentence 4 the calendar of the sale: 21:00. The terminal: kubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}', answer horizontalpodautoscaler.autoscaling/bookshop patched. Six containers stand there with an empty stage, then at 22:00 the crowd comes and finds six, green.",
+   "more": {
+    "2": 0.5,
+    "3": 0.5
+   },
+   "lines": [
+    "But look at the time. The crowd was there at once, and the new copies came later.",
+    "The autoscaler must measure first, then decide, and then the new copies must start.",
+    "With the old limit, it does not help. All three copies die before it asks for one new copy.",
+    "The bookshop knows the time of its sale. So Sam does not wait for the autoscaler.",
+    "One hour before the sale, he sets the lower border to six.",
+    "Now the crowd comes to six open copies."
+   ]
+  },
+  {
+   "title": "A server needs an update",
+   "picture": "Two servers, web-1 and web-2. All three containers of the shop stand on web-1. At “update” a sign “update” on web-1. At sentence 2 the terminal: kubectl drain web-1 --ignore-daemonsets. At sentence 3 the red way: all three containers go at the same time, and a counter “ready” falls to 0; then three new ones come on web-2. At sentence 5 a small sheet: “at least 2 must stay”; at its name PodDisruptionBudget, minAvailable: 2, and the terminal: kubectl apply -f bookshop-pdb.yaml. At sentence 6 one container goes, a new one comes on web-2, then the next one. The counter goes 3, 2, 3, 2 and never under 2, green. At the last sentence a server that goes dark at once: the sheet cannot stop this, sand.",
+   "more": {
+    "3": 0.7,
+    "6": 0.8
+   },
+   "lines": [
+    "One danger is left, and it comes from the team itself. A server needs an update.",
+    "Before it, somebody empties the server, with kubectl drain. Its copies must go to another server.",
+    "In a test, all three copies stood on one server. They went at one moment, and the shop was closed.",
+    "Nobody told the command how many copies the shop needs.",
+    "So Sam writes it down: at least two must stay ready. This is a disruption budget.",
+    "Now the command takes away one copy, and waits for its replacement before it takes the next one.",
+    "The budget is only for planned work. A server that breaks does not ask."
+   ]
+  },
+  {
+   "title": "What does your app need?",
+   "picture": "Three questions from the top to the bottom, each with its answer at the right. 1 “Ten people in the office?”: two copies, a request, a memory limit, a readiness check. 2 “Does it get stuck, or does it start slowly?”: a liveness check with time, a startup check. 3 “Does the crowd change?”: an autoscaler, and more copies before a known time. The rows come at their sentences.",
+   "lines": [
+    "Do you need all of this? Start small.",
+    "An app for ten people needs two copies, a request, a memory limit and a readiness check.",
+    "Can your app get stuck, or does it start slowly? Then add the other two checks.",
+    "Does the number of customers change during the day? Then add the autoscaler.",
+    "Do you know the time of the crowd? Then set more copies before it comes."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do, three things not to do, each with its reason.",
+   "lines": [
+    "These rules help you with each app.",
+    "Measure with a crowd before you set a limit, because a quiet app shows you a wrong number.",
+    "Always set a request, because the scheduler and the autoscaler need it.",
+    "Test the loss of one copy too, because the others must carry its customers.",
+    "Do not ask a database in the liveness check, because then one slow database kills all copies.",
+    "Do not trust the autoscaler with a sudden crowd, because it comes later than the crowd.",
+    "Do not read OOMKilled as a small thing. The next copy gets the same customers."
+   ]
+  },
+  {
+   "title": "Ten in the evening again",
+   "picture": "David at his desk again, 22:00 on the phone. The large phone: “Signed novel, 40 euros”, the button, and then “Book in the basket”, green. Then the six lifts of the opening, side by side, each one about one quarter full, all needles green, and below them the numbers: 6 copies, about 100 of 512 Mi. At the end, for the viewer: one bar “busiest hour” beside one line “limit”, with a question mark between them.",
+   "lines": [
+    "It is ten in the evening again, and the next sale begins.",
+    "The crowd is as large as before. But now six copies are open, each one about one quarter full.",
+    "David loads the page, and his signed novel is in the basket.",
+    "One full copy stops the next one. So give each copy room, and open more before the crowd comes.",
+    "Now it is your turn. Look at the memory of one app in its busiest hour.",
+    "Then compare it with its limit."
+   ]
+  }
+ ]
+}

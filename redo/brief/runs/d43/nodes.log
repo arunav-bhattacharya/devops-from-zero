@@ -1,0 +1,206 @@
+[turn] waited 398 s for kube
+sha256:163390bec35e4fbe008e15f16a6ffbf765a819c3ade265462aba16da9d4b7bf0
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+node/dfz-d43-bookshop-control-plane condition met
+node/dfz-d43-bookshop-worker condition met
+node/dfz-d43-bookshop-worker2 condition met
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 07:06:01 MST 2026
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+deployment.apps/bookshop created
+deployment "basket" successfully rolled out
+deployment "bookshop" successfully rolled out
+NAME                        READY   NODE
+bookshop-69d854cff5-7674k   true    bookshop-worker2
+bookshop-69d854cff5-prd27   true    bookshop-worker
+bookshop-69d854cff5-sp2b9   true    bookshop-worker
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                600m (5%)   0 (0%)
+  memory             562Mi (7%)  768Mi (9%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)
+  hugepages-32Mi     0 (0%)      0 (0%)
+  hugepages-64Ki     0 (0%)      0 (0%)
+Events:
+## a request that no server has
+$ kubectl set resources deployment bookshop --requests=memory=64Gi --limits=memory=64Gi
+deployment.apps/bookshop resource requirements updated
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-7674k   1/1     Running   0          11s
+bookshop-69d854cff5-prd27   1/1     Running   0          11s
+bookshop-69d854cff5-sp2b9   1/1     Running   0          11s
+bookshop-6ccf5b558c-65xkj   0/1     Pending   0          5s
+[exit 0]
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  5s    default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient memory. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+[exit 0]
+$ kubectl get pod bookshop-6ccf5b558c-65xkj -o jsonpath={.status.qosClass}
+Burstable[exit 0]
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+[exit 0]
+deployment "bookshop" successfully rolled out
+## no budget
+NAME                        READY   NODE
+bookshop-69d854cff5-7674k   true    bookshop-worker2
+bookshop-69d854cff5-prd27   true    bookshop-worker
+bookshop-69d854cff5-sp2b9   true    bookshop-worker
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data
+ready: 3
+ready: 1
+ready: 1
+ready: 1
+ready: 1
+ready: 1
+ready: 1
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-zssp4, kube-system/kube-proxy-8llcz
+evicting pod default/bookshop-69d854cff5-sp2b9
+evicting pod default/bookshop-69d854cff5-prd27
+pod/bookshop-69d854cff5-prd27 evicted
+pod/bookshop-69d854cff5-sp2b9 evicted
+node/bookshop-worker drained
+[exit 0]
+ready: 1
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+ready: 3
+node/bookshop-worker uncordoned
+deployment "bookshop" successfully rolled out
+NAME                        READY   NODE
+bookshop-69d854cff5-7674k   true    bookshop-worker2
+bookshop-69d854cff5-vdmzf   true    bookshop-worker2
+bookshop-69d854cff5-vhk9w   true    bookshop-worker2
+## all on one server, no budget, then with it
+deployment.apps/bookshop restarted
+deployment "bookshop" successfully rolled out
+NAME                       READY   NODE
+bookshop-c978479c4-f8cwl   true    bookshop-worker
+bookshop-c978479c4-mhzgf   true    bookshop-worker
+bookshop-c978479c4-mpgjk   true    bookshop-worker
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data
+3        node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-zssp4, kube-system/kube-proxy-8llcz
+evicting pod default/bookshop-c978479c4-mpgjk
+evicting pod default/bookshop-c978479c4-f8cwl
+evicting pod default/bookshop-c978479c4-mhzgf
+pod/bookshop-c978479c4-f8cwl evicted
+pod/bookshop-c978479c4-mhzgf evicted
+pod/bookshop-c978479c4-mpgjk evicted
+node/bookshop-worker drained
+[exit 0]
+ 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 
+node/bookshop-worker uncordoned
+deployment "bookshop" successfully rolled out
+NAME                       READY   NODE
+bookshop-c978479c4-hfsq5   true    bookshop-worker2
+bookshop-c978479c4-krdll   true    bookshop-worker2
+bookshop-c978479c4-n6kwj   true    bookshop-worker2
+deployment.apps/bookshop restarted
+deployment "bookshop" successfully rolled out
+NAME                        READY   NODE
+bookshop-574dc99d54-47j8s   true    bookshop-worker
+bookshop-574dc99d54-8ws57   true    bookshop-worker
+bookshop-574dc99d54-dbzzd   true    bookshop-worker
+$ kubectl apply -f bookshop-pdb.yaml
+poddisruptionbudget.policy/bookshop created
+[exit 0]
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   2               N/A               1                     3s
+[exit 0]
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data
+3 2 2 2 2 2 2 2 2 2 3 3 2 2 2 2 2 2 2 3 2 2 2 2 2 2 node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-zssp4, kube-system/kube-proxy-8llcz
+evicting pod default/bookshop-574dc99d54-dbzzd
+evicting pod default/bookshop-574dc99d54-47j8s
+evicting pod default/bookshop-574dc99d54-8ws57
+error when evicting pods/"bookshop-574dc99d54-dbzzd" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-574dc99d54-8ws57" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/bookshop-574dc99d54-47j8s evicted
+evicting pod default/bookshop-574dc99d54-dbzzd
+evicting pod default/bookshop-574dc99d54-8ws57
+error when evicting pods/"bookshop-574dc99d54-8ws57" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/bookshop-574dc99d54-dbzzd evicted
+evicting pod default/bookshop-574dc99d54-8ws57
+pod/bookshop-574dc99d54-8ws57 evicted
+node/bookshop-worker drained
+[exit 0]
+2 2 3 3 3 3 3 3 3 3 3 3 3 3 
+node/bookshop-worker uncordoned
+deployment "bookshop" successfully rolled out
+NAME                        READY   NODE
+bookshop-574dc99d54-m7jgc   true    bookshop-worker2
+bookshop-574dc99d54-mckjx   true    bookshop-worker2
+bookshop-574dc99d54-t2rvw   true    bookshop-worker2
+## one server only: the command waits
+node/dfz-d43-bookshop-worker2 cordoned
+deployment.apps/bookshop restarted
+deployment "bookshop" successfully rolled out
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data --timeout=20s
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-zssp4, kube-system/kube-proxy-8llcz
+evicting pod default/bookshop-66b746874f-vcnjx
+evicting pod default/bookshop-66b746874f-267gj
+evicting pod default/bookshop-66b746874f-kdlfq
+error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/bookshop-66b746874f-267gj evicted
+evicting pod default/bookshop-66b746874f-vcnjx
+evicting pod default/bookshop-66b746874f-kdlfq
+error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-66b746874f-vcnjx
+evicting pod default/bookshop-66b746874f-kdlfq
+error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-66b746874f-kdlfq
+evicting pod default/bookshop-66b746874f-vcnjx
+error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-66b746874f-kdlfq
+evicting pod default/bookshop-66b746874f-vcnjx
+There are pending pods in node "bookshop-worker" when an error occurred: [error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default": global timeout reached: 20s, error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default": global timeout reached: 20s]
+pod/bookshop-66b746874f-kdlfq
+pod/bookshop-66b746874f-vcnjx
+error: unable to drain node "bookshop-worker" due to error: [error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default": global timeout reached: 20s, error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default": global timeout reached: 20s], continuing command...
+There are pending nodes to be drained:
+ bookshop-worker
+error when evicting pods/"bookshop-66b746874f-kdlfq" -n "default": global timeout reached: 20s
+error when evicting pods/"bookshop-66b746874f-vcnjx" -n "default": global timeout reached: 20s
+[exit 1]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-66b746874f-5c9vc   0/1     Pending   0          21s
+bookshop-66b746874f-kdlfq   1/1     Running   0          38s
+bookshop-66b746874f-vcnjx   1/1     Running   0          31s
+[exit 0]
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   2               N/A               0                     71s
+[exit 0]
+end
+Mon Dec 28 07:08:45 MST 2026

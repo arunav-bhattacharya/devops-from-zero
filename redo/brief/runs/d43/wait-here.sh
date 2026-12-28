@@ -1,0 +1,5 @@
+#!/bin/bash
+# On the test Mac: how long must a reader wait before the crowd? Three times with no wait, four times with 10 seconds.
+V=h; . "$(dirname "$0")/lib.sh"; { up; date; kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml; ready basket; kubectl wait --for=condition=Ready pod/crowd --timeout=60s
+for w in 0 0 0 10 10 10 10; do echo "## wait $w s, then 120 customers, three copies; after 30 s two copies"; kubectl delete deployment bookshop --ignore-not-found; kubectl apply -f bookshop-limit.yaml; kubectl rollout status deployment/bookshop | tail -1; kubectl exec $C-none -- true 2>/dev/null
+command docker exec $C-control-plane sh -c 'iptables-save 2>/dev/null | grep -c "default/bookshop.*DNAT"; nft list ruleset 2>/dev/null | grep -c "dnat"; uptime'; sleep $w; kubectl exec crowd -- python crowd.py 120 60 & Q=$!; sleep 30; kubectl get pods $P; mem; kubectl scale deployment/bookshop --replicas=2; sleep 15; kubectl get pods $P; wait $Q; done; echo end; } > "$HERE/wait-here.log" 2>&1

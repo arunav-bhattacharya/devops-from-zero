@@ -1,0 +1,495 @@
+sha256:163390bec35e4fbe008e15f16a6ffbf765a819c3ade265462aba16da9d4b7bf0
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+node/dfz-d43-bookshop-control-plane condition met
+Image: "bookshop:1.5" with ID "sha256:163390bec35e4fbe008e15f16a6ffbf765a819c3ade265462aba16da9d4b7bf0" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 07:09:57 MST 2026
+Image: "registry.k8s.io/metrics-server/metrics-server:v0.9.2" with ID "sha256:b7532ed6e0bea91d08efe3392339d39b8c0cd03834220772f37ba3490492a2ca" not yet present on node "bookshop-control-plane", loading...
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+deployment.apps/metrics-server patched
+deployment "metrics-server" successfully rolled out
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+pod/crowd created
+[exit 0]
+deployment "basket" successfully rolled out
+pod/crowd condition met
+## the test with a crowd
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+45 customers
+   5 s    179 books     0 white pages    1.0 s for a page
+  10 s    224 books     0 white pages    1.0 s for a page
+  15 s    223 books     0 white pages    1.0 s for a page
+  20 s    222 books     0 white pages    1.0 s for a page
+  25 s    222 books     0 white pages    1.0 s for a page
+  30 s    223 books     0 white pages    1.0 s for a page
+  35 s    225 books     0 white pages    1.0 s for a page
+  40 s    222 books     0 white pages    1.0 s for a page
+  45 s    225 books     0 white pages    1.0 s for a page
+  50 s    224 books     0 white pages    1.0 s for a page
+  55 s    224 books     0 white pages    1.0 s for a page
+  60 s    223 books     0 white pages    1.0 s for a page
+  65 s    222 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-bv9t5   70m          63Mi            
+bookshop-69d854cff5-fgkrs   71m          75Mi            
+bookshop-69d854cff5-v2w8k   70m          63Mi            
+[exit 0]
+  70 s    224 books     0 white pages    1.0 s for a page
+  75 s    224 books     0 white pages    1.0 s for a page
+150 customers
+   5 s    594 books     0 white pages    1.0 s for a page
+  10 s    673 books     0 white pages    1.0 s for a page
+  15 s    709 books     0 white pages    1.0 s for a page
+  20 s    734 books     0 white pages    1.0 s for a page
+  25 s    744 books     0 white pages    1.0 s for a page
+  30 s    739 books     0 white pages    1.0 s for a page
+  35 s    743 books     0 white pages    1.0 s for a page
+  40 s    742 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-bv9t5   260m         234Mi           
+bookshop-69d854cff5-fgkrs   368m         219Mi           
+bookshop-69d854cff5-v2w8k   285m         204Mi           
+[exit 0]
+  45 s    744 books     0 white pages    1.0 s for a page
+  50 s    745 books     0 white pages    1.0 s for a page
+  55 s    670 books     0 white pages    1.1 s for a page
+  60 s    675 books     0 white pages    1.1 s for a page
+$ kubectl top pods -l app=bookshop
+  65 s    639 books     0 white pages    1.1 s for a page
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-bv9t5   260m         234Mi           
+bookshop-69d854cff5-fgkrs   327m         211Mi           
+bookshop-69d854cff5-v2w8k   338m         188Mi           
+[exit 0]
+bookshop-69d854cff5-bv9t5 now 221 MiB, most 271 MiB
+bookshop-69d854cff5-fgkrs now 198 MiB, most 282 MiB
+bookshop-69d854cff5-v2w8k now 199 MiB, most 278 MiB
+  70 s    750 books     0 white pages    1.0 s for a page
+  75 s    693 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-bv9t5   1/1     Running   0          2m40s
+bookshop-69d854cff5-fgkrs   1/1     Running   0          2m40s
+bookshop-69d854cff5-v2w8k   1/1     Running   0          2m40s
+[exit 0]
+## the autoscaler, run 1
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl apply -f bookshop-hpa.yaml
+horizontalpodautoscaler.autoscaling/bookshop created
+[exit 0]
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          31s
+[exit 0]
+150 customers
+   5 s    594 books     0 white pages    1.0 s for a page
+  10 s    746 books     0 white pages    1.0 s for a page
+  15 s    746 books     0 white pages    1.0 s for a page
+  20 s    742 books     0 white pages    1.0 s for a page
+  25 s    747 books     0 white pages    1.0 s for a page
+  30 s    745 books     0 white pages    1.0 s for a page
+  35 s    748 books     0 white pages    1.0 s for a page
+  40 s    745 books     0 white pages    1.0 s for a page
+  45 s    741 books     0 white pages    1.0 s for a page
+  50 s    746 books     0 white pages    1.0 s for a page
+  55 s    723 books     0 white pages    1.0 s for a page
+  60 s    672 books     0 white pages    1.1 s for a page
+  65 s    733 books     0 white pages    1.1 s for a page
+  70 s    718 books     0 white pages    1.0 s for a page
+  75 s    738 books     0 white pages    1.0 s for a page
+six copies are ready after 79.4 s
+  80 s    742 books     0 white pages    1.0 s for a page
+  85 s    745 books     0 white pages    1.0 s for a page
+  90 s    749 books     0 white pages    1.0 s for a page
+  95 s    750 books     0 white pages    1.0 s for a page
+ 100 s    704 books     0 white pages    1.0 s for a page
+ 105 s    739 books     0 white pages    1.0 s for a page
+ 110 s    697 books     0 white pages    1.0 s for a page
+ 115 s    656 books     0 white pages    1.1 s for a page
+ 120 s    737 books     0 white pages    1.0 s for a page
+ 125 s    734 books     0 white pages    1.0 s for a page
+ 130 s    736 books     0 white pages    1.0 s for a page
+ 135 s    735 books     0 white pages    1.0 s for a page
+ 140 s    735 books     0 white pages    1.0 s for a page
+ 145 s    741 books     0 white pages    1.0 s for a page
+ 150 s    748 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-4mh2f   231m         124Mi           
+bookshop-69d854cff5-mkwsd   171m         126Mi           
+bookshop-69d854cff5-pc7hx   164m         138Mi           
+bookshop-69d854cff5-ql5hh   153m         94Mi            
+bookshop-69d854cff5-v87xz   256m         84Mi            
+bookshop-69d854cff5-x5qg6   177m         118Mi           
+[exit 0]
+bookshop-69d854cff5-4mh2f now 35 MiB, most 274 MiB
+bookshop-69d854cff5-mkwsd now 16 MiB, most 193 MiB
+bookshop-69d854cff5-pc7hx now 17 MiB, most 272 MiB
+bookshop-69d854cff5-ql5hh now 16 MiB, most 166 MiB
+bookshop-69d854cff5-v87xz now 17 MiB, most 283 MiB
+bookshop-69d854cff5-x5qg6 now 17 MiB, most 193 MiB
+0.1 s NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+0.1 s bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          31s
+14.7 s bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          45s
+29.7 s bookshop   Deployment/bookshop   cpu: 73%/50%   3         6         3          60s
+44.8 s bookshop   Deployment/bookshop   cpu: 87%/50%   3         6         5          75s
+60.5 s bookshop   Deployment/bookshop   cpu: 82%/50%   3         6         5          91s
+74.9 s bookshop   Deployment/bookshop   cpu: 74%/50%   3         6         5          106s
+89.9 s bookshop   Deployment/bookshop   cpu: 117%/50%   3         6         6          2m1s
+105.4 s bookshop   Deployment/bookshop   cpu: 73%/50%    3         6         6          2m16s
+120.3 s bookshop   Deployment/bookshop   cpu: 60%/50%    3         6         6          2m31s
+135.5 s bookshop   Deployment/bookshop   cpu: 104%/50%   3         6         6          2m46s
+150.6 s bookshop   Deployment/bookshop   cpu: 76%/50%    3         6         6          3m1s
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 76%/50%   3         6         6          3m4s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-4mh2f   1/1     Running   0          3m10s
+bookshop-69d854cff5-mkwsd   1/1     Running   0          2m4s
+bookshop-69d854cff5-pc7hx   1/1     Running   0          3m10s
+bookshop-69d854cff5-ql5hh   1/1     Running   0          78s
+bookshop-69d854cff5-v87xz   1/1     Running   0          3m10s
+bookshop-69d854cff5-x5qg6   1/1     Running   0          2m4s
+[exit 0]
+T                      M
+2026-12-28T14:14:29Z   New size: 5; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:15:15Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+## the autoscaler, run 2
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl apply -f bookshop-hpa.yaml
+horizontalpodautoscaler.autoscaling/bookshop created
+[exit 0]
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 2%/50%   3         6         3          17s
+[exit 0]
+150 customers
+   5 s    512 books     0 white pages    1.1 s for a page
+  10 s    706 books     0 white pages    1.1 s for a page
+  15 s    672 books     0 white pages    1.1 s for a page
+  20 s    647 books     0 white pages    1.1 s for a page
+  25 s    597 books     0 white pages    1.1 s for a page
+  30 s    610 books     0 white pages    1.1 s for a page
+  35 s    695 books     0 white pages    1.1 s for a page
+six copies are ready after 37.2 s
+  40 s    731 books     0 white pages    1.0 s for a page
+  45 s    736 books     0 white pages    1.0 s for a page
+  50 s    747 books     0 white pages    1.0 s for a page
+  55 s    740 books     0 white pages    1.0 s for a page
+  60 s    741 books     0 white pages    1.0 s for a page
+  65 s    726 books     0 white pages    1.0 s for a page
+  70 s    638 books     0 white pages    1.1 s for a page
+  75 s    675 books     0 white pages    1.1 s for a page
+  80 s    731 books     0 white pages    1.0 s for a page
+  85 s    737 books     0 white pages    1.0 s for a page
+  90 s    738 books     0 white pages    1.0 s for a page
+  95 s    735 books     0 white pages    1.0 s for a page
+ 100 s    743 books     0 white pages    1.0 s for a page
+ 105 s    737 books     0 white pages    1.0 s for a page
+ 110 s    742 books     0 white pages    1.0 s for a page
+ 115 s    721 books     0 white pages    1.0 s for a page
+ 120 s    743 books     0 white pages    1.0 s for a page
+ 125 s    734 books     0 white pages    1.0 s for a page
+ 130 s    708 books     0 white pages    1.0 s for a page
+ 135 s    699 books     0 white pages    1.0 s for a page
+ 140 s    750 books     0 white pages    1.0 s for a page
+ 145 s    750 books     0 white pages    1.0 s for a page
+ 150 s    750 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-56lj4   184m         130Mi           
+bookshop-69d854cff5-d95kn   220m         103Mi           
+bookshop-69d854cff5-fgpgh   181m         79Mi            
+bookshop-69d854cff5-lwrt9   215m         72Mi            
+bookshop-69d854cff5-tl8h8   240m         95Mi            
+bookshop-69d854cff5-tts5j   217m         107Mi           
+[exit 0]
+bookshop-69d854cff5-56lj4 now 59 MiB, most 247 MiB
+bookshop-69d854cff5-d95kn now 26 MiB, most 255 MiB
+bookshop-69d854cff5-fgpgh now 17 MiB, most 159 MiB
+bookshop-69d854cff5-lwrt9 now 17 MiB, most 170 MiB
+bookshop-69d854cff5-tl8h8 now 17 MiB, most 248 MiB
+bookshop-69d854cff5-tts5j now 18 MiB, most 233 MiB
+0.1 s NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+0.2 s bookshop   Deployment/bookshop   cpu: 2%/50%   3         6         3          18s
+13.1 s bookshop   Deployment/bookshop   cpu: 64%/50%   3         6         3          30s
+27.8 s bookshop   Deployment/bookshop   cpu: 206%/50%   3         6         4          45s
+42.8 s bookshop   Deployment/bookshop   cpu: 160%/50%   3         6         6          60s
+57.9 s bookshop   Deployment/bookshop   cpu: 72%/50%    3         6         6          75s
+73.1 s bookshop   Deployment/bookshop   cpu: 76%/50%    3         6         6          90s
+87.9 s bookshop   Deployment/bookshop   cpu: 107%/50%   3         6         6          106s
+102.9 s bookshop   Deployment/bookshop   cpu: 65%/50%    3         6         6          2m1s
+118.1 s bookshop   Deployment/bookshop   cpu: 58%/50%    3         6         6          2m16s
+133.0 s bookshop   Deployment/bookshop   cpu: 87%/50%    3         6         6          2m31s
+148.1 s bookshop   Deployment/bookshop   cpu: 83%/50%    3         6         6          2m46s
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 83%/50%   3         6         6          2m50s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-56lj4   1/1     Running   0          2m57s
+bookshop-69d854cff5-d95kn   1/1     Running   0          2m57s
+bookshop-69d854cff5-fgpgh   1/1     Running   0          2m5s
+bookshop-69d854cff5-lwrt9   1/1     Running   0          2m5s
+bookshop-69d854cff5-tl8h8   1/1     Running   0          2m57s
+bookshop-69d854cff5-tts5j   1/1     Running   0          2m20s
+[exit 0]
+T                      M
+2026-12-28T14:14:29Z   New size: 5; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:15:15Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:17:17Z   New size: 4; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:17:32Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+## the autoscaler, run 3
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl apply -f bookshop-hpa.yaml
+horizontalpodautoscaler.autoscaling/bookshop created
+[exit 0]
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          33s
+[exit 0]
+150 customers
+six copies are ready after 5.0 s
+   5 s    598 books     0 white pages    1.0 s for a page
+  10 s    725 books     0 white pages    1.0 s for a page
+  15 s    723 books     0 white pages    1.0 s for a page
+  20 s    743 books     0 white pages    1.0 s for a page
+  25 s    744 books     0 white pages    1.0 s for a page
+  30 s    738 books     0 white pages    1.0 s for a page
+  35 s    729 books     0 white pages    1.0 s for a page
+  40 s    741 books     0 white pages    1.0 s for a page
+  45 s    746 books     0 white pages    1.0 s for a page
+  50 s    746 books     0 white pages    1.0 s for a page
+  55 s    742 books     0 white pages    1.0 s for a page
+  60 s    742 books     0 white pages    1.0 s for a page
+  65 s    744 books     0 white pages    1.0 s for a page
+  70 s    741 books     0 white pages    1.0 s for a page
+  75 s    743 books     0 white pages    1.0 s for a page
+  80 s    744 books     0 white pages    1.0 s for a page
+  85 s    744 books     0 white pages    1.0 s for a page
+  90 s    744 books     0 white pages    1.0 s for a page
+  95 s    747 books     0 white pages    1.0 s for a page
+ 100 s    748 books     0 white pages    1.0 s for a page
+ 105 s    737 books     0 white pages    1.0 s for a page
+ 110 s    729 books     0 white pages    1.0 s for a page
+ 115 s    739 books     0 white pages    1.0 s for a page
+ 120 s    738 books     0 white pages    1.0 s for a page
+ 125 s    747 books     0 white pages    1.0 s for a page
+ 130 s    746 books     0 white pages    1.0 s for a page
+ 135 s    742 books     0 white pages    1.0 s for a page
+ 140 s    738 books     0 white pages    1.0 s for a page
+ 145 s    731 books     0 white pages    1.0 s for a page
+ 150 s    740 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-7kzxd   159m         95Mi            
+bookshop-69d854cff5-bf97n   158m         121Mi           
+bookshop-69d854cff5-bhbkv   162m         110Mi           
+bookshop-69d854cff5-jrd85   150m         99Mi            
+bookshop-69d854cff5-qb26q   135m         106Mi           
+bookshop-69d854cff5-tntjs   151m         99Mi            
+[exit 0]
+bookshop-69d854cff5-7kzxd now 47 MiB, most 170 MiB
+bookshop-69d854cff5-bf97n now 16 MiB, most 182 MiB
+bookshop-69d854cff5-bhbkv now 16 MiB, most 166 MiB
+bookshop-69d854cff5-jrd85 now 17 MiB, most 252 MiB
+bookshop-69d854cff5-qb26q now 17 MiB, most 205 MiB
+bookshop-69d854cff5-tntjs now 17 MiB, most 220 MiB
+0.0 s NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+0.1 s bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          33s
+13.4 s bookshop   Deployment/bookshop   cpu: 55%/50%   3         6         6          47s
+28.4 s bookshop   Deployment/bookshop   cpu: 76%/50%   3         6         6          62s
+43.4 s bookshop   Deployment/bookshop   cpu: 76%/50%   3         6         6          77s
+58.5 s bookshop   Deployment/bookshop   cpu: 62%/50%   3         6         6          92s
+73.4 s bookshop   Deployment/bookshop   cpu: 58%/50%   3         6         6          107s
+88.5 s bookshop   Deployment/bookshop   cpu: 51%/50%   3         6         6          2m2s
+103.9 s bookshop   Deployment/bookshop   cpu: 47%/50%   3         6         6          2m17s
+118.6 s bookshop   Deployment/bookshop   cpu: 71%/50%   3         6         6          2m32s
+133.6 s bookshop   Deployment/bookshop   cpu: 66%/50%   3         6         6          2m47s
+148.6 s bookshop   Deployment/bookshop   cpu: 61%/50%   3         6         6          3m2s
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 61%/50%   3         6         6          3m6s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-7kzxd   1/1     Running   0          2m34s
+bookshop-69d854cff5-bf97n   1/1     Running   0          2m34s
+bookshop-69d854cff5-bhbkv   1/1     Running   0          2m34s
+bookshop-69d854cff5-jrd85   1/1     Running   0          3m10s
+bookshop-69d854cff5-qb26q   1/1     Running   0          3m10s
+bookshop-69d854cff5-tntjs   1/1     Running   0          3m10s
+[exit 0]
+T                      M
+2026-12-28T14:14:29Z   New size: 5; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:15:15Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:17:17Z   New size: 4; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:17:32Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:20:18Z   New size: 6; reason: All metrics below target
+## and down again
+three copies after 313.3 s
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-28T14:19:46Z"
+    message: the HPA controller was able to update the target scale to 3
+    reason: SucceededRescale
+    status: "True"
+    type: AbleToScale
+  - lastTransitionTime: "2026-12-28T14:20:18Z"
+    message: the HPA was able to successfully calculate a replica count from cpu resource
+      utilization (percentage of request)
+    reason: ValidMetricFound
+    status: "True"
+    type: ScalingActive
+  - lastTransitionTime: "2026-12-28T14:28:04Z"
+    message: the desired replica count is less than the minimum replica count
+    reason: TooFewReplicas
+    status: "True"
+    type: ScalingLimited
+  - lastTransitionTime: "2026-12-28T14:20:18Z"
+    message: the HPA controller did not scale the workload to zero
+    reason: NotScaledToZero
+    status: "False"
+    type: ScaledToZero
+  currentMetrics:
+  - resource:
+      current:
+        averageUtilization: 5
+        averageValue: 12m
+      name: cpu
+    type: Resource
+  currentReplicas: 6
+  desiredReplicas: 3
+  lastScaleTime: "2026-12-28T14:28:04Z"
+  observedGeneration: 1
+2026-12-28T14:17:17Z   New size: 4; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:17:32Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-28T14:20:18Z   New size: 6; reason: All metrics below target
+2026-12-28T14:28:04Z   New size: 3; reason: All metrics below target
+## the autoscaler and the old limit
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+deployment.apps/bookshop patched
+deployment "bookshop" successfully rolled out
+horizontalpodautoscaler.autoscaling/bookshop created
+150 customers
+   5 s    593 books     0 white pages    1.0 s for a page
+  10 s    491 books   238 white pages    1.0 s for a page
+  15 s      5 books   156 white pages    4.1 s for a page
+  20 s      3 books   456 white pages    1.0 s for a page
+  25 s      0 books     5 white pages    0.0 s for a page
+  30 s      0 books   149 white pages    0.0 s for a page
+  35 s      0 books   160 white pages    0.0 s for a page
+  40 s      0 books   384 white pages    0.0 s for a page
+  45 s      0 books     5 white pages    0.0 s for a page
+  50 s      0 books   153 white pages    0.0 s for a page
+  55 s      0 books     5 white pages    0.0 s for a page
+  60 s      0 books   149 white pages    0.0 s for a page
+  65 s      0 books    10 white pages    0.0 s for a page
+  70 s      0 books   528 white pages    0.0 s for a page
+  75 s      0 books     5 white pages    0.0 s for a page
+  80 s      0 books   149 white pages    0.0 s for a page
+  85 s      0 books     9 white pages    0.0 s for a page
+  90 s      0 books     6 white pages    0.0 s for a page
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: <unknown>/50%   3         6         3          2m16s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS             RESTARTS      AGE
+bookshop-595769d95d-htnd8   0/1     CrashLoopBackOff   3 (25s ago)   2m46s
+bookshop-595769d95d-pk6cz   0/1     CrashLoopBackOff   3 (23s ago)   2m32s
+bookshop-595769d95d-wm2dh   0/1     CrashLoopBackOff   3 (22s ago)   2m54s
+[exit 0]
+## more copies before the sale
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+horizontalpodautoscaler.autoscaling/bookshop created
+$ kubectl patch hpa bookshop -p {"spec":{"minReplicas":6}}
+horizontalpodautoscaler.autoscaling/bookshop patched
+[exit 0]
+six after 4.6 s
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: <unknown>/50%   6         6         6          25s
+[exit 0]
+150 customers
+   5 s    561 books     0 white pages    1.0 s for a page
+  10 s    715 books     0 white pages    1.1 s for a page
+  15 s    690 books     0 white pages    1.0 s for a page
+  20 s    734 books     0 white pages    1.0 s for a page
+  25 s    730 books     0 white pages    1.0 s for a page
+  30 s    726 books     0 white pages    1.0 s for a page
+  35 s    735 books     0 white pages    1.0 s for a page
+  40 s    727 books     0 white pages    1.0 s for a page
+  45 s    740 books     0 white pages    1.0 s for a page
+  50 s    739 books     0 white pages    1.0 s for a page
+  55 s    736 books     0 white pages    1.0 s for a page
+  60 s    742 books     0 white pages    1.0 s for a page
+  65 s    746 books     0 white pages    1.0 s for a page
+  70 s    749 books     0 white pages    1.0 s for a page
+$ kubectl top pods -l app=bookshop
+NAME                        CPU(cores)   MEMORY(bytes)   
+bookshop-69d854cff5-59hl7   176m         102Mi           
+bookshop-69d854cff5-59xf4   195m         103Mi           
+bookshop-69d854cff5-hffd5   170m         110Mi           
+bookshop-69d854cff5-pbfgx   150m         125Mi           
+bookshop-69d854cff5-t2qxl   173m         137Mi           
+bookshop-69d854cff5-z5spn   205m         118Mi           
+[exit 0]
+  75 s    744 books     0 white pages    1.0 s for a page
+  80 s    739 books     0 white pages    1.0 s for a page
+  85 s    746 books     0 white pages    1.0 s for a page
+  90 s    740 books     0 white pages    1.0 s for a page
+bookshop-69d854cff5-59hl7 now 47 MiB, most 178 MiB
+bookshop-69d854cff5-59xf4 now 23 MiB, most 170 MiB
+bookshop-69d854cff5-hffd5 now 16 MiB, most 170 MiB
+bookshop-69d854cff5-pbfgx now 17 MiB, most 177 MiB
+bookshop-69d854cff5-t2qxl now 16 MiB, most 201 MiB
+bookshop-69d854cff5-z5spn now 16 MiB, most 166 MiB
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 50%/50%   6         6         6          117s
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-59hl7   1/1     Running   0          2m1s
+bookshop-69d854cff5-59xf4   1/1     Running   0          2m1s
+bookshop-69d854cff5-hffd5   1/1     Running   0          97s
+bookshop-69d854cff5-pbfgx   1/1     Running   0          97s
+bookshop-69d854cff5-t2qxl   1/1     Running   0          97s
+bookshop-69d854cff5-z5spn   1/1     Running   0          2m1s
+[exit 0]
+end
+Mon Dec 28 07:33:16 MST 2026

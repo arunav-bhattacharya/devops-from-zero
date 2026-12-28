@@ -1,0 +1,427 @@
+[turn] waited 156 s for kube
+sha256:26dc8f6c089f85ff31d320d57c1e70292f18c93d39b0f598f4419073d352551f
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+node/dfz-d43-bookshop-control-plane condition met
+Image: "bookshop:1.5" with ID "sha256:26dc8f6c089f85ff31d320d57c1e70292f18c93d39b0f598f4419073d352551f" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 06:33:04 MST 2026
+Image: "registry.k8s.io/metrics-server/metrics-server:v0.9.2" with ID "sha256:b7532ed6e0bea91d08efe3392339d39b8c0cd03834220772f37ba3490492a2ca" not yet present on node "bookshop-control-plane", loading...
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+deployment.apps/metrics-server patched
+deployment "metrics-server" successfully rolled out
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+pod/crowd created
+[exit 0]
+deployment "basket" successfully rolled out
+pod/crowd condition met
+## readiness: a closed copy
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+{'bookshop-69d854cff5-fz7mk': 20}
+$ kubectl exec bookshop-69d854cff5-flj2c -- python close.py 25
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-flj2c   0/1     Running   0          21s
+bookshop-69d854cff5-fz7mk   1/1     Running   0          21s
+bookshop-69d854cff5-rxf4v   1/1     Running   0          21s
+[exit 0]
+{'bookshop-69d854cff5-fz7mk': 10, 'bookshop-69d854cff5-rxf4v': 10}
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-flj2c   1/1     Running   0          37s
+bookshop-69d854cff5-fz7mk   1/1     Running   0          37s
+bookshop-69d854cff5-rxf4v   1/1     Running   0          37s
+[exit 0]
+{'bookshop-69d854cff5-fz7mk': 8, 'bookshop-69d854cff5-flj2c': 8, 'bookshop-69d854cff5-rxf4v': 4}
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-69d854cff5-flj2c to dfz-d43-bookshop-control-plane
+Pulled      1       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     1       Container created
+Started     1       Container started
+Unhealthy   2       Startup probe failed: Get "http://10.244.0.11:8000/healthz": dial tcp 10.244.0.11:8000: connect: connection refused
+Unhealthy   9       Readiness probe failed: HTTP probe failed with statuscode: 503
+## liveness: a stuck copy, run 1
+$ kubectl exec bookshop-69d854cff5-flj2c -- python stuck.py
+[exit 0]
+not ready after 9.5 s
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-69d854cff5-flj2c   0/1     Running   0          47s
+bookshop-69d854cff5-fz7mk   1/1     Running   0          47s
+bookshop-69d854cff5-rxf4v   1/1     Running   0          47s
+[exit 0]
+started again after 29.7 s
+ready after 33.6 s
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS     AGE
+bookshop-69d854cff5-flj2c   1/1     Running   1 (4s ago)   71s
+bookshop-69d854cff5-fz7mk   1/1     Running   0            71s
+bookshop-69d854cff5-rxf4v   1/1     Running   0            71s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-69d854cff5-flj2c to dfz-d43-bookshop-control-plane
+Pulled      2       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     2       Container created
+Started     2       Container started
+Unhealthy   2       Startup probe failed: Get "http://10.244.0.11:8000/healthz": dial tcp 10.244.0.11:8000: connect: connection refused
+Unhealthy   9       Readiness probe failed: HTTP probe failed with statuscode: 503
+Unhealthy   10      Readiness probe failed: Get "http://10.244.0.11:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   3       Liveness probe failed: Get "http://10.244.0.11:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     1       Container shop failed liveness probe, will be restarted
+Unhealthy   1       Readiness probe failed: Get "http://10.244.0.11:8000/readyz": read tcp 10.244.0.1:46506->10.244.0.11:8000: read: connection reset by peer
+{"terminated":{"containerID":"containerd://edcd71bffc76ef6343a262b219e541d9d7b2238b5db1aeead1ef18792daec07b","exitCode":0,"finishedAt":"2026-12-28T13:34:39Z","reason":"Completed","startedAt":"2026-12-28T13:33:34Z"}}
+## liveness: a stuck copy, run 2
+$ kubectl exec bookshop-69d854cff5-fz7mk -- python stuck.py
+[exit 0]
+not ready after 8.7 s
+started again after 35.8 s
+ready after 39.7 s
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-69d854cff5-flj2c   1/1     Running   1 (44s ago)   111s
+bookshop-69d854cff5-fz7mk   1/1     Running   1 (4s ago)    111s
+bookshop-69d854cff5-rxf4v   1/1     Running   0             111s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-69d854cff5-fz7mk to dfz-d43-bookshop-control-plane
+Pulled      2       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     2       Container created
+Started     2       Container started
+Unhealthy   2       Startup probe failed: Get "http://10.244.0.9:8000/healthz": dial tcp 10.244.0.9:8000: connect: connection refused
+Unhealthy   12      Readiness probe failed: Get "http://10.244.0.9:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   3       Liveness probe failed: Get "http://10.244.0.9:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     1       Container shop failed liveness probe, will be restarted
+Unhealthy   1       Readiness probe failed: Get "http://10.244.0.9:8000/readyz": read tcp 10.244.0.1:60254->10.244.0.9:8000: read: connection reset by peer
+Unhealthy   2       Readiness probe failed: Get "http://10.244.0.9:8000/readyz": dial tcp 10.244.0.9:8000: connect: connection refused
+{"terminated":{"containerID":"containerd://67dac79f1fb8fc62efb6e207af553617af25910a49b7e148056a09224f866dd2","exitCode":0,"finishedAt":"2026-12-28T13:35:19Z","reason":"Completed","startedAt":"2026-12-28T13:33:34Z"}}
+## liveness: a stuck copy, run 3
+$ kubectl exec bookshop-69d854cff5-rxf4v -- python stuck.py
+[exit 0]
+not ready after 7.5 s
+started again after 36.0 s
+ready after 39.9 s
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-69d854cff5-flj2c   1/1     Running   1 (84s ago)   2m31s
+bookshop-69d854cff5-fz7mk   1/1     Running   1 (44s ago)   2m31s
+bookshop-69d854cff5-rxf4v   1/1     Running   1 (4s ago)    2m31s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-69d854cff5-rxf4v to dfz-d43-bookshop-control-plane
+Pulled      2       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     2       Container created
+Started     2       Container started
+Unhealthy   2       Startup probe failed: Get "http://10.244.0.10:8000/healthz": dial tcp 10.244.0.10:8000: connect: connection refused
+Unhealthy   13      Readiness probe failed: Get "http://10.244.0.10:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   3       Liveness probe failed: Get "http://10.244.0.10:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     1       Container shop failed liveness probe, will be restarted
+Unhealthy   3       Readiness probe failed: Get "http://10.244.0.10:8000/readyz": dial tcp 10.244.0.10:8000: connect: connection refused
+{"terminated":{"containerID":"containerd://bc9fa7ac0c3cbcd9ec470f061c7a9de820cdc6988c6762335da024ee433cb24e","exitCode":0,"finishedAt":"2026-12-28T13:35:59Z","reason":"Completed","startedAt":"2026-12-28T13:33:33Z"}}
+## the slow start
+$ kubectl apply -f bookshop-slow-wrong.yaml
+deployment.apps/bookshop-slow created
+[exit 0]
+$ kubectl get pods -l app=bookshop-slow
+NAME                            READY   STATUS             RESTARTS      AGE
+bookshop-slow-556fcccc5-khmll   0/1     CrashLoopBackOff   3 (12s ago)   75s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-slow-556fcccc5-khmll to dfz-d43-bookshop-control-plane
+Pulled      4       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     4       Container created
+Started     4       Container started
+Unhealthy   12      Liveness probe failed: Get "http://10.244.0.12:8000/healthz": dial tcp 10.244.0.12:8000: connect: connection refused
+Killing     4       Container shop failed liveness probe, will be restarted
+BackOff     2       Back-off restarting failed container shop in pod bookshop-slow-556fcccc5-khmll_default(a3a8be7b-83e3-4919-b8f4-b8ab31004aca)
+$ kubectl logs -l app=bookshop-slow --previous
+shop 1.5 starts
+[exit 0]
+$ kubectl apply -f bookshop-slow.yaml
+deployment.apps/bookshop-slow configured
+[exit 0]
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop-slow" successfully rolled out
+ready after 42.3 s
+$ kubectl get pods -l app=bookshop-slow
+NAME                             READY   STATUS        RESTARTS     AGE
+bookshop-slow-556fcccc5-khmll    1/1     Terminating   5 (9s ago)   117s
+bookshop-slow-6657ff9d5c-462mv   1/1     Running       0            42s
+[exit 0]
+$ kubectl get pods -l app=bookshop-slow
+NAME                             READY   STATUS    RESTARTS   AGE
+bookshop-slow-6657ff9d5c-462mv   1/1     Running   0          57s
+[exit 0]
+deployment.apps "bookshop-slow" deleted from default namespace
+## the check that is too strict, run 1
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    130 books     0 white pages    2.7 s for a page
+  10 s    188 books     0 white pages    4.4 s for a page
+  15 s    212 books     7 white pages    2.6 s for a page
+  20 s    215 books   120 white pages    1.0 s for a page
+  25 s    197 books     0 white pages    2.6 s for a page
+  30 s    265 books     0 white pages    3.5 s for a page
+  35 s    277 books     0 white pages    2.8 s for a page
+  40 s    316 books     0 white pages    1.2 s for a page
+  45 s    271 books    17 white pages    2.3 s for a page
+  50 s    219 books     0 white pages    3.5 s for a page
+  55 s    215 books    92 white pages    3.5 s for a page
+  60 s    157 books     0 white pages    2.2 s for a page
+  65 s    227 books     2 white pages    1.1 s for a page
+  70 s    276 books    33 white pages    1.8 s for a page
+  75 s    196 books     0 white pages    3.1 s for a page
+  80 s    246 books     0 white pages    3.0 s for a page
+  85 s    271 books     0 white pages    1.6 s for a page
+  90 s    298 books     0 white pages    1.6 s for a page
+0.0 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r0 | 
+5.0 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r0 | 
+9.9 s cgg9h 0/1 Running r0 | gflk8 0/1 Running r0 | ss94c 0/1 Running r0 | 
+14.1 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r0 | 
+18.4 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r0 | 
+22.7 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 0/1 Running r1 | 
+27.0 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r1 | 
+31.3 s cgg9h 0/1 Running r0 | gflk8 0/1 Running r0 | ss94c 1/1 Running r1 | 
+35.6 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 1/1 Running r1 | 
+39.9 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 0/1 Running r1 | 
+44.1 s cgg9h 1/1 Running r0 | gflk8 1/1 Running r0 | ss94c 0/1 Running r1 | 
+48.4 s cgg9h 0/1 Running r0 | gflk8 1/1 Running r0 | ss94c 0/1 Running r2 | 
+52.7 s cgg9h 1/1 Running r0 | gflk8 0/1 Running r0 | ss94c 1/1 Running r2 | 
+57.0 s cgg9h 0/1 Running r1 | gflk8 1/1 Running r0 | ss94c 1/1 Running r2 | 
+61.3 s cgg9h 0/1 Running r1 | gflk8 1/1 Running r0 | ss94c 1/1 Running r2 | 
+65.6 s cgg9h 1/1 Running r1 | gflk8 1/1 Running r0 | ss94c 0/1 Running r2 | 
+69.9 s cgg9h 1/1 Running r1 | gflk8 1/1 Running r0 | ss94c 0/1 Running r3 | 
+74.1 s cgg9h 1/1 Running r1 | gflk8 1/1 Running r0 | ss94c 0/1 Running r3 | 
+78.4 s cgg9h 0/1 Running r1 | gflk8 0/1 Running r0 | ss94c 1/1 Running r3 | 
+82.8 s cgg9h 1/1 Running r1 | gflk8 1/1 Running r0 | ss94c 1/1 Running r3 | 
+87.1 s cgg9h 1/1 Running r1 | gflk8 1/1 Running r0 | ss94c 0/1 Running r3 | 
+redo/brief/runs/d43/checks.sh: line 13: 11289 Terminated: 15          watch_pods > w.txt
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-5f6bdf5566-cgg9h   1/1     Running   1 (36s ago)   100s
+bookshop-5f6bdf5566-gflk8   1/1     Running   0             100s
+bookshop-5f6bdf5566-ss94c   0/1     Running   3 (21s ago)   100s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-5f6bdf5566-cgg9h to dfz-d43-bookshop-control-plane
+Pulled      2       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     2       Container created
+Started     2       Container started
+Unhealthy   5       Readiness probe failed: Get "http://10.244.0.14:8000/readyz": dial tcp 10.244.0.14:8000: connect: connection refused
+Unhealthy   12      Readiness probe failed: Get "http://10.244.0.14:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   6       Liveness probe failed: Get "http://10.244.0.14:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     1       Container shop failed liveness probe, will be restarted
+Unhealthy   1       Readiness probe failed: Get "http://10.244.0.14:8000/readyz": read tcp 10.244.0.1:48386->10.244.0.14:8000: read: connection reset by peer
+Unhealthy   1       Liveness probe failed: Get "http://10.244.0.14:8000/healthz": dial tcp 10.244.0.14:8000: connect: connection refused
+stopped 13:39:25.688 bookshop-5f6bdf5566-cgg9h exit 0 Completed start number 1
+stopped 13:39:40.810 bookshop-5f6bdf5566-ss94c exit 0 Completed start number 3
+## the check that is too strict, run 2
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    251 books     0 white pages    2.0 s for a page
+  10 s    300 books     0 white pages    2.5 s for a page
+  15 s    273 books     0 white pages    2.3 s for a page
+  20 s    266 books     0 white pages    1.1 s for a page
+  25 s    300 books     0 white pages    2.3 s for a page
+  30 s    304 books     0 white pages    2.8 s for a page
+  35 s    285 books     0 white pages    2.7 s for a page
+  40 s    284 books     0 white pages    1.2 s for a page
+  45 s    337 books     0 white pages    2.1 s for a page
+  50 s    322 books     0 white pages    2.8 s for a page
+  55 s    270 books     0 white pages    2.4 s for a page
+  60 s    303 books     0 white pages    1.5 s for a page
+  65 s    306 books     0 white pages    2.6 s for a page
+  70 s    302 books     0 white pages    2.7 s for a page
+  75 s    271 books     0 white pages    2.1 s for a page
+  80 s    309 books     0 white pages    1.6 s for a page
+  85 s    253 books     0 white pages    3.0 s for a page
+  90 s    254 books     0 white pages    3.3 s for a page
+0.0 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+4.3 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+8.6 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+12.9 s 2mwrx 0/1 Running r0 | d6z8k 0/1 Running r0 | fxtqt 1/1 Running r0 | 
+17.1 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+21.4 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 0/1 Running r0 | 
+25.7 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+30.0 s 2mwrx 0/1 Running r0 | d6z8k 0/1 Running r0 | fxtqt 1/1 Running r0 | 
+34.2 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+38.5 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 0/1 Running r0 | 
+42.8 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+47.1 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+51.4 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+55.6 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+59.9 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 0/1 Running r0 | 
+64.2 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+68.5 s 2mwrx 0/1 Running r0 | d6z8k 0/1 Running r0 | fxtqt 1/1 Running r0 | 
+72.8 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+77.1 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 0/1 Running r0 | 
+81.4 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 0/1 Running r0 | 
+85.7 s 2mwrx 1/1 Running r0 | d6z8k 1/1 Running r0 | fxtqt 1/1 Running r0 | 
+redo/brief/runs/d43/checks.sh: line 13: 16762 Terminated: 15          watch_pods > w.txt
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-5f6bdf5566-2mwrx   0/1     Running   0          100s
+bookshop-5f6bdf5566-d6z8k   1/1     Running   0          100s
+bookshop-5f6bdf5566-fxtqt   1/1     Running   0          100s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-5f6bdf5566-2mwrx to dfz-d43-bookshop-control-plane
+Pulled      1       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     1       Container created
+Started     1       Container started
+Unhealthy   3       Readiness probe failed: Get "http://10.244.0.18:8000/readyz": dial tcp 10.244.0.18:8000: connect: connection refused
+Unhealthy   15      Readiness probe failed: Get "http://10.244.0.18:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   7       Liveness probe failed: Get "http://10.244.0.18:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+## the check that is too strict, run 3
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    234 books     0 white pages    2.2 s for a page
+  10 s    260 books     0 white pages    2.5 s for a page
+  15 s    226 books     7 white pages    2.7 s for a page
+  20 s    224 books   114 white pages    1.2 s for a page
+  25 s    156 books     9 white pages    2.6 s for a page
+  30 s    167 books     0 white pages    5.0 s for a page
+  35 s    173 books     0 white pages    5.3 s for a page
+  40 s     91 books     0 white pages    4.2 s for a page
+  45 s    109 books    83 white pages    1.6 s for a page
+  50 s     90 books    30 white pages    3.7 s for a page
+  55 s    114 books     8 white pages    6.1 s for a page
+  60 s    129 books     2 white pages    6.2 s for a page
+  65 s    144 books     0 white pages    4.6 s for a page
+  70 s    232 books     0 white pages    1.4 s for a page
+  75 s    216 books     5 white pages    2.9 s for a page
+  80 s    157 books     7 white pages    4.2 s for a page
+  85 s    212 books    12 white pages    4.5 s for a page
+  90 s    161 books     3 white pages    4.1 s for a page
+0.0 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r0 | 
+4.3 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r0 | 
+8.7 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r0 | 
+13.1 s ll4k4 1/1 Running r0 | lm8p7 0/1 Running r0 | mn9sf 1/1 Running r0 | 
+17.6 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r0 | 
+22.0 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 0/1 Running r1 | 
+26.6 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r1 | 
+31.5 s ll4k4 0/1 Running r0 | lm8p7 0/1 Running r0 | mn9sf 1/1 Running r1 | 
+36.7 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 1/1 Running r1 | 
+42.1 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 0/1 Running r1 | 
+48.1 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r0 | mn9sf 0/1 Running r1 | 
+53.3 s ll4k4 0/1 Running r0 | lm8p7 0/1 Running r0 | mn9sf 0/1 Running r2 | 
+57.9 s ll4k4 1/1 Running r0 | lm8p7 0/1 Running r0 | mn9sf 0/1 Running r2 | 
+62.6 s ll4k4 1/1 Running r0 | lm8p7 0/1 Running r1 | mn9sf 1/1 Running r2 | 
+66.9 s ll4k4 1/1 Running r0 | lm8p7 1/1 Running r1 | mn9sf 1/1 Running r2 | 
+71.4 s ll4k4 0/1 Running r0 | lm8p7 1/1 Running r1 | mn9sf 1/1 Running r2 | 
+75.8 s ll4k4 0/1 Running r1 | lm8p7 1/1 Running r1 | mn9sf 1/1 Running r2 | 
+80.3 s ll4k4 0/1 Running r1 | lm8p7 0/1 Running r1 | mn9sf 0/1 Running r2 | 
+84.7 s ll4k4 1/1 Running r1 | lm8p7 0/1 Running r2 | mn9sf 1/1 Running r2 | 
+89.2 s ll4k4 1/1 Running r1 | lm8p7 0/1 Running r2 | mn9sf 1/1 Running r2 | 
+redo/brief/runs/d43/checks.sh: line 13: 21092 Terminated: 15          watch_pods > w.txt
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-5f6bdf5566-ll4k4   1/1     Running   1 (17s ago)   101s
+bookshop-5f6bdf5566-lm8p7   0/1     Running   2 (7s ago)    101s
+bookshop-5f6bdf5566-mn9sf   1/1     Running   2 (41s ago)   101s
+[exit 0]
+REASON      COUNT   MESSAGE
+Scheduled   1       Successfully assigned default/bookshop-5f6bdf5566-ll4k4 to dfz-d43-bookshop-control-plane
+Pulled      2       Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+Created     2       Container created
+Started     2       Container started
+Unhealthy   3       Readiness probe failed: Get "http://10.244.0.20:8000/readyz": dial tcp 10.244.0.20:8000: connect: connection refused
+Unhealthy   15      Readiness probe failed: Get "http://10.244.0.20:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Unhealthy   7       Liveness probe failed: Get "http://10.244.0.20:8000/healthz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+Killing     1       Container shop failed liveness probe, will be restarted
+stopped 13:42:51.587 bookshop-5f6bdf5566-mn9sf exit 0 Completed start number 2
+stopped 13:43:15.669 bookshop-5f6bdf5566-ll4k4 exit 0 Completed start number 1
+stopped 13:43:25.697 bookshop-5f6bdf5566-lm8p7 exit 0 Completed start number 2
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 06:41:51 -0700
+      Finished:     Mon, 28 Dec 2026 06:43:15 -0700
+    Ready:          False
+    Restart Count:  1
+--
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 06:43:00 -0700
+      Finished:     Mon, 28 Dec 2026 06:43:25 -0700
+    Ready:          True
+    Restart Count:  2
+--
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 06:42:21 -0700
+      Finished:     Mon, 28 Dec 2026 06:42:51 -0700
+    Ready:          False
+    Restart Count:  2
+## the same CPU limit with no liveness check
+0
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+150 customers
+   5 s    252 books     0 white pages    1.8 s for a page
+  10 s    290 books     0 white pages    2.0 s for a page
+  15 s    264 books     0 white pages    2.6 s for a page
+  20 s    257 books     0 white pages    3.0 s for a page
+  25 s    285 books     0 white pages    2.7 s for a page
+  30 s    274 books     0 white pages    3.1 s for a page
+  35 s    239 books     0 white pages    2.8 s for a page
+  40 s    291 books     0 white pages    2.1 s for a page
+  45 s    255 books     0 white pages    2.7 s for a page
+NAME                        CPU(cores)   MEMORY(bytes)   
+basket-78fd959bfd-j8qtq     2m           7Mi             
+bookshop-6c4cd45699-7c742   100m         87Mi            
+bookshop-6c4cd45699-9hgrh   91m          98Mi            
+bookshop-6c4cd45699-9xknf   97m          91Mi            
+crowd                       40m          22Mi            
+  50 s    329 books     0 white pages    2.4 s for a page
+bookshop-6c4cd45699-7c742 now 113 MiB, most 119 MiB
+bookshop-6c4cd45699-9hgrh now 74 MiB, most 119 MiB
+bookshop-6c4cd45699-9xknf now 97 MiB, most 116 MiB
+  55 s    276 books     0 white pages    2.8 s for a page
+  60 s    293 books     0 white pages    2.4 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-6c4cd45699-7c742   1/1     Running   0          76s
+bookshop-6c4cd45699-9hgrh   1/1     Running   0          76s
+bookshop-6c4cd45699-9xknf   1/1     Running   0          76s
+[exit 0]
+usage_usec 6235547
+user_usec 2294750
+system_usec 3940797
+nice_usec 0
+nr_periods 652
+nr_throttled 449
+throttled_usec 41024920
+nr_bursts 0
+burst_usec 0
+end
+Mon Dec 28 06:44:54 MST 2026

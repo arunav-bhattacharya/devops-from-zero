@@ -1,0 +1,2366 @@
+{
+ "id": "d43",
+ "format": 2,
+ "title": "Health, limits and more copies",
+ "minutes": 85,
+ "film": "d43-concept",
+ "terminal": {
+  "dir": "bookshop-shop",
+  "branch": ""
+ },
+ "lead": "Five hundred signed novels go on sale at ten in the evening, and the page is white. One copy of the shop went over its memory limit. Seconds later, all three were dead.",
+ "goal": "By the end, you can read a memory kill, set requests, limits and three checks from measured numbers, and let the number of copies grow.",
+ "before": [
+  {
+   "id": "d42",
+   "idea": "The shop gets its settings from the ConfigMap `shop-config` when a container starts."
+  },
+  {
+   "id": "d41",
+   "idea": "A Service sends each new connection to one of the ready copies, by chance."
+  },
+  {
+   "id": "d40",
+   "idea": "A readiness check holds a new version back until it can do its work."
+  }
+ ],
+ "warmup": {
+  "q": "Three copies carry 120 customers with no fault. Each copy has a memory limit, and the crowd fills about two thirds of it. Now one copy goes away. What happens to the other two?",
+  "options": [
+   "Nothing, because each one has a limit of its own",
+   "They become slower, and all customers wait",
+   "They go over their limit too, and Linux kills them",
+   "Kubernetes refuses the customers that are too many"
+  ],
+  "answer": 2,
+  "why": "The Service sends all customers to the two copies, so each one gets half more. We ran this test three times, and each time both copies were killed seconds later. The part \"One copy stops the next one\" shows it."
+ },
+ "sections": [
+  {
+   "h": "Three copies fall",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.96",
+   "body": "Bring the crowd to your own cluster, and look at the three marks of a memory kill.\n\nA short reminder: a cluster is a group of servers that [Kubernetes](#d38) manages. Each copy of an app lives in a [Pod](#d39), and the kubelet, a helper on each server, starts its container. A [Service](#d41) is the fixed door in front of all copies.\n\nThe lab is the shop of [the lesson about settings](#d42) with version 1.5. Its new page `/signed-book` holds a picture of 4 MB in memory for one second. A Pod with the name `crowd` plays the customers: each one loads this page again and again. Every five seconds it prints one line: the good pages (`books`), the pages that did not come (`white pages`), and the usual time for one page.\n\nThese are the three marks:\n\n| Where | What stands there | What it tells you |\n|---|---|---|\n| `kubectl get pods` | `RESTARTS` goes up | The container ended, but not why |\n| `kubectl describe pod`, at `Last State` | `Reason: OOMKilled`, `Exit Code: 137` | Linux killed it for its memory |\n| `kubectl logs --previous` | Only normal lines | The app had no time for a last line |\n\n137 is an [exit code](#d07), the number that a program leaves at its end. Linux makes it from 128 + 9. A signal is a short message to a process, and 9 is the one that no process can refuse. So 137 alone does not prove a memory kill: each hard stop has this code. The word `OOMKilled` is the proof.\n\nLook at `Last State`, not only at `State`. `State` shows the container of now. In one run it said `CrashLoopBackOff`: the kubelet waits longer after each stop, as in [the lesson about the first Pod](#d39).\n\n`--previous` is important too. Without it, you read the log of the new container, and it knows nothing about the kill. After some kills, the answer can be `unable to retrieve container logs`. Then the old container is deleted already, and only `Last State` is left.",
+   "try": {
+    "title": "Bring the crowd",
+    "minutes": 12,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
+     "Run the first seven lines of the box. They make a cluster with one node, and start the shop and the Pod `crowd`. The cluster gets the image of the basket by itself.",
+     "Count to ten, so that the Service knows all three copies. Then run the next line: 150 customers come for 45 seconds.",
+     "Run the last three lines. Find `Last State` in the second output, and compare the log with it."
+    ],
+    "expect": "First about 750 books every 5 seconds, then white pages. All three copies have restarts. `Last State` says `OOMKilled` and `137`, and the log has only two normal lines.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\nkind load docker-image bookshop:1.5 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 45\nkubectl get pods -l app=bookshop\nkubectl describe $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl logs $(kubectl get pods -l app=bookshop -o name | head -1) --previous"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three marks are a table.",
+   "q": "The page is white, and the log has no error. What stopped the copies?",
+   "next": "Why did all three copies die, and not only one?",
+   "refs": [
+    {
+     "title": "Kubernetes: find the reason of an ended Pod",
+     "url": "https://kubernetes.io/docs/tasks/debug/debug-application/determine-reason-pod-failure/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One copy stops the next one",
+   "steps": [
+    3,
+    8
+   ],
+   "still": "8.96",
+   "body": "Prove that the lost copy is the cause. Use a crowd that three copies can carry, and then take one copy away.\n\nFirst the size of things. One open page needs 4 MB for its picture. That is small. The program itself needs 16.\n\n| Customers | For each of three copies | Memory of one copy |\n|---|---|---|\n| 45 | 15 | 15 × 4 + 16 = 76 MB |\n| 150 | 50 | 50 × 4 + 16 = 216 MB |\n\nKubernetes writes memory in mebibytes. 1 `Mi` is 1,024 × 1,024 bytes, so it is 5 % more than a megabyte. The limit stands in the container of the Deployment:\n\n```yaml bookshop-limit.yaml:3\n          resources:\n            requests: { memory: 128Mi }\n            limits: { memory: 256Mi }\n```\n\nWe ran each test three times, with new copies each time:\n\n| Test | Result in all three runs |\n|---|---|\n| 120 customers, three copies, 60 seconds | No kill. The highest value of a copy was 240 MiB |\n| 120 customers, then one copy taken away | Both other copies killed, 1 to 3 seconds later |\n| 150 customers, three copies | All three copies killed |\n\nIn the second test, nothing changed but the number of copies. So the chain is real: the lost copy kills the next one.\n\nNow look at the third test. A copy has 50 customers on average. But the average hides the fullest one: with 65 customers, it needs 276 MB, and it goes over the limit.\n\nWe looked at the exact times in one run. The kills came at 14.9, 16.0 and 16.3 seconds after 13:26:00. The full chain needed 1.4 seconds. No person and no alarm is so fast.\n\nTwo things make it worse:\n\n- A Service sends each new connection to one copy by chance. It does not know how full a copy is. So the first copy goes over the limit while the average is still under it.\n- The copies do not come back at the same moment. The first one that is ready gets all customers alone, and Linux kills it again.\n\nA memory limit is still right. Without it, one copy can take all the memory of the server, and then other apps on this server are in danger too.",
+   "try": {
+    "title": "Take one copy away",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines of the box. They delete the shop and start three new copies.",
+     "Count to ten, and run the next line. 120 customers come, and the command goes into the background. Count to thirty.",
+     "Run the next two lines. All copies must have zero restarts.",
+     "Run the line with `scale`. It takes one copy away. Count to twenty.",
+     "Run the last two lines."
+    ],
+    "expect": "With three copies: no white pages, and zero restarts. After the change to two copies: white pages after less than 10 seconds, and both copies have restarts. Did copies fall before the change? Then your laptop was busy: close other programs, and start this box again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- sh -c \"python crowd.py 120 60 > crowd.txt 2>&1 &\"\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt\nkubectl scale deployment/bookshop --replicas=2\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the counted tests.",
+   "q": "Why did all three copies die, and not only one?",
+   "next": "Is it the same with the processor? And what is the second number in the file?",
+   "refs": [
+    {
+     "title": "Kubernetes: memory for containers",
+     "url": "https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Memory, processor and the request",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "11.96",
+   "body": "Give each number its own job. The request is for the scheduler, the part of the cluster that chooses a server. The limit is for Linux, the system on this server.\n\nThe unit for the processor needs a picture. Take one second. If a program calculates for a quarter of this second, it uses 0.25 processors. Kubernetes writes `250m`, 250 thousandths. A server with 12 processors has `12000m` in each second, for all its programs together.\n\n| | Memory | Processor |\n|---|---|---|\n| Unit | `256Mi` is 256 mebibytes, about 268 million bytes | `250m` is 250 thousandths, a quarter of one processor |\n| Request | Kept free on the server | Kept free, and a larger share when the server is full |\n| Over the limit | Killed | Slowed down |\n\nWe sent the crowd of 150 to copies with a processor limit of `100m`, enough memory and no check that can stop them:\n\n| Processor limit | One page | Pages in 5 seconds | Restarts |\n|---|---|---|---|\n| None | 1.0 s | About 745 | 0 |\n| `100m` | 2 to 3 s | About 280 | 0 |\n\nLinux counts in short periods. In the test, it stopped one copy in 449 of 652 periods. The server had free processors all this time. So many teams set no processor limit for a web app, and only a request. For a memory limit, there is no such choice.\n\nIf you write a limit and no request, Kubernetes takes the limit as the request.\n\nA request that is too large has a different fault. We asked for 64 GiB:\n\n```text\n$ kubectl get pods -l app=bookshop\nNAME                        READY   STATUS    RESTARTS   AGE\nbookshop-69d854cff5-7674k   1/1     Running   0          11s\nbookshop-69d854cff5-prd27   1/1     Running   0          11s\nbookshop-69d854cff5-sp2b9   1/1     Running   0          11s\nbookshop-6ccf5b558c-65xkj   0/1     Pending   0          5s\n$ kubectl describe pod bookshop-6ccf5b558c-65xkj | grep FailedScheduling\n  Warning  FailedScheduling  5s  ... 2 Insufficient memory. ...\n```\n\nThe new copy waits, and the old copies go on. The scheduler adds the requests, not the real use. So a cluster can be full of requests while its servers do almost nothing.\n\nThe two numbers have one more job. A limit protects one copy from another. But what if all copies stay under their limits, and the server still has no memory left? Then the kubelet must stop some Pods to save the others. Kubernetes gives each Pod a class for this moment:\n\n| Class | When a Pod gets it | It goes |\n|---|---|---|\n| BestEffort | No request and no limit | First |\n| Burstable | Some, but not all equal | Second |\n| Guaranteed | Processor and memory: request equal to limit | Last |\n\nKubernetes writes this class into each Pod, in `status.qosClass`. The shop is Burstable.",
+   "try": {
+    "title": "Slow, and waiting",
+    "minutes": 8,
+    "steps": [
+     "Run the first three lines of the box. The copies get much memory, but only a tenth of a processor.",
+     "Run the next two lines. 150 customers come for 30 seconds. Read the time for a page.",
+     "Run the next line. It asks for a memory that no laptop gives. Count to five.",
+     "Run the next two lines, and find the reason at the end.",
+     "Run the last line. It removes the shop with these numbers."
+    ],
+    "expect": "More than 2 seconds for a page, and zero restarts. On a busy laptop, some white pages can come too. Then one copy is `Pending`, and the last event says `Insufficient memory`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f bookshop-health.yaml\nkubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 30\nkubectl get pods -l app=bookshop\nkubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi\nkubectl get pods -l app=bookshop\nkubectl describe pods -l app=bookshop --show-events | grep FailedScheduling\nkubectl delete deployment bookshop"
+    }
+   },
+   "no_figure": "The two resources and the classes are tables.",
+   "q": "Is it the same with the processor? And what is the second number in the file?",
+   "next": "How does Kubernetes see that a copy works?",
+   "refs": [
+    {
+     "title": "Kubernetes: resources for containers",
+     "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: classes of Pods",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Three questions to a copy",
+   "steps": [
+    12,
+    15
+   ],
+   "still": "13.96",
+   "body": "Ask one question with each check, and know what a \"no\" does:\n\n| Check | The question | After a \"no\" | Path in the shop |\n|---|---|---|---|\n| Startup | Is the start complete? | The other two wait. After the last try, a new start | `/healthz` |\n| Readiness | Can you take customers now? | No customers, no new start | `/readyz` |\n| Liveness | Are you stuck? | A new start of the container | `/healthz` |\n\nThe two paths are different on purpose. `/readyz` asks the basket too. `/healthz` asks nobody else.\n\n```yaml bookshop-health.yaml:4,8\n          readinessProbe:\n            httpGet: { path: /readyz, port: 8000 }\n            periodSeconds: 3\n          livenessProbe:\n            httpGet: { path: /healthz, port: 8000 }\n            timeoutSeconds: 3\n          startupProbe:\n            httpGet: { path: /healthz, port: 8000 }\n            periodSeconds: 2\n            failureThreshold: 30\n```\n\nThree numbers belong to each check. The table has their names, and the value when the file says nothing:\n\n| Name in the file | The question | Normal value |\n|---|---|---|\n| `periodSeconds` | How often does the kubelet ask? | 10 |\n| `timeoutSeconds` | How long does it wait for an answer? | 1 |\n| `failureThreshold` | How many failures in a row? | 3 |\n\nAn answer is good when its [status code](#d11) is between 200 and 399. The shop says 503, \"not available\", when it is closed.\n\nNow calculate how long each fault can last:\n\n| Fault | Calculation | Measured |\n|---|---|---|\n| A closed copy gets no customers | 3 failures, one every 3 s | 8 to 10 s for a stuck copy |\n| A stuck copy starts again | 3 failures, one every 10 s, and the stop | 30 to 36 s |\n| A slow start is allowed | 30 tries, one every 2 s | 60 s at most, by calculation |\n\nFor the closed copy, we sent 20 calls to the Service. The other two copies got 10 each. The closed one got none, and it had zero restarts.\n\nThe slow copy needs 40 seconds. Without a startup check, the kubelet stopped it four times in 75 seconds, and it never opened. It has no readiness check, so `kubectl get pods` sometimes showed `1/1` for it. This is one more reason for a readiness check. With the check, it was ready after 42 seconds. Do not use a long first pause (`initialDelaySeconds`) for this: it is a guess, and it also holds for a fast start.",
+   "try": {
+    "title": "Close a copy, and make one stuck",
+    "minutes": 9,
+    "steps": [
+     "Run the first two lines of the box. The shop gets its three checks.",
+     "Run the third line. It closes one copy for 25 seconds, in the background. Count to fifteen, and run the next line.",
+     "Count to twenty, and run the line with `stuck.py`. Count to forty-five, and run the line after it.",
+     "Run the next line. This copy needs 40 seconds for its start, but its check does not wait. Count to sixty, and run the next line.",
+     "Run the last three lines."
+    ],
+    "expect": "First one copy with `0/1` and zero restarts. Then one copy with `1/1` and one restart. The slow copy starts again and again. It has no readiness check, so it can show `1/1`, but it answers nobody. With the startup check it is ready after about 42 seconds.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- sh -c \"python close.py 25 > close.txt 2>&1 &\"\nkubectl get pods -l app=bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- python stuck.py\nkubectl get pods -l app=bookshop\nkubectl apply -f bookshop-slow-wrong.yaml\nkubectl get pods -l app=bookshop-slow\nkubectl apply -f bookshop-slow.yaml\nkubectl rollout status deployment/bookshop-slow\nkubectl delete deployment bookshop-slow"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The questions and the times are tables.",
+   "q": "How does Kubernetes see that a copy works?",
+   "next": "Can a check do harm?",
+   "refs": [
+    {
+     "title": "Kubernetes: checks for containers",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The check that kills",
+   "steps": [
+    16,
+    16
+   ],
+   "still": "16.96",
+   "body": "Give the liveness check time, and let it ask only the app itself. This file does it wrongly:\n\n```yaml bookshop-tight.yaml:3,10,11\n          resources:\n            requests: { cpu: 60m, memory: 256Mi }\n            limits: { cpu: 60m, memory: 1Gi }\n          readinessProbe:\n            httpGet: { path: /readyz, port: 8000 }\n            periodSeconds: 3\n          livenessProbe:\n            httpGet: { path: /healthz, port: 8000 }\n            timeoutSeconds: 1\n            periodSeconds: 5\n```\n\nOne second for an answer is the normal value, and it looks harmless. But the processor limit makes the copies slow, and the crowd stands before the check in the queue.\n\nWe sent the crowd of 150 for 90 seconds, three times:\n\n| Run | Good pages | White pages | Restarts of the three copies |\n|---|---|---|---|\n| 1 | 780 | 1,096 | 3, 3, 3 |\n| 2 | 1,432 | 761 | 3, 3, 2 |\n| 3 | 1,497 | 723 | 2, 3, 3 |\n\nThree copies with no limit for the processor give about 13,000 good pages in 90 seconds, and no white page.\n\nThe events name the reason (some columns are left out):\n\n```text\n$ kubectl get events --field-selector reason=Killing | grep liveness\n22s  Killing  Container shop failed liveness probe, will be ...\n2s   Killing  Container shop failed liveness probe, will be ...\n12s  Killing  Container shop failed liveness probe, will be ...\n```\n\nCompare it with the memory kill:\n\n| | Memory limit | Liveness check |\n|---|---|---|\n| Who stops the container | Linux | The kubelet |\n| `Last State` | `OOMKilled`, 137 | `Completed`, 0, for this shop |\n| Where you see the reason | `Last State` | Events: `failed liveness probe` |\n\nThe exit code depends on the app. The kubelet sends the stop signal first, and our shop ends by itself with 0. An app that does not stop in time is killed, and shows 137. Then only the events tell you that it was a check.\n\nA second wrong check is worse: a liveness check that asks a database. When the database has a short fault, all copies fail at the same time, and the kubelet starts all of them again. The database gets no better from it.\n\nA strict readiness check has a danger too. When many copies say \"not ready\" under load, the others get more. But a copy that is only not ready keeps its open pages, and it comes back in seconds.",
+   "try": {
+    "title": "Let the check kill",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. The shop gets the strict check and the small processor limit.",
+     "Run the next line. 150 customers come for 90 seconds.",
+     "Run the last two lines. Compare the reason with the first box."
+    ],
+    "expect": "Slow pages and white pages. At least one copy has restarts, but nothing says `OOMKilled`. The events say `failed liveness probe, will be restarted`. The number of restarts changes from run to run.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-tight.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 90\nkubectl get pods -l app=bookshop\nkubectl get events --field-selector reason=Killing | grep liveness"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part compares the two kinds of kill in a table.",
+   "q": "Can a check do harm?",
+   "next": "Which numbers does the shop need?",
+   "refs": [
+    {
+     "title": "Kubernetes: set the checks",
+     "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Measure, then set the limit",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "18.96",
+   "body": "Send two crowds, and write down the highest value, not the one of a quiet minute.\n\nA test with a crowd that you make yourself is a load test. Do it in a test cluster, never with real customers.\n\n`kubectl top` shows the use of each copy. It gets the numbers from the metrics server, a small program that asks each kubelet. kind does not have it, so you add it. In kind it needs one more setting, `--kubelet-insecure-tls`: it does not check the [certificate](#d11) of the kubelet. This setting is only for tests.\n\n```text\n# 45 customers, a normal evening\n$ kubectl top pods -l app=bookshop\nNAME                        CPU(cores)   MEMORY(bytes)\nbookshop-69d854cff5-792vm   80m          67Mi\nbookshop-69d854cff5-jr988   76m          48Mi\nbookshop-69d854cff5-s6cfw   73m          59Mi\n# 150 customers, the sale\n$ kubectl top pods -l app=bookshop\nNAME                        CPU(cores)   MEMORY(bytes)\nbookshop-69d854cff5-792vm   223m         219Mi\nbookshop-69d854cff5-jr988   199m         203Mi\nbookshop-69d854cff5-s6cfw   205m         219Mi\n```\n\n`kubectl top` shows one moment, about every 15 seconds. A short peak hides between two moments. So you need the peak, the highest value since the start. Linux counts it for each container and shows it as a file:\n\n```text\n$ kubectl exec bookshop-69d854cff5-792vm -- cat /sys/fs/cgroup/memory.peak\n284975104\n```\n\nThis is in bytes: about 272 MiB. The figure has the highest value of a copy in each test.\n\nFrom these values, we got the numbers of the file:\n\n| Number | Value | Reason |\n|---|---|---|\n| Memory request | `256Mi` | A copy at the sale uses 170 to 250 MiB |\n| Memory limit | `512Mi` | With one lost copy, the other two went up to 376 MiB |\n| Processor request | `250m` | A little more than the 199m to 223m above |\n| Processor limit | None | Slow pages lose customers too |\n\nThe first row of the figure is a quiet evening. The fourth one gives the limit: the same crowd on two copies. We measured it three times, with no kill.\n\nThe processor use depends on the computer. On a busy laptop, the same crowd used two times as much. So measure on servers like the ones in production.\n\nDo not take these values for your app. Take the way to them: a real crowd, the highest value, and one lost copy.",
+   "figure": {
+    "title": "The old limit was too low for the sale",
+    "lead": "The number of customers and copies in each test, and the highest memory of one copy. The full width is the new limit, 512 MiB.",
+    "svg": "<svg viewBox=\"0 0 700 208\" role=\"img\" aria-label=\"The highest memory of one copy in five tests, compared with the old limit of 256 MiB. Only the tests with 150 customers on three copies or on two copies go over it.\"><line class=\"ln-r\" x1=\"416\" y1=\"22\" x2=\"416\" y2=\"200\"/><text class=\"cap mute\" x=\"416\" y=\"14\" text-anchor=\"middle\">old limit: 256 MiB</text><line class=\"axis\" x1=\"214.375\" y1=\"30\" x2=\"214.375\" y2=\"200\"/><text class=\"lbl\" x=\"10\" y=\"51\">45 customers, 3 copies</text><rect class=\"bar sky\" x=\"214.375\" y=\"35\" width=\"87.4233\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"51\" text-anchor=\"end\">111 MiB</text><text class=\"lbl\" x=\"10\" y=\"85\">120 customers, 3 copies</text><rect class=\"bar sky\" x=\"214.375\" y=\"69\" width=\"189.023\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"85\" text-anchor=\"end\">240 MiB</text><text class=\"lbl\" x=\"10\" y=\"119\">150 customers, 3 copies</text><rect class=\"bar sky\" x=\"214.375\" y=\"103\" width=\"226.041\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"119\" text-anchor=\"end\">287 MiB</text><text class=\"lbl\" x=\"10\" y=\"153\">150 customers, 2 copies</text><rect class=\"bar acc\" x=\"214.375\" y=\"137\" width=\"296.137\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"153\" text-anchor=\"end\">376 MiB</text><text class=\"lbl\" x=\"10\" y=\"187\">150 customers, 6 copies</text><rect class=\"bar mint\" x=\"214.375\" y=\"171\" width=\"158.307\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"187\" text-anchor=\"end\">201 MiB</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 260\" role=\"img\" aria-label=\"The highest memory of one copy in five tests, compared with the old limit of 256 MiB. Only the tests with 150 customers on three copies or on two copies go over it.\"><line class=\"ln-r\" x1=\"133.812\" y1=\"20\" x2=\"133.812\" y2=\"250\"/><text class=\"cap sm mute\" x=\"133.812\" y=\"13\" text-anchor=\"middle\">old limit: 256 MiB</text><text class=\"lbl\" x=\"10\" y=\"41\">45, 3 copies</text><rect class=\"bar sky\" x=\"10\" y=\"46\" width=\"53.6843\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"60\" text-anchor=\"end\">111 MiB</text><text class=\"lbl\" x=\"10\" y=\"87\">120, 3 copies</text><rect class=\"bar sky\" x=\"10\" y=\"92\" width=\"116.074\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"106\" text-anchor=\"end\">240 MiB</text><text class=\"lbl\" x=\"10\" y=\"133\">150, 3 copies</text><rect class=\"bar sky\" x=\"10\" y=\"138\" width=\"138.805\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"152\" text-anchor=\"end\">287 MiB</text><text class=\"lbl\" x=\"10\" y=\"179\">150, 2 copies</text><rect class=\"bar acc\" x=\"10\" y=\"184\" width=\"181.85\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"198\" text-anchor=\"end\">376 MiB</text><text class=\"lbl\" x=\"10\" y=\"225\">150, 6 copies</text><rect class=\"bar mint\" x=\"10\" y=\"230\" width=\"97.2122\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"244\" text-anchor=\"end\">201 MiB</text></svg>",
+    "caption": "Measured in kind clusters on the test Mac, read from memory.peak in the container."
+   },
+   "try": {
+    "title": "Measure, and set the numbers",
+    "minutes": 11,
+    "steps": [
+     "Run the first three lines of the box. They bring the metrics server and its setting for kind, and wait for it.",
+     "Run the next three lines. The shop gets the new file.",
+     "Run the next line. The normal evening comes for one minute. Count to fifty, and run the line after it.",
+     "Count to twenty, and run the next line. The crowd of the sale comes. Count to fifty, and run the last four lines."
+    ],
+    "expect": "About 50 to 100 MiB for each copy on a normal evening, and about 200 MiB at the sale. The last number is the highest value of one copy in bytes. Zero restarts.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml\nkubectl patch deployment metrics-server -n kube-system --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'\nkubectl rollout status deployment/metrics-server -n kube-system\nkubectl delete deployment bookshop\nkubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- sh -c \"python crowd.py 45 60 > crowd.txt 2>&1 &\"\nkubectl top pods\nkubectl exec crowd -- sh -c \"python crowd.py 150 60 > crowd.txt 2>&1 &\"\nkubectl top pods\nkubectl exec crowd -- cat crowd.txt\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- cat /sys/fs/cgroup/memory.peak\nkubectl get pods -l app=bookshop"
+    }
+   },
+   "q": "Which numbers does the shop need?",
+   "next": "What if more customers come than in the test?",
+   "refs": [
+    {
+     "title": "metrics-server: what it is for",
+     "url": "https://github.com/kubernetes-sigs/metrics-server",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "More copies",
+   "steps": [
+    20,
+    24
+   ],
+   "still": "22.96",
+   "body": "Let the autoscaler follow the crowd, but set the copies yourself when you know the time.\n\n```yaml bookshop-hpa.yaml:10,11,16\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: bookshop\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: bookshop\n  minReplicas: 3\n  maxReplicas: 6\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 50 }\n```\n\n`averageUtilization` is the target: how busy a copy is, as a part of its request. The request is `250m`. A copy that uses `125m` is at 50 %, and a copy that uses `500m` is at 200 %.\n\nThe rule is one line: copies now × use ÷ target, rounded up. Calculate three cases:\n\n| Copies now | Use | Calculation | New number |\n|---|---|---|---|\n| 3 | 100 % | 3 × 100 ÷ 50 | 6 |\n| 3 | 73 % | 3 × 73 ÷ 50 = 4.4 | 5 |\n| 3 | 54 % | Less than 10 % from the target | 3, no change |\n\nThis is our run, with 150 customers:\n\n```text\n$ kubectl get hpa -w\nNAME       TARGETS        REPLICAS   AGE\nbookshop   cpu: 0%/50%    3          31s\nbookshop   cpu: 61%/50%   3          60s\nbookshop   cpu: 123%/50%  4          75s\nbookshop   cpu: 152%/50%  6          90s\nbookshop   cpu: 79%/50%   6          105s\n```\n\nThe first number of the metrics server came after about 30 seconds. Then the use went over the target, and 3 became 4 and then 6. The use stays over 50 % after this, because six is the upper border. The columns `REFERENCE`, `MINPODS` and `MAXPODS` are left out here.\n\n| Step | Time |\n|---|---|\n| The metrics server measures | About every 15 s |\n| The autoscaler compares | Every 15 s |\n| A new copy starts | 3 to 5 s here, minutes for a large app |\n| Six copies are ready | 37 to 79 seconds after the crowd came |\n| Back to three copies | About 5 minutes after the crowd went |\n\nWith the old limit of 256 MiB, the autoscaler did not save the shop: all three copies were dead after 15 seconds. `TARGETS` showed `<unknown>`, because dead copies have no use to measure, and the number stayed at 3.\n\nIt has two more limits:\n\n- It needs a request. Without it, `TARGETS` shows `<unknown>`, and nothing changes.\n- It can use memory as its measure. But many apps do not give memory back, and then the copies never go down again.\n\nAfter you add an autoscaler, take the line `replicas` out of the Deployment file. If not, each `kubectl apply` sets the number back. Do it with care: at the first `apply`, a missing line means one copy. The documentation shows a safe way with `kubectl apply edit-last-applied`.\n\nThe disruption budget is for a different moment. A server needs an update, so somebody takes all Pods away from it, with `kubectl drain`. The Deployment makes new ones on another server. But between the two moments, copies are missing. The budget says how many must stay:\n\n```yaml bookshop-pdb.yaml:6\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: bookshop\nspec:\n  minAvailable: 2\n  selector:\n    matchLabels:\n      app: bookshop\n```\n\nWe put all three copies on one server and emptied it, with `kubectl drain`:\n\n| | Ready copies while the server gets empty |\n|---|---|\n| No budget | 3, then 0, then 3 on the other server |\n| Budget of 2 | 3 and 2 in turns, and never less than 2 |\n\nWith the budget, the command waits and tries again every 5 seconds, until a new copy is ready on the other server.\n\nThe budget holds for `kubectl drain` and for tools that ask in the same way. It does not stop `kubectl delete pod`, and it does not stop a broken server. A budget with as many copies as the Deployment has is a trap: then nobody can empty the server.",
+   "try": {
+    "title": "Three, six, and an empty server",
+    "minutes": 10,
+    "steps": [
+     "Wait for one minute, so that the crowd of the last box is gone.",
+     "Run the first line of the box. Count to thirty, so that the autoscaler has its first number. Run the second line.",
+     "Run the next line. The crowd comes for two minutes. Count to ninety, and run the next two lines.",
+     "Run the next line. It sets the lower border to six, as for a sale at a known time.",
+     "Run the next two lines. The second one tries to empty your only server. It ends with an error after 20 seconds.",
+     "Run the last two lines."
+    ],
+    "expect": "`REPLICAS` goes from 3 to 6, and there are no white pages. The command that empties the server says `Cannot evict pod as it would violate the pod's disruption budget`. Two copies stay, because no other server can take them.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f bookshop-hpa.yaml\nkubectl get hpa\nkubectl exec crowd -- sh -c \"python crowd.py 150 120 > crowd.txt 2>&1 &\"\nkubectl get hpa\nkubectl exec crowd -- cat crowd.txt\nkubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'\nkubectl apply -f bookshop-pdb.yaml\nkubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s\nkubectl get pods -l app=bookshop\nkubectl uncordon bookshop-control-plane"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The steps and their times are a table.",
+   "q": "What if more customers come than in the test?",
+   "next": "Does each app need all of this?",
+   "refs": [
+    {
+     "title": "Kubernetes: the autoscaler",
+     "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: disruptions",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, dos and don’ts",
+   "steps": [
+    25,
+    27
+   ],
+   "still": "26.96",
+   "body": "Take the first row for each app, and the others only when you need them:\n\n| Your app | What it needs |\n|---|---|\n| Each app | Request, memory limit, readiness check, two copies |\n| It can get stuck | A liveness check that asks only the app |\n| It starts slowly | A startup check |\n| The crowd changes during the day | An autoscaler |\n| The crowd comes at a known time | A higher lower border before it |\n| Other people update the servers | A disruption budget |\n\nDo this:\n\n- Measure with a crowd, and take the highest value.\n- Test the loss of one copy with the same crowd.\n- Look at the limits each time when a page or a library changes.\n\nDo not do this:\n\n- Do not raise a limit again and again. If the memory grows with no crowd, the app keeps things that it does not need any more. This fault is called a memory leak.\n- Do not use the same path for liveness and readiness when this path asks another service.\n- Do not set a budget that allows no lost copy.\n- Do not send a test crowd to production, or to a system that is not yours.",
+   "try": {
+    "title": "Find the apps with no numbers",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box, and read the name of the cluster.",
+     "Run the second line. Which Pods have `<none>` in both columns?",
+     "Run the last line. It shows how much of the server is reserved."
+    ],
+    "expect": "`basket` and `crowd` have no numbers, and their class is `BestEffort`. They go first when the server has no memory left. In the last output, find the row `memory`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl config current-context\nkubectl get pods -A -o custom-columns=NAME:.metadata.name,REQUEST:.spec.containers[0].resources.requests.memory,LIMIT:.spec.containers[0].resources.limits.memory,CLASS:.status.qosClass\nkubectl describe nodes | grep -A 6 'Allocated resources'"
+    }
+   },
+   "no_figure": "The choice is a table, and two lists of rules have no relation to draw.",
+   "q": "Does each app need all of this?",
+   "next": "The shop is strong now, but only inside the cluster. Which door do the customers use from outside? [One door for all apps](#d44) shows it.",
+   "refs": [
+    {
+     "title": "Kubernetes blog: good practices for the files",
+     "url": "https://kubernetes.io/blog/2025/11/25/configuration-good-practices/",
+     "kind": "read"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the shop with a supermarket. An open checkout is a copy, and the length of its belt is the memory limit. When one checkout closes, its queue goes to the others. The sign over the checkout is the readiness check, and the manager who opens one more checkout is the autoscaler. \n\nThis picture stops at one place. A cashier with a full belt works slowly, but goes on. A container over its memory limit is killed at once.",
+ "in_your_world": "You see this fault at the hour with the most customers: a sale, a morning with many logins, the last day of a month. The first sign is a number in the column `RESTARTS` that nobody looked at for weeks. In a review, look for three things: a container with no request, a limit with no measured reason, a liveness check that asks a database. Then ask: what happens to the others when one copy is lost?",
+ "mistake": "The usual mistake is to raise the limit after an `OOMKilled` and go home. Sometimes this is right. But first find out why the memory grew: with the number of customers, or with time. If it grows with time and never goes down, the app keeps things that it does not need. This is a memory leak, and each new limit only moves the hour of the kill.",
+ "compare": {
+  "title": "Four ways to stop or to grow",
+  "head": [
+   "What",
+   "Who acts",
+   "What it does",
+   "Its danger"
+  ],
+  "rows": [
+   [
+    "Memory limit",
+    "Linux",
+    "Kills the container",
+    "One kill moves the load to the others"
+   ],
+   [
+    "Readiness check",
+    "The kubelet and the Service",
+    "Sends no customers",
+    "If all copies say no, nobody answers"
+   ],
+   [
+    "Liveness check",
+    "The kubelet",
+    "Starts the container again",
+    "Kills healthy copies that are only slow"
+   ],
+   [
+    "Autoscaler",
+    "A controller",
+    "Changes the number of copies",
+    "Comes later than a sudden crowd"
+   ]
+  ],
+  "note": "The first three look at one copy. Only the autoscaler looks at all of them."
+ },
+ "worked": {
+  "title": "The restarts come, but nobody is out of memory",
+  "steps": [
+   {
+    "say": "The shop is slow, white pages come, and all three copies have new starts. It looks like the memory again. But Sam does not guess: he reads the last stop of one copy.",
+    "code": "$ kubectl get pods -l app=bookshop\nNAME                        READY   STATUS    RESTARTS      AGE\nbookshop-59fb884ddb-2d4s7   1/1     Running   2 (18s ago)   103s\nbookshop-59fb884ddb-l6nf8   0/1     Running   3 (28s ago)   103s\nbookshop-59fb884ddb-qch9k   0/1     Running   3 (8s ago)    103s\n$ kubectl describe pod bookshop-59fb884ddb-qch9k | grep -A 2 'Last State'\n    Last State:     Terminated\n      Reason:       Completed\n      Exit Code:    0",
+    "lang": "text"
+   },
+   {
+    "say": "`Completed` and 0: the app ended by itself, after a stop signal. So it was not Linux. Who sent the signal? The events know it. Some columns are left out here.",
+    "code": "$ kubectl describe pod bookshop-59fb884ddb-qch9k | grep -E 'Liveness probe|Killing'\n  Unhealthy  (x3)  Liveness probe failed: ... connection refused\n  Unhealthy  (x5)  Liveness probe failed: ... deadline exceeded\n  Killing    (x3)  Container shop failed liveness probe, ...",
+    "lang": "text"
+   },
+   {
+    "say": "`deadline exceeded` means: the answer came too late. The check waits only one second. Why is the answer late? The same output has the line `cpu: 60m` at `Limits`. That is 6 % of one processor, for a crowd."
+   },
+   {
+    "say": "So there are two repairs, and the shop needs both. The processor limit goes away, and the check gets three seconds and a startup check before it. This is `bookshop-health.yaml`.",
+    "code": "$ kubectl delete deployment bookshop\ndeployment.apps \"bookshop\" deleted from default namespace\n$ kubectl apply -f bookshop-health.yaml\ndeployment.apps/bookshop created",
+    "lang": "text"
+   },
+   {
+    "say": "He sends the same crowd again. All pages come, and `RESTARTS` stays at 0. The first command alone, `get pods`, did not show the difference between the two faults. The events did."
+   }
+  ]
+ },
+ "lab": {
+  "title": "The gift shop and its crowd",
+  "minutes": 25,
+  "files": [
+   "labs/bookshop-shop/task-crowd.yaml"
+  ],
+  "run": "kubectl apply -f task-crowd.yaml",
+  "steps": [
+   "Use the cluster of the boxes. Free the server first: `kubectl delete hpa,pdb,deployment bookshop`. Then start the gift shop with the command above.",
+   "Send a crowd: `kubectl exec crowd -- python crowd.py 45 60 gifts`. The one copy is killed. Find the reason, measure, and correct the number.",
+   "Look at `kubectl get hpa gifts`: it shows `<unknown>`. Find what is missing, and correct it. Then send the crowd for 120 seconds.",
+   "Stop the basket: `kubectl scale deployment/basket --replicas=0`. Count to forty. The gift shop starts again and again.",
+   "Bring the basket back with `--replicas=1`, and correct the wrong check. Then stop the basket one more time, and count to sixty."
+  ],
+  "hints": [
+   "One copy with 45 customers holds about 45 pictures at one time. Read `Last State` first, and then `memory.peak`.",
+   "The autoscaler compares the use with a number that the file does not have.",
+   "Two checks ask the same path. Which one may ask another service?"
+  ],
+  "done_when": "The crowd of 45 gives no white page. `kubectl get hpa gifts` shows a percentage and more than one copy. With no basket, all gift copies show `0/1`, and `RESTARTS` does not go up. At the end, remove the cluster: `kind delete cluster --name bookshop`."
+ },
+ "drill": {
+  "title": "Write the numbers and the checks with no help",
+  "minutes": 5,
+  "prompt": "Close this page. A mail service listens on port 8080. In the test, one copy used at most 180 MiB and 200m of a processor. It needs up to 50 seconds for its start. It has the paths `/live` and `/ready`. \n\nWrite its `resources` and its three checks. Then compare your text with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "resources:\n  requests: { cpu: 200m, memory: 180Mi }\n  limits: { memory: 288Mi }      # room for a lost copy\nreadinessProbe:\n  httpGet: { path: /ready, port: 8080 }\nlivenessProbe:\n  httpGet: { path: /live, port: 8080 }\n  timeoutSeconds: 3\nstartupProbe:\n  httpGet: { path: /live, port: 8080 }\n  periodSeconds: 5\n  failureThreshold: 15           # 5 x 15 = 75 seconds"
+  }
+ },
+ "recap": [
+  "`OOMKilled` in `Last State` is the proof of a memory kill. The log has no line about it.",
+  "One lost copy moves its customers to the others, and they can fall too.",
+  "Too much memory means killed. Too much processor time means slow.",
+  "The request is for the scheduler and the autoscaler. The limit is for Linux.",
+  "Readiness stops the customers. Liveness stops the container. Startup makes both wait.",
+  "The autoscaler comes later than a sudden crowd, so set more copies before a known time."
+ ],
+ "quiz": [
+  {
+   "q": "A container has the exit code 137, and `Last State` does not say `OOMKilled`. What do you do next?",
+   "options": [
+    "Raise the memory limit",
+    "Read the events of the Pod",
+    "Delete the Pod",
+    "Add an autoscaler"
+   ],
+   "answer": 1,
+   "why": "137 means only a hard stop. The events tell you who did it, for example a failed liveness check."
+  },
+  {
+   "q": "The basket of the shop is away for one minute. Which file keeps the copies alive?",
+   "options": [
+    "Readiness asks the basket, liveness asks only the app",
+    "Liveness asks the basket, readiness asks only the app",
+    "Both ask the basket",
+    "It makes no difference"
+   ],
+   "answer": 0,
+   "why": "The copies become not ready, and then they come back. If liveness asks the basket, the kubelet starts all copies again, and this does not repair the basket."
+  },
+  {
+   "q": "`kubectl get hpa` shows `cpu: <unknown>/50%`, and `kubectl top pods` works. What is missing?",
+   "options": [
+    "A processor limit",
+    "A disruption budget",
+    "A liveness check",
+    "A processor request"
+   ],
+   "answer": 3,
+   "why": "The target is a percentage of the request. With no request, the autoscaler has nothing to compare with."
+  },
+  {
+   "q": "A sale begins at 20:00, and the crowd is there in five seconds. What helps most?",
+   "options": [
+    "An autoscaler with a lower target",
+    "A shorter liveness check",
+    "More copies before 20:00",
+    "A processor limit"
+   ],
+   "answer": 2,
+   "why": "The autoscaler must measure first, and then the copies must start. When you know the time, set the lower border before it."
+  },
+  {
+   "q": "You take the price from a ConfigMap as a variable and change it. In the night, one container is killed for its memory and starts again in the same Pod. Which price does it have?",
+   "from": "d42",
+   "options": [
+    "The old one, because the Pod is the same",
+    "The new one, because the container started after the change",
+    "None, until a rollout",
+    "The one of the other copies"
+   ],
+   "answer": 1,
+   "why": "The last start of the container decides. The kubelet reads the ConfigMap each time that it makes a container."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Memory limit",
+   "plain": "The most memory that a container may use. Over it, Linux kills the container."
+  },
+  {
+   "term": "OOMKilled",
+   "plain": "The word of Kubernetes for a container that Linux killed for its memory. OOM means out of memory."
+  },
+  {
+   "term": "Request",
+   "plain": "The part of a server that is kept free for one copy. The scheduler and the autoscaler read it."
+  },
+  {
+   "term": "Readiness check",
+   "plain": "A question of the kubelet: can you take customers now? After a no, the Service sends nobody."
+  },
+  {
+   "term": "Liveness check",
+   "plain": "A question of the kubelet: are you stuck? After some failures, the container starts again."
+  },
+  {
+   "term": "Startup check",
+   "plain": "A check for a slow start. The other two checks wait for its first yes."
+  },
+  {
+   "term": "Autoscaler (HPA)",
+   "plain": "An object that changes the number of copies, from their measured use and their request."
+  },
+  {
+   "term": "Disruption budget",
+   "plain": "A rule for planned work on servers: so many copies must stay ready."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "kubectl describe pod POD",
+   "what": "Show `Last State` with the reason of the last stop, and the events."
+  },
+  {
+   "cmd": "kubectl logs POD --previous",
+   "what": "Read the log of the container before this one."
+  },
+  {
+   "cmd": "kubectl top pods",
+   "what": "Show the processor time and the memory of each copy now. It needs the metrics server."
+  },
+  {
+   "cmd": "kubectl exec POD -- cat /sys/fs/cgroup/memory.peak",
+   "what": "Show the highest memory of a container since its start, in bytes."
+  },
+  {
+   "cmd": "kubectl get events --field-selector reason=Killing",
+   "what": "Show which containers the kubelet stopped, and why."
+  },
+  {
+   "cmd": "kubectl get hpa -w",
+   "what": "Watch the use and the number of copies."
+  },
+  {
+   "cmd": "kubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'",
+   "what": "Set the lower border of the autoscaler before a known crowd."
+  },
+  {
+   "cmd": "kubectl get pdb",
+   "what": "Show how many copies can go now."
+  },
+  {
+   "cmd": "kubectl drain NODE --ignore-daemonsets",
+   "what": "Empty a server before planned work. It respects the budget."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"We have three copies, so one dead copy is no problem.\" What do you answer? Explain it with the bookshop.",
+  "answer": "Three copies help only if two of them can carry all customers. In the bookshop, each copy had fifty customers and was near its memory limit. The first copy went over it, and Linux killed it. Its customers went to the other two, so each one had seventy-five. That was over the limit too, and about one second later they were dead. The repair has three parts: a limit with room for a lost copy, measured with a crowd, checks that do not kill a slow copy, and more copies before the sale begins."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between a request and a limit?",
+   "a": "The scheduler uses the request to choose a server, and it keeps this part free. The autoscaler also compares the use with it. The limit is a border while the container runs. Over the memory limit, Linux kills the container. At the processor limit, it only slows the container down.\n\nI always set requests and a memory limit. For a web app, I often leave the processor limit out."
+  },
+  {
+   "q": "Readiness and liveness: when do you use which one?",
+   "a": "Readiness says if a copy can take customers now, so it may ask what the app needs, for example its cache. A failure only takes the copy out of the Service. Liveness says if the process is stuck, so it asks only the app itself. A failure starts the container again. I give liveness more time than readiness, or it kills healthy copies under load. For a slow start, I add a startup check."
+  },
+  {
+   "q": "All copies of a service die one after the other under load. What do you look at?",
+   "a": "First `Last State`. If it says OOMKilled, one copy went over its memory limit, and its load killed the others. Then I look at the events for failed liveness checks, because a strict check makes the same chain. For the moment, I add copies, and I cut the load if I can. Later I repeat the load in a test, measure the highest memory, and test the loss of one copy."
+  },
+  {
+   "q": "How does the Horizontal Pod Autoscaler decide, and when is it not enough?",
+   "a": "Every 15 seconds it takes the average use as a percentage of the request, and divides it by the target. The number of copies times this value, rounded up, is the new number. In our test, it took 37 to 79 seconds until six copies were ready. So it follows a crowd that grows slowly. For a sudden one, I set a higher minimum before it."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why does Linux kill the container at once, and not only refuse the memory? When a program asks for memory, Linux first says yes. It gives the real memory only when the program writes to it. At this moment, the program cannot get a \"no\" any more: it is in the middle of a write.\n\nSo Linux has only two ways. It can find memory that nobody needs, for example old file pages. If it finds none, it must kill.\n\nYou can see the counter of these kills in the container:\n\n```text\n$ kubectl exec bookshop-69d854cff5-792vm -- cat /sys/fs/cgroup/memory.events\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n```\n\n`max` counts how often the container touched its limit, and `oom_kill` counts the kills. After a kill, the new container has a new counter, so look at it while the container lives. A `max` that grows with no kill is an early warning.\n\nThis is also the reason why some apps read their own limit. Java, Node and Go can choose the size of their memory from it. [Java in a container](#d30) shows this for Java. Then the app itself can say \"too much\", with an error in its log, before Linux does.\n\nA second question: can the app protect itself from the crowd? Yes, and this is the best cure. An app can count its open pages. Over a fixed number, it answers new customers at once with the code 503. Then some customers wait, but the copy lives, and no chain begins.\n\nOur shop does not do this, and we did not measure it. In a real shop, it stands beside the limits, not in place of them.\n\nA third one: Kubernetes also has an autoscaler for the size of one copy, the Vertical Pod Autoscaler. It is an add-on. It suggests a request from the measured use, and it can set it. Do not let both autoscalers follow the processor of the same app: each one changes the number that the other one reads."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: resources for containers",
+   "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+   "title": "Kubernetes: checks for containers",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+  },
+  {
+   "title": "Kubernetes: the autoscaler",
+   "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+  },
+  {
+   "title": "Kubernetes: disruptions",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"
+  },
+  {
+   "title": "metrics-server",
+   "url": "https://github.com/kubernetes-sigs/metrics-server"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop. The API server is in the middle, and the file of the shop with its numbers is at the right. Behind it, a dial shows how full the fullest copy is. Below are two servers with three copies of the shop, and with six at the end.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a copy goes",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    344
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "sam": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "conf": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "gauge": {
+    "wide": [
+     -8,
+     -87
+    ],
+    "phone": [
+     98,
+     -124
+    ]
+   },
+   "n1": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "n2": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "API server",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -2,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "gauge": {
+    "kind": "Gauge",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -10,
+     7
+    ],
+    "name": "Fullest copy",
+    "tag": "over",
+    "opts": {
+     "scale": 1.25,
+     "value": 0.05
+    }
+   },
+   "conf": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The file",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "n1": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web-1"
+   },
+   "n2": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web-2"
+   }
+  },
+  "links": {
+   "sam": [
+    "sam",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "conf": [
+    "pd",
+    "conf",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n1": [
+    "p1",
+    "n1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n2": [
+    "p2",
+    "n2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Three copies fall, one after the other",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 256"
+       },
+       {}
+      ]
+     },
+     "gauge": {
+      "value": 0.3
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "At ten, the crowd of the sale comes to three healthy copies.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "100 customers",
+        "sand"
+       ],
+       [
+        "n2",
+        "50 customers",
+        "sand"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.82
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "One copy on web-1 needs more memory than its limit.",
+      "voice": "One copy on web one needs more memory than its limit.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "over 256 MiB",
+        "danger"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.99
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Linux kills it, and seconds later, the other two are dead too.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ],
+       [
+        "n2",
+        "kill",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "OOMKilled",
+        "danger"
+       ],
+       [
+        "n2",
+        "OOMKilled",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost",
+         "lost"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Sam asks for the reason, and he finds the exit code 137.",
+      "voice": "Sam asks for the reason, and he finds the exit code one hundred thirty-seven.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "sam",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "exit code 137",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The log of a killed container has no error."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The lost copy fills the others",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 256"
+       },
+       {}
+      ]
+     },
+     "gauge": {
+      "value": 0.3
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Three copies carry 120 customers, with 40 for each one.",
+      "voice": "Three copies carry one hundred twenty customers, with forty for each one.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "40 and 40",
+        "mint"
+       ],
+       [
+        "n2",
+        "40",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.6
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Now Sam takes one copy away, and the crowd stays the same.",
+      "mark": [
+       "sam",
+       "n1"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "two copies",
+        "violet"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Each of the two copies gets 60 customers, and this is too much.",
+      "voice": "Each of the two copies gets sixty customers, and this is too much.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "60 customers",
+        "danger"
+       ],
+       [
+        "n2",
+        "60 customers",
+        "danger"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.99
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Linux kills both, so the lost copy was the cause.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ],
+       [
+        "n2",
+        "kill",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "killed",
+        "danger"
+       ],
+       [
+        "n2",
+        "killed",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The customers of a dead copy go to the copies that live."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The request chooses the server",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 512"
+       },
+       {
+        "label": "request: 256"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The file has two numbers: a request and a limit.",
+      "mark": [
+       "conf"
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The scheduler reads the request, and finds a server with this much free.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "conf",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "512 MiB reserved",
+        "sand"
+       ],
+       [
+        "n2",
+        "256 MiB reserved",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "solid",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Linux on the server guards the limit while the copy runs.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "512 MiB at most",
+        "sand"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.55
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Too much memory means killed, but too much processor time means slow.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "memory: killed",
+        "danger"
+       ],
+       [
+        "n2",
+        "processor: slow",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The request is a reserved place, and the limit is a border."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The kubelet asks three questions",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 512"
+       },
+       {
+        "label": "request: 256"
+       }
+      ]
+     },
+     "gauge": {
+      "value": 0.2
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "On web-1, the kubelet asks a new copy: is your start complete?",
+      "voice": "On web one, the cube let asks a new copy, is your start complete?",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "startup check",
+        "violet"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "plan"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Then it asks: can you take customers? A closed copy says no.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "no customers, no new start",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "On web-2, a copy is stuck, and it answers nobody.",
+      "voice": "On web two, a copy is stuck, and it answers nobody.",
+      "mark": [
+       "n2"
+      ],
+      "notes": [
+       [
+        "n2",
+        "liveness check: 3 times no",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "So the kubelet starts its container again, in the same Pod.",
+      "voice": "So the cube let starts its container again, in the same pod.",
+      "mark": [
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "it works again",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Readiness stops the customers, and liveness stops the container."
+    ],
+    "part": 3
+   },
+   {
+    "title": "A strict check kills healthy copies",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "cpu: 60m"
+       },
+       {
+        "label": "check: 1 s"
+       }
+      ]
+     },
+     "gauge": {
+      "value": 0.1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam gives each copy little processor time, and the crowd comes.",
+      "mark": [
+       "sam",
+       "conf"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "conf",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "little processor",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "conf": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "All copies are healthy, and their memory is far under the limit.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "enough memory",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.25
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "But they are slow, so the check gets no answer in one second.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "too late",
+        "danger"
+       ],
+       [
+        "n2",
+        "too late",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "After three late answers, the kubelet stops a copy.",
+      "voice": "After three late answers, the cube let stops a copy.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "failed liveness probe",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A copy that is only slow does not need a new start."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Measured numbers hold the crowd",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 256"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "In a test, Sam sends 150 customers and reads the memory.",
+      "voice": "In a test, Sam sends one hundred fifty customers and reads the memory.",
+      "mark": [
+       "sam",
+       "gauge"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "sam",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "kubectl top pods",
+        "violet"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.8
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "At its peak, a copy needs more than 256 MiB.",
+      "voice": "At its peak, a copy needs more than two hundred fifty-six mebibytes.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "over the old limit",
+        "danger"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.99
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "So he writes 512 into the file, and he sends it.",
+      "voice": "So he writes five hundred twelve into the file, and he sends it.",
+      "mark": [
+       "sam",
+       "conf"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "conf",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "bookshop.yaml",
+        "violet"
+       ]
+      ],
+      "set": {
+       "conf": {
+        "rows": [
+         {
+          "label": "limit: 512"
+         },
+         {
+          "label": "request: 256"
+         }
+        ]
+       },
+       "gauge": {
+        "value": 0.6
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "conf": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The same crowd comes again, and all three copies live.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "no kill",
+        "mint"
+       ],
+       [
+        "n2",
+        "no kill",
+        "mint"
+       ],
+       [
+        "gauge",
+        "room is left",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Measure with a crowd, and then set the limit."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Three copies become six",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 512"
+       },
+       {
+        "label": "request: 256"
+       }
+      ]
+     },
+     "gauge": {
+      "value": 0.1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam sends an autoscaler with the borders three and six.",
+      "mark": [
+       "sam",
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "min 3, max 6",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The crowd comes, and the copies use too much processor time.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "n2",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "busy",
+        "sand"
+       ],
+       [
+        "n2",
+        "busy",
+        "sand"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.6
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "The autoscaler asks for three more copies, and they start.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "one more",
+        "mint"
+       ],
+       [
+        "n2",
+        "two more",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Now each copy has fewer customers, and it is about one quarter full.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "about one quarter",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.3
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The new copies come later than a sudden crowd."
+    ],
+    "part": 6
+   },
+   {
+    "title": "Ready before the crowd",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "conf",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "limit: 512"
+       },
+       {
+        "label": "request: 256"
+       }
+      ]
+     },
+     "gauge": {
+      "value": 0.05
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Each app needs a request, a memory limit and a readiness check.",
+      "mark": [
+       "conf"
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Before a known sale, set more copies by hand.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "min 6",
+        "violet"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "conf": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "A disruption budget keeps two copies while a server gets an update.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "2 must stay",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "At ten, the crowd comes, and no copy is full.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "75 customers",
+        "mint"
+       ],
+       [
+        "n2",
+        "75 customers",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.3
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Can your app lose one copy in its busiest hour?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}
