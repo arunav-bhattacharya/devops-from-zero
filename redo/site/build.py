@@ -76,14 +76,15 @@ def after_cd(t, at):
     return at
 
 
+def breaks(t):
+    """Does a long line of an answer break on a phone? Yes, but a row of a table with three or more columns (two spaces between them) keeps its form."""
+    return len(re.findall(r"\S {2,}(?=\S)", re.sub(r"^[\w.-]+ +\| *", "", t))) < 2      # "web-1  | text" of docker compose is text
+
+
 def term(src):
     way = [TERM["dir"]]
     marked, out, lines, i, bad = re.search(r"^\$ ", src, re.M) is not None, [], src.rstrip("\n").split("\n"), 0, False
-    free, blk = set(), []      # answers with no columns: on a phone their long lines break (class txt). An answer with columns (two spaces between words) keeps its form
-    for n, t in enumerate([*lines, "$ "]):
-        if marked and not t.startswith("$ "): blk.append(n); continue
-        if not any(re.search(r"\S {2,}\S", lines[k]) for k in blk): free.update(blk)
-        blk = []
+    free = {n for n, t in enumerate(lines) if marked and not t.startswith("$ ") and breaks(t)}      # these lines of the answers break on a phone (class txt)
     while i < len(lines):
         t = lines[i]; i += 1
         if marked and not t.startswith("$ ") or not marked and (not t.strip() or t.startswith("#")):      # an answer, an empty line, a remark
@@ -111,6 +112,8 @@ def hl_(lang, src):
     if is_term(lang, src or ""):
         return term(src)
     lang = ALIAS.get((lang or "").lower(), (lang or "text").lower())
+    if lang == "text":      # an answer that stands alone, as in the worked example (form.css: .wr breaks only where no line numbers stand)
+        return "\n".join(f'<span class="wr">{html.escape(t, quote=False)}</span>' if len(t) > 36 and breaks(t) else html.escape(t, quote=False) for t in (src or "").rstrip("\n").split("\n"))
     try:
         lex = get_lexer_by_name(lang)
     except Exception:
