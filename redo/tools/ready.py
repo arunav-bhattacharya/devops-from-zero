@@ -107,6 +107,7 @@ def scenes():
             if st == "check" and small and float(small[1]) < 19: say(st, f"a text with only {small[1]} units (19 or more): nobody can read it on a phone")
             if st == "check" and ("[err] no error" not in o or not re.search(r", 0 too late", o)): say(st, tail(o, 18))
         elif c: say(st, tail(o, 16))
+        if st == "signs" and c: return      # a wrong word in signs.txt stops the film, and each check after it would only wait
     c, o = run(sys.executable, CV, F, "read", "open"); print("[read open]", tail(o, 12))
 
 
