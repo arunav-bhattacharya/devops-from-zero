@@ -1,0 +1,287 @@
+## Before the film. Monday, server 1
+[laptop] $ docker build -q -t registry.nailbox.example/nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+[laptop] $ docker push -q registry.nailbox.example/nailbox:latest
+registry.nailbox.example/nailbox:latest
+[server 1] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox:latest
+Unable to find image 'registry.nailbox.example/nailbox:latest' locally
+latest: Pulling from nailbox
+6a1be8c87e21: Pull complete
+fea7d73563aa: Pull complete
+0c2e7a4bd168: Pull complete
+1b282ffb122b: Pull complete
+07fad4ee96e9: Pull complete
+8ce09bb7e9c0: Pull complete
+97c60c6340ea: Pull complete
+Digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+Status: Downloaded newer image for registry.nailbox.example/nailbox:latest
+9bdf339ee098286d6cdaad25b2c94d0bff79a3e8929404e5fc962a0ceff2052c
+
+## Step 2. Thursday: a new offer, the same name, a second server
+[laptop] $ docker build -q -t registry.nailbox.example/nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+[laptop] $ docker push registry.nailbox.example/nailbox:latest
+The push refers to repository [registry.nailbox.example/nailbox]
+ac813387a3b2: Layer already exists
+d6c4ac5cc7e5: Layer already exists
+c95cc7f41db8: Layer already exists
+9d77e92c6001: Layer already exists
+3fb6f831a1f7: Layer already exists
+5de7abcf0b93: Layer already exists
+5d6f258450c3: Pushed
+latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+[server 1] $ docker rm -f nailbox
+nailbox
+[server 1] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox:latest
+69d195e15f5c06848a1af07f78a703def458fecd89c98ad9818496da8c73fb7f
+[server 2] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox:latest
+Unable to find image 'registry.nailbox.example/nailbox:latest' locally
+latest: Pulling from nailbox
+6a1be8c87e21: Pull complete
+fea7d73563aa: Pull complete
+97c60c6340ea: Pull complete
+3d2608aa52bf: Pull complete
+1b282ffb122b: Pull complete
+8ce09bb7e9c0: Pull complete
+0c2e7a4bd168: Pull complete
+Digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+Status: Downloaded newer image for registry.nailbox.example/nailbox:latest
+90dda2d6636a390052e89c3805ab84a6f01976ca9640528f23be5d19597fc587
+[server 1] $ docker ps
+CONTAINER ID   IMAGE                                     COMMAND           CREATED         STATUS         PORTS                                         NAMES
+69d195e15f5c   registry.nailbox.example/nailbox:latest   "python app.py"   3 seconds ago   Up 2 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+[server 1] $ curl localhost:8000
+Drill: 79 euros
+[server 2] $ docker ps
+CONTAINER ID   IMAGE                                     COMMAND           CREATED         STATUS        PORTS                                         NAMES
+90dda2d6636a   registry.nailbox.example/nailbox:latest   "python app.py"   2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+[server 2] $ curl localhost:8000
+Drill: 89 euros
+a customer loads the page four times, through nginx:
+Drill: 79 euros
+Drill: 89 euros
+Drill: 79 euros
+Drill: 89 euros
+
+## Steps 5 and 6. Monday again, on the laptop
+[laptop] $ docker build --progress=plain -t nailbox:latest .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 127B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.13-slim
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 174B done
+#5 DONE 0.0s
+
+#6 [3/4] COPY app.py .
+#6 CACHED
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [4/4] COPY price.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8 done
+#9 naming to docker.io/library/nailbox:latest done
+#9 DONE 0.0s
+[laptop] $ docker history nailbox:latest
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+b6285b4e58ef   4 minutes ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      4 minutes ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      2 hours ago     WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      9 days ago      CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      9 days ago      ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+[laptop] $ docker history --format 'table {{.CreatedBy}}\t{{.Size}}' nailbox:latest
+CREATED BY                                      SIZE
+CMD ["python" "app.py"]                         0B
+COPY price.py . # buildkit                      109B
+COPY app.py . # buildkit                        869B
+WORKDIR /app                                    0B
+CMD ["python3"]                                 0B
+RUN /bin/sh -c set -eux;  for src in idle3 p…   36B
+RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB
+ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B
+ENV PYTHON_VERSION=3.13.18                      0B
+ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B
+RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB
+ENV LANG=C.UTF-8                                0B
+ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B
+# debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB
+
+## Step 7. A file that a later step deletes
+[laptop] $ docker build -q -f Dockerfile.photos -t nailbox:photos .
+sha256:9554fbb6b7cbd57cf2a47e4f9ec066dfee4313f652c88e5fb099a85542b5172e
+[laptop] $ docker run --rm nailbox:photos ls
+app.py
+price.py
+[laptop] $ docker history nailbox:photos | head -5
+IMAGE          CREATED                  CREATED BY                                      SIZE      COMMENT
+9554fbb6b7cb   Less than a second ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      Less than a second ago   RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      Less than a second ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      4 minutes ago            COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+[laptop] $ docker image ls nailbox
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:latest   b6285b4e58ef        144MB             0B        
+nailbox:photos   9554fbb6b7cb        164MB             0B        
+[laptop] $ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:9554fbb6b7cbd57cf2a47e4f9ec066dfee4313f652c88e5fb099a85542b5172e
+
+## Step 10. A registry on the laptop, and the first push
+[laptop] $ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+e8e06ade1f5c1b76b6a00a7ff59f4361af83ffb89006bf39a7d1fc8e9ca2f7f0
+[laptop] $ docker tag nailbox:latest localhost:5001/nailbox:latest
+[laptop] $ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+d6c4ac5cc7e5: Pushed
+ac813387a3b2: Pushed
+9d77e92c6001: Pushed
+0c536d760b03: Pushed
+3fb6f831a1f7: Pushed
+c95cc7f41db8: Pushed
+5de7abcf0b93: Pushed
+latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+
+## Step 11. The new build with the same name
+[laptop] $ docker build -q -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+[laptop] $ docker tag nailbox:latest localhost:5001/nailbox:latest
+[laptop] $ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+9d77e92c6001: Layer already exists
+c95cc7f41db8: Layer already exists
+ac813387a3b2: Layer already exists
+3fb6f831a1f7: Layer already exists
+d6c4ac5cc7e5: Layer already exists
+5de7abcf0b93: Layer already exists
+5d6f258450c3: Pushed
+latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+
+## Step 13. One digit in the file
+[laptop] $ shasum -a 256 price.py
+19437ed4b358eef9b1307e708d6e08122b94558a642e1aabe31deacbc87db619  price.py
+[laptop] $ shasum -a 256 price.py
+8c80db262e40f0cca170cabdc23ed747a63b59ac88463801069a348827080842  price.py
+
+## Step 14. The two servers
+[server 1] $ docker images --digests
+REPOSITORY                         TAG       DIGEST                                                                    IMAGE ID       CREATED         SIZE
+registry.nailbox.example/nailbox   latest    sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374   1da069bce6f6   5 minutes ago   203MB
+[server 2] $ docker images --digests
+REPOSITORY                         TAG       DIGEST                                                                    IMAGE ID       CREATED         SIZE
+registry.nailbox.example/nailbox   latest    sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb   cce9aceb19a9   5 minutes ago   203MB
+
+## Step 15. A real version
+[laptop] $ docker tag nailbox:latest localhost:5001/nailbox:1.1
+[laptop] $ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+c95cc7f41db8: Layer already exists
+ac813387a3b2: Layer already exists
+d6c4ac5cc7e5: Layer already exists
+5de7abcf0b93: Layer already exists
+3fb6f831a1f7: Layer already exists
+9d77e92c6001: Layer already exists
+5d6f258450c3: Layer already exists
+1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+[laptop] $ docker tag nailbox:latest registry.nailbox.example/nailbox:1.1
+[laptop] $ docker push registry.nailbox.example/nailbox:1.1
+The push refers to repository [registry.nailbox.example/nailbox]
+5d6f258450c3: Layer already exists
+d6c4ac5cc7e5: Layer already exists
+9d77e92c6001: Layer already exists
+c95cc7f41db8: Layer already exists
+ac813387a3b2: Layer already exists
+3fb6f831a1f7: Layer already exists
+5de7abcf0b93: Layer already exists
+1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+
+## Step 17. The two servers with the digest
+[server 1] $ docker rm -f nailbox
+nailbox
+[server 1] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+Unable to find image 'registry.nailbox.example/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb' locally
+registry.nailbox.example/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb: Pulling from nailbox
+3d2608aa52bf: Pull complete
+Digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+Status: Downloaded newer image for registry.nailbox.example/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+8d921f8cf5cf87495874cb7f96d27edd7081c12c7a8f5acdd65945f6468a27c9
+[server 1] $ curl localhost:8000
+Drill: 89 euros
+[server 1] $ docker ps
+CONTAINER ID   IMAGE          COMMAND           CREATED         STATUS        PORTS                                         NAMES
+8d921f8cf5cf   cce9aceb19a9   "python app.py"   2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+[server 2] $ docker rm -f nailbox
+nailbox
+[server 2] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+39820aa00229da925ea189a9d74393131e9175aaa0bf771c600c14f963edc33c
+[server 2] $ curl localhost:8000
+Drill: 89 euros
+[server 2] $ docker ps
+CONTAINER ID   IMAGE          COMMAND           CREATED         STATUS        PORTS                                         NAMES
+39820aa00229   cce9aceb19a9   "python app.py"   2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+a customer loads the page four times, through nginx:
+Drill: 89 euros
+Drill: 89 euros
+Drill: 89 euros
+Drill: 89 euros
+
+## Step 18. The way back, on the laptop
+[laptop] $ docker run -d --name old -p 20183:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+e240957019618ba6795096cbc43773023824601813acb04170ad8c0235320aa2
+[laptop] $ curl -s localhost:20183
+Drill: 79 euros
+[laptop] $ docker rm -f old
+old
+
+## Not in the film: docker pull alone does not change a container
+[server 1] $ docker rm -f nailbox
+nailbox
+[server 1] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox:latest
+966e151f0b27a60e31a0cdb267853c7f77c1c7ea796fed11cb8ff43d820e67b7
+[server 1] $ curl localhost:8000
+Drill: 79 euros
+[server 1] $ docker pull registry.nailbox.example/nailbox:latest
+latest: Pulling from nailbox
+Digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+Status: Downloaded newer image for registry.nailbox.example/nailbox:latest
+registry.nailbox.example/nailbox:latest
+[server 1] $ curl localhost:8000
+Drill: 79 euros
+[server 1] $ docker inspect --format '{{.Image}}' nailbox
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+[server 1] $ docker image inspect --format '{{.Id}}' registry.nailbox.example/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[server 1] $ docker images --digests
+REPOSITORY                         TAG       DIGEST                                                                    IMAGE ID       CREATED         SIZE
+registry.nailbox.example/nailbox   latest    sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb   cce9aceb19a9   5 minutes ago   203MB
+[server 1] $ docker rm -f nailbox
+nailbox
+[server 1] $ docker run -d --name nailbox -p 8000:8000 registry.nailbox.example/nailbox:latest
+06582e94348286c2d853c59c9bcb7df7727f2f60f2ba02be42789ccbee3bf370
+[server 1] $ curl localhost:8000
+Drill: 89 euros

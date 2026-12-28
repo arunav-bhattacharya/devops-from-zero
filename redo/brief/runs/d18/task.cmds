@@ -1,0 +1,34 @@
+## before: the registry and the version 1.1 with the offer 10
+docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+docker build -q -t localhost:5001/nailbox:1.1 .
+docker push -q localhost:5001/nailbox:1.1
+echo "1.1 $(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1)" > versions.txt
+## the task: version 1.2 with the offer 15
+sed -i.bak 's/OFFER = .*/OFFER = 15/' price.py
+docker build -q -t localhost:5001/nailbox:1.2 .
+docker push -q localhost:5001/nailbox:1.2
+echo "1.2 $(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.2)" >> versions.txt
+cat versions.txt
+docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@$(grep '^1.2' versions.txt | cut -d' ' -f2)
+sleep 2; curl localhost:8001
+## somebody pushes 1.2 again, with the offer 50
+sed -i.bak 's/OFFER = .*/OFFER = 50/' price.py
+docker build -q -t localhost:5001/nailbox:1.2 .
+docker push -q localhost:5001/nailbox:1.2
+docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox:1.2
+docker run -d --name server3 -p 8003:8000 localhost:5001/nailbox@$(grep '^1.2' versions.txt | cut -d' ' -f2)
+sleep 2; curl localhost:8001
+curl localhost:8002
+sleep 2; curl localhost:8003
+## the way back
+docker rm -f server1
+docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@$(grep '^1.1' versions.txt | cut -d' ' -f2)
+sleep 2; curl localhost:8001
+## a tag and a digest that do not belong together: only the digest counts
+docker run -d --name both -p 8004:8000 localhost:5001/nailbox:1.2@$(grep '^1.1' versions.txt | cut -d' ' -f2)
+curl localhost:8004
+docker ps
+## end
+docker rm -f server1 server2 server3 both
+docker rm -fv registry

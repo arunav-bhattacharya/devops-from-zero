@@ -1,0 +1,207 @@
+
+## one computer, two containers, one name
+$ docker build -q -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+25cbc4890c25cfddf3f838785307cb8da6e43798a924430928f4a26719d7ef2f
+$ sed -i.bak 's/OFFER = 20/OFFER = 10/' price.py
+
+$ docker build -q -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+177c99ed93cc090ae07678943b0a7816e62ec938866041fc4d2a4ab9da9868ce
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND           CREATED         STATUS         PORTS                                           NAMES
+177c99ed93cc   nailbox:latest   "python app.py"   3 seconds ago   Up 1 second    0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+25cbc4890c25   b6285b4e58ef             "python app.py"   7 seconds ago   Up 6 seconds   0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' server1 server2
+/server1 nailbox:latest sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+/server2 nailbox:latest sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker images --digests nailbox
+REPOSITORY        TAG       DIGEST    IMAGE ID       CREATED         SIZE
+nailbox   latest    <none>    9b2d42f3b3a2   3 seconds ago   144MB
+
+## count the layers
+$ docker image ls nailbox
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:latest   9b2d42f3b3a2        144MB             0B   U    
+$ docker image inspect --format '{{len .RootFS.Layers}}' python:3.13-slim
+4
+$ docker image inspect --format '{{len .RootFS.Layers}}' nailbox:latest
+7
+$ docker image inspect --format '{{join .RootFS.Layers "\n"}}' python:3.13-slim
+sha256:5de7abcf0b931c66a9dd4d75fc69ae8b34866bcb2adf1e550e9a12a3bd156879
+sha256:3fb6f831a1f79db02346b73016da1cab3f755dcb54049f8a9d8fab86befb6b0d
+sha256:c95cc7f41db8b0dde404f17449376fb56004a3fd6fed0873e0e87f79725171c5
+sha256:ac813387a3b20ab4a73eba68ee40ea850ed5c278b7cc73eac9378decb935b447
+$ docker image inspect --format '{{join .RootFS.Layers "\n"}}' nailbox:latest
+sha256:5de7abcf0b931c66a9dd4d75fc69ae8b34866bcb2adf1e550e9a12a3bd156879
+sha256:3fb6f831a1f79db02346b73016da1cab3f755dcb54049f8a9d8fab86befb6b0d
+sha256:c95cc7f41db8b0dde404f17449376fb56004a3fd6fed0873e0e87f79725171c5
+sha256:ac813387a3b20ab4a73eba68ee40ea850ed5c278b7cc73eac9378decb935b447
+sha256:9d77e92c6001b48595ca428e433a8d42a838f89e994286cd52b5f3a8a8c4c993
+sha256:d6c4ac5cc7e50128bc9e3ee3fc51ff2505e02d8af0c6989d2556d6569bad7668
+sha256:5d6f258450c39d7c8d350c4e47363f4cf8f26219d465827733152407dd9badae
+
+## the deleted file is still in the image
+$ head -c 20000000 /dev/urandom > photos.zip
+
+$ docker build -q -f Dockerfile.photos -t nailbox:photos .
+sha256:7d3e3c894ce2c9f1e2a506f7af3427fea0c48725d71cdf206f586de814a27b3e
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker save nailbox:photos | tar -xf - -C out
+
+$ for l in out/blobs/sha256/*; do tar -tvf $l 2>/dev/null | grep photos; done
+-rw-------  0 0      0           0 Dec 28 00:02 app/.wh.photos.zip
+-rw-r--r--  0 0      0    20000000 Dec 28 00:02 app/photos.zip
+[exit 1]
+$ printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY app.py .\nCOPY price.py .\nRUN head -c 20000000 /dev/urandom > photos.zip && rm photos.zip\n' > Dockerfile.one
+
+$ docker build -q -f Dockerfile.one -t nailbox:one .
+sha256:9756f8a54f88e284bd876f7280d90b6672997ea8147b7e29b52aeda985b012d4
+$ docker image ls nailbox
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:latest   9b2d42f3b3a2        144MB             0B   U    
+nailbox:one      9756f8a54f88        144MB             0B        
+nailbox:photos   7d3e3c894ce2        164MB             0B        
+$ docker image rm nailbox:photos nailbox:one
+Untagged: nailbox:photos
+Deleted: sha256:7d3e3c894ce2c9f1e2a506f7af3427fea0c48725d71cdf206f586de814a27b3e
+Untagged: nailbox:one
+Deleted: sha256:9756f8a54f88e284bd876f7280d90b6672997ea8147b7e29b52aeda985b012d4
+
+## the registry
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+a811bc99b0136b6003a0614fad64919b71b181001823205aff375668be165210
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing
+d6c4ac5cc7e5: Preparing
+9d77e92c6001: Preparing
+ac813387a3b2: Preparing
+c95cc7f41db8: Preparing
+3fb6f831a1f7: Preparing
+5de7abcf0b93: Preparing
+3fb6f831a1f7: Waiting
+5de7abcf0b93: Waiting
+d6c4ac5cc7e5: Pushed
+5d6f258450c3: Pushed
+ac813387a3b2: Pushed
+9d77e92c6001: Pushed
+3fb6f831a1f7: Pushed
+c95cc7f41db8: Pushed
+5de7abcf0b93: Pushed
+1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["1.1"]}
+$ docker image inspect --format '{{index .RepoDigests 0}}' localhost:5001/nailbox:1.1
+localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+$ docker buildx imagetools inspect localhost:5001/nailbox:1.1
+Name:      localhost:5001/nailbox:1.1
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:1.1
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:1.1 | shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+
+## wrong digests and names
+$ docker run --rm localhost:5001/nailbox@sha256:4470440a1ea2
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+[exit 125]
+$ docker run --rm localhost:5001/nailbox@sha256:0000000000000000000000000000000000000000000000000000000000000000
+Unable to find image 'localhost:5001/nailbox@sha256:0000000000000000000000000000000000000000000000000000000000000000' locally
+docker: Error response from daemon: manifest for localhost:5001/nailbox@sha256:0000000000000000000000000000000000000000000000000000000000000000 not found: manifest unknown: manifest unknown
+
+Run 'docker run --help' for more information
+[exit 125]
+$ docker run --rm localhost:5001/nailbox:2.0
+Unable to find image 'localhost:5001/nailbox:2.0' locally
+docker: Error response from daemon: manifest for localhost:5001/nailbox:2.0 not found: manifest unknown: manifest unknown
+
+Run 'docker run --help' for more information
+[exit 125]
+
+## the base image on Docker Hub
+$ docker buildx imagetools inspect python:3.13-slim | grep -E "^(Name|MediaType|Digest)|Platform"
+Name:      docker.io/library/python:3.13-slim
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+  Platform:    linux/amd64
+  Platform:    unknown/unknown
+  Platform:    linux/arm/v5
+  Platform:    unknown/unknown
+  Platform:    linux/arm/v7
+  Platform:    unknown/unknown
+  Platform:    linux/arm64/v8
+  Platform:    unknown/unknown
+  Platform:    linux/386
+  Platform:    unknown/unknown
+  Platform:    linux/ppc64le
+  Platform:    unknown/unknown
+  Platform:    linux/riscv64
+  Platform:    unknown/unknown
+  Platform:    linux/s390x
+  Platform:    unknown/unknown
+
+## end
+$ docker rm -f server1 server2
+server1
+server2
+$ docker rm -fv registry
+registry

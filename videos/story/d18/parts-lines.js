@@ -1,0 +1,25 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ docker ps": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">ps</tspan>",
+ "$ curl localhost:8000": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8000",
+ "$ docker build -t nailbox:latest .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:latest <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker history nailbox:latest": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">history</tspan> nailbox:latest",
+ "$ docker run --rm nailbox:photos ls": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">--rm</tspan> nailbox:photos ls",
+ "$ docker history nailbox:photos": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">history</tspan> nailbox:photos",
+ "$ docker build -t nailbox .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker run -d --name registry \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> registry \\",
+ "    -p 127.0.0.1:5001:5000 registry:3.1.5": "    <tspan fill=\"#3CCFE0\">-p</tspan> 127.0.0.1:5001:5000 registry:3.1.5",
+ "$ docker tag nailbox:latest \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">tag</tspan> nailbox:latest \\",
+ "    localhost:5001/nailbox:latest": "    localhost:5001/nailbox:latest",
+ "$ docker push localhost:5001/nailbox:latest": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">push</tspan> localhost:5001/nailbox:latest",
+ "$ docker run -d --name nailbox -p 8000:8000 \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> nailbox <tspan fill=\"#3CCFE0\">-p</tspan> 8000:8000 \\",
+ "    registry.nailbox.example/nailbox:latest": "    registry.nailbox.example/nailbox:latest",
+ "$ docker images --digests": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">images</tspan> <tspan fill=\"#3CCFE0\">--digests</tspan>",
+ "    localhost:5001/nailbox:1.1": "    localhost:5001/nailbox:1.1",
+ "$ docker push localhost:5001/nailbox:1.1": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">push</tspan> localhost:5001/nailbox:1.1",
+ "$ docker rm -f nailbox": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">rm</tspan> <tspan fill=\"#3CCFE0\">-f</tspan> nailbox",
+ "    registry.nailbox.example/nailbox@sha256:cce9aceb19a9...": "    registry.nailbox.example/nailbox@sha256:cce9aceb19a9...",
+ "$ docker run -d --name old -p 8001:8000 \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> old <tspan fill=\"#3CCFE0\">-p</tspan> 8001:8000 \\",
+ "    localhost:5001/nailbox@sha256:1da069bce6f6...": "    localhost:5001/nailbox@sha256:1da069bce6f6...",
+ "$ curl localhost:8001": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8001"
+});

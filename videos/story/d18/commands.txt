@@ -1,0 +1,41 @@
+docker ps
+
+curl localhost:8000
+
+docker build -t nailbox:latest .
+
+docker history nailbox:latest
+
+docker run --rm nailbox:photos ls
+
+docker history nailbox:photos
+
+docker build -t nailbox .
+
+docker run -d --name registry \
+    -p 127.0.0.1:5001:5000 registry:3.1.5
+
+docker tag nailbox:latest \
+    localhost:5001/nailbox:latest
+
+docker push localhost:5001/nailbox:latest
+
+docker run -d --name nailbox -p 8000:8000 \
+    registry.nailbox.example/nailbox:latest
+
+docker images --digests
+
+docker tag nailbox:latest \
+    localhost:5001/nailbox:1.1
+
+docker push localhost:5001/nailbox:1.1
+
+docker rm -f nailbox
+
+docker run -d --name nailbox -p 8000:8000 \
+    registry.nailbox.example/nailbox@sha256:cce9aceb19a9...
+
+docker run -d --name old -p 8001:8000 \
+    localhost:5001/nailbox@sha256:1da069bce6f6...
+
+curl localhost:8001

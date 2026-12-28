@@ -1,0 +1,45 @@
+## one computer, two containers, one name
+docker build -q -t nailbox:latest .
+docker run -d --name server1 -p 8001:8000 nailbox:latest
+sed -i.bak 's/OFFER = 20/OFFER = 10/' price.py
+docker build -q -t nailbox:latest .
+docker run -d --name server2 -p 8002:8000 nailbox:latest
+curl localhost:8001
+curl localhost:8002
+docker ps
+docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' server1 server2
+docker images --digests nailbox
+## count the layers
+docker image ls nailbox
+docker image inspect --format '{{len .RootFS.Layers}}' python:3.13-slim
+docker image inspect --format '{{len .RootFS.Layers}}' nailbox:latest
+docker image inspect --format '{{join .RootFS.Layers "\n"}}' python:3.13-slim
+docker image inspect --format '{{join .RootFS.Layers "\n"}}' nailbox:latest
+## the deleted file is still in the image
+head -c 20000000 /dev/urandom > photos.zip
+docker build -q -f Dockerfile.photos -t nailbox:photos .
+docker run --rm nailbox:photos ls
+docker save nailbox:photos | tar -xf - -C out
+for l in out/blobs/sha256/*; do tar -tvf $l 2>/dev/null | grep photos; done
+printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY app.py .\nCOPY price.py .\nRUN head -c 20000000 /dev/urandom > photos.zip && rm photos.zip\n' > Dockerfile.one
+docker build -q -f Dockerfile.one -t nailbox:one .
+docker image ls nailbox
+docker image rm nailbox:photos nailbox:one
+## the registry
+docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+docker tag nailbox:latest localhost:5001/nailbox:1.1
+docker push localhost:5001/nailbox:1.1
+curl localhost:5001/v2/nailbox/tags/list
+docker image inspect --format '{{index .RepoDigests 0}}' localhost:5001/nailbox:1.1
+docker buildx imagetools inspect localhost:5001/nailbox:1.1
+docker buildx imagetools inspect --raw localhost:5001/nailbox:1.1
+docker buildx imagetools inspect --raw localhost:5001/nailbox:1.1 | shasum -a 256
+## wrong digests and names
+docker run --rm localhost:5001/nailbox@sha256:4470440a1ea2
+docker run --rm localhost:5001/nailbox@sha256:0000000000000000000000000000000000000000000000000000000000000000
+docker run --rm localhost:5001/nailbox:2.0
+## the base image on Docker Hub
+docker buildx imagetools inspect python:3.13-slim | grep -E "^(Name|MediaType|Digest)|Platform"
+## end
+docker rm -f server1 server2
+docker rm -fv registry
