@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 59, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 60, scenes 56, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
-| d59 Istio: who may call whom | in work |  |  |  |
+| d59 Istio: who may call whom | ready | in work |  |  |
 | d60 Do you need a service mesh? | in work |  |  |  |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
@@ -99,15 +99,15 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
-| d84 Find the hole before the release | ready | in work |  |  |
+| d84 Find the hole before the release | ready | ready | in work |  |
 | d63 The software supply chain | ready | ready | ready |  |
 | d64 Secrets, access and policies | in work |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
-| d72 Run an AI app | ready | in work |  | 2 to run later (notes) |
+| d72 Run an AI app | ready | ready | in work | 2 to run later (notes) |
 | **AIOps** | | | | |
-| d69 300 alarms, one incident | ready | in work |  |  |
+| d69 300 alarms, one incident | ready | ready | in work |  |
 | d71 Unusual or normal? | ready | in work |  |  |
 | d70 An AI assistant for the night alarm | in work |  |  |  |
 | **Platform engineering** | | | | |
