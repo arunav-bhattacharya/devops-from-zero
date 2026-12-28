@@ -1,0 +1,6 @@
+// Failed payments, last 7 days
+fetch logs, from: now() - 7d
+| filter k8s.workload.name == "payments"
+| summarize payments = count(),
+    errors = countIf(loglevel == "ERROR"),
+    oldest = min(timestamp)
