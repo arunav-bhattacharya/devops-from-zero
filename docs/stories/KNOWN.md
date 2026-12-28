@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1160 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1223 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d54, d73, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d73, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -923,6 +923,22 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | SPIFFE name, trust domain | d59, page only | built up from the ground |
 | Principal, RBAC in the answer | d59, page only | The word for the name of a caller in a policy, for example `cluster.local/ns/shop/sa/checkout`. |
 | VirtualService, DestinationRule, subset | d59, page only | built up from the ground |
+| Linkerd | d60, 4 | A service mesh with a small proxy of its own in each Pod. It encrypts the calls from the start. |
+| Trust anchor, root certificate | d60, 8 | The certificate that each proxy believes with no proof. Its other name is root certificate. |
+| Issuer | d60, 10 | A certificate with its key in the cluster. The anchor signed it, and it signs the names of the proxies. |
+| End date and renewal | d60, 11 | built up from the ground |
+| Connection ("line"): the papers count only at its start | d60, 12 | built up from the ground |
+| Trust bundle, `--force` | d60, 15 | The list of the anchors that a proxy believes. It can have two during a change. |
+| Cilium, network plugin | d60, 17 | network plugin: d41 |
+| Beta ("test version") | d60, 18 | built up from the ground |
+| HTTP route, Gateway API, GAMMA | d60, 19 | An HTTP route of the Gateway API with a service as its parent. It is good for calls inside the cluster. |
+| Hop, latency | d60, 22 | One stop of a call at a program on the way, for example at a proxy. |
+| Millisecond, average, median, slow end, p99 | d60, 23 | p95: d51 |
+| Memory of an idle proxy | d60, 25 | built up from the ground |
+| Concept | d60, page only | Known from, or new |
+| Edge and stable release, license | d60, page only | built up from the ground |
+| UTC | d60, page only | built up from the ground |
+| Webhook of Linkerd | d60, page only | A service mesh with a small proxy of its own in each Pod. It encrypts the calls from the start. |
 
 ### Dynatrace
 
@@ -998,6 +1014,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | The line for a lock | d75, 16 | A mark on a table or a row that makes other commands wait until the transaction ends. |
 | `lock_timeout` | d75, 17 | The longest time that a command waits for a lock. After it, the command stops with an error. |
 | Rule `NOT NULL` | d75, 18 | built up from the ground |
+| `INSERT`, `%(code)s` | d75, 19 | built up from the ground |
 | Write to both | d75, 19 | built up from the ground |
 | Row lock | d75, 21 | A mark on a table or a row that makes other commands wait until the transaction ends. |
 | Batch | d75, 22 | A small group of rows that a program changes and saves together. |
@@ -1036,6 +1053,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Base copy, pg_basebackup | d74, 13 | a copy of all files, then the name |
 | Point in time recovery | d74, 14 | one copy, three lines, two stops |
 | Piece of the journal (16 MB), archive | d74, 15 | the old pieces are used again, so a second place |
+| Counter of failed copies | d74, 15 | Postgres keeps the piece, counts, tries again |
 | Archive timeout | d74, 16 | one quiet evening |
 | Count of rows, count of different names | d74, 17 | two numbers on a paper |
 | UPDATE and WHERE | d74, 18 | one row, then all rows |
@@ -1043,6 +1061,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Time zone, UTC | d74, 21 | only on the page. The film shows +00 and does not name it |
 | recovery.signal, restore command, target, promote | d74, 22 | one sentence each, as settings that tell one thing |
 | The mark of the test | d74, 28 | one row with the time |
+| Why each week | d74, 28 | how long a fault can hide |
 | Concept | d74, page only | Known from, or new |
 | Checkpoint | d74, page only | only on the page |
 | Checksum, timeline | d74, page only | only in "Go deeper", each with its explanation |
@@ -1073,6 +1092,35 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Look at 90 days, one service at a time | d81, 29 | built up from the ground |
 | Concept | d81, page only | Known from, or new |
 | IAM Access Analyzer | d81, page only | built up from the ground |
+| Two copies that both take orders, split brain | d79, 3 | order 5004 two times |
+| The work that a database makes (six lines) | d79, 4 | one picture for each line |
+| Small new version of Postgres | d79, 4 | built up from the ground |
+| Managed database, RDS | d79, 7 | after the list and the laundry |
+| Relational | d79, 7 | data in tables |
+| No way into the machine | d79, 7 | built up from the ground |
+| Instance class | d79, 8 | one machine with three empty places |
+| Size of the disk, only larger | d79, 8 | a sum for 1,000 orders |
+| Password that AWS makes, store for secrets | d79, 9 | secret d42, d64; new for AWS |
+| Address of the database | d79, 10 | name and address d10 |
+| Synchronous | d79, 12 | three orders, one lost |
+| Read-only | d79, 13 | here for a database |
+| Multi-AZ | d79, 14 | one line |
+| Promote | d79, 16 | d74 has it as a setting |
+| Failover | d79, 16 | seen first, then the name |
+| Watcher, three missing answers | d79, 18 | d69 has the missing answers; new as a program that acts |
+| First off, then on (fencing) | d79, 18 | the name only on the page |
+| New connection after an error | d79, 20 | built up from the ground |
+| Silence is no error; a limit for it | d79, 21 | d58 has the time limit; new for a dead machine |
+| Forced failover as a test | d79, 23 | The change to the second copy when the first one fails. |
+| Number of days (retention) | d79, 25 | zero, one, seven |
+| Restore to a point in time as a second database | d79, 26 | d74 has the idea; new for RDS |
+| Deletion protection | d79, 27 | A setting that refuses each command to delete the database, until you turn it off. |
+| Maintenance window | d79, 28 | The half hour in each week in which the cloud may begin updates. |
+| Limit for a disk that grows | d79, 29 | built up from the ground |
+| Index, EXPLAIN | d79, 29 | index d74; EXPLAIN new, only on the page |
+| Superuser, extension | d79, 30 | the film says only "an extension or a right" (30 |
+| Concept | d79, page only | Known from, or new |
+| Read replica, cluster with two standbys, Patroni | d79, page only | only in "Go deeper", each with one sentence |
 | Direct call (ask, and stand still) | d80, 2 | A program asks a second one and waits for its answer. Both must run at the same moment. |
 | Order number, a new one at each click | d80, 3 | built up from the ground |
 | Both programs at the same moment | d80, 5 | built up from the ground |
@@ -1290,6 +1338,21 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Trend | d71, 29 | built up from the ground |
 | Concept | d71, page only | Known from, or new |
 | MAD, false positive, false negative | d71, page only | names for known things |
+| Connection leak | d70, 4 | A program opens connections and does not close them, until no place is left for others. |
+| Limit of connections, new start ends all connections | d70, 5 | built up from the ground |
+| Reader of the map, driver | d70, 7 | the comparison |
+| Read and not read | d70, 11 | The list of the logs that nobody opened for an answer. The program writes it, not the model. |
+| Send the model back | d70, 14 | built up from the ground |
+| What a log cannot show (nothing was closed) | d70, 14 | built up from the ground |
+| List of connections with the name of the program, `count(*)`, `GROUP BY` | d70, 15 | SQL: d75, d84; the list: new |
+| Reserved connections | d70, 17 | Places of a database that are kept for special users, so that they get in when it is full. |
+| Action against sentence; a claim with no action | d70, 18 | built up from the ground |
+| Evidence: file, number, words | d70, 20 | A line with its file and its number, or a count, that another person can look up. |
+| Look up a quote: same, different, no such line | d70, 22 | built up from the ground |
+| Sure voice, word of doubt | d70, 27 | built up from the ground |
+| Concept | d70, page only | Known from, or new |
+| `pg_stat_activity`, `pg_read_all_stats`, view, role in PostgreSQL | d70, page only | A view of PostgreSQL with one row for each connection at this moment. |
+| Thinking of a model | d70, page only | on the page only |
 
 ### Platform engineering
 
