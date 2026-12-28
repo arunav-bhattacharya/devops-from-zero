@@ -1,0 +1,263 @@
+ghcr.io/betterleaks/betterleaks:v2.0.3
+IMAGE                                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+ghcr.io/betterleaks/betterleaks:v2.0.3   0b454f9f556e         52MB             0B        
+2.0.3
+[exit 0]
+Usage: betterleaks filesystem (fs) [<path> ...] [flags]
+
+Scan files and directories.
+
+Arguments:
+  [<path> ...]    Directories or files to scan.
+
+Options:
+  -h, --help                  Show context-sensitive help.
+  -c, --config=STRING         config file path order of precedence: 1.
+                              --config/-c 2. env var BETTERLEAKS_CONFIG 3.
+                              env var BETTERLEAKS_CONFIG_TOML with the file
+                              content If none of these options are used,
+                              the embedded default config is used. Config files
+                              in scan targets or the current directory are not
+                              loaded automatically.
+  -l, --log-level="info"      Log level: trace, debug, info, warn, error, fatal.
+      --no-color              Turn off color in terminal output.
+      --regex-engine="re2"    Regex engine: stdlib or re2.
+  -V, --version               Print version information and quit.
+
+Scanning Options:
+      --hmac-key=KEY           HMAC fingerprint key; overrides
+                               BETTERLEAKS_FINGERPRINT_HMAC_KEY.
+  -j, --jobs=INT               Detection concurrency (0 = 4 * GOMAXPROCS).
+      --max-decode-depth=5     Allow recursive decoding up to this depth.
+      --disable-rule=DISABLE-RULE,...
+                               Disable specific rules by id (repeatable;
+                               shorthand: -dr).
+      --isolate-rule=ISOLATE-RULE,...
+                               Only enable specific rules by id (repeatable;
+                               shorthand: -ir).
+      --ignore-file=PATH       Read value fingerprints from PATH (never
+                               auto-loaded) ($BETTERLEAKS_IGNORE_FILE).
+      --allow-signature=ALLOW-SIGNATURE
+                               Allow marker matched literally on finding lines
+                               (repeatable; replaces default markers).
+      --no-allow-signatures    Disable all allow markers.
+      --max-archive-depth=8    Allow scanning into nested archives up to this
+                               depth.
+      --max-target-megabytes=INT
+                               Files larger than this will be skipped.
+      --follow-symlinks        Follow symlinks to files and directories.
+
+Output Options:
+  -o, --output=PATH             Write findings to PATH (.json or .jsonl; use '-'
+                                for stdout).
+      --jsonl                   Print findings as JSONL.
+  -s, --silent                  Suppress terminal findings and the banner.
+      --no-banner               Suppress banner.
+      --confidence=STRING       Minimum confidence to include (low, medium,
+                                high).
+      --redact                  Redact secrets in findings, including report
+                                files. With no value, redact 100%; otherwise
+                                specify 0..100.
+      --match-context=STRING    Context around match: L (lines),
+                                C (columns/characters), e.g. 10L, 100C, -2C,+4C.
+      --exit-code=1             Exit code when leaks have been encountered.
+
+Validation & Analysis Options:
+  -v, --validate                 Validate detected credentials against provider
+                                 APIs ($BETTERLEAKS_VALIDATE).
+  -a, --analyze                  Analyze credential identity and permissions;
+                                 implies --validate ($BETTERLEAKS_ANALYZE).
+      --status=STRING            Comma-separated validation statuses to include:
+                                 valid, needs_validation, invalid, revoked,
+                                 error, unknown, none (requires --validate or
+                                 --analyze).
+      --provider-workers=10      Concurrent credential validation/analysis
+                                 workers, independent of --jobs (0 = default).
+      --provider-debug           Include provider HTTP debug metadata in output.
+      --provider-timeout=10s     Per-request timeout for provider checks.
+      --provider-max-requests=INT
+                                 Maximum requests sent to each provider target
+                                 (0 = unlimited).
+      --provider-rps=FLOAT-64    Global provider requests per second (0 =
+                                 unlimited).
+      --provider-rps-rule=PROVIDER-RPS-RULE,...
+                                 Rule-specific provider request rate as RULE=RPS
+                                 (repeatable).
+      --provider-env-vars=PROVIDER-ENV-VARS,...
+                                 Environment variable names provider Expr
+                                 programs may read (repeatable).
+
+Diagnostics Options:
+  --diagnostics=STRING        Enable diagnostics: http or a comma-separated list
+                              of cpu,mem,trace,rules.
+  --diagnostics-dir=STRING    Directory for diagnostics output (default:
+                              ./diagnostics).
+[exit 0]
+nailbox.db: 3 tools, 3 vouchers, 2 orders
+shop/settings.py has an invented key now
+## key id only
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+┌─aws-access-token──○
+│
+│ 4 │ KEY_ID = "REDACTED"
+│   │           ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... HIGH
+│ attributes:
+│   resource ...... fs.content
+└○
+
+
+3:44PM INF scanned ~3942 bytes (3.94 KB) in 105ms
+3:44PM WRN leaks found: 1
+[exit 1]
+## with a secret
+shop/settings.py has an invented key now
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+┌─aws-access-token──○
+│
+│ 4 │ KEY_ID = "REDACTED"
+│   │           ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... HIGH
+│ attributes:
+│   resource ...... fs.content
+│ components:
+│   -  aws-secret-access-key:5 ...... REDACTED
+└○
+
+
+3:44PM INF scanned ~3991 bytes (3.99 KB) in 87.2ms
+3:44PM WRN leaks found: 1
+[exit 1]
+## a weak password and vouchers
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+3:44PM INF scanned ~3901 bytes (3.90 KB) in 183ms
+3:44PM WRN leaks found: 2
+┌─generic-password──○
+│
+│ 1 │ OFFICE_PASSWORD = "REDACTED"
+│   │                    ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... LOW
+│ attributes:
+│   resource ...... fs.content
+└○
+
+
+┌─generic-password──○
+│
+│ 2 │ DB_PASSWORD = "REDACTED"
+│   │                ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... LOW
+│ attributes:
+│   resource ...... fs.content
+└○
+
+
+[exit 1]
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   Location: shop/search.py:7:15
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: shop/search.py:14:10
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'hammer2026'
+   Severity: Low   Confidence: Medium
+   Location: shop/settings.py:1:18
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'olive-pot-4711'
+   Severity: Low   Confidence: Medium
+   Location: shop/settings.py:2:14
+## the same password with another name
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+3:44PM INF scanned ~3866 bytes (3.87 KB) in 63.4ms
+3:44PM INF no leaks found
+[exit 0]
+7:VOUCHERS = [("BIRCH", 50), ("MAPLE", 50), ("OAK", 50)]
+16:    db.executemany("INSERT INTO voucher VALUES (?, ?)", VOUCHERS)
+## clean
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+3:44PM INF scanned ~3839 bytes (3.84 KB) in 76.3ms
+3:44PM INF no leaks found
+[exit 0]
+## bandit: other ways to glue
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: x/a.py:8:22
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: x/a.py:10:22
+## order by a parameter
+[('claw hammer', 19.5), ('rubber hammer', 14.0), ('hand drill', 32.0)]
+[('rubber hammer', 14.0), ('claw hammer', 19.5), ('hand drill', 32.0)]
+ProgrammingError You can only execute one statement at a time.
+## after the repair
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.7
+Run started:2026-12-28 15:44:35.880542+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+[exit 0]
+[exit 0]

@@ -1,0 +1,357 @@
+Python 3.14.7
+bandit 1.9.4
+2.0.3
+2026-12-28
+
+$ python3 -m shop.data
+nailbox.db: 3 tools, 3 vouchers, 2 orders
+[exit 0]
+
+(browser) search: hammer
+claw hammer, 19.5 euros
+rubber hammer, 14.0 euros
+
+(browser) search: drill
+hand drill, 32.0 euros
+
+$ python3 -m sqlite3 nailbox.db "SELECT name, price FROM tool WHERE kind = 'hammer'"
+('claw hammer', 19.5)
+('rubber hammer', 14.0)
+[exit 0]
+
+$ python3 -m sqlite3 nailbox.db "SELECT name, price FROM tool WHERE kind = hammer"
+OperationalError (SQLITE_ERROR): no such column: hammer
+[exit 1]
+
+$ python3 -m sqlite3 nailbox.db "SELECT name, price FROM tool WHERE kind = 'hammer' UNION SELECT code, value FROM voucher"
+('BIRCH', 50)
+('MAPLE', 50)
+('OAK', 50)
+('claw hammer', 19.5)
+('rubber hammer', 14.0)
+[exit 0]
+
+$ python3 -m sqlite3 nailbox.db "SELECT name, price FROM tool UNION SELECT code FROM voucher"
+OperationalError (SQLITE_ERROR): SELECTs to the left and right of UNION do not have the same number of result columns
+[exit 1]
+
+(browser) search: carpenter's hammer
+The shop has a problem.
+
+(browser) search: hammer' UNION SELECT code, value FROM voucher --
+BIRCH, 50 euros
+MAPLE, 50 euros
+OAK, 50 euros
+claw hammer, 19.5 euros
+rubber hammer, 14.0 euros
+
+$ curl localhost:8000/office
+1042 Adam: claw hammer
+1043 Rosa: hand drill
+[exit 0]
+
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+[exit 0]
+
+$ bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.7
+Run started:2026-12-28 15:44:07.409412+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:7:15
+6	def search(db, word):
+7	    question = "SELECT name, price FROM tool WHERE kind = '" + word + "'"
+8	    return db.execute(question).fetchall()
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:14:10
+13	    return db.execute(
+14	        f"SELECT name, price FROM tool ORDER BY {column}"
+15	    ).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+Files skipped (0):
+[exit 1]
+## the new test
+
+$ python3 -m unittest
+.F.
+======================================================================
+FAIL: test_strange_word_finds_nothing (test_search.TestSearch.test_strange_word_finds_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private<this folder>/test_search.py", line 23, in test_strange_word_finds_nothing
+    self.assertEqual(search(self.db, STRANGE), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('BIRCH', 50), ('MAPLE', 50), ('OAK', 50)[44 chars]4.0)] != []
+
+First list contains 5 additional elements.
+First extra element 0:
+('BIRCH', 50)
+
++ []
+- [('BIRCH', 50),
+-  ('MAPLE', 50),
+-  ('OAK', 50),
+-  ('claw hammer', 19.5),
+-  ('rubber hammer', 14.0)]
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=1)
+[exit 1]
+## the shop still runs with the old code
+
+(browser) search: hammer' UNION SELECT code, value FROM voucher --
+BIRCH, 50 euros
+## the repair
+def search(db, word):
+    question = "SELECT name, price FROM tool WHERE kind = ?"
+    return db.execute(question, (word,)).fetchall()
+
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+[exit 0]
+
+(browser) search: hammer' UNION SELECT code, value FROM voucher --
+no tools
+
+(browser) search: carpenter's hammer
+no tools
+
+(browser) search: hammer
+claw hammer, 19.5 euros
+rubber hammer, 14.0 euros
+
+$ bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.7
+Run started:2026-12-28 15:44:09.836221+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:14:10
+13	    return db.execute(
+14	        f"SELECT name, price FROM tool ORDER BY {column}"
+15	    ).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+Files skipped (0):
+[exit 1]
+## the reason
+
+$ bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.7
+Run started:2026-12-28 15:44:10.390458+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+[exit 0]
+
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+[exit 0]
+## the key
+shop/settings.py has an invented key now
+"""The settings of the picture upload."""
+
+BUCKET = "nailbox-pictures"
+KEY_ID = "AKIA................"
+KEY = (40 random signs)
+
+$ betterleaks fs shop --redact
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+┌─aws-access-token──○
+│
+│ 4 │ KEY_ID = "REDACTED"
+│   │           ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... HIGH
+│ attributes:
+│   resource ...... fs.content
+│ components:
+│   -  aws-secret-access-key:5 ...... REDACTED
+└○
+
+
+3:44PM INF scanned ~4071 bytes (4.07 KB) in 110ms
+3:44PM WRN leaks found: 1
+[exit 1]
+
+$ betterleaks fs shop --redact
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+3:44PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+3:44PM INF scanned ~3990 bytes (3.99 KB) in 82.4ms
+3:44PM INF no leaks found
+[exit 0]
+## the office page
+
+$ curl localhost:8000/office
+Sign in first.
+[exit 0]
+
+$ curl -w "%{http_code}\n" localhost:8000/office
+Sign in first.
+401
+[exit 0]
+
+$ curl -H "Authorization: Bearer paper-lamp" localhost:8000/office
+1042 Adam: claw hammer
+1043 Rosa: hand drill
+[exit 0]
+
+$ bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.7
+Run started:2026-12-28 15:44:13.590774+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 89
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+[exit 0]
+## the log of the shop
+Nailbox on http://localhost:8000
+200 /search?q=hammer
+200 /?q=hammer
+200 /search?q=drill
+200 /?q=drill
+OperationalError: near "s": syntax error
+500 /search?q=carpenter's hammer
+OperationalError: near "s": syntax error
+500 /?q=carpenter's hammer
+200 /search?q=hammer' UNION SELECT code, value FROM voucher --
+200 /?q=hammer' UNION SELECT code, value FROM voucher --
+200 /office
+200 /search?q=hammer' UNION SELECT code, value FROM voucher --
+200 /?q=hammer' UNION SELECT code, value FROM voucher --
+Nailbox on http://localhost:8000
+200 /search?q=hammer' UNION SELECT code, value FROM voucher --
+200 /?q=hammer' UNION SELECT code, value FROM voucher --
+200 /search?q=carpenter's hammer
+200 /?q=carpenter's hammer
+200 /search?q=hammer
+200 /?q=hammer
+Nailbox on http://localhost:8000
+401 /office
+401 /office
+200 /office

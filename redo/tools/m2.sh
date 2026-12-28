@@ -11,7 +11,7 @@
 cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,10p' "$0"; exit 2; }
 [[ $id =~ ^d[0-9][0-9]$ ]] || { echo "the first word is a lesson, for example d19"; exit 2; }
 # both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run there, five at a time (its 10 processors are full with that); a lab with no cluster can also get one of two places here
-[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:2; [[ $what = lab || $what = run ]] && { P=lab:5; grep -qE "kind |istioctl|linkerd|kubectl" "${1:-/dev/null}" "$(dirname "${1:-x}")/lib.sh" 2>/dev/null || [[ "$*" = *kind* ]] || P=lab:5,labhere:2; }; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
+[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:2; [[ $what = lab || $what = run ]] && { P=lab:5; grep -qE "\bkind (create|load|delete|get|export|build)\b|istioctl|linkerd|kubectl" "${1:-/dev/null}" "$(dirname "${1:-x}")/lib.sh" 2>/dev/null || [[ "$*" = *kind* ]] || P=lab:5,labhere:2; }; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
 back_runs=
 # the diagram: some hundred lines say that a word on an object is small on a phone. The approved diagram has them too, and they hide the real faults
 tidy() { if [ "$what" = stage ]; then awk '/SMALL/ {n++; next} {print} END {if (n) print n " small words on objects (normal)"}'; else cat; fi; }

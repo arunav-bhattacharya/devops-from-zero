@@ -1,0 +1,32 @@
+name: scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Look for dangerous lines
+        run: |
+          pip install bandit==1.9.4
+          bandit -r shop
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Look for keys
+        run: |
+          docker run --rm -v "$PWD":/code -w /code \
+            ghcr.io/betterleaks/betterleaks:v2.0.3 fs . --redact

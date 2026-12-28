@@ -1,0 +1,71 @@
+Python 3.14.7
+bandit 1.9.4
+SQLite 3.50.4
+nailbox.db: 3 tools, 3 vouchers, 2 orders
+
+## only findings with confidence medium or more: -ii
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: shop/search.py:14:10
+
+## the time of one scan
+real 0.20
+real 0.21
+real 0.24
+
+## what bandit sees of five ways to glue
+-- def plus(db, word):
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: ./glue/a.py:2:22
+-- def f_text(db, word):
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: ./glue/b.py:2:24
+-- def percent(db, word):
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: ./glue/c.py:2:22
+-- def join(db, word):
+no finding
+-- def two_lines(db, word):
+no finding
+
+## a password with two names
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'hammer2026'
+   Severity: Low   Confidence: Medium
+   Location: ./pw/a.py:1:18
+
+## a column name as a parameter
+ORDER BY ? with price: [('claw hammer', 19.5), ('rubber hammer', 14.0), ('hand drill', 32.0)]
+ORDER BY price:        [('rubber hammer', 14.0), ('claw hammer', 19.5), ('hand drill', 32.0)]
+' OR 1=1 -- : [('claw hammer', 19.5), ('rubber hammer', 14.0), ('hand drill', 32.0)]
+the tables: [('tool',), ('voucher',), ('orders',)]
+a second command: ProgrammingError - You can only execute one statement at a time.
+no hammer with a parameter: []
+
+## the shell has the same border
+$ python3 size.py "photo.jpg"
+       6 photo.jpg
+$ python3 size.py "photo.jpg; echo I am a command"
+       6 photo.jpg
+I am a command
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   Location: ./size.py:1:0
+>> Issue: [B602:subprocess_popen_with_shell_equals_true] subprocess call with shell=True identified, security issue.
+   Severity: High   Confidence: High
+   Location: ./size.py:5:0
+$ python3 size_safe.py "photo.jpg"
+       6 photo.jpg
+$ python3 size_safe.py "photo.jpg; echo I am a command"
+wc: photo.jpg; echo I am a command: open: No such file or directory
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   Location: ./size_safe.py:1:0
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   Location: ./size_safe.py:5:0
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   Location: ./size_safe.py:5:0
