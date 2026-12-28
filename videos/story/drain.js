@@ -1,4 +1,4 @@
-/* The machines of a cluster with their places, first made for d78 (update a cluster in use), for d82 too (a cluster that gets more machines and gives them back). Copy this file into the film.
+/* The machines of a cluster with their places, first made for d78 (update a cluster in use), for d82 too (a cluster that gets more machines and gives them back). It is a shared file: each film has it.
    It needs known.js, lib.js, camera.js and service.js (k.tx, k.mo, k.svTurn). Nothing in it knows the story: names, numbers and states come from the scene.
 
    A COPY OF AN APP (a Pod with its container)
