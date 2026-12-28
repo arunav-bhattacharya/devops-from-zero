@@ -91,7 +91,7 @@
     s += P(D.pill(X5(5), 394, 'the band: up to 6 away', 'good', 24), { on: 5, wait: '@smaller' });
     s += D.face('cu11', 1042, 482, 1.5, 0, { on: 4, off: 5, wait: '@customer' }) + D.words(900, 512, 284, 132, ['No time today', 'I buy it tomorrow'], { on: 4, off: 5, wait: '@tomorrow' }, 'grey', 25);
     s += D.words(900, 350, 284, 132, ['Spread below 2?', 'Take 2'], { on: 5, wait: '@smaller' }, 'good', 27);
-    s += P('<rect class="own" x="112" y="' + (Y - 128) + '" width="' + (X5(0) - 112) + '" height="126" fill="#98A5BC" fill-opacity=".45"/>' + D.pill(X5(-1) + 6, 394, '−1', 'warn', 26), { on: 6, wait: '@price' }) + D.words(900, 502, 284, 142, ['5 − 6 = −1', 'No hour is so low:', 'more in the night'], { on: 6, wait: '@price' }, 'warn', 25);
+    s += P('<rect class="own" x="112" y="' + (Y - 128) + '" width="' + (X5(0) - 112) + '" height="126" fill="#98A5BC" fill-opacity=".45"/>' + D.pill(X5(-1) + 6, 394, '−1', 'warn', 26), { on: 7, wait: '@price' }) + D.words(900, 502, 284, 142, ['Why 2?', 'Most hours of the day', 'move by 2 or more'], { on: 6, off: 7, wait: '@two' }, 'blue', 24) + D.words(900, 502, 284, 142, ['5 − 6 = −1', 'No hour is so low:', 'more in the night'], { on: 7, wait: '@price' }, 'warn', 25);
     return { s: s, dy: 0 };
   };
 })();

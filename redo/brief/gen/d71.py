@@ -59,7 +59,9 @@ These are eight example Mondays, and more and more of them have only 3 orders:
 | 3 | 21.5 | 3.5 |
 | 5 | 3 | below zero |
 
-With three bad Mondays, the median is still good, but the limit is almost at the bad number. With five, the script thinks that 3 is usual. So keep the bad weeks out of the old numbers."""
+With three bad Mondays, the median is still good, but the limit is almost at the bad number. With five, the script thinks that 3 is usual. So keep the bad weeks out of the old numbers.
+
+Why eight weeks, and not three or fifty? With few old Mondays, one or two strange ones move the middle far. With very many, the oldest ones come from a time in which the shop was different: other prices, other customers, another season. Eight is a choice between these two."""
 
 S2 = """Make one file with one line for each hour. Then each later step is only counting.
 
@@ -123,7 +125,9 @@ What happens with averages? For the same eight Mondays, the average is 21.6, and
 
 *Spread* is a name of this lesson. The usual name is *median absolute deviation*, or MAD. The handbook of NIST, the standards office of the USA, says why people use it: extreme values change it much less than an average.
 
-Why a smallest spread? Look at Monday at seven. The old numbers are 13, 13, 13, 14, 3, 11, 14 and 12. The middle distance is only 1, so the limit is 10. With the smallest spread of 2, it is 7. Eight numbers can be almost equal only by chance, and then the band is too narrow."""
+Why a smallest spread? Look at Monday at seven. The old numbers are 13, 13, 13, 14, 3, 11, 14 and 12. The middle distance is only 1, so the limit is 10. With the smallest spread of 2, it is 7. Eight numbers can be almost equal only by chance, and then the band is too narrow.
+
+Why 2, and not 1 or 3? From 08:00 to 22:00, 270 of the 392 hours of our file have a spread of 2 or more. So a smaller one is usually chance. A larger one makes the script blind in more hours."""
 
 S4 = """Count the mistakes of a rule on old weeks before a phone rings with it. For this, you need a list of the bad hours. `orders-faults.csv` has eight lines, and only the count reads it.
 
@@ -155,9 +159,9 @@ S5 = """Look at one false alarm before you change the rule. Its reason tells you
 | 14 on one Thursday | a public holiday | a list of holidays |
 | 11 in single hours | chance | wait for a second low hour |
 
-`--twice` waits for the second low hour in a row. It costs one hour. The fault begins at 07:00, and the first alarm comes at 09:00.
+`--twice` waits for the second low hour in a row. It costs one hour. The fault begins at 07:00, and the first alarm comes at 09:00. A third hour gives still fewer false alarms, but the phone rings at 10:00, and each hour costs orders.
 
-With the two changes, 4 alarms are left, and none is false. Is the number 3 for the spreads right? Try others, with the two changes on:
+With the two changes, 4 alarms are left, and none is false. Is the number 3 for the spreads right? The film counts it before the two changes: 48 false alarms with 2 spreads, 25 with 3, and 12 with 4. Now try the same with the two changes on:
 
 | Spreads | False, this file | False, 200 files | Found, 200 files |
 |---|---|---|---|
@@ -168,13 +172,15 @@ With the two changes, 4 alarms are left, and none is false. Is the number 3 for 
 
 The last two columns are averages from 200 other files. They have the same faults, but other chance numbers. Found means: of 8 bad hours.
 
-A wider band has fewer false alarms, and it finds less. No number is free of this. Choose with two questions: what does one false alarm cost, and what does one missed hour cost?
+A wider band has fewer false alarms, and it finds less. With 4 spreads, the limit of Monday at ten is 24 - 4 x 3 = 12. So half of the 24 orders can go, and no alarm rings. No number is free of this. Choose with two questions: what does one false alarm cost, and what does one missed hour cost?
 
 The zero in our file is a little lucky. We chose this file because its Mondays at ten are easy to calculate, and because the rule finds the Monday from its first hour. In the 200 other files, the rule gave 0 to 2 false alarms in four weeks. In one of them, it did not find the Monday at all. A real shop also has offers, seasons and a newsletter, so it gets more false alarms than this."""
 
 S6 = """Ask of each alarm: in which hours can it never ring? Then you know what its silence means.
 
 The lower edge of the band is zero or below when the usual number is 6 or less. No hour has fewer than zero orders, so the alarm is blind. In the last four weeks, these are 274 of 672 hours. But only 836 of the 6,638 orders came in them, about 13 percent.
+
+The script also wants at least five old numbers for an hour. With five, two strange ones are never in the middle. With fewer, it does not check the hour.
 
 Four cases need something else:
 
@@ -216,7 +222,7 @@ The products make the band for you. This is from their documentation, not from a
 
 Holidays stay your work. CloudWatch lets you leave out certain times when it learns. Grafana Cloud reads a calendar with your holidays.
 
-Datadog says the same about chance as this lesson: when the time window of the alarm is too short, noise can make false alarms. It also has the choice of the slow loss. Its method `agile` follows a new level quickly. Its method `robust` does not, and it also reports a slow shift."""
+Datadog says the same about chance as this lesson: when the time window of the alarm is too short, noise can make false alarms. It also has the choice of the slow loss. Its method `agile` follows a new level quickly. Its method `robust` keeps its band for longer, so a loss stays visible for longer."""
 
 
 def step(title, minutes, steps, expect, src):

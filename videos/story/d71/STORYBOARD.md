@@ -35,31 +35,31 @@
 | 7 | Five Mondays at ten |  | 34 s |
 | 8 | What is the median? |  | 29 s |
 | 9 | Twelve weeks in one file |  | 36 s |
-| 10 | The same hour on eight Mondays |  | 30 s |
+| 10 | The same hour on eight Mondays |  | 40 s |
 | 11 | How far away is still normal? |  | 25 s |
 | 12 | What is the spread? |  | 28 s |
 | 13 | One spread is not enough |  | 29 s |
 | 14 | What is a band? |  | 27 s |
 | 15 | What is an anomaly? |  | 29 s |
-| 16 | A spread of zero is a trap |  | 33 s |
+| 16 | A spread of zero is a trap |  | 38 s |
 | 17 | One band for each hour of the week |  | 34 s |
 | 18 | False alarm, missed fault |  | 32 s |
-| 19 | The eight bad hours |  | 33 s |
+| 19 | The eight bad hours |  | 35 s |
 | 20 | Nina counts the fixed limits |  | 32 s |
 | 21 | Nina counts the band |  | 28 s |
-| 22 | One low hour can be chance |  | 28 s |
-| 23 | Wait for the second low hour |  | 36 s |
+| 22 | One low hour can be chance |  | 45 s |
+| 23 | Wait for the second low hour |  | 42 s |
 | 24 | The holiday looks like a fault |  | 43 s |
 | 25 | The script is blind in the night |  | 37 s |
-| 26 | A new shop has no old Mondays |  | 38 s |
+| 26 | A new shop has no old Mondays |  | 42 s |
 | 27 | A slow loss becomes normal |  | 30 s |
-| 28 | One third is gone |  | 36 s |
+| 28 | One third is gone |  | 37 s |
 | 29 | What do the usual products add? |  | 34 s |
 | 30 | When is a simpler thing enough? |  | 34 s |
 | 31 | Dos and don’ts |  | 42 s |
 | 32 | The Monday again, and your turn |  | 36 s |
 
-Total: about 17:33.
+Total: about 18:18.
 
 ### 1. Fourteen orders, and no alarm
 
@@ -163,13 +163,15 @@ Total: about 17:33.
 
 ### 10. The same hour on eight Mondays
 
-**Picture:** The terminal, empty: grep "Mon 10:00" orders.csv | tail -n 9, and its nine lines (notes). At “eight” a frame closes around the first eight lines; at “last line” the ninth gets a red mark. At the right the eight numbers as cards; at “in order” they stand in a row: 3, 20, 21, 24, 24, 26, 27, 28. At “two in the middle” the fourth and the fifth card come forward. At “usual” one large card: “Monday 10:00, usual: 24”.
+**Picture:** The terminal, empty: grep "Mon 10:00" orders.csv | tail -n 9, and its nine lines (notes). At “eight” a frame closes around the first eight lines; at “last line” the ninth gets a red mark. At the right the eight numbers as cards; at “in order” they stand in a row: 3, 20, 21, 24, 24, 26, 27, 28. At “two in the middle” the fourth and the fifth card come forward. At “usual” one large card: “Monday 10:00, usual: 24”. At “why eight” the column of the holiday gets a mark: it is one of eight, and the middle stays. At “older” a card: “much older: a different shop”.
 
 1. The tool grep prints each line with the text Mon ten o'clock, and tail keeps the last nine.
-2. Eight of them are normal weeks. The last line is the Monday of the fault, with three orders.
+2. In the first eight weeks, the shop worked. The last line is the Monday of the fault: three orders.
 3. Put the eight in order: three, twenty, twenty-one, twenty-four, twenty-four, and so on.
 4. Eight is an even number, so two cards stand in the middle. Take the value halfway between them.
 5. Here, both are twenty-four. So on a Monday at ten, twenty-four orders are usual.
+6. Why eight? With so many, one or two strange Mondays move the middle only a little.
+7. But much older Mondays help less, because the shop was different then.
 
 ### 11. How far away is still normal?
 
@@ -225,14 +227,15 @@ Total: about 17:33.
 
 ### 16. A spread of zero is a trap
 
-**Picture:** Eight equal cards: 5, 5, 5, 5, 5, 5, 5, 5. At “zero” the row of distances: eight times 0. At “only the five” the band is a thin line at 5. At “one order less” a dot at 4 lies outside, and a bell rings, red. At “chance” a customer who shuts his laptop: “I buy it tomorrow”. At “smallest spread” the thin line grows to a band, with the rule: “spread below 2: take 2”. At “price” a small sign at the lower edge: “5 - 6 = -1”.
+**Picture:** Eight equal cards: 5, 5, 5, 5, 5, 5, 5, 5. At “zero” the row of distances: eight times 0. At “only the five” the band is a thin line at 5. At “one order less” a dot at 4 lies outside, and a bell rings, red. At “chance” a customer who shuts his laptop: “I buy it tomorrow”. At “smallest spread” the thin line grows to a band, with the rule: “spread below 2: take 2”. At “why two” a card: “most hours of the day: spread 2 or more” (69 of 100 hours from 08:00 to 22:00, widths.log). At “price” a small sign at the lower edge: “5 - 6 = -1”.
 
 1. One trap is left. Think of an hour with five orders in each of the eight weeks.
 2. All distances are zero. So the spread is zero, and three times zero is zero.
 3. Now only the five is normal. With one order less, the alarm rings.
 4. But one order less is chance. One customer had no time today, and buys tomorrow.
 5. So Nina sets a smallest spread: two orders. When the spread is smaller, she takes two.
-6. This has a price in the night, and you see it later.
+6. Why two? In most hours of the day, the orders usually move by two or more.
+7. This has a price in the night, and you see it later.
 
 ### 17. One band for each hour of the week
 
@@ -267,7 +270,7 @@ Total: about 17:33.
 4. Three more are in a Wednesday night. From two to five, the payment service gave no answer.
 5. These eight bad hours stand in a second file. The rule must not see it.
 6. A rule that knows the answers proves nothing.
-7. For each hour, the rule looks only at the eight weeks before it.
+7. For each hour, the rule sees only the eight weeks before it. So four of twelve are left to test.
 
 ### 20. Nina counts the fixed limits
 
@@ -292,17 +295,20 @@ Total: about 17:33.
 
 ### 22. One low hour can be chance
 
-**Picture:** The terminal, empty: python3 normal.py --show "2026-10-02 Fri 13:00", and its four lines (notes). At the right the line of numbers: the band begins at 10, and the dot of the Friday lies at 9, only one step outside. At “hundreds of hours” many small dots come, most of them in the band, and a few fall out at the lower side, at random places. The shop has a green light all the time.
+**Picture:** The terminal, empty: python3 normal.py --show "2026-10-02 Fri 13:00", and its four lines (notes). At the right the line of numbers: the band begins at 10, and the dot of the Friday lies at 9, only one step outside. At “hundreds of hours” many small dots come, most of them in the band, and a few fall out at the lower side, at random places. The shop has a green light all the time. At “counts” a table with three rows: 2 spreads, 48 false, limit 18; 3 spreads, 25 false, limit 15; 4 spreads, 12 false, limit 12 (widths.log). At “half” a last column: 12 orders in place of 24, does it ring? Yes, yes, no (red). At “keeps three” the middle row gets green.
 
 1. Usually, sixteen orders come in this hour. The spread is two, so the limit is ten.
 2. On this Friday, nine orders came. This is one below the limit, and the shop was healthy.
 3. Nothing happened. Some customers ate their lunch, and they bought later.
 4. The script looks at hundreds of hours. So a few of them are very low, only by chance.
 5. A wider band has fewer such alarms, but then it also misses more faults.
+6. Now Nina counts. With two spreads, forty-eight alarms are false. With four, only twelve.
+7. With four, the limit of Monday at ten is twelve. Half of the orders can go, and no alarm rings.
+8. Nina keeps three. Each width is a choice between false alarms and missed faults.
 
 ### 23. Wait for the second low hour
 
-**Picture:** A line of time. Upper row “chance”: one low hour, then a normal one. Lower row “fault”: low, low, low, low, low. At “in a row” a frame closes around two low hours, and the bell hangs at the second one. Then the terminal: typed: python3 normal.py --twice, with only its last line (“...” above): “alarms: 16, false: 12, found: 4 of 8 bad hours”. At “price” the Monday from 07:00 to 10:00: the hour 07 is full at 08:00, the hour 08 is full at 09:00, and the bell rings at 09:00. At “no alarm of its own” the field 07 has no bell.
+**Picture:** A line of time. Upper row “chance”: one low hour, then a normal one. Lower row “fault”: low, low, low, low, low. At “in a row” a frame closes around two low hours, and the bell hangs at the second one. Then the terminal: typed: python3 normal.py --twice, with only its last line (“...” above): “alarms: 16, false: 12, found: 4 of 8 bad hours”. At “price” the Monday from 07:00 to 10:00: the hour 07 is full at 08:00, the hour 08 is full at 09:00, and the bell rings at 09:00. At “no alarm of its own” the field 07 has no bell. At “third” a card: “a third hour: rings at 10”.
 
 1. Chance does not often come two times in a row. But a broken shop stays broken.
 2. So the script waits for two low hours, one after the other. This is the option twice.
@@ -310,6 +316,7 @@ Total: about 17:33.
 4. The price is time. An hour must be over before the script can count its orders.
 5. The fault begins at seven. The first bad hour is over at eight, and the second one at nine.
 6. So the phone rings at nine. The first hour has no alarm of its own, so it finds only four.
+7. Why not wait for a third hour? Then the phone rings at ten, and Adam loses more orders.
 
 ### 24. The holiday looks like a fault
 
@@ -342,9 +349,10 @@ Total: about 17:33.
 1. Now think of a new shop. It has only two old Mondays: one with twenty-four orders, one with three.
 2. Which of them is normal? With two numbers, nobody can say it.
 3. Nina tries it. The tool head takes only the first three weeks and puts them into a new file.
-4. The script wants five old values for each hour. Here it has two at most, so it checks zero hours.
-5. It prints zero alarms. This does not mean that all is good. It means: I do not know.
-6. So in the first weeks, use a fixed limit for the day, and look at the numbers yourself.
+4. The script wants five old values for each hour. Then two strange ones are never in the middle.
+5. Here it has two at most, so it checks zero hours.
+6. It prints zero alarms. This does not mean that all is good. It means: I do not know.
+7. So in the first weeks, use a fixed limit for the day, and look at the numbers yourself.
 
 ### 27. A slow loss becomes normal
 
@@ -362,7 +370,7 @@ Total: about 17:33.
 **Picture:** The terminal, empty: python3 normal.py slow.csv --twice, with only its last line (“...” above): “alarms: 2”. At the right twelve bars, one for each week, that go down: 1698, 1590, 1587, 1549, 1385, 1355, 1325, 1223, 1233, 1216, 1115, 1126. At “start” and “end” the two ends get their numbers large. At “one third” the lost part gets red. At “full weeks” a long arrow goes from the last bar back to the first one.
 
 1. Nina tries this with a second file, slow.csv. Each week has about four percent fewer orders.
-2. In the last four weeks, the script rings two times, for two single hours.
+2. In the last four weeks, the script rings only two times, on two different days.
 3. But at the start, the shop had one thousand six hundred and ninety-eight orders in a week.
 4. At the end, it has one thousand one hundred and twenty-six.
 5. One third is gone, and no alarm says it.

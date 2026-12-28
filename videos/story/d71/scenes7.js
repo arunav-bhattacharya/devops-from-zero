@@ -6,7 +6,7 @@
 
   S[29] = function () {
     var s = '', X = [96, 466, 836], w = 348, N = ['Datadog', 'Dynatrace', 'Amazon CloudWatch'];
-    N.forEach(function (q, i) { s += part(D.sheet(X[i], 92, w, 210) + k.known('metric', X[i] + 34, 126, 38) + text(X[i] + 62, 135, q, { s: 'font-size:25px;font-weight:700' }) + wave(X[i] + 18, 160, w - 36, 128), KP({ on: 0, now: ['1' + ['@datadog', '@dynatrace', '@amazon'][i]] })); });
+    N.forEach(function (q, i) { s += part(D.sheet(X[i], 92, w, 210) + k.known(i === 1 ? 'dynatrace' : 'metric', X[i] + 34, 126, 38) + text(X[i] + 62, 135, q, { s: 'font-size:25px;font-weight:700' }) + wave(X[i] + 18, 160, w - 36, 128), KP({ on: 0, now: ['1' + ['@datadog', '@dynatrace', '@amazon'][i]] })); });
     s += D.words(96, 322, 532, 74, ['They learn the hour of the day'], { on: 2, wait: '@hours' }, 'good', 27) + D.words(652, 322, 532, 74, ['They learn the day of the week'], { on: 2, wait: '@days' }, 'good', 27);
     s += part(D.sheet(X[2], 416, w, 228) + text(X[2] + 20, 454, 'CloudWatch: a trend', { s: 'font-size:24px;font-weight:700' }) + wave(X[2] + 18, 470, w - 36, 118, 1) + mid(X[2] + w / 2, 626, 'slowly up or down', 'font-size:23px;font-weight:600'), KP({ on: 3, off: 6, now: ['3@trend'], wait: '@cloudwatch' }));
     s += part(D.sheet(X[1], 416, w, 228) + k.known('grafana', X[1] + 34, 448, 36) + text(X[1] + 60, 456, 'Grafana Cloud', { s: 'font-size:24px;font-weight:700' }) + D.cal(X[1] + w / 2, 538, 106, 'Holidays', 'red') + mid(X[1] + w / 2, 626, 'your own calendar', 'font-size:23px;font-weight:600'), KP({ on: 4, off: 6, now: ['4@grafana'], wait: '@grafana' }));
