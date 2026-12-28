@@ -1,0 +1,38 @@
+docker logs --tail 4 cloudbird
+
+docker inspect -f '{{.RestartCount}}' cloudbird
+
+docker run -d --name cloudbird \
+    -m 512m --memory-swap 512m \
+    -p 8080:8080 cloudbird:2.0
+
+./load.sh 300
+
+docker ps -a
+
+docker logs --tail 2 cloudbird
+
+docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird
+
+docker rm cloudbird
+
+docker run --rm -m 512m cloudbird:2.0 \
+    java -XX:+PrintFlagsFinal -version 2>/dev/null \
+    | grep ' MaxHeapSize'
+
+docker run --rm -m 512m cloudbird:2.0 \
+    java -XX:MaxRAMPercentage=75 \
+    -XX:+PrintFlagsFinal -version 2>/dev/null \
+    | grep ' MaxHeapSize'
+
+./gradlew clean build --console=plain
+
+docker build -t cloudbird:2.1 .
+
+docker run -d --name cloudbird \
+    -m 512m --memory-swap 512m \
+    -p 8080:8080 cloudbird:2.1
+
+docker ps
+
+docker logs cloudbird | grep 500

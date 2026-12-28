@@ -1,0 +1,46 @@
+## step 3: the same image, with the same limit, on the laptop
+docker run -d --name cloudbird -m 512m --memory-swap 512m \
+    -p 8080:8080 cloudbird:2.0
+./load.sh 300
+docker logs --tail 2 cloudbird
+docker ps -a --format '{{.Names}}  {{.Status}}'
+## step 10
+docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird
+docker rm cloudbird
+## step 11 and 12: the largest heap, with no option, with 75 percent, and with the old line
+docker run --rm -m 512m cloudbird:2.0 \
+    java -XX:+PrintFlagsFinal -version 2>/dev/null | grep ' MaxHeapSize'
+docker run --rm -m 512m cloudbird:2.0 \
+    java -XX:MaxRAMPercentage=75 -XX:+PrintFlagsFinal -version 2>/dev/null | grep ' MaxHeapSize'
+docker run --rm -m 512m cloudbird:2.0 \
+    java -Xmx1g -XX:+PrintFlagsFinal -version 2>/dev/null | grep ' MaxHeapSize'
+## step 12: 100 percent
+docker run -d --name try -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.0 \
+    java -XX:MaxRAMPercentage=100 -cp 'app/build/install/app/lib/*' cloudbird.App
+./load.sh 300
+docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' try
+docker rm -f try
+## step 14: the build cache
+cp steps/gradle.properties .
+cat gradle.properties
+./gradlew clean build --console=plain
+./gradlew clean build --console=plain
+## step 17: the new image
+cp steps/Dockerfile Dockerfile
+docker build -t cloudbird:2.1 .
+docker images cloudbird
+## step 19: the same load
+docker run -d --name cloudbird -m 512m --memory-swap 512m \
+    -p 8080:8080 cloudbird:2.1
+./load.sh 300
+docker ps --format '{{.Names}}  {{.Status}}'
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' cloudbird
+docker rm -f cloudbird
+## step 20: a heap that is really too small
+docker run -d --name cloudbird -m 512m --memory-swap 512m \
+    -p 8080:8080 cloudbird:2.1 \
+    java -Xmx30m -cp 'lib/*' cloudbird.App
+./load.sh 60
+docker logs cloudbird 2>&1 | grep 500 | head -2
+docker ps --format '{{.Names}}  {{.Status}}'
+docker rm -f cloudbird

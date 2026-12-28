@@ -1,0 +1,1867 @@
+{
+ "id": "d30",
+ "format": 2,
+ "title": "Java in a container: fast builds and a memory limit",
+ "minutes": 80,
+ "film": "d30-concept",
+ "terminal": {
+  "dir": "cloudbird-container",
+  "branch": ""
+ },
+ "lead": "Daniel works on the airline app Cloudbird. The app stops again and again, and its log has no error. He must find who stops it, give Java the correct memory, and build a small image fast.",
+ "goal": "By the end, you can prove that a memory limit stopped a container, and give Java a heap that fits. You can also build a small Java image, and use the caches of Gradle and Docker.",
+ "before": [
+  {
+   "id": "d28",
+   "idea": "`./gradlew build` compiles, tests and packs an app. Gradle skips a task when its inputs did not change."
+  },
+  {
+   "id": "d19",
+   "idea": "Docker keeps each layer of an image, and it repeats all steps after a change."
+  },
+  {
+   "id": "d17",
+   "idea": "A container is a process with its own files. It can have a limit for its memory."
+  }
+ ],
+ "warmup": {
+  "q": "A container has a memory limit of 512 MB. Java starts in it with the option `-Xmx1g`, a heap of up to 1 GB. Many people use the app. What happens?",
+  "options": [
+   "Java sees the limit and makes its heap smaller",
+   "Docker does not start the container",
+   "The app writes an OutOfMemoryError and lives on",
+   "Linux stops the app, and the log has no error"
+  ],
+  "answer": 3,
+  "why": "The fixed option wins over the limit, and nobody gives a warning. On the test Mac, the app stopped with exit code 137. The part \"Heap and limit\" shows the two numbers that you must compare."
+ },
+ "sections": [
+  {
+   "h": "No error in the log",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "3.96",
+   "body": "When an app stops with no error in its log, do not search the log for a longer time. Ask Docker how the container ended. This is the full test on the laptop:\n\n```text\n$ docker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.0\n$ ./load.sh 300\n250 got no answer\n50 passes arrived\n$ docker ps -a --format '{{.Names}}  {{.Status}}'\ncloudbird  Exited (137) 2 seconds ago\n$ docker logs --tail 2 cloudbird\nGET /pass 200\nGET /pass 200\n```\n\nThe number of passes is different each time. In our runs, the app stopped after 50 to 142 of them.\n\n| Option | What it does |\n|---|---|\n| `-m 512m` | The container can use 512 MB of memory at most |\n| `--memory-swap 512m` | Memory and swap together are 512 MB, so there is no swap |\n\nSwap is a place on the disk for memory that does not fit. If you write only `-m 512m`, Docker gives the container the same amount of swap again, when the computer has swap. We tried it. The old image then made all 300 passes, and used up to 238 MB of swap. So a test with no `--memory-swap` can hide the fault that your server has.\n\nOn a server, a container usually has a restart rule, for example `--restart always`. The log goes on after each new start, so you see the first line of the app again, and nothing before it that explains why:\n\n```text\n$ docker logs --tail 4 cloudbird\nGET /pass 200\nGET /pass 200\nCloudbird listens on port 8080\nGET /pass 200\n$ docker inspect -f '{{.RestartCount}}' cloudbird\n14\n```",
+   "try": {
+    "title": "Make the app stop",
+    "minutes": 8,
+    "steps": [
+     "Start Docker, and open the folder `labs/cloudbird-container` in the terminal.",
+     "Run the first line of the box. It builds the old image. The first time, it also gets Java and Gradle from the internet.",
+     "Start the container, and open http://localhost:8080/pass in the browser. You see the pass of Frank.",
+     "Run the next line. It asks for 300 passes, eight at the same time.",
+     "Run the last two lines. Search the log for an error."
+    ],
+    "expect": "Some passes arrive, and the others get no answer. The container says `Exited (137)`, and the last lines of its log are `GET /pass 200`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -t cloudbird:2.0 .\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.0\n./load.sh 300\ndocker ps -a --format '{{.Names}}  {{.Status}}'\ndocker logs --tail 2 cloudbird"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the real output and a table.",
+   "q": "Why does an app stop, and its log shows no error?",
+   "next": "How much memory did Java want, and how much did it get?",
+   "refs": [
+    {
+     "title": "Docker: memory limits and swap",
+     "url": "https://docs.docker.com/engine/containers/resource_constraints/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Heap and limit",
+   "steps": [
+    6,
+    9
+   ],
+   "still": "8.96",
+   "body": "Compare two numbers for each Java container: the limit of the container, and the largest heap. The heap must be smaller, with free space beside it.\n\nThis is the start line of the old image. `-Xmx1g` is a fixed size of one gigabyte:\n\n```docker Dockerfile:5\nFROM eclipse-temurin:21-jdk\nWORKDIR /src\nCOPY . .\nRUN ./gradlew --no-daemon installDist\nCMD [\"java\", \"-Xmx1g\", \\\n    \"-cp\", \"app/build/install/app/lib/*\", \"cloudbird.App\"]\n```\n\nJava can print the largest heap, and the container has its limit in a file:\n\n```text\n$ docker run --rm -m 512m cloudbird:2.0 cat /sys/fs/cgroup/memory.max\n536870912\n$ docker run --rm -m 512m cloudbird:2.0 \\\n    java -Xmx1g -XX:+PrintFlagsFinal -version 2>/dev/null \\\n    | grep ' MaxHeapSize'\n   size_t MaxHeapSize    = 1073741824     {product} {command line}\n```\n\nThe two numbers are bytes: 512 MB and 1,024 MB. We made the last line shorter: the real one has more spaces and some words more.\n\n**Why did the memory grow?** Java removes old data when its space gets small. This is garbage collection. The option `-Xlog:gc` writes a line for each clean-up:\n\n```text\n[5.777s][info][gc] GC(17) Pause Full (...) 162M->53M(203M) 12.043ms\n[6.277s][info][gc] GC(20) Pause Young (...) 222M->219M(285M) 21.274ms\n[6.969s][info][gc] GC(22) Pause Young (...) 356M->335M(401M) 11.256ms\n```\n\nRead `162M->53M(203M)` so: before, after, and the size of the heap at this moment. After the full clean-up, 53 MB were in use. One second later, 335 MB were in use, most of them old pictures. Java made its heap larger in place of a new full clean-up, because its largest size was 1 GB. Then the container was at its limit.\n\nWith one passenger at a time, this did not happen: the memory stayed near 100 MB. So test with many people at the same time.",
+   "figure": {
+    "title": "The same load, two different ends",
+    "lead": "The memory of the container in MB, after each group of eight boarding passes.",
+    "svg": "<svg viewBox=\"0 0 700 330\" role=\"img\" aria-label=\"Two lines: the memory of the container after each group of eight boarding passes. With a heap of up to 1 GB, the line climbs to 507 MB after 104 passes, and the container stops at the limit of 512 MB. With 75 percent, the line stays below 450 MB for all 160 passes.\"><line class=\"axis\" x1=\"62\" y1=\"282\" x2=\"676\" y2=\"282\"/><text class=\"cap sm\" x=\"54\" y=\"286\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"62\" y1=\"195.571\" x2=\"676\" y2=\"195.571\"/><text class=\"cap sm\" x=\"54\" y=\"199.571\" text-anchor=\"end\">200</text><line class=\"axis\" x1=\"62\" y1=\"109.143\" x2=\"676\" y2=\"109.143\"/><text class=\"cap sm\" x=\"54\" y=\"113.143\" text-anchor=\"end\">400</text><text class=\"cap sm\" x=\"62\" y=\"302\" text-anchor=\"middle\">0</text><text class=\"cap sm\" x=\"215.5\" y=\"302\" text-anchor=\"middle\">40</text><text class=\"cap sm\" x=\"369\" y=\"302\" text-anchor=\"middle\">80</text><text class=\"cap sm\" x=\"522.5\" y=\"302\" text-anchor=\"middle\">120</text><text class=\"cap sm\" x=\"668\" y=\"302\" text-anchor=\"middle\">160</text><text class=\"cap sm\" x=\"369\" y=\"322\" text-anchor=\"middle\">boarding passes</text><line class=\"ln-r\" x1=\"62\" y1=\"60.7429\" x2=\"676\" y2=\"60.7429\"/><text class=\"cap sm\" x=\"66\" y=\"52.7429\">limit: 512 MB</text><line class=\"ln go\" x1=\"62\" y1=\"259.096\" x2=\"92.7\" y2=\"207.239\"/><line class=\"ln go\" x1=\"92.7\" y1=\"207.239\" x2=\"123.4\" y2=\"202.918\"/><line class=\"ln go\" x1=\"123.4\" y1=\"202.918\" x2=\"154.1\" y2=\"200.325\"/><line class=\"ln go\" x1=\"154.1\" y1=\"200.325\" x2=\"184.8\" y2=\"180.879\"/><line class=\"ln go\" x1=\"184.8\" y1=\"180.879\" x2=\"215.5\" y2=\"152.357\"/><line class=\"ln go\" x1=\"215.5\" y1=\"152.357\" x2=\"246.2\" y2=\"123.836\"/><line class=\"ln go\" x1=\"246.2\" y1=\"123.836\" x2=\"276.9\" y2=\"119.946\"/><line class=\"ln go\" x1=\"276.9\" y1=\"119.946\" x2=\"307.6\" y2=\"90.9929\"/><line class=\"ln go\" x1=\"307.6\" y1=\"90.9929\" x2=\"338.3\" y2=\"89.2643\"/><line class=\"ln go\" x1=\"338.3\" y1=\"89.2643\" x2=\"369\" y2=\"89.2643\"/><line class=\"ln go\" x1=\"369\" y1=\"89.2643\" x2=\"399.7\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"399.7\" y1=\"88.8321\" x2=\"430.4\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"430.4\" y1=\"88.8321\" x2=\"461.1\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"461.1\" y1=\"88.8321\" x2=\"491.8\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"491.8\" y1=\"88.8321\" x2=\"522.5\" y2=\"88.4\"/><line class=\"ln go\" x1=\"522.5\" y1=\"88.4\" x2=\"553.2\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"553.2\" y1=\"88.8321\" x2=\"583.9\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"583.9\" y1=\"88.8321\" x2=\"614.6\" y2=\"88.4\"/><line class=\"ln go\" x1=\"614.6\" y1=\"88.4\" x2=\"645.3\" y2=\"88.4\"/><line class=\"ln go\" x1=\"645.3\" y1=\"88.4\" x2=\"676\" y2=\"95.3143\"/><line class=\"ln\" x1=\"62\" y1=\"257.8\" x2=\"92.7\" y2=\"207.671\"/><line class=\"ln\" x1=\"92.7\" y1=\"207.671\" x2=\"123.4\" y2=\"204.214\"/><line class=\"ln\" x1=\"123.4\" y1=\"204.214\" x2=\"154.1\" y2=\"201.189\"/><line class=\"ln\" x1=\"154.1\" y1=\"201.189\" x2=\"184.8\" y2=\"181.743\"/><line class=\"ln\" x1=\"184.8\" y1=\"181.743\" x2=\"215.5\" y2=\"180.014\"/><line class=\"ln\" x1=\"215.5\" y1=\"180.014\" x2=\"246.2\" y2=\"168.779\"/><line class=\"ln\" x1=\"246.2\" y1=\"168.779\" x2=\"276.9\" y2=\"164.025\"/><line class=\"ln\" x1=\"276.9\" y1=\"164.025\" x2=\"307.6\" y2=\"161.432\"/><line class=\"ln\" x1=\"307.6\" y1=\"161.432\" x2=\"338.3\" y2=\"160.136\"/><line class=\"ln\" x1=\"338.3\" y1=\"160.136\" x2=\"369\" y2=\"138.096\"/><line class=\"ln\" x1=\"369\" y1=\"138.096\" x2=\"399.7\" y2=\"109.575\"/><line class=\"ln\" x1=\"399.7\" y1=\"109.575\" x2=\"430.4\" y2=\"84.5107\"/><line class=\"ln\" x1=\"430.4\" y1=\"84.5107\" x2=\"461.1\" y2=\"62.9036\"/><rect class=\"card acc\" x=\"455.1\" y=\"56.9036\" width=\"12\" height=\"12\" rx=\"6\"/><text class=\"cap\" x=\"475.1\" y=\"74.5714\">up to 1 GB: exit code 137</text><text class=\"cap\" x=\"475.1\" y=\"132.911\">75 percent: lives on</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 330\" role=\"img\" aria-label=\"Two lines: the memory of the container after each group of eight boarding passes. With a heap of up to 1 GB, the line climbs to 507 MB after 104 passes, and the container stops at the limit of 512 MB. With 75 percent, the line stays below 450 MB for all 160 passes.\"><line class=\"axis\" x1=\"44\" y1=\"282\" x2=\"328\" y2=\"282\"/><text class=\"cap sm\" x=\"36\" y=\"286\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"44\" y1=\"195.571\" x2=\"328\" y2=\"195.571\"/><text class=\"cap sm\" x=\"36\" y=\"199.571\" text-anchor=\"end\">200</text><line class=\"axis\" x1=\"44\" y1=\"109.143\" x2=\"328\" y2=\"109.143\"/><text class=\"cap sm\" x=\"36\" y=\"113.143\" text-anchor=\"end\">400</text><text class=\"cap sm\" x=\"44\" y=\"302\" text-anchor=\"middle\">0</text><text class=\"cap sm\" x=\"115\" y=\"302\" text-anchor=\"middle\">40</text><text class=\"cap sm\" x=\"186\" y=\"302\" text-anchor=\"middle\">80</text><text class=\"cap sm\" x=\"257\" y=\"302\" text-anchor=\"middle\">120</text><text class=\"cap sm\" x=\"320\" y=\"302\" text-anchor=\"middle\">160</text><text class=\"cap sm\" x=\"186\" y=\"322\" text-anchor=\"middle\">boarding passes</text><line class=\"ln-r\" x1=\"44\" y1=\"60.7429\" x2=\"328\" y2=\"60.7429\"/><text class=\"cap sm\" x=\"48\" y=\"52.7429\">limit: 512 MB</text><line class=\"ln go\" x1=\"44\" y1=\"259.096\" x2=\"58.2\" y2=\"207.239\"/><line class=\"ln go\" x1=\"58.2\" y1=\"207.239\" x2=\"72.4\" y2=\"202.918\"/><line class=\"ln go\" x1=\"72.4\" y1=\"202.918\" x2=\"86.6\" y2=\"200.325\"/><line class=\"ln go\" x1=\"86.6\" y1=\"200.325\" x2=\"100.8\" y2=\"180.879\"/><line class=\"ln go\" x1=\"100.8\" y1=\"180.879\" x2=\"115\" y2=\"152.357\"/><line class=\"ln go\" x1=\"115\" y1=\"152.357\" x2=\"129.2\" y2=\"123.836\"/><line class=\"ln go\" x1=\"129.2\" y1=\"123.836\" x2=\"143.4\" y2=\"119.946\"/><line class=\"ln go\" x1=\"143.4\" y1=\"119.946\" x2=\"157.6\" y2=\"90.9929\"/><line class=\"ln go\" x1=\"157.6\" y1=\"90.9929\" x2=\"171.8\" y2=\"89.2643\"/><line class=\"ln go\" x1=\"171.8\" y1=\"89.2643\" x2=\"186\" y2=\"89.2643\"/><line class=\"ln go\" x1=\"186\" y1=\"89.2643\" x2=\"200.2\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"200.2\" y1=\"88.8321\" x2=\"214.4\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"214.4\" y1=\"88.8321\" x2=\"228.6\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"228.6\" y1=\"88.8321\" x2=\"242.8\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"242.8\" y1=\"88.8321\" x2=\"257\" y2=\"88.4\"/><line class=\"ln go\" x1=\"257\" y1=\"88.4\" x2=\"271.2\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"271.2\" y1=\"88.8321\" x2=\"285.4\" y2=\"88.8321\"/><line class=\"ln go\" x1=\"285.4\" y1=\"88.8321\" x2=\"299.6\" y2=\"88.4\"/><line class=\"ln go\" x1=\"299.6\" y1=\"88.4\" x2=\"313.8\" y2=\"88.4\"/><line class=\"ln go\" x1=\"313.8\" y1=\"88.4\" x2=\"328\" y2=\"95.3143\"/><line class=\"ln\" x1=\"44\" y1=\"257.8\" x2=\"58.2\" y2=\"207.671\"/><line class=\"ln\" x1=\"58.2\" y1=\"207.671\" x2=\"72.4\" y2=\"204.214\"/><line class=\"ln\" x1=\"72.4\" y1=\"204.214\" x2=\"86.6\" y2=\"201.189\"/><line class=\"ln\" x1=\"86.6\" y1=\"201.189\" x2=\"100.8\" y2=\"181.743\"/><line class=\"ln\" x1=\"100.8\" y1=\"181.743\" x2=\"115\" y2=\"180.014\"/><line class=\"ln\" x1=\"115\" y1=\"180.014\" x2=\"129.2\" y2=\"168.779\"/><line class=\"ln\" x1=\"129.2\" y1=\"168.779\" x2=\"143.4\" y2=\"164.025\"/><line class=\"ln\" x1=\"143.4\" y1=\"164.025\" x2=\"157.6\" y2=\"161.432\"/><line class=\"ln\" x1=\"157.6\" y1=\"161.432\" x2=\"171.8\" y2=\"160.136\"/><line class=\"ln\" x1=\"171.8\" y1=\"160.136\" x2=\"186\" y2=\"138.096\"/><line class=\"ln\" x1=\"186\" y1=\"138.096\" x2=\"200.2\" y2=\"109.575\"/><line class=\"ln\" x1=\"200.2\" y1=\"109.575\" x2=\"214.4\" y2=\"84.5107\"/><line class=\"ln\" x1=\"214.4\" y1=\"84.5107\" x2=\"228.6\" y2=\"62.9036\"/><rect class=\"card acc\" x=\"222.6\" y=\"56.9036\" width=\"12\" height=\"12\" rx=\"6\"/><text class=\"cap sm\" x=\"237.6\" y=\"75.4357\">1 GB: 137</text><text class=\"cap sm\" x=\"210.85\" y=\"135.071\">75%: lives on</text></svg>",
+    "caption": "One pair of runs in a container of 512 MB with Java 21. In two other pairs, the old image was still alive after 160 passes in such groups. With `load.sh`, it stopped each time."
+   },
+   "try": {
+    "title": "Compare the two numbers",
+    "minutes": 4,
+    "steps": [
+     "Run the first command. It shows the limit in bytes.",
+     "Run the second command. It shows the largest heap with the old start line.",
+     "Divide the two numbers by 1,048,576. Then you have megabytes."
+    ],
+    "expect": "The limit is `536870912`, which is 512 MB. `MaxHeapSize` is `1073741824`, which is 1,024 MB. The heap can grow to two times the limit.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run --rm -m 512m cloudbird:2.0 cat /sys/fs/cgroup/memory.max\ndocker run --rm -m 512m cloudbird:2.0 \\\n    java -Xmx1g -XX:+PrintFlagsFinal -version 2>/dev/null \\\n    | grep ' MaxHeapSize'"
+    }
+   },
+   "q": "How much memory did Java want, and how much did it get?",
+   "next": "How do you prove that the limit stopped the app?",
+   "refs": [
+    {
+     "title": "Java 21: all options of the command java",
+     "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Exit code 137",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.96",
+   "body": "Read the exit code first. Then ask if Linux stopped the container because of its memory:\n\n```text\n$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\n137 true\n```\n\nAn exit code above 128 says that a signal stopped the program. Take 128 away, and you have the number of the signal.\n\n| What you see | What happened |\n|---|---|\n| `137`, OOMKilled `true` | Signal 9 from Linux: the container was over its limit |\n| `137`, OOMKilled `false` | Signal 9 from a different place, for example `docker kill` |\n| `143` | Signal 15: a normal stop, for example `docker stop` |\n| `1`, and an error in the log | The app stopped with its own error |\n\n`docker stop` waits for ten seconds. If the app does not end in this time, Docker also sends signal 9. So 137 alone is not a proof. Read the two values together.\n\nA new start puts these two values back. This is the same container after its restart rule worked:\n\n```text\n$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\n0 false\n```\n\nThen you have the counter `RestartCount`, and the events of Docker. Docker shows only the last 256 events, so do not wait for days. These are the events of the last minute:\n\n```text\n$ docker events --since 1m --until 0s --filter container=cloudbird \\\n    --format '{{.Action}} {{.Actor.Attributes.exitCode}}'\noom <no value>\ndie 137\nstart <no value>\n```\n\n`oom` is short for out of memory. In Kubernetes, the same end has the name `OOMKilled` in `kubectl describe pod`.",
+   "try": {
+    "title": "Read the end of the container, and lose it",
+    "minutes": 5,
+    "steps": [
+     "Run the first line. It reads the container that stopped in the first box.",
+     "Start the same container again with the second line, and wait for three seconds.",
+     "Before you run the last line, guess: does Docker still know the reason?",
+     "Run the last two lines. The last one removes the container."
+    ],
+    "expect": "First `137 true`. After the new start, the answer is `0 false`: the proof is gone.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker start cloudbird\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker rm -f cloudbird"
+    }
+   },
+   "no_figure": "Four codes with one meaning each are a table.",
+   "q": "How do you prove that the limit stopped the app?",
+   "next": "Which size of the heap is correct?",
+   "refs": [
+    {
+     "title": "Docker: what happens when the memory is full",
+     "url": "https://docs.docker.com/engine/containers/resource_constraints/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The correct memory line",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.96",
+   "body": "Take the fixed heap out, and write a percentage. Java reads the limit of its container and calculates the size:\n\n| Start option | Largest heap at 512 MB | The same load |\n|---|---|---|\n| none | 128 MB (25 percent) | 300 of 300 |\n| `-XX:MaxRAMPercentage=75` | 384 MB | 300 of 300 |\n| `-XX:MaxRAMPercentage=100` | 512 MB | exit code 137 in 2 of 3 runs |\n| `-Xmx1g` | 1,024 MB | exit code 137 |\n\nIf a line has `-Xmx` and also a percentage, `-Xmx` wins. So look for `-Xmx` in the Dockerfile, in the start script, and in the variables `JAVA_OPTS` and `JAVA_TOOL_OPTIONS`.\n\nThe other 25 percent are not lost. We asked Java for the parts of its memory after 300 passes, with `-XX:NativeMemoryTracking=summary` and `jcmd`:\n\n| Part | Memory in use |\n|---|---|\n| Heap | up to 384 MB |\n| Classes and their data | about 20 MB |\n| Compiled code | 8 MB |\n| Threads and the other parts | about 8 MB |\n\nLinux counts more memory than Java reports. In ten runs with 300 passes, the container with 75 percent used 438 to 465 MB of its 512 MB. So about 80 MB were beside the heap, and some memory was still free.\n\n**75 is a value to start with, and not a rule.** The part beside the heap does not get smaller with the container. In a container of 256 MB, 75 percent leave only 64 MB for it:\n\n| Limit 256 MB, three runs for each line | Largest heap | Result |\n|---|---|---|\n| 75 percent | 192 MB | exit code 137, three times |\n| 60 percent | 153 MB | 300 of 300, at most 229 MB in use |\n| 50 percent | 128 MB | 300 of 300, at most 208 MB in use |\n\nSo a small container needs a smaller percentage, or a larger limit.",
+   "try": {
+    "title": "Let Java read the limit",
+    "minutes": 4,
+    "steps": [
+     "Run the first command. It has no option for the heap.",
+     "Before you run the second command, calculate 75 percent of 512 MB.",
+     "Run the second command, and compare."
+    ],
+    "expect": "With no option: `134217728`, which is 128 MB. With 75 percent: `402653184`, which is 384 MB.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run --rm -m 512m cloudbird:2.0 \\\n    java -XX:+PrintFlagsFinal -version 2>/dev/null \\\n    | grep ' MaxHeapSize'\ndocker run --rm -m 512m cloudbird:2.0 \\\n    java -XX:MaxRAMPercentage=75 -XX:+PrintFlagsFinal -version 2>/dev/null \\\n    | grep ' MaxHeapSize'"
+    }
+   },
+   "no_figure": "The film draws the parts of the limit. Four options with the same three properties are a table.",
+   "q": "Which size of the heap is correct?",
+   "next": "The new line goes into the image. Why does each build of it take so long?",
+   "refs": [
+    {
+     "title": "Java 21: MaxRAMPercentage",
+     "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A build that remembers",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.96",
+   "body": "Turn the build cache on with one line in the project, and commit this file:\n\n```properties gradle.properties:1\norg.gradle.caching=true\n```\n\nThis is the second of two builds with `clean`. The first one filled the cache:\n\n```text\n$ ./gradlew clean build --console=plain\n> Task :app:clean\n> Task :app:compileJava FROM-CACHE\n> Task :app:jar\n> Task :app:compileTestJava FROM-CACHE\n> Task :app:test FROM-CACHE\nBUILD SUCCESSFUL in 467ms\n8 actionable tasks: 5 executed, 3 from cache\n```\n\nGradle has two ways to skip a task, and they need different things:\n\n| Word | Where the result was | When it helps |\n|---|---|---|\n| `UP-TO-DATE` | In the folder `build`, from the last run | You build again in the same folder |\n| `FROM-CACHE` | In the store of Gradle, in your home folder | After `clean`, in a new folder, on another branch |\n\nThe lesson [What Gradle does](#d28) explains the first one. We left out ten lines. `jar` and the start scripts run again, because Gradle does not put them into the cache: they are fast to make.\n\nOn GitHub, each runner is a new machine with an empty home folder. One action brings the store back:\n\n```yaml .github/workflows/build.yml:12\nname: build\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-java@v5\n        with:\n          distribution: temurin\n          java-version: 21\n      - uses: gradle/actions/setup-gradle@v6\n      - run: ./gradlew build\n```\n\nWe did not run this file on GitHub. Its documentation says:\n\n- It keeps the libraries, the Gradle of the wrapper and the local build cache.\n- Only runs on the default branch save the store. Other branches read it.\n- Do not add `cache: gradle` to `setup-java`, because the two caches do not fit together.",
+   "try": {
+    "title": "Get finished work from the cache",
+    "minutes": 5,
+    "steps": [
+     "You need Java 21 or newer for this box. The wrapper gets Gradle.",
+     "Run the first line. It copies the file with the setting.",
+     "Run the build two times. Compare the lines of `compileJava` and `test`."
+    ],
+    "expect": "In the second build, three tasks say `FROM-CACHE`: `compileJava`, `compileTestJava` and `test`. If the first build says it too, your cache had these results already.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/gradle.properties .\n./gradlew clean build --console=plain\n./gradlew clean build --console=plain"
+    }
+   },
+   "no_figure": "Two words with the same properties are a table, and a workflow is a file.",
+   "q": "How does a build skip work that is finished?",
+   "next": "How do the compiler and Gradle stay out of the image?",
+   "refs": [
+    {
+     "title": "Gradle: the build cache",
+     "url": "https://docs.gradle.org/current/userguide/build_cache.html",
+     "kind": "docs"
+    },
+    {
+     "title": "The action setup-gradle",
+     "url": "https://github.com/gradle/actions/blob/main/docs/setup-gradle.md",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A small image in two stages",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "16.96",
+   "body": "Give the image only the things that the app needs when it runs. Two `FROM` lines make two stages, and only the last one becomes the image:\n\n```docker steps/Dockerfile:14\nFROM eclipse-temurin:21-jdk AS build\nWORKDIR /src\nCOPY gradlew .\nCOPY gradle/ gradle/\nRUN ./gradlew --version\nCOPY . .\nRUN --mount=type=cache,target=/root/.gradle/caches \\\n    ./gradlew --no-daemon installDist\n\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/app/build/install/app/lib/ lib/\nUSER 10001\nCMD [\"java\", \"-XX:MaxRAMPercentage=75\", \"-cp\", \"lib/*\", \"cloudbird.App\"]\n```\n\n| Lines | What they do for you |\n|---|---|\n| 3 to 5 | Get Gradle before the code comes in. This layer stays until you change the Gradle version |\n| 7 and 8 | Build with a folder that stays on this computer between two builds |\n| 10 to 12 | Begin again with a JRE, and take only the jar files |\n| 13 | Start the app as a normal user |\n| 14 | Start Java directly, with 75 percent |\n\nWhy does the order help? The lesson [A Dockerfile that builds in seconds](#d19) explains it for Python. With Java, the build tool itself is also a large download, so it gets a layer of its own.\n\nThe folder of `--mount=type=cache` is not a layer, and it is not in the image. It has the libraries, the build cache, and the compiled build script. So it helps also when the code changes.\n\nWe changed one word in the code and built again, three times for each file:\n\n| | Old Dockerfile | New Dockerfile |\n|---|---|---|\n| Build after one new word | 17 to 27 seconds | 6 to 7 seconds |\n| Downloads Gradle again | Yes | No |\n| Size of the image | 674 MB | 341 MB |\n| Has the compiler and the source code | Yes | No |\n\nYour times will be different. The first build of the old file took 93 seconds here.\n\nA CI machine is new each time, so its mount folder is empty too. The documentation of Docker says that the GitHub cache does not keep these folders by default. The layers can go into that cache, so the layer with Gradle still helps there.",
+   "try": {
+    "title": "Build the small image",
+    "minutes": 7,
+    "steps": [
+     "Run the first two lines. They copy the new Dockerfile, and build version 2.1.",
+     "Run the third line, and compare the two sizes.",
+     "Change the word `listens` in `app/src/main/java/cloudbird/App.java` to a different word. Then run the fourth line.",
+     "Look for `CACHED` in the output, and for the step that runs again."
+    ],
+    "expect": "Version 2.1 has about half of the size of 2.0. After the change, the steps before `COPY . .` say `CACHED`, and Gradle does not come from the internet again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/Dockerfile Dockerfile\ndocker build -t cloudbird:2.1 .\ndocker images cloudbird\ndocker build -t cloudbird:2.1 ."
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the real output and a table.",
+   "q": "How do the compiler and Gradle stay out of the image?",
+   "next": "Does the new image live under the same load?",
+   "refs": [
+    {
+     "title": "Docker: builds with several stages",
+     "url": "https://docs.docker.com/build/building/multi-stage/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: cache mounts",
+     "url": "https://docs.docker.com/build/cache/optimize/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: the cache on GitHub",
+     "url": "https://docs.docker.com/build/ci/github-actions/cache/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    19,
+    23
+   ],
+   "still": "19.96",
+   "body": "Repeat the test that failed, with the same limit and the same load:\n\n```text\n$ docker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1\n$ ./load.sh 300\n300 passes arrived\n$ docker ps --format '{{.Names}}  {{.Status}}'\ncloudbird  Up 21 seconds\n```\n\nWe ran this load ten times with a new container each time, and then one time with 1,000 passes. All passes arrived. The old image stopped in each of five runs with the same load.\n\nA heap can also be too small for the work. Then the fault is loud, because Java itself finds it:\n\n```text\n$ docker logs cloudbird 2>&1 | grep 500 | head -1\nGET /pass 500 java.lang.OutOfMemoryError: Java heap space\n```\n\n| | OutOfMemoryError | Exit code 137 |\n|---|---|---|\n| Who finds it | Java | Linux |\n| What is full | The heap | The container |\n| Where you see it | In the log | In `docker inspect` |\n| What you change first | A larger heap, or less data | A smaller heap, or a larger limit |\n\nAfter an `OutOfMemoryError`, our app lived on and sent an error page for most requests. With the option `-XX:+ExitOnOutOfMemoryError`, Java stops at the first one with exit code 3. Then the restart rule can start a fresh app. Use this option when a restart is better than an app that is half broken.\n\nChoose the smallest thing that is enough:\n\n| Your case | Use |\n|---|---|\n| A small service with little load | A limit and no option |\n| The app needs a larger heap | A percentage, and a test under load |\n| 75 percent are not enough | A larger limit |\n| The build takes minutes | The build cache, and the mount |",
+   "try": {
+    "title": "Repeat the load, then make the heap too small",
+    "minutes": 6,
+    "steps": [
+     "Run the first three commands. They start version 2.1, send the load, and show the state.",
+     "Remove the container, and start it with a heap of only 30 MB.",
+     "Send 60 requests, and read the log.",
+     "Remove the container with the last line."
+    ],
+    "expect": "First `300 passes arrived` and `Up`. With 30 MB, most requests get the error 500, and the log says `java.lang.OutOfMemoryError: Java heap space`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1\n./load.sh 300\ndocker ps --format '{{.Names}}  {{.Status}}'\ndocker rm -f cloudbird\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1 \\\n    java -Xmx30m -cp 'lib/*' cloudbird.App\n./load.sh 60\ndocker logs cloudbird 2>&1 | grep 500 | head -1\ndocker rm -f cloudbird"
+    }
+   },
+   "no_figure": "Two faults with the same four properties are a table.",
+   "q": "Does the new image live, and do you need all of this?",
+   "next": "Cloudbird now has a correct image. Who makes the server that runs it? The lesson [Your first Terraform](#d31) writes servers as code.",
+   "refs": [
+    {
+     "title": "Docker: restart rules",
+     "url": "https://docs.docker.com/reference/cli/docker/container/run/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares Java with a truck that must go under a low bridge. The driver measures only the boxes on the truck, and not the truck under them. The boxes are the heap, the truck is the other memory of Java, and the bridge is the memory limit. This picture stops at one place: a driver sees a sign before the bridge. Java can also read its limit, but a fixed `-Xmx` tells it not to look.",
+ "in_your_world": "Each Spring Boot or Kotlin service in a container has this question. Look for `-Xmx` in old start scripts: people often copied it from a large server. In Kubernetes, the limit is in the YAML file and the heap is in the image, so two different people can change them. A percentage keeps the two together.",
+ "mistake": "The usual mistake is to make the heap larger when the container stops with 137. This makes the fault worse, because the container is full and not the heap. Read the exit code first. For 137 with OOMKilled, make the heap smaller or the limit larger.",
+ "compare": {
+  "title": "A fixed heap or a percentage?",
+  "head": [
+   "Question",
+   "-Xmx384m",
+   "-XX:MaxRAMPercentage=75"
+  ],
+  "rows": [
+   [
+    "What do you write?",
+    "A size",
+    "A part of the limit"
+   ],
+   [
+    "The limit grows to 1 GB",
+    "The heap stays at 384 MB",
+    "The heap can grow to 768 MB"
+   ],
+   [
+    "The limit goes down to 256 MB",
+    "The heap is above the limit",
+    "The heap goes down to 192 MB"
+   ],
+   [
+    "There is no limit",
+    "384 MB",
+    "75 percent of the full computer"
+   ],
+   [
+    "Use it for",
+    "A program that always has the same data",
+    "An app in a container"
+   ]
+  ],
+  "note": "With no limit, a percentage is dangerous: Java then takes its part of the memory of the full computer. So the two belong together, a limit and a percentage."
+ },
+ "worked": {
+  "title": "Be Linux for one minute",
+  "steps": [
+   {
+    "say": "Docker starts Cloudbird 2.0 and gives you one number: this container can use 512 MB. You begin to count."
+   },
+   {
+    "say": "Java starts. It loads its code and makes its threads. You count 54 MB, and no passenger is there yet.",
+    "code": "heap and all other memory:   54 of 512 MB",
+    "lang": "text"
+   },
+   {
+    "say": "Passengers come, eight at the same time. Each picture needs 8 MB of the heap. Java asks you for more memory, and you give it.",
+    "code": "after  48 passes:           262 of 512 MB\nafter  88 passes:           399 of 512 MB",
+    "lang": "text"
+   },
+   {
+    "say": "Most of these pictures are old. You do not know this. You only count. Java knows it, but its heap can go up to 1 GB, so it waits."
+   },
+   {
+    "say": "Java asks for more. You try to find memory in this container, and there is none left.",
+    "code": "after 104 passes:           507 of 512 MB",
+    "lang": "text"
+   },
+   {
+    "say": "You send signal 9 to Java. Java cannot answer it, so it writes no line. Docker writes down the end.",
+    "code": "137 true",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Find the correct percentage for a small container",
+  "minutes": 15,
+  "files": [
+   "labs/cloudbird-container/README.md",
+   "labs/cloudbird-container/steps/Dockerfile",
+   "labs/cloudbird-container/load.sh"
+  ],
+  "run": "docker run -d --name small -m 256m --memory-swap 256m \\\n    -p 8080:8080 cloudbird:2.1\n./load.sh 300\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small\ndocker rm -f small",
+  "steps": [
+   "Your team wants to give Cloudbird only 256 MB. Use the image 2.1 from the box \"Build the small image\", and run the commands above.",
+   "Write down the exit code and the number of passes that arrived.",
+   "Start the container again with a different percentage. Put the full Java command after the name of the image, as in the box with 30 MB.",
+   "Find a percentage that gives you 300 passes three times, one after the other.",
+   "Write one sentence for your team: is 256 MB enough for this app?"
+  ],
+  "hints": [
+   "The command after the image is `java -XX:MaxRAMPercentage=50 -cp 'lib/*' cloudbird.App`.",
+   "Remove the old container before each test: `docker rm -f small`."
+  ],
+  "done_when": "With 75 percent, the answer is `137 true`. With your percentage, you get `300 passes arrived` three times. On the test Mac, 60 and 50 percent worked. With 50 percent, the container used at most 208 of its 256 MB."
+ },
+ "drill": {
+  "title": "Write the two questions from memory",
+  "minutes": 4,
+  "prompt": "Close this page. A container with the name `shop` stopped. Write the command that shows its exit code, and if Linux stopped it because of memory. Then write the option that gives Java 75 percent of the limit for its heap. Compare your lines with the answer.",
+  "answer": {
+   "lang": "bash",
+   "src": "docker inspect \\\n  -f '{{.State.ExitCode}} {{.State.OOMKilled}}' shop\n# in the start line of the Dockerfile:\n# java -XX:MaxRAMPercentage=75 ..."
+  }
+ },
+ "recap": [
+  "When a container goes over its memory limit, Linux stops it at once. The app cannot write a last line.",
+  "Exit code 137 and OOMKilled `true` are the proof. A new start removes it.",
+  "The heap is only a part of the memory of Java. The limit counts all of it.",
+  "Java reads the limit by itself. A fixed `-Xmx` above the limit switches this off.",
+  "Give the heap a percentage, and test it with many requests at the same time.",
+  "The build cache keeps finished work. Two stages keep the compiler out of the image."
+ ],
+ "quiz": [
+  {
+   "q": "A container ends with 137, and OOMKilled is `true`. The log has no error. What do you check first?",
+   "options": [
+    "The largest heap and the limit of the container",
+    "The network of the server",
+    "The last commit in the log format",
+    "The version of Docker"
+   ],
+   "answer": 0,
+   "why": "Linux stopped the container because all of its memory was in use. The first question is if the heap can grow above the limit. `PrintFlagsFinal` shows `MaxHeapSize`."
+  },
+  {
+   "q": "Java starts with no option in a container with a limit of 1 GB. How large can the heap grow?",
+   "options": [
+    "1 GB",
+    "About 750 MB",
+    "About 250 MB",
+    "It has no limit"
+   ],
+   "answer": 2,
+   "why": "Java reads the limit and takes one quarter by default. In the container of 512 MB, our run showed 128 MB."
+  },
+  {
+   "q": "The log says `java.lang.OutOfMemoryError: Java heap space`, and the container is still up. What is full?",
+   "options": [
+    "The memory of the server",
+    "The container",
+    "The disk",
+    "The heap of Java"
+   ],
+   "answer": 3,
+   "why": "Java itself found this fault, so it had time to write a line. The container still had free memory. Give the heap more space, or find the data that nobody needs."
+  },
+  {
+   "q": "Why does the second `FROM` in the Dockerfile make the image small?",
+   "options": [
+    "It compresses the layers of the first stage",
+    "Only the last stage becomes the image, and it has only the JRE and the jar files",
+    "It deletes the JDK with a command",
+    "It moves the JDK into the cache"
+   ],
+   "answer": 1,
+   "why": "The first stage stays behind. `COPY --from=build` takes only the jar files out of it. A delete command in the same stage does not help, because the earlier layer stays."
+  },
+  {
+   "q": "You change only a test file, and run `./gradlew build` again in the same folder. What does Gradle do with `compileJava`?",
+   "from": "d28",
+   "options": [
+    "It says UP-TO-DATE, because its inputs did not change",
+    "It compiles all files again",
+    "It gets the classes from the internet",
+    "It fails, because the cache is old"
+   ],
+   "answer": 0,
+   "why": "The test file is not an input of `compileJava`, and the result is still in the folder `build`. After a `clean`, the same task can say `FROM-CACHE`."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Heap",
+   "plain": "The memory where Java keeps the data of the app."
+  },
+  {
+   "term": "Garbage collection",
+   "plain": "The work of Java that removes data that nobody needs any more."
+  },
+  {
+   "term": "Memory limit",
+   "plain": "The most memory that a container can use."
+  },
+  {
+   "term": "Exit code 137",
+   "plain": "128 and 9: the signal 9 stopped the program from outside."
+  },
+  {
+   "term": "OOMKilled",
+   "plain": "Out of memory, killed: Linux stopped the container at its limit."
+  },
+  {
+   "term": "MaxRAMPercentage",
+   "plain": "The option that gives the heap a part of the memory limit."
+  },
+  {
+   "term": "Build cache",
+   "plain": "A store of Gradle with finished work. The key is a code from all inputs."
+  },
+  {
+   "term": "JRE",
+   "plain": "The part of Java that runs programs. The JDK also has the compiler."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird",
+   "what": "Show how a container ended, and if the memory was the reason."
+  },
+  {
+   "cmd": "docker inspect -f '{{.RestartCount}}' cloudbird",
+   "what": "Show how often Docker started the container again."
+  },
+  {
+   "cmd": "docker run -m 512m --memory-swap 512m cloudbird:2.1",
+   "what": "Start a container with a limit and no swap."
+  },
+  {
+   "cmd": "docker stats --no-stream cloudbird",
+   "what": "Show the memory that a container uses now, and its limit."
+  },
+  {
+   "cmd": "java -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'",
+   "what": "Show the largest heap, in bytes."
+  },
+  {
+   "cmd": "./gradlew clean build --console=plain",
+   "what": "Build from an empty folder, and show each task. Look for FROM-CACHE."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A colleague says: \"The app has no memory problem, because the log has no OutOfMemoryError.\" Explain why this can be wrong, and how you show the truth.",
+  "answer": "An OutOfMemoryError comes only when the heap is full. The container has a limit of its own, and it counts all memory of Java. If the container is full first, Linux stops the app from outside, and the app cannot write a line. I read the exit code and OOMKilled with docker inspect. If it says 137 and true, I compare the largest heap with the limit."
+ },
+ "interview": [
+  {
+   "q": "A Java container restarts again and again, with no error in the log. How do you find the cause?",
+   "a": "I look at the exit code and at OOMKilled. 137 with OOMKilled true says that the container went over its memory limit. Then I compare `MaxHeapSize` with the limit. A restart hides the values. So I also read the restart count and the events, or I repeat the load with no restart rule."
+  },
+  {
+   "q": "Why is the memory of a Java process larger than its heap?",
+   "a": "Java also needs memory for the loaded classes, the compiled code, the stacks of the threads, the garbage collector and buffers. The container limit counts all of it. So the heap must be smaller than the limit, and I measure the difference under load."
+  },
+  {
+   "q": "What does Java do with the memory limit of a container?",
+   "a": "It reads the limit on Linux and takes 25 percent of it for the heap by default. `MaxRAMPercentage` changes this part. A fixed `-Xmx` wins over both, so an old fixed value can be above the limit."
+  },
+  {
+   "q": "How do you make the image build of a Java app fast and the image small?",
+   "a": "I use two stages: the JDK and Gradle in the first one, the JRE and the jar files in the second one. The wrapper comes before the code, so its layer stays. A cache mount keeps the libraries and the build cache. In CI, the runner is new, so an action must bring the cache back."
+  }
+ ],
+ "deeper": {
+  "minutes": 5,
+  "body": "How do you see what Java uses beside its heap? Start it with one more option, and ask with `jcmd`. The JRE does not have this tool, so use the old image with the JDK:\n\n```bash\ndocker run -d --name parts -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.0 \\\n    java -XX:MaxRAMPercentage=75 -XX:NativeMemoryTracking=summary \\\n    -cp 'app/build/install/app/lib/*' cloudbird.App\n./load.sh 300\ndocker exec parts jcmd 1 VM.native_memory summary scale=MB\ndocker rm -f parts\n```\n\nThese are the important lines of our first run (shorter):\n\n```text\nTotal: reserved=1786MB, committed=294MB\n-      Java Heap (reserved=384MB, committed=257MB)\n-          Class (reserved=1024MB, committed=1MB)\n-         Thread (reserved=48MB, committed=2MB)\n-           Code (reserved=242MB, committed=8MB)\n- Shared class space (reserved=16MB, committed=13MB, readonly=0MB)\n-      Metaspace (reserved=64MB, committed=6MB)\n```\n\nRead `committed`, not `reserved`. Reserved is only a range of addresses that Java can use later, and Linux does not count it. So `reserved=1786MB` in a container of 512 MB is not a fault.\n\nThis app has no libraries, so its part beside the heap is small. A large Spring app has many more classes and threads. Measure your own app before you choose the percentage.\n\nThree things make this part grow:\n\n- More libraries: more classes and more compiled code.\n- More threads: each one has its own stack.\n- Direct buffers, for example from Netty: they are beside the heap, and `-Xmx` does not include them."
+ },
+ "sources": [
+  {
+   "title": "Docker: memory limits and swap",
+   "url": "https://docs.docker.com/engine/containers/resource_constraints/"
+  },
+  {
+   "title": "Java 21: all options of the command java",
+   "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html"
+  },
+  {
+   "title": "Gradle: the build cache",
+   "url": "https://docs.gradle.org/current/userguide/build_cache.html"
+  },
+  {
+   "title": "The action setup-gradle",
+   "url": "https://github.com/gradle/actions/blob/main/docs/setup-gradle.md"
+  },
+  {
+   "title": "Docker: cache mounts",
+   "url": "https://docs.docker.com/build/cache/optimize/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Daniel is at the left, and Docker is on the laptop in the middle. The build cache and the image are at the right. The container with Java and Linux, which counts the memory, are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "read or take",
+    "back"
+   ],
+   [
+    "the limit",
+    "msg"
+   ],
+   [
+    "make or start",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -172,
+    550,
+    384
+   ],
+   "phone": [
+    -207,
+    -186,
+    414,
+    396
+   ]
+  },
+  "slots": {
+   "daniel": {
+    "wide": [
+     -210,
+     40
+    ],
+    "phone": [
+     -140,
+     40
+    ]
+   },
+   "cache": {
+    "wide": [
+     112,
+     -152
+    ],
+    "phone": [
+     92,
+     -150
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "image": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "box": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "linux": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Docker",
+    "opts": {
+     "on": "laptop"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "daniel": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Daniel",
+    "opts": {
+     "role": "engineer",
+     "cut": "curly",
+     "hair": "#3B2A20",
+     "shirt": "#4F8088",
+     "wears": "shirt",
+     "skin": "mid",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "cache": {
+    "kind": "Cabinet",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "Build cache",
+    "tag": "over",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "image": {
+    "kind": "BigBox",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Image",
+    "opts": {
+     "label": 0
+    }
+   },
+   "box": {
+    "kind": "Container",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Container",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "linux": {
+    "kind": "Gauge",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Linux",
+    "opts": {
+     "value": 0.1,
+     "scale": 1.3
+    }
+   }
+  },
+  "links": {
+   "daniel": [
+    "daniel",
+    "pl",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "cache": [
+    "cache",
+    "pc",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "image": [
+    "pd",
+    "image",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "box": [
+    "p1",
+    "box",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "linux": [
+    "p2",
+    "linux",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "No error in the log",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Daniel starts the old image, with a limit of 512 MB.",
+      "voice": "Daniel starts the old image, with a limit of five hundred twelve megabytes.",
+      "mark": [
+       "daniel"
+      ],
+      "move": [
+       [
+        "daniel",
+        "req"
+       ],
+       [
+        "image",
+        "back",
+        700,
+        "back"
+       ],
+       [
+        "box",
+        "write",
+        1400
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "cloudbird:2.0",
+        "sand"
+       ]
+      ],
+      "links": {
+       "daniel": "solid",
+       "cache": "dashed",
+       "image": "solid",
+       "box": "solid",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Docker gives this limit to Linux, and Linux counts the memory.",
+      "mark": [
+       "linux"
+      ],
+      "move": [
+       [
+        "linux",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "linux",
+        "limit: 512 MB",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.2
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "solid"
+      }
+     },
+     {
+      "say": "Many people ask for a boarding pass, and the memory grows.",
+      "mark": [
+       "box",
+       "linux"
+      ],
+      "notes": [
+       [
+        "box",
+        "GET /pass 200",
+        "mint"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.8
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Then the container stops, and its last line is a normal one.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "stopped, no error",
+        "danger"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A log has only the lines that the app itself writes."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Heap and limit",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The start line gives Java a heap of up to 1 GB.",
+      "voice": "The start line gives Java a heap of up to one gigabyte.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "box",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "heap: up to 1 GB",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "solid",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Linux has a different number for the full container: 512 MB.",
+      "voice": "Linux has a different number for the full container: five hundred twelve megabytes.",
+      "mark": [
+       "linux"
+      ],
+      "move": [
+       [
+        "linux",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "linux",
+        "limit: 512 MB",
+        "sand"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "solid"
+      }
+     },
+     {
+      "say": "Java sees a lot of free space, so old pictures stay.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "no hurry to clean up",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.6
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Linux also counts the memory beside the heap, and the limit comes first.",
+      "mark": [
+       "linux"
+      ],
+      "notes": [
+       [
+        "linux",
+        "over the limit",
+        "danger"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The heap is only a part of the memory that Linux counts."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Exit code 137",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "At the limit, Linux stops Java with the signal 9.",
+      "voice": "At the limit, Linux stops Java with signal nine.",
+      "mark": [
+       "linux",
+       "box"
+      ],
+      "notes": [
+       [
+        "linux",
+        "signal 9",
+        "danger"
+       ],
+       [
+        "box",
+        "stopped",
+        "danger"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Docker keeps the end of the container: 137, and OOMKilled is true.",
+      "voice": "Docker keeps the end of the container: one hundred thirty-seven, and O O M killed is true.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "137, OOMKilled true",
+        "violet"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Daniel asks for it with docker inspect.",
+      "mark": [
+       "daniel"
+      ],
+      "move": [
+       [
+        "daniel",
+        "req"
+       ]
+      ],
+      "links": {
+       "daniel": "solid",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "After a new start, the proof is gone, and the answer is false.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "box",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "new start",
+        "sand"
+       ],
+       [
+        "post",
+        "0, OOMKilled false",
+        "danger"
+       ],
+       [
+        "linux",
+        "limit: 512 MB",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "solid",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Look at the exit code before the container starts again."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The correct memory line",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "With no option, Java reads the limit and takes one quarter.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "linux",
+        "msg"
+       ],
+       [
+        "box",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "linux",
+        "limit: 512 MB",
+        "sand"
+       ],
+       [
+        "box",
+        "heap: up to 128 MB",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "solid",
+       "linux": "solid"
+      }
+     },
+     {
+      "say": "Daniel sets 75 percent, and the heap gets 384 MB.",
+      "voice": "Daniel sets seventy-five percent, and the heap gets three hundred eighty-four megabytes.",
+      "mark": [
+       "daniel",
+       "box"
+      ],
+      "move": [
+       [
+        "daniel",
+        "req"
+       ],
+       [
+        "box",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "heap: up to 384 MB",
+        "mint"
+       ]
+      ],
+      "links": {
+       "daniel": "solid",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "solid",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "128 MB stay free for the other memory of Java.",
+      "voice": "One hundred twenty-eight megabytes stay free for the other memory of Java.",
+      "mark": [
+       "linux"
+      ],
+      "notes": [
+       [
+        "linux",
+        "128 MB beside the heap",
+        "mint"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.75
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "With 100 percent, nothing stays free, and Linux stops the container.",
+      "voice": "With one hundred percent, nothing stays free, and Linux stops the container.",
+      "mark": [
+       "linux"
+      ],
+      "notes": [
+       [
+        "box",
+        "100 percent: 137",
+        "danger"
+       ],
+       [
+        "linux",
+        "over the limit",
+        "danger"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Give Java a part of the limit, not a fixed size."
+    ],
+    "part": 3
+   },
+   {
+    "title": "A build that remembers",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Daniel changes one word in the code, and builds the image.",
+      "mark": [
+       "daniel"
+      ],
+      "move": [
+       [
+        "daniel",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "daniel",
+        "one new word",
+        "sand"
+       ]
+      ],
+      "links": {
+       "daniel": "solid",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "The old build begins from zero, and gets Gradle from the internet again.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "image",
+        "write",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "begins from zero",
+        "danger"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "solid",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "The build cache keeps finished work, with a code for its inputs.",
+      "mark": [
+       "cache"
+      ],
+      "move": [
+       [
+        "cache",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "cache",
+        "finished work",
+        "mint"
+       ]
+      ],
+      "set": {
+       "cache": {
+        "open": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "solid",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "When the inputs are the same, Gradle takes the result from there.",
+      "mark": [
+       "cache"
+      ],
+      "move": [
+       [
+        "cache",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "FROM-CACHE",
+        "mint"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "solid",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A new CI machine has an empty cache. An action brings it back."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A small image in two stages",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The first stage has all tools of Java, and makes the jar file.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "cache",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "stage 1: JDK, Gradle",
+        "sand"
+       ]
+      ],
+      "set": {
+       "cache": {
+        "open": 1
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "solid",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "The second stage begins again, with only the part that runs Java.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "stage 2: JRE",
+        "violet"
+       ]
+      ],
+      "set": {
+       "cache": {
+        "open": 0
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "It takes the jar file, and becomes the image.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "image",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "cloudbird:2.1",
+        "mint"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "solid",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "The image has 341 MB. The old one has 674 MB.",
+      "voice": "The image has three hundred forty-one megabytes. The old one has six hundred seventy-four megabytes.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "341 MB",
+        "mint"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Leave the JDK in the first stage. The server only runs the app."
+    ],
+    "part": 5
+   },
+   {
+    "title": "The same load, and when you need this",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "daniel",
+     "cache",
+     "image",
+     "box",
+     "linux"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The new image starts with the same limit and gets the same load.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "daniel",
+        "req"
+       ],
+       [
+        "image",
+        "back",
+        700,
+        "back"
+       ],
+       [
+        "box",
+        "write",
+        1400
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "cloudbird:2.1",
+        "mint"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.3
+       }
+      },
+      "links": {
+       "daniel": "solid",
+       "cache": "dashed",
+       "image": "solid",
+       "box": "solid",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "Java cleans up in time, and all 300 passes arrive.",
+      "voice": "Java cleans up in time, and all three hundred passes arrive.",
+      "mark": [
+       "box",
+       "linux"
+      ],
+      "notes": [
+       [
+        "box",
+        "300 passes",
+        "mint"
+       ],
+       [
+        "linux",
+        "under the limit",
+        "mint"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.78
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "If the heap itself is too small, the log has an OutOfMemoryError.",
+      "voice": "If the heap itself is too small, the log has an out of memory error.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "OutOfMemoryError",
+        "danger"
+       ]
+      ],
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     },
+     {
+      "say": "A small service needs no option, because a quarter is enough.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "no option: a quarter",
+        "sand"
+       ]
+      ],
+      "set": {
+       "linux": {
+        "value": 0.3
+       }
+      },
+      "links": {
+       "daniel": "dashed",
+       "cache": "dashed",
+       "image": "dashed",
+       "box": "dashed",
+       "linux": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask your own container for its largest heap, and compare it with the limit."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}
