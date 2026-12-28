@@ -1,0 +1,72 @@
+/* Steps 12 to 15: the pass of GitHub, the role with its trust policy, the two roles, the full picture. The texts of AWS and GitHub are in H.T (parts.js). */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, H = k.h35, o = H.o, each = H.each, mono = H.mono, mid = H.mid, big = H.big, I = k.ident, T = H.T, E = H.E;
+
+  S[12] = function () {
+    var s = '', PX = 356, PW = 568, PY = 216;
+    s += H.box(96, 92, 236, 554, k.logo('github', 214, 176, 96) + mid(214, 272, 'GitHub', 30, 700), { on: 0, now: ['1@github', '4@github'] }) + part(k.known('job', 214, 384, 84) + mid(214, 462, 'A job', 26, 700) + mid(214, 494, 'of the pipeline', 24, 500), KP({ on: 0, now: ['4@job'] }));
+    s += I.gate(976, 92, 208, 554, { on: 0, now: ['1@cloud', '3@cloud', '6@cloud'] }) + mid(1080, 214, 'The cloud', 27, 700).replace(/^[^]*$/, function (z) { return part(z, KP({ on: 0, now: [] })); });
+    s += t.ar('M346,300 H946', [960, 300], o(1, '@way', [], 2), NAVY, { w: 5, dash: 1 }) + part('<rect x="520" y="236" width="240" height="128" rx="16" fill="#fff"/>' + mid(640, 316, 'Which way?', 38, 700), KP(o(1, '@way', [], 2)));
+    // a stored key
+    s += H.box(PX, 130, PW, 190, I.keyArt(PX + 120, 224, 1.7) + big(PX + 244, 214, 'A stored key', 32) + text(PX + 244, 254, 'works until it is deleted', { s: 'font-size:23px' }), o(2, '@store', ['2@key'], 3)) + H.box(PX, 344, PW, 220, I.strangerArt(PX + 120, 454, 1.5) + big(PX + 244, 444, 'A thief', 32, 700, H.BAD) + text(PX + 244, 484, 'has a copy, and it works too', { s: 'font-size:23px;font-weight:650;fill:#8E3A26' }), o(2, '@thief', [], 3), 'bad') + '<g id="k12">' + part(I.keyArt(PX + 120, 224, 1.7, 'bad'), KP(o(2, '@also', [], 3))) + '</g>';
+    // OIDC
+    s += part('<rect class="hl" x="' + (PX - 6) + '" y="86" width="' + (PW + 12) + '" height="112" rx="20"/><rect class="own" x="' + PX + '" y="92" width="' + PW + '" height="100" rx="16" fill="#2F6FD8"/><text class="onb" x="' + (PX + 30) + '" y="160" style="font-size:54px;font-weight:700;fill:#fff">OIDC</text>', KP(o(3, 0, ['3@oidc']))) + part('<text class="onb" x="' + (PX + 214) + '" y="151" style="font-size:27px;font-weight:600;fill:#fff">A way with no stored key</text>', KP(o(3, '@way')));
+    s += H.pass2(PX, 260, PW, 'The job shows a pass', 'a new one, not a stored key', o(3, '@pass', [], 4), { h: 110 }) + t.ar('M640,384 V414', [640, 428], o(3, '@checks', [], 4), NAVY, { a: 90, w: 5 }) + H.box(PX, 442, PW, 110, k.known('find', PX + 62, 497, 70) + big(PX + 118, 507, 'The cloud checks it', 29), o(3, '@checks', [], 4));
+    s += H.pass(PX, PY, PW, o(4, '@writes', ['4@pass']), { id: 'p12', now: { seal: ['4@signs', '6@signature'], end: ['4@ends'], repo: ['5@repository'], env: ['5@place', '5@production'] } });
+    s += part(k.known('document', 500, 580, 60) + big(548, 590, 'A new pass for each job', 27, 650), KP(o(4, '@each', [], 5))) + H.box(PX, 536, PW, 100, big(PX + 26, 578, 'The repository', 25, 700, H.BLUE) + text(PX + 26, 612, 'teashop / invoices', { s: 'font-size:23px' }), o(5, '@repository', ['5@repository'], 6)) + part('<path class="own" d="M640,552 v68" stroke="#C6D1E4" stroke-width="2"/>' + big(664, 578, 'The place', 25, 700, H.BLUE) + text(664, 612, 'production', { s: 'font-size:23px' }), KP(o(5, '@place', ['5@production'], 6)));
+    s += t.ar('M932,300 H958', [972, 300], o(6, 0), '#3F8F5F', { w: 5 }) + H.box(PX, 536, PW, 100, k.known('find', PX + 60, 586, 64, { state: 'new' }) + big(PX + 112, 578, 'The signature of GitHub is right', 27, 700, H.GOOD) + text(PX + 112, 612, 'So the pass is real', { s: 'font-size:24px' }), o(6, '@signature', ['6@real']), 'ok') + part(k.known('certificate', 1080, 380, 100, { state: 'new' }) + mid(1080, 474, 'real', 32, 700, H.GOOD), KP(o(6, '@real')));
+    return { s: s, dy: 0, go: each(6, function (n, mv) {
+      if (n === 2 && mv) { var u = L(2, '@also', 0); k.fly('k12', mv, [[0, [0, 0], 0], [u, [0, 0], 0], [u + 60, [0, 0], 1, E], [u + 800, [330, 324], .999]]); } else k.fly('k12', false, [[0, [330, 324], n === 2 ? 1 : 0]]);
+      H.move('p12', n, mv, 4, L(4, '@writes', 0), [-240, 0], 700, 1); }) };
+  };
+
+  S[13] = function () {
+    var s = '', X = 96, W = 1088, Z = 24, CW = Z * .6, TX = X + 30, YA = 268, YB = 392, YC = 516, line = function (y, r, op, bad) { var cut = bad ? r.replace(/(stranger@5550001\/tools@5550002)/, '<tspan fill="#A03E28">$1</tspan>') : r; return part('<rect class="hl" x="' + (TX - 8) + '" y="' + (y - 28) + '" width="' + ((r + T.env).length * CW + 16) + '" height="42" rx="9"/>' + mono(TX, y, cut + T.env, Z, { b: 700, c: H.BLUE }), KP(op)); };
+    // two real passes
+    s += H.pass2(96, 150, 532, 'Pass of our job', 'teashop / invoices', { on: 0, off: 2, now: ['1@each'] }, { h: 120 }) + H.pass2(652, 150, 532, 'Pass of a stranger', 'stranger / tools', o(1, '@stranger', ['1@stranger'], 2), { h: 120 }) + H.box(96, 310, 1088, 210, mid(640, 404, 'Both are real', 42, 700) + mid(640, 456, 'GitHub signs a pass for each project', 28, 500), o(1, '@real', ['1@real'], 2));
+    // two questions
+    s += '<g id="t13">'; [['role', 'What may the job do?', '@what', '3@role', 'The first answer: a role'], ['document', 'Which job may do it?', '@which', '4@trust', 'The second answer: the trust policy']].forEach(function (q, i) { s += H.box(96 + i * 556, 92, 532, 130, k.known(q[0], 160 + i * 556, 157, 78) + big(214 + i * 556, 148, q[1], 30), o(2, q[2], ['2' + q[2], q[3]])) + t.txt(214 + i * 556, 188, q[4], o(+q[3][0], q[3].slice(1)), { s: 'font-size:23px;font-weight:650;fill:#2B6B49' }); }); s += '</g>';
+    // the role
+    s += I.role(330, 300, 620, 'teashop-apply', o(3, '@role', ['3@role'], 4), { small: 1 }) + part(k.known('settings', 470, 510, 70) + mid(470, 582, 'Rights', 27, 700), KP(o(3, '@rights', [], 4))) + part(k.known('key', 800, 510, 70, { state: 'off' }) + '<path class="own" d="M768,478 L832,542" stroke="#B4553F" stroke-width="7" stroke-linecap="round"/>' + mid(800, 582, 'No password', 27, 700), KP(o(3, '@no', [], 4)));
+    // the trust policy: one line
+    s += H.box(X, YA - 24, W, 98, text(TX, YA + 6, 'Trust policy of teashop-apply: who may borrow it?', { s: 'font-size:23px;font-weight:650' }), o(4, '@trust', ['4@trust', '6@line'])) + H.ghost(TX - 8, YA + 18, 880, 42, 'One line', o(4, '@who', [], '5@writes')) + line(YA + 48, T.repo, o(5, '@writes', ['5@line', '5@repository'])) + t.ok(1142, YA + 38, o(5, '@production'));
+    s += H.role(X, YB, W, 'teashop-apply', '', o(4, '@borrow', ['4@role'], 5), { h: 120 }) + part(k.known('document', 640, YB + 60, 62) + big(690, YB + 69, 'Like the book of the clerk', 28), KP(o(4, '@borrow+400', [], 5)));
+    s += [['repository', 'Only our repository', 'teashop / invoices', 'source'], ['production', 'Only for production', 'the place of the job', 'cloud']].map(function (q, i) { return H.card(96 + i * 556, YB, 532, 150, q[3], q[1], q[2], o(5, '@' + q[0], ['5@' + q[0]], 6), { z: 31, bz: 25 }); }).join('');
+    s += H.box(X, YB, W, 98, text(TX, YB + 32, 'The pass of our job', { s: 'font-size:23px;font-weight:650' }), o(6, '@pass')) + line(YB + 74, T.repo, o(6, '@pass', ['6@pass', '6@equal'])) + t.ok(1142, YB + 50, o(6, '@equal'));
+    s += H.role(X, YC, 440, 'teashop-apply', 'Short keys for ' + T.hour, o(6, '@gets', ['6@keys'], '7@stranger'), { hour: 1, h: 98 }) + H.box(X + 464, YC, W - 464, 98, k.known('job', 616, YC + 49, 62) + big(664, YC + 58, 'The job may work, for ' + T.hour, 28, 700, H.GOOD), o(6, '@hour', [], '7@stranger'), 'ok');
+    s += H.box(X, YC, W, 98, text(TX, YC + 32, 'The pass of a stranger', { s: 'font-size:23px;font-weight:650' }), o(7, '@stranger')) + line(YC + 74, T.alien, o(7, '@stranger', ['7@repository']), 1) + t.no(1142, YC + 50, o(7, '@another')) + t.txt(1076, YC + 30, 'It gets nothing', o(7, '@nothing'), { a: 'end', s: 'font-size:24px;font-weight:700;fill:#2B6B49' });
+    return { s: s, dy: 0, go: each(7, function (n, mv) { H.down('t13', 3, 170, n, mv); }) };
+  };
+
+  S[14] = function () {
+    var s = '', W = 532, X = [96, 652], Y = 92, row = function (i, j, icon, a, b, op, c) { var y = 204 + j * 76; return part('<rect class="hl" x="' + (X[i] + 12) + '" y="' + y + '" width="' + (W - 24) + '" height="68" rx="12"/>' + k.known(icon, X[i] + 52, y + 34, 48) + text(X[i] + 90, y + 43, a, { s: 'font-size:25px;font-weight:600' }) + text(X[i] + W - 62, y + 43, b, { a: 'end', s: 'font-size:24px;font-weight:700;fill:' + (c === 'bad' ? H.BAD : H.GOOD) }) + (c === 'bad' ? k.xmark : k.tick)(X[i] + W - 38, y + 34), KP(op)); };
+    s += H.box(96, 140, 1088, 400, k.known('role', 420, 300, 170) + k.known('role', 860, 300, 170) + mid(420, 450, 'For the plan', 34, 700) + mid(860, 450, 'For the apply', 34, 700), { on: 0, off: 2, now: ['1@two', '1@work'] });
+    [0, 1].forEach(function (i) { var on = i ? 4 : 2, w = i ? '@second' : 0, nm = i ? 'teashop-apply' : 'teashop-plan'; s += H.box(X[i], Y, W, 342, '<g class="own"><path d="M' + X[i] + ',188 V106 a14,14 0 0 1 14,-14 H' + (X[i] + W - 14) + ' a14,14 0 0 1 14,14 V188 Z" fill="#6D7F52"/></g>' + k.known('role', X[i] + 52, 140, 58) + '<text class="onb mono" x="' + (X[i] + 96) + '" y="150" style="font-size:29px;font-weight:700;fill:#fff">' + nm + '</text>', o(on, w, i ? ['4@role', '5@roles'] : ['2@role', '5@roles'])); });
+    s += H.ghost(X[1], Y, W, 342, 'The second role', o(2, 0, [], '4@second'));
+    s += row(0, 0, 'settings', 'Settings of the bucket', 'reads', o(2, '@reads', ['2@settings'])) + row(0, 1, 'log', 'The state', 'reads', o(2, '@state', ['2@state'])) + row(0, 2, 'document', 'One single invoice', T.denied, o(3, '@invoice', ['3@invoice']), 'bad');
+    s += row(1, 0, 'settings', 'Settings of the bucket', 'changes', o(4, '@change', ['4@settings'])) + row(1, 1, 'log', 'The state', 'writes', o(4, '@write', ['4@state'])) + H.box(X[0], 458, W, 188, k.known('find', 174, 552, 88) + big(236, 542, 'It only looks', 32), o(2, '@reads', ['3@change'], 5)) + t.txt(236, 582, 'It changes nothing', o(3, '@nothing', [], 5), { s: 'font-size:25px;font-weight:650;fill:#2B6B49' });
+    // the folder with the roles
+    s += k.folder(96, 482, 624, 164, 'access', o(5, 0, ['5@change', '6@folder'])) + part(k.known('role', 168, 586, 74) + big(224, 578, 'The two roles', 29) + text(224, 614, 'and their trust policies', { c: 'k', s: 'font-size:24px' }), KP(o(5, 0)));
+    s += H.line('M362,438 V480', o(5, '@change'), '#B4553F', 1) + t.no(362, 460, o(5, '@change')) + H.line('M690,438 V480', o(5, '@change'), '#B4553F', 1) + t.no(690, 460, o(5, '@change')) + H.box(748, 458, 436, 188, k.known('pull-request', 806, 552, 78) + big(860, 542, 'A pull request', 29) + text(860, 582, 'gets no more rights', { s: 'font-size:25px;font-weight:650;fill:#2B6B49' }), o(5, '@pull', ['5@rights'], 6));
+    s += H.box(748, 458, 436, 188, H.face(822, 608, 1.25, 'Peter') + big(896, 542, 'Only Peter', 31, 700, H.GOOD) + text(896, 582, 'from his laptop', { s: 'font-size:25px' }), o(6, 0, ['6@peter', '6@laptop'])) + H.line('M722,560 H746', o(6, '@changes'));
+    return { s: s, dy: 0 };
+  };
+
+  // the full picture: three fields, each one fills at its sentence
+  S[15] = function () {
+    var s = '', FX = [96, 440, 844], FW = [264, 324, 340], TOP = 150, FH = 490, C = [['#F4F6FB', '#8DA3C4'], ['#FBF6EC', '#CDB88E'], ['#F0F7F1', '#7FB59B']];
+    var field = function (i, name, op) { return part('<rect class="hl" x="' + (FX[i] - 7) + '" y="' + (TOP - 7) + '" width="' + (FW[i] + 14) + '" height="' + (FH + 14) + '" rx="26"/><rect class="own" x="' + FX[i] + '" y="' + TOP + '" width="' + FW[i] + '" height="' + FH + '" rx="20" fill="' + C[i][0] + '" stroke="' + C[i][1] + '" stroke-width="2.200"/>' + big(FX[i] + 20, TOP + 38, name, 28), KP(op)); };
+    var item = function (i, y, h, icon, a, b, op) { var x = FX[i] + 14, w = FW[i] - 28, z = Math.min(50, h - 18); return part('<rect class="hl" x="' + (x - 5) + '" y="' + (y - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="16"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="11"/>' + (icon === 'github' ? k.logo('github', x + 38, y + h / 2, z - 6) : k.known(icon, x + 38, y + h / 2, z)) + text(x + 74, y + h / 2 + (b ? -4 : 8), a, { s: 'font-size:23px;font-weight:650' }) + (b ? text(x + 74, y + h / 2 + 24, b, { c: 'k', s: 'font-size:20px' }) : ''), KP(op)); };
+    s += field(0, 'Ask', o(1, '@ask', ['1@ask'])) + field(1, 'Check', o(1, '@check', ['1@check'])) + field(2, 'Build', o(1, '@build', ['1@build']));
+    [['What do we want?', '2@pull'], ['Is the change good?', '3@checks'], ['What is really there?', '4@roles']].forEach(function (q, i) { s += H.ghost(FX[i] + 14, 206, FW[i] - 28, 420, q[0], o(1, ['@ask', '@check', '@build'][i], [], q[1])); });
+    [['pull-request', 'Pull request', 'Somebody asks', '@pull'], ['pipeline', 'A job', 'GitHub Actions', '@job'], ['github', 'Its pass', 'OIDC', '@pass']].forEach(function (q, i) { s += item(0, 206 + i * 142, 128, q[0], q[1], q[2], o(2, q[3], ['2' + q[3]])); });
+    [['source', 'Format', '@checks'], ['guardrail', 'Security scan', '@scan'], ['test', 'Test', '@test'], ['find', 'Plan for the reviewer', '@plan'], ['document', 'Trust policy', '@trust']].forEach(function (q, i) { s += item(1, 206 + i * 85, 74, q[0], q[1], '', o(3, q[2], ['3' + q[2]])); });
+    s += item(2, 206, 84, 'role', 'Two roles', 'plan and apply', o(4, '@roles', ['4@roles'])) + H.store(FX[2] + 14, 304, FW[2] - 28, 200, 'Invoices', o(4, '@invoices', ['4@bucket', '4@invoices']), { sans: 1, z: 24, c: 'ok' }) + H.shut(FX[2] + 14, 304, FW[2] - 28, 200, o(4, '@invoices'), {}) + item(2, 518, 108, 's3', 'The state', 'in its own bucket', o(4, '@state', ['4@state']));
+    s += t.ar('M364,400 H420', [434, 400], o(3, 0), NAVY, { w: 5 }) + t.ar('M768,400 H824', [838, 400], o(4, 0), NAVY, { w: 5 });
+    s += k.dot('d15', '#2F74DA');
+    // the other way, over all checks
+    s += H.line('M430,112 H1200 V404 H1184', o(6, '@way'), '#B4553F', 1) + part('<path class="own" d="M1190,392 l-14,12 l14,12" fill="none" stroke="#B4553F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>', KP(o(6, '@way'))) + H.box(96, 84, 330, 56, k.known('browser', 126, 112, 36, { state: 'dead' }) + big(154, 121, 'By hand, on the website', 23, 700, H.BAD), o(6, '@other', ['6@person', '6@website']), 'bad');
+    return { s: s, dy: 0, go: each(6, function (n, mv) {
+      if (n === 5 && mv) k.along('d15', 'M110,270 H420 V412 H900 V400 H1000', mv, L(5, '@goes', 0), 2600); else k.see('d15', 0); }) };
+  };
+})();

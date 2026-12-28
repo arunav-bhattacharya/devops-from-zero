@@ -222,9 +222,9 @@ Total: about 13:31.
 
 ### 16. What is a security scan?
 
-**Picture:** A page of a pull request from Nora, a colleague, with the title “Help customer 5120 with a download”. The change: - block_public_policy = true, + block_public_policy = false. At “scan” the check “security scan” starts, and the program reads the file from top to bottom, with no cloud beside it. At “line” it stops at line 27. The output: “AWS-0087 (HIGH): Public access block does not block public policies”, “main.tf:27”, “block_public_policy = false”, red. At “stops” the pull request has a red cross and the bucket at the right does not change. At “signed link” a link with a small clock goes to one single paper, green.
+**Picture:** A page of a pull request from Kate, a colleague, with the title “Help customer 5120 with a download”. The change: - block_public_policy = true, + block_public_policy = false. At “scan” the check “security scan” starts, and the program reads the file from top to bottom, with no cloud beside it. At “line” it stops at line 27. The output: “AWS-0087 (HIGH): Public access block does not block public policies”, “main.tf:27”, “block_public_policy = false”, red. At “stops” the pull request has a red cross and the bucket at the right does not change. At “signed link” a link with a small clock goes to one single paper, green.
 
-1. Some weeks later, one more customer has trouble with a download. Nora, a colleague, wants to help.
+1. Some weeks later, one more customer has trouble with a download. Kate, a colleague, wants to help.
 2. This time, she works in the code. In a pull request, she turns one switch off.
 3. A security scan starts. This program reads the files, and searches for known dangers.
 4. It needs no cloud and no key, because it reads only text.
@@ -233,22 +233,22 @@ Total: about 13:31.
 
 ### 17. The plan on the page of the pull request
 
-**Picture:** The editor with bucket/old-versions.tf: at “ninety” the line noncurrent_days = 90. Then a page of a pull request from Peter: “Delete old versions after 90 days”. The checks come one after the other at their words: terraform fmt -check, security scan, terraform test, each with a green tick. At “borrows” the pass goes to AWS, and the card teashop-plan comes back. At “page” the summary of the run: “# aws_s3_bucket_lifecycle_configuration.invoices will be created”, “+ noncurrent_days = 90”, “Plan: 1 to add, 0 to change, 0 to destroy.” Nora reads it, at “both” one mark on the code and one mark on the plan.
+**Picture:** The editor with bucket/old-versions.tf: at “ninety” the line noncurrent_days = 90. Then a page of a pull request from Peter: “Delete old versions after 90 days”. The checks come one after the other at their words: terraform fmt -check, security scan, terraform test, each with a green tick. At “borrows” the pass goes to AWS, and the card teashop-plan comes back. At “page” the summary of the run: “# aws_s3_bucket_lifecycle_configuration.invoices will be created”, “+ noncurrent_days = 90”, “Plan: 1 to add, 0 to change, 0 to destroy.” Kate reads it, at “both” one mark on the code and one mark on the plan.
 
 1. Peter has a change too. When he corrects an invoice, the bucket keeps the old version.
 2. After ninety days, old versions can go. He writes this rule, and opens a pull request.
 3. The checks with no cloud run first: the format, the scan, and the test. All three are green.
 4. Then a job borrows the role for the plan, and types terraform plan.
 5. The plan stands on the page of this run: one to add, zero to change, zero to destroy.
-6. Nora now reads both: what the code says, and what it does to the real bucket.
+6. Kate now reads both: what the code says, and what it does to the real bucket.
 
 ### 18. A second person says yes
 
-**Picture:** A page of a run in GitHub Actions: checks (green), then apply with a yellow clock and “Waiting for review: production”. At “yes” Nora presses “Approve and deploy”. At “pass” the pass goes to AWS with environment:production, and the card teashop-apply comes back with the clock “one hour”. The log of the job: terraform apply -auto-approve, “Apply complete! Resources: 1 added, 0 changed, 0 destroyed.”, green tick. At “No key” the page of the secrets of the repository, empty, green.
+**Picture:** A page of a run in GitHub Actions: checks (green), then apply with a yellow clock and “Waiting for review: production”. At “yes” Kate presses “Approve and deploy”. At “pass” the pass goes to AWS with environment:production, and the card teashop-apply comes back with the clock “one hour”. The log of the job: terraform apply -auto-approve, “Apply complete! Resources: 1 added, 0 changed, 0 destroyed.”, green tick. At “No key” the page of the secrets of the repository, empty, green.
 
-1. Nora accepts the change, and Peter merges it. Now the job for the apply waits.
+1. Kate accepts the change, and Peter merges it. Now the job for the apply waits.
 2. It works for the environment production, and there a second person must say yes.
-3. Nora says yes. Now the job starts, and its pass says: production.
+3. Kate says yes. Now the job starts, and its pass says: production.
 4. It borrows the second role, and types terraform apply. One added.
 5. One hour later, its keys open nothing. And in GitHub, no key of the cloud is stored.
 
