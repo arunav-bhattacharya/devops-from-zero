@@ -1,0 +1,459 @@
+{
+ "slug": "d19-concept",
+ "lesson": "d19",
+ "title": "A Dockerfile that builds in seconds",
+ "claim": "Docker makes a changed step again, and all steps after it. So copy the things that change often last.",
+ "idea": "Ines changes one word in her online shop Nailbox, and the build takes eleven minutes, because all libraries are installed again. A suitcase shows the reason one time, in steps 3 and 4: what you need each day must lie on top. After that, the story is only the work of Ines: a small copy of the shop on her laptop, a slow Dockerfile, one wrong word, and the same steps in a better order.",
+ "map": [
+  [
+   "A step of the Dockerfile",
+   "One thing in the suitcase"
+  ],
+  [
+   "The libraries",
+   "The heavy jacket"
+  ],
+  [
+   "The code and the page",
+   "The shirt, which she changes each day"
+  ],
+  [
+   "The cache",
+   "The things below, which stay in their place"
+  ]
+ ],
+ "limits": [
+  "You can put the same jacket back into the suitcase. Docker cannot do this: it runs each step after the change again, also when the result is the same.",
+  "FROM, CMD and the build context have no partner in the suitcase. Steps 6 to 10 show them flat, with the signs that the industry knows.",
+  "The eleven minutes and the twenty changes each day are an example of a large shop. The terminal lines and the times come from real builds of a small copy with three libraries on a laptop (labs/nailbox-build, redo/brief/runs/d19). There, the install takes 11 to 14 seconds in the run of the film. In other runs it took 4 to 38 seconds, because other programs also worked on the laptop.",
+  "The three libraries are there to make the build slow, as in a real shop. The start page does not use them."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "running",
+  "morning",
+  "evening",
+  "nothing",
+  "warning"
+ ],
+ "say": {
+  "CMD": "C M D",
+  "pip": "pip"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   11,
+   19
+  ],
+  "where": [
+   2,
+   11,
+   18,
+   20
+  ],
+  "when": [
+   20
+  ],
+  "dos": [
+   21
+  ],
+  "hard": {
+   "what each line of a Dockerfile does": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "the dot at the end of the command": [
+    10
+   ],
+   "the cache asks one question for each step": [
+    12,
+    13
+   ],
+   "the order decides the time": [
+    14,
+    15,
+    16
+   ],
+   "a slow build can be correct": [
+    15,
+    17
+   ],
+   "what must not go into an image": [
+    18
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "One word, eleven minutes",
+   "open": {
+    "problem": "One changed word costs eleven minutes, because Docker installs all libraries again. The build is correct, so nobody looks at the order of its steps.",
+    "topic": "Dockerfile",
+    "promise": "You write a Dockerfile, find the slow step, and put the steps in the right order."
+   },
+   "picture": "Ines at her desk in her small flat, with a large laptop: the terminal with docker build and its clock. The sign \"Expected: Some seconds\" (green, tick) at \"starts\" in sentence 1, the sign \"Wrong: Eleven minutes\" (red, cross) at \"Eleven\" in sentence 2. The terminal shows the clock of the build: 11:00, and at sentence 3 again 11:00. At \"file\" in sentence 5 the panel comes: a tower of blocks, from the bottom: base, app files, libraries, start command. The low block \"app files\" turns red, and at \"installs\" all blocks above it turn red. At the title, the libraries are below and the app files are on top: one small block is new, and all others are green.",
+   "lines": [
+    "Ines corrects one word on the start page of her online shop, and starts the build.",
+    "Eleven minutes later the new page is ready, and one letter is wrong.",
+    "She corrects the letter, and waits eleven minutes again.",
+    "She does this twenty times each day, so she waits for more than three hours.",
+    "The word is in one small file, but Docker installs all libraries again each time.",
+    "The result is always correct, so no tool tells her that two lines stand in the wrong order.",
+    "A Dockerfile is the list of steps that packs your app, and its order decides the time.",
+    "In this video, you write a Dockerfile, find the slow step, and put the steps in the right order."
+   ]
+  },
+  {
+   "title": "Ines looks for the slow step",
+   "picture": "Ines and her laptop at the left, the terminal at the right, folder nailbox. At \"libraries\" in sentence 2 three small packets with the names pillow, reportlab, stripe, and in sentence 3 their jobs: photos, invoices, payments. At \"builds\" the end of the output of the first build comes: the four numbered lines [1/4] to [4/4], each with its time at the right edge. At \"copy\" in sentence 5 the line COPY is marked, at \"install\" in sentence 6 the line RUN pip install is marked in red. In sentence 7 the bar of this line grows: a long list of packets for the large shop, \"Example: more than 10 minutes\".",
+   "lines": [
+    "Ines works alone on Nailbox, a small online shop for tools.",
+    "To find the reason, she makes a small copy of the shop, with only three libraries.",
+    "A library is finished code of other people: here for photos, for invoices and for payments.",
+    "She builds the small copy, and reads the output. Each line has its time at the end.",
+    "The step that copies her files takes less than one second.",
+    "The step with pip install takes more than ten seconds. This is most of the time.",
+    "Her real shop has many more libraries, so there this one step takes more than ten minutes."
+   ],
+   "more": {
+    "4": 0.5,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The shirt at the bottom",
+   "beat": "MAP",
+   "shows": "Suitcase",
+   "picture": "A bedroom in soft 3D: a bed with an open suitcase, Ines beside it. In sentence 2 a shirt goes into the suitcase first, then the shoes, then a heavy jacket on top. In sentence 3 the shirt at the bottom gets light. Sentence 4: the jacket goes out onto the bed, then the shoes, then the shirt. Sentence 5: all goes in again, one after the other.",
+   "lines": [
+    "The same thing can go wrong with a suitcase.",
+    "On a trip, Ines puts her shirts in first, then the shoes, and a heavy jacket on top.",
+    "In the morning she needs a clean shirt, and the shirts are at the bottom.",
+    "So the jacket goes out, the shoes go out, and then she gets the shirt.",
+    "Then she puts the shoes and the jacket in again. She does this each morning."
+   ],
+   "more": {
+    "4": 0.5
+   }
+  },
+  {
+   "title": "The shirt on top",
+   "beat": "SHOW",
+   "shows": "Suitcase",
+   "picture": "The same bed and suitcase. In sentence 1 the suitcase is empty and she starts again. Sentence 2: jacket and shoes go in first. Sentence 3: the shirts go on top. Sentence 4: one shirt goes out and a different one goes in, and the things below do not move, with a green tick. At the end the two suitcases stand beside each other: the same things, two orders.",
+   "lines": [
+    "So one morning, she changes the order.",
+    "The jacket and the shoes go in first, because she does not need them each day.",
+    "The shirts go on top.",
+    "Now she takes a clean shirt in seconds, and all things below stay in their place.",
+    "The same things are in the suitcase. Only the order is different."
+   ],
+   "more": {
+    "4": 0.5
+   }
+  },
+  {
+   "title": "What is a Dockerfile?",
+   "picture": "An editor with an empty file, name Dockerfile. In sentence 3 six lines come, only their first words are bright: FROM, WORKDIR, COPY, RUN, CMD. In sentence 4 a mark goes from the top line to the bottom line. In sentence 5 at the right one box: the image. In sentence 6 the box opens: flat layers, one on the other, one for each step that changes files. In sentence 7 the stack gets the name image.",
+   "lines": [
+    "The build of Ines works like this suitcase. One step stands on the other.",
+    "The steps are in a text file. Its name is Dockerfile, with nothing after it.",
+    "Each line starts with one word in capital letters. This word names the job.",
+    "Docker reads the lines from top to bottom, and does one step after the other.",
+    "The result is an image: a packed file with the app and all that it needs.",
+    "Each step that changes files adds a layer: only the files that are new or different.",
+    "So an image is a stack of layers, and each layer stands on the ones below."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.5,
+    "6": 0.7,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "FROM and WORKDIR",
+   "picture": "The editor at the left, the stack of layers at the right. This is the picture of steps 6 to 9: each line in the editor gets its layer in the stack. Line 1 comes: FROM python:3.13-slim. The base layer comes in the stack, with the known sign of Python and the word Linux. Then line 2: WORKDIR /app. A folder with the name /app comes in the stack.",
+   "lines": [
+    "Ines writes her first Dockerfile. The first line is FROM.",
+    "FROM takes a finished image as the base, so she does not start from zero.",
+    "Her base has a small Linux system, and Python three thirteen.",
+    "The second line is WORKDIR. It makes a folder in the image: slash app.",
+    "All lines after it use this folder."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "COPY brings files in",
+   "picture": "The same picture. At the left under the editor the folder of Ines with app.py, page.html and requirements.txt. Line 3 comes: COPY . . In sentence 4 the first dot gets a line to her folder, the second dot a line to /app in the image. The files go from the folder into a new layer. In sentence 5 the layer goes away for a moment: the stack has Python, and no shop.",
+   "lines": [
+    "The base knows nothing about Nailbox. Her files must go into the image.",
+    "The line COPY brings files from her folder into the image.",
+    "It says two things: what to take, and where to put it.",
+    "The first dot means her full folder. The second dot means the folder slash app.",
+    "Without this line, the image has Python, but it has no shop."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.8
+   }
+  },
+  {
+   "title": "RUN starts a command",
+   "picture": "The same picture. The file requirements.txt opens: three lines, pillow, reportlab, stripe. Line 4 comes: RUN pip install -r requirements.txt. In sentence 4 three packets come from the store of Python (PyPI) into the image, and in sentence 5 they become one large layer: 83 MB. In sentence 6 the clock \"build\" is bright, and the clock \"start\" is dark.",
+   "lines": [
+    "The shop also needs its three libraries. A small text file has their names.",
+    "The line RUN starts a command during the build.",
+    "Here the command is pip install. pip is the tool that gets libraries for Python.",
+    "It reads the list, and downloads and installs each library.",
+    "The result is a new layer in the image, and it is a large one: eighty-three megabytes.",
+    "So RUN does its work one time, at the build, and not at each start of the shop."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "5": 0.5,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "CMD waits for the start",
+   "picture": "The same picture. The last line comes: CMD [\"python\", \"app.py\"]. In the stack no new layer comes: only a small label on the stack with the words python app.py. In sentence 4 a shipping container starts from the stack, and the label goes into it and gets bright: python app.py. At the end two columns: RUN = at the build, CMD = at the start.",
+   "lines": [
+    "The last line is CMD. At the build, it starts nothing.",
+    "It only writes down a command for later: python app dot p y.",
+    "This command runs when a container starts.",
+    "A container is one running copy of the image, so each container starts the shop in the same way.",
+    "In short: RUN is for the build, and CMD is for the start."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is the build context?",
+   "picture": "The terminal, folder nailbox. typed: docker build -t nailbox:1.0 . In sentence 2 the part -t nailbox:1.0 is marked, in sentence 3 the dot at the end, large. In sentence 4 a frame closes around her folder with its files, with the name build context. In sentence 5 a file outside of the frame: an arrow from COPY goes to it and stops at the frame, red cross.",
+   "lines": [
+    "All lines are there, so Ines can start the build. The command is docker build.",
+    "The option minus t gives the image a name and a version: Nailbox, one dot zero.",
+    "At the end of the command stands one dot. It is small, and it is necessary.",
+    "This dot names the build context: the folder from which Docker can take files.",
+    "A file outside of this folder does not exist for the build, so COPY cannot take it."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.9,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "The first build",
+   "picture": "The terminal with the end of the real output, only the four numbered lines and the line naming. At the right the stack grows with each line. Then docker run and curl localhost:8000, and the answer <h1>Tools for yuor home</h1>. At \"wrong\" the word yuor gets a red mark. Beside it the page in a browser window, with the same word.",
+   "lines": [
+    "Docker does the four steps, from top to bottom.",
+    "Less than twenty seconds later, the image is ready.",
+    "Ines starts a container from it, and asks for the start page.",
+    "The shop answers, and now she sees the fault: in the word your, two letters are wrong.",
+    "This is the word that she must correct."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "What is the build cache?",
+   "picture": "The stack of layers at the left, a shelf at the right with the name build cache: for each layer a copy goes there in sentence 1. In sentence 3 a mark goes from layer to layer, from the bottom, with the question \"new?\". In sentence 4 two small cards: COPY = content of the files, RUN = text of the command. In sentence 6 the terminal: the same docker build, and three lines with CACHED in green, total 0.3s. In sentence 7 one layer turns red, and then all layers above it.",
+   "lines": [
+    "First she builds one more time, with no change. Docker kept the result of each step.",
+    "This store is the build cache.",
+    "At each step, from top to bottom, Docker asks: is something new here?",
+    "For COPY it compares the content of the files. For RUN it compares the text of the line.",
+    "When nothing is new, Docker takes the stored result. The output says: cached.",
+    "So this build needs less than one second.",
+    "But when one step is new, Docker does this step again, and all steps after it."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.7,
+    "4": 0.7,
+    "5": 0.4,
+    "7": 0.9
+   }
+  },
+  {
+   "title": "One word, and all libraries again",
+   "picture": "The editor with page.html: yuor becomes your. Then the terminal: docker build (the same command), and the four lines. In sentence 2 WORKDIR gets CACHED in green. In sentence 3 the line COPY . . is red. In sentence 4 the line RUN pip install is red, with its time. At the right the stack: the layer of the files is red, and the layer of the libraries above it turns red. In sentence 6 a small picture of the suitcase is not there: only the stack.",
+   "lines": [
+    "Now Ines corrects the word in the file page dot h t m l, and builds again.",
+    "Docker compares. The base and the folder are not new.",
+    "COPY takes all her files, and one of them is new. So this step runs again.",
+    "The install comes after it, so pip gets all three libraries again, for more than ten seconds.",
+    "The list of libraries is the same. But a step below the install is new, and this is enough.",
+    "This is the fault. Her page lies below the libraries, as the shirts lay below the jacket."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.8,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "She turns the order",
+   "picture": "The editor with the Dockerfile. At \"list\" in sentence 2 a new line comes under WORKDIR: COPY requirements.txt . In sentence 3 RUN pip install stands under it. In sentence 4 the line COPY . . moves down, under RUN. At the right the stack changes in the same way: list, libraries, and the files of the shop on top. In sentence 6 a scale beside the stack: below \"changes rarely\", on top \"changes often\".",
+   "lines": [
+    "So she changes the order of the lines.",
+    "First, she copies only one file: the list of the libraries.",
+    "Then RUN installs the libraries from this list.",
+    "And only after that, COPY brings in all other files, with the code and the page.",
+    "This is one more line, and the result is the same shop.",
+    "The rule is short: what changes often comes last."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.5,
+    "4": 0.8,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "The first build stays slow",
+   "picture": "The terminal: docker build, and the five numbered lines. The line [4/5] RUN pip install has its time in sand, not in red: it is expected. At the right the stack: list, libraries and files are all new (blue). In sentence 4 the shelf build cache gets the new layers.",
+   "lines": [
+    "She builds, and the install runs again, for more than ten seconds.",
+    "Is the new order wrong? No.",
+    "The copy of the list is a new step, so all steps after it must run one time.",
+    "Now their results are in the cache.",
+    "Only the second build shows if the order is good."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5
+   }
+  },
+  {
+   "title": "The same change, in seconds",
+   "picture": "The editor: Tools becomes Good tools in page.html. The terminal: docker build, typed. The lines come: CACHED [2/5], CACHED [3/5], CACHED [4/5] in green, each at its sentence, then [5/5] COPY . . in blue. At the right the stack: three layers green, only the top layer is new. In sentence 5 two bars: before (13.8 s), now (1.1 s). In sentence 6 the two bars of the large shop, with the note Example.",
+   "lines": [
+    "Now the test. She changes a word again: good tools for your home.",
+    "The list of libraries is the same, so this step is cached.",
+    "The install comes after it, and its text is the same. It is cached too.",
+    "Only the last step is new: the copy of her files.",
+    "The full build takes about one second.",
+    "In her real shop, the large install also does not run. So eleven minutes become some seconds."
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "When the install must run",
+   "picture": "The editor with requirements.txt: a fourth line comes, qrcode==8.3.1. The terminal: docker build, WORKDIR is CACHED, the line COPY requirements.txt is new, and RUN pip install runs, with its time. At the right the stack: the layer of the list is new, so libraries and files above it are new too. The colour is blue, not red: this is correct.",
+   "lines": [
+    "Can Docker use an old install by mistake? Not when the list changes.",
+    "Ines wants a new library, qrcode. It draws square codes that a phone can read.",
+    "She writes it into the list, and builds.",
+    "The list is new, so the install runs again, and the new library goes in.",
+    "This wait is correct. And it comes some times in a month, not twenty times each day."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "What must stay out",
+   "picture": "The terminal: docker run --rm nailbox:1.0 ls -A, and its list. In sentence 3 .git and .venv are marked in sand, in sentence 4 .env in red, and beside it its content: DB_PASSWORD=example. Then the editor with the new file .dockerignore: three lines. In sentence 6 the frame of the build context: the three things stand outside of it now. The terminal: docker build -t nailbox:1.1 . and then ls -A again: the three names are gone, green.",
+   "lines": [
+    "One line can still do harm. The last COPY takes her full folder.",
+    "Ines lists the files in the image, and three of them do not belong there.",
+    "Dot git is the history of her code, and dot venv has the libraries of her laptop.",
+    "But dot env has the password of her database. Each person who gets the image can read it.",
+    "So she writes a file with these three names: dot dockerignore.",
+    "Docker keeps them out of the build context, so COPY cannot take them.",
+    "She builds version one dot one, and the three are gone. The build is faster too."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The correct word is on the page",
+   "picture": "The terminal: docker rm -f nailbox, typed: docker run -d --name nailbox -p 8000:8000 nailbox:1.1, then curl localhost:8000 and the answer <h1>Good tools for your home</h1>, green. Beside it the browser window with the page. The container has the name nailbox and the version 1.1.",
+   "lines": [
+    "Now Ines removes the old container, and starts one from version one dot one.",
+    "She opens the start page: good tools for your home.",
+    "Each word is correct, and no password is in the image.",
+    "From the change to the new page, she needs some seconds."
+   ],
+   "more": {
+    "2": 0.5
+   }
+  },
+  {
+   "title": "Do you need a Dockerfile?",
+   "picture": "Two questions from top to bottom, and at the right what to use for each one: the known sign of Redis with \"finished image\", then the sign of Nailbox with \"Dockerfile\". At sentence 6 three small places: the main folder of a project, a code review, a pipeline.",
+   "lines": [
+    "Do you need a Dockerfile for each program? Ask two questions.",
+    "Do you want a program that is finished, for example the database Redis?",
+    "Then take its finished image, and write no Dockerfile.",
+    "Is it your own app, or a program with your own files in it?",
+    "Then write a Dockerfile, and keep it in Git beside the code.",
+    "You meet it in the main folder of a project, in code reviews, and in each build pipeline."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do in green, three things not to do in red, each with its reason. Each line comes at its sentence.",
+   "lines": [
+    "Some rules keep each build fast and safe.",
+    "Copy the list of libraries first and the code last, because the code changes each day.",
+    "Write exact versions into the list, because a cached install does not look for new ones.",
+    "Write dot dockerignore on the first day, because COPY takes all that it finds.",
+    "Do not put a password into an image, because each person with the image can read it.",
+    "Do not turn the cache off for a slow build, because then each step runs each time.",
+    "And do not just accept a slow build. Read the output, and find the slow line."
+   ]
+  },
+  {
+   "title": "Twenty changes, and your turn",
+   "picture": "Ines at her desk, relaxed, with the tower of the opening beside her: the libraries below in green, the files on top. A counter goes from 1 to 20, and the top block changes each time, and nothing below moves. At sentence 4 the claim, large. At sentence 5 the terminal with docker build, then a changed word, then docker build again. At sentence 6 the lines with CACHED get a count: 1, 2, 3.",
+   "lines": [
+    "Look at the day of Ines one more time.",
+    "She changes one word, twenty times, and each time she waits only some seconds.",
+    "She did not buy a faster computer. She changed the order of the steps.",
+    "Docker makes a changed step again, and all steps after it. So copy what changes often last.",
+    "Now take your own app. Build it, change one word, and build it again.",
+    "In the second output, count the lines that say cached. Is the install one of them?"
+   ],
+   "more": {
+    "4": 0.5
+   }
+  }
+ ]
+}

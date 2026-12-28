@@ -1,0 +1,25 @@
+## the task: before
+docker build -f Dockerfile.task -t nailbox:task .
+echo '<h1>Tools for your home</h1>' > page.html
+docker build -f Dockerfile.task -t nailbox:task .
+docker build --check -f Dockerfile.task .
+## the task: one solution
+printf 'FROM python:3.13-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y jq\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]\n' > Dockerfile.task
+printf '.git\n.venv\n.env\n' > .dockerignore
+docker build -f Dockerfile.task -t nailbox:task .
+echo '<h1>Good tools for your home</h1>' > page.html
+docker build -f Dockerfile.task -t nailbox:task .
+docker build --check -f Dockerfile.task .
+docker run --rm nailbox:task ls -A
+docker run --rm nailbox:task jq --version
+docker image rm nailbox:task
+## the drill
+printf '# the base\nFROM python:3.13-slim\n# the folder\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\n# the start\nCMD ["python", "app.py"]\n' > Dockerfile.drill
+docker build -f Dockerfile.drill -t nailbox:drill .
+docker image rm nailbox:drill
+## quiz: RUN starts the app
+printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN timeout 5 python app.py; echo "stopped with $?"\n' > Dockerfile.wait
+docker build --progress=plain -f Dockerfile.wait -t nailbox:wait . 2>&1 | grep -E 'Nailbox on|stopped'
+docker image rm nailbox:wait
+## the build with no dot
+docker build -t nailbox:1.0

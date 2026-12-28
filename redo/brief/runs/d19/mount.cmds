@@ -1,0 +1,12 @@
+## one more library, with a cache mount for pip
+printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]\n' > Dockerfile
+docker build -t nailbox:mount .
+echo 'qrcode==8.3.1' >> requirements.txt
+docker build -t nailbox:mount .
+docker images nailbox:mount
+docker image rm nailbox:mount
+## the same list with --no-cache-dir
+printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]\n' > Dockerfile
+docker build -t nailbox:nodir .
+docker images nailbox:nodir
+docker image rm nailbox:nodir

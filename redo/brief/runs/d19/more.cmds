@@ -1,0 +1,52 @@
+## a. a new time of a file is no change
+docker build -t nailbox:1.0 .
+touch page.html
+docker build -t nailbox:1.0 .
+## b. a file outside of the build context
+printf 'FROM python:3.13-slim\nCOPY ../nailbox/app.py .\n' > Dockerfile.out
+docker build -f Dockerfile.out -t nailbox:try .
+## c. the install before the list is there
+printf 'FROM python:3.13-slim\nWORKDIR /app\nRUN pip install -r requirements.txt\nCOPY . .\n' > Dockerfile.early
+docker build -f Dockerfile.early -t nailbox:try .
+## d. RUN compares only the text of the command
+printf 'FROM python:3.13-slim\nRUN date > /built.txt\n' > Dockerfile.date
+docker build -f Dockerfile.date -t nailbox:try .
+docker run --rm nailbox:try cat /built.txt
+sleep 5
+docker build -f Dockerfile.date -t nailbox:try .
+docker run --rm nailbox:try cat /built.txt
+date -u
+docker build --no-cache -f Dockerfile.date -t nailbox:try .
+docker run --rm nailbox:try cat /built.txt
+docker image rm nailbox:try
+## e. CMD is only a default
+docker run --rm nailbox:1.0 python --version
+docker image inspect nailbox:1.0 --format '{{json .Config.Cmd}} {{.Config.WorkingDir}}'
+## f. a secret file in a layer
+echo 'DB_PASSWORD=example' > .env
+docker build -t nailbox:1.0 .
+docker run --rm nailbox:1.0 cat .env
+printf '.git\n.venv\n.env\n' > .dockerignore
+docker build -t nailbox:1.0 .
+docker run --rm nailbox:1.0 cat .env
+## g. a file that .dockerignore keeps out cannot be copied by name
+printf 'FROM python:3.13-slim\nCOPY .env .\n' > Dockerfile.env
+docker build -f Dockerfile.env -t nailbox:try .
+## h. the check of a Dockerfile
+printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nCMD python app.py\n' > Dockerfile.shell
+docker build --check -f Dockerfile.shell .
+docker build --check .
+## i. a build prints more with --progress=plain
+docker build --no-cache-filter nothing --progress=plain -t nailbox:1.0 . 2>&1 | grep -c CACHED
+## j. how fast does each form of CMD stop?
+docker build -f Dockerfile.shell -t nailbox:shell .
+docker run -d --name nailbox nailbox:shell
+docker exec nailbox cat /proc/1/cmdline | tr '\0' ' '
+bash -c 'time docker stop nailbox'
+docker inspect nailbox --format '{{.State.ExitCode}}'
+docker rm -f nailbox
+docker run -d --name nailbox nailbox:1.0
+bash -c 'time docker stop nailbox'
+docker inspect nailbox --format '{{.State.ExitCode}}'
+docker rm -f nailbox
+docker image rm nailbox:shell nailbox:1.0

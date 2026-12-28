@@ -1,0 +1,2066 @@
+{
+ "id": "d19",
+ "format": 2,
+ "title": "A Dockerfile that builds in seconds",
+ "minutes": 80,
+ "film": "d19-concept",
+ "terminal": {
+  "dir": "nailbox-build",
+  "branch": ""
+ },
+ "lead": "Ines changes one word in her online shop, and the build takes eleven minutes. It installs all libraries again each time. She wants the same image, but in some seconds.",
+ "goal": "By the end, you can write a Dockerfile, find its slow step, put the steps in the right order, and keep secrets out.",
+ "before": [
+  {
+   "id": "d17",
+   "idea": "`docker run` starts a container, one running copy of an image."
+  },
+  {
+   "id": "d18",
+   "idea": "An image is a stack of layers. Each layer has the files that one step added or changed."
+  },
+  {
+   "id": "d08",
+   "idea": "Git keeps the history of a project in the folder `.git`."
+  }
+ ],
+ "warmup": {
+  "q": "A Dockerfile copies all files with `COPY . .`, and then installs the libraries. You change one word in a page and build again. What occurs?",
+  "options": [
+   "Docker copies only the page, and the install is cached",
+   "Docker copies the files, and installs all libraries again",
+   "Docker downloads the base image again",
+   "Nothing, until you delete the old image"
+  ],
+  "answer": 1,
+  "why": "The copy step is new, because one file is different. Docker then does each step after it again, also the install. The part \"What Docker keeps\" has the test."
+ },
+ "sections": [
+  {
+   "h": "Find the slow step",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.96",
+   "body": "Build one time, and read the time at the end of each line. The slow step is there, so you do not have to guess.\n\nThis is the first build of the small copy of Nailbox. We cut the lines of Docker itself, and `[2/4] WORKDIR`, which needs no time:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => [1/4] FROM docker.io/library/python:3.13-slim              0.0s\n => [3/4] COPY . .                                             0.8s\n => [4/4] RUN pip install -r requirements.txt                 10.8s\n```\n\nHow do you read such a line?\n\n- `[4/4]` is the number of the step, and the number of all steps.\n- After it stands the line of the Dockerfile.\n- At the end is the time of this step.\n- `CACHED` in front of the number means that Docker did not do the step. It used the result of an earlier build.\n\nThe base needs no time here, because the image is on the computer already. At the first time, Docker downloads it.\n\nDocker shows only the last lines of a step while it runs, and it hides them at the end. To see the full output of `pip`, add `--progress=plain`.\n\nThe copy of the shop is small: three libraries, 83 MB. The eleven minutes of Ines are an example of a large app. The time is different in each project, but the line to look for is frequently the same: the install.",
+   "try": {
+    "title": "Find the slow line",
+    "minutes": 4,
+    "steps": [
+     "Open a terminal in the folder `labs/nailbox-build`, and run the box.",
+     "Read the numbered lines, from `[1/4]` to `[4/4]`.",
+     "Write down the line with the longest time."
+    ],
+    "expect": "`[4/4] RUN pip install` has most of the time. The first build can be slower, because Docker downloads the base.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -f Dockerfile.slow -t nailbox:slow ."
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "A build is slow. Which line of its output tells you the reason?",
+   "next": "The slow line begins with RUN. What do this word and the other words do?",
+   "refs": [
+    {
+     "title": "Docker: the command docker build",
+     "url": "https://docs.docker.com/reference/cli/docker/buildx/build/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The lines of a Dockerfile",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "9.96",
+   "body": "A Dockerfile is a list of steps. Five words are enough for most apps:\n\n| Line | When it works | What it does |\n|---|---|---|\n| `FROM python:3.13-slim` | Build | Takes a finished image as the base |\n| `WORKDIR /app` | Build | Makes the folder, and all lines after it use it |\n| `COPY . .` | Build | Brings files from your folder into the image |\n| `RUN pip install ...` | Build | Starts a command, and keeps the changed files |\n| `CMD [\"python\", \"app.py\"]` | Start | Writes down the command for the container |\n\nThis is the first Dockerfile of Ines:\n\n```dockerfile Dockerfile.slow:4\nFROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nCMD [\"python\", \"app.py\"]\n```\n\nA step that changes files adds a layer. The lesson [Images, layers and versions](#d18) opens such layers. `docker history` shows their sizes. Here the install has 83 MB, and the page and the code have some kilobytes. `CMD` has 0 B, because it changes no file.\n\nEach `RUN` sees only what the lines above it made. We put `RUN pip install` above `COPY`, and the build stopped:\n\n```text\nERROR: Could not open requirements file: [Errno 2]\nNo such file or directory: 'requirements.txt'\n```\n\n`CMD` is only a default. A command after the name of the image replaces it: `docker run --rm nailbox:slow python --version` prints the version of Python and does not start the shop.\n\nWrite `CMD` with square brackets. Then your app gets the signal of `docker stop`, and it can stop in the correct way. Without brackets, a shell stands between Docker and the app. In our test, the app then did not get the signal, and Docker had to kill it: exit code 137 in place of 0.",
+   "try": {
+    "title": "Look at the layers and the default command",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It shows each layer with its size, the last step on top.",
+     "Find the layer of `pip install`.",
+     "Run the second line. A command after the name of the image replaces `CMD`.",
+     "Run the last line, and find `CMD` in the settings of the image."
+    ],
+    "expect": "The layer of `pip install` has 83 MB. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker history nailbox:slow\ndocker run --rm nailbox:slow python --version\ndocker image inspect nailbox:slow --format '{{json .Config.Cmd}}'"
+    }
+   },
+   "no_figure": "Five lines with the same properties are a table. The film shows the layers.",
+   "q": "The slow line begins with RUN. What do this word and the other words do?",
+   "next": "The file is complete. Which files can the build see?",
+   "refs": [
+    {
+     "title": "Docker: all lines of a Dockerfile",
+     "url": "https://docs.docker.com/reference/dockerfile/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The first build",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.96",
+   "body": "The command has three parts that you type each time:\n\n```bash\ndocker build -t nailbox:1.0 .\n```\n\n| Part | Meaning | Without it |\n|---|---|---|\n| `-t nailbox:1.0` | Name and version of the image | The image has only an ID |\n| `.` | The build context: the folder of now | The build does not start |\n| `-f Dockerfile.slow` | A Dockerfile with a different name | Docker takes the file `Dockerfile` |\n\nThe build does not happen in your terminal. A program of Docker, the builder, does it, and on a Mac this program is in a small Linux machine. So it cannot see your disk. It gets files only from the build context.\n\nFor this reason, `COPY` cannot take a file from outside of the folder. We tried `COPY ../nailbox/app.py .`, and the build stopped:\n\n```text\nERROR: failed to build: failed to solve: ... \"/nailbox/app.py\": not found\n```\n\nTwo answers help you here:\n\n1. Give a higher folder as the context, and name the Dockerfile with `-f`: `docker build -f shop/Dockerfile .`\n2. Copy the file into the folder before the build.\n\nA finished build is not a tested app. Start a container from the image, and look at the page. Only then did Ines see the wrong word.",
+   "try": {
+    "title": "Start the image, then leave the build context",
+    "minutes": 5,
+    "steps": [
+     "Run the first three lines of the box, and read the page with care.",
+     "Run the next line. It writes a small Dockerfile that wants a file from the folder `labs/nailbox`.",
+     "Build it, and read the last line of the error.",
+     "Run the last line. It deletes the small file."
+    ],
+    "expect": "The page says `Tools for yuor home`. The build stops with `\"/nailbox/app.py\": not found`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name nailbox -p 8000:8000 nailbox:slow\ncurl localhost:8000\ndocker rm -f nailbox\nprintf 'FROM python:3.13-slim\\nCOPY ../nailbox/app.py .\\n' > Dockerfile.out\ndocker build -f Dockerfile.out -t nailbox:try .\nrm Dockerfile.out"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The file is complete. Which files can the build see?",
+   "next": "The second build is much faster than the first one. What did Docker keep?",
+   "refs": [
+    {
+     "title": "Docker: build context",
+     "url": "https://docs.docker.com/build/concepts/context/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What Docker keeps",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.96",
+   "body": "When a step is new, Docker does it again, and all steps after it. So the question for each line is: what makes it new?\n\n| Line | It is new when | It is not new when |\n|---|---|---|\n| `FROM` | The base image is different | The same base |\n| `COPY` | The content or the name of a file changed | Only the time of a file changed |\n| `RUN` | The text of the line changed | There is a new version on the internet |\n\nWe tested the second line: `touch page.html` gives the file a new time, and the next build had `CACHED` on each step.\n\nThe third line surprises people. Docker does not know what a command does. It compares only the text. We built an image with `RUN date > /built.txt` two times, with five seconds between. The two images had the same time in the file. So `RUN pip install` with a cached result does not look for new versions, also after a year.\n\nWhy must the steps after a new step run too? Each layer stands on the layers below it. `pip install` can read each file that is there. When one of them is different, the old result can be wrong, and Docker does not take this risk.\n\nNow the slow file is clear. `COPY . .` takes the page, the code and the list. One changed letter in `page.html` makes this step new, and `pip install` comes after it:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => CACHED [2/4] WORKDIR /app                                  0.0s\n => [3/4] COPY . .                                             0.3s\n => [4/4] RUN pip install -r requirements.txt                 12.1s\n```",
+   "try": {
+    "title": "One word, and all libraries again",
+    "minutes": 6,
+    "steps": [
+     "Build one time with no change, and count the lines with `CACHED`.",
+     "Run the next two lines. They correct the word and build again.",
+     "Look at the time of `pip install`.",
+     "Run the last two lines. `touch` changes only the time of the file."
+    ],
+    "expect": "No change: 3 lines with `CACHED`. After the new word: 1 line, and `pip install` runs again. After `touch`: 3 lines again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -f Dockerfile.slow -t nailbox:slow .\necho '<h1>Tools for your home</h1>' > page.html\ndocker build -f Dockerfile.slow -t nailbox:slow .\ntouch page.html\ndocker build -f Dockerfile.slow -t nailbox:slow ."
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The second build is much faster than the first one. What did Docker keep?",
+   "next": "One changed word costs the full install. Which order prevents this?",
+   "refs": [
+    {
+     "title": "Docker: what makes the cache invalid",
+     "url": "https://docs.docker.com/build/cache/invalidation/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The right order",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "16.96",
+   "body": "Copy the list of libraries first, install, and copy the rest last. This is the complete file:\n\n```dockerfile Dockerfile:3\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"app.py\"]\n```\n\nAfter one changed word, the three steps before the last `COPY` are cached:\n\n```text\n$ docker build -t nailbox:1.0 .\n => CACHED [2/5] WORKDIR /app                                  0.0s\n => CACHED [3/5] COPY requirements.txt .                       0.0s\n => CACHED [4/5] RUN pip install -r requirements.txt           0.0s\n => [5/5] COPY . .                                             0.5s\n```\n\nThe file `requirements.txt` comes in two times, and this is correct. The second time it is the same file.\n\nThe rule works for each language. Copy the files that name the libraries, install, and then copy the code:\n\n| Language | Copy first | Then run |\n|---|---|---|\n| Python | `requirements.txt` | `pip install -r requirements.txt` |\n| Node | `package.json`, `package-lock.json` | `npm ci` |\n| Go | `go.mod`, `go.sum` | `go mod download` |\n\nA new library still makes the install run, for all libraries in the list. Write exact versions there, such as `pillow==13.0.0`. Then a new build today and a new build in a year install the same versions of these libraries.\n\nWhen you must have a full new build, for example for security updates of the base, use `docker build --pull --no-cache`. Do not use it each day, because then no step is fast.",
+   "figure": {
+    "title": "The order saves more time than all other changes",
+    "lead": "The time of a full build in seconds, for the small copy of Nailbox with three libraries.",
+    "svg": "<svg viewBox=\"0 0 700 190\" role=\"img\" aria-label=\"Five builds and their times in seconds: Slow order, first build 16.2, Slow order, one word 13.8, Good order, first build 17.2, Good order, one word 1.1, With .dockerignore 0.2.\"><line class=\"axis\" x1=\"214.375\" y1=\"12\" x2=\"214.375\" y2=\"182\"/><text class=\"lbl\" x=\"10\" y=\"33\">Slow order, first build</text><rect class=\"bar stone\" x=\"214.375\" y=\"17\" width=\"387.929\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">16.2 s</text><text class=\"lbl\" x=\"10\" y=\"67\">Slow order, one word</text><rect class=\"bar peach\" x=\"214.375\" y=\"51\" width=\"330.458\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">13.8 s</text><text class=\"lbl\" x=\"10\" y=\"101\">Good order, first build</text><rect class=\"bar stone\" x=\"214.375\" y=\"85\" width=\"411.875\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">17.2 s</text><text class=\"lbl\" x=\"10\" y=\"135\">Good order, one word</text><rect class=\"bar acc\" x=\"214.375\" y=\"119\" width=\"26.3408\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">1.1 s</text><text class=\"lbl\" x=\"10\" y=\"169\">With .dockerignore</text><rect class=\"bar mint\" x=\"214.375\" y=\"153\" width=\"4.78924\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"169\" text-anchor=\"end\">0.2 s</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 240\" role=\"img\" aria-label=\"Five builds and their times in seconds: Slow order, first build 16.2, Slow order, one word 13.8, Good order, first build 17.2, Good order, one word 1.1, With .dockerignore 0.2.\"><text class=\"lbl\" x=\"10\" y=\"21\">Slow order, first build</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"241.352\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">16.2 s</text><text class=\"lbl\" x=\"10\" y=\"67\">Slow order, one word</text><rect class=\"bar peach\" x=\"10\" y=\"72\" width=\"205.596\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">13.8 s</text><text class=\"lbl\" x=\"10\" y=\"113\">Good order, first build</text><rect class=\"bar stone\" x=\"10\" y=\"118\" width=\"256.25\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">17.2 s</text><text class=\"lbl\" x=\"10\" y=\"159\">Good order, one word</text><rect class=\"bar acc\" x=\"10\" y=\"164\" width=\"16.3881\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">1.1 s</text><text class=\"lbl\" x=\"10\" y=\"205\">With .dockerignore</text><rect class=\"bar mint\" x=\"10\" y=\"210\" width=\"2.97965\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"224\" text-anchor=\"end\">0.2 s</text></svg>",
+    "caption": "One run on the test Mac. Your times can be different: in our other runs, the install alone took 4 to 38 seconds, because other programs also worked."
+   },
+   "try": {
+    "title": "The same change with the good order",
+    "minutes": 8,
+    "steps": [
+     "Run the first line. The steps are new, so this build is slow.",
+     "Change a word, and build again. Count the lines with `CACHED`.",
+     "Add a library to the list, and build again.",
+     "Say which step made the install run."
+    ],
+    "expect": "After the changed word: 3 lines with `CACHED`, and the build takes about one second. After the new library: only `WORKDIR` is cached.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -t nailbox:1.0 .\necho '<h1>Good tools for your home</h1>' > page.html\ndocker build -t nailbox:1.0 .\necho 'qrcode==8.3.1' >> requirements.txt\ndocker build -t nailbox:1.0 ."
+    }
+   },
+   "q": "One changed word costs the full install. Which order prevents this?",
+   "next": "The last line copies the full folder. What comes with it that nobody wants?",
+   "refs": [
+    {
+     "title": "Docker: make the cache work well",
+     "url": "https://docs.docker.com/build/cache/optimize/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What stays out",
+   "steps": [
+    18,
+    19
+   ],
+   "still": "18.96",
+   "body": "`COPY . .` takes each file in the folder, also the hidden ones. So write a `.dockerignore` file before your first build:\n\n```text .dockerignore\n.git\n.venv\n.env\n```\n\nWe looked into the image before and after this file:\n\n```text\n$ docker run --rm nailbox:1.0 cat .env\nDB_PASSWORD=example\n$ docker run --rm nailbox:1.1 cat .env\ncat: .env: No such file or directory\n```\n\n| Name | What it is | Why it stays out |\n|---|---|---|\n| `.git` | The history of the code | Large, and it can have old secrets |\n| `.venv` | Libraries for your computer | The image installs its own |\n| `.env` | Passwords and settings | Each person with the image can read it |\n\nThe file also saves time. On the laptop of Ines, `.venv` made the last layer 34 MB large. Without it, the build after one changed word went from 1.1 to 0.2 seconds.\n\nThe old image still has the password. Delete it with `docker image rm`. If you sent it to a registry, change the password too, because others can have a copy. The lesson [An image that is ready for the world](#d22) shows how a build can use a secret and not keep it.\n\nA file that `.dockerignore` names does not exist for `COPY`. If `COPY` stops with `not found` and the file is there, look into `.dockerignore`.",
+   "try": {
+    "title": "Find a password in an image, and keep it out",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines. They make a file with a password, build, and read it in the image.",
+     "Run the next three lines. They write `.dockerignore`, build version 1.1, and look for the file again.",
+     "Run the last three lines, and read the page of the new version."
+    ],
+    "expect": "First `DB_PASSWORD=example`. In version 1.1: `No such file or directory`. The page says `Good tools for your home`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo 'DB_PASSWORD=example' > .env\ndocker build -t nailbox:1.0 .\ndocker run --rm nailbox:1.0 cat .env\nprintf '.git\\n.venv\\n.env\\n' > .dockerignore\ndocker build -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat .env\ndocker run -d --name nailbox -p 8000:8000 nailbox:1.1\ncurl localhost:8000\ndocker rm -f nailbox"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The last line copies the full folder. What comes with it that nobody wants?",
+   "next": "Does each program need a Dockerfile?",
+   "refs": [
+    {
+     "title": "Docker: the file .dockerignore",
+     "url": "https://docs.docker.com/build/concepts/context/#dockerignore-files",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When to write a Dockerfile",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "21.96",
+   "body": "Write a Dockerfile for your own code, and take a finished image for the programs of others.\n\n| You need | Use | Example |\n|---|---|---|\n| A finished program | Its image, no Dockerfile | `docker run redis:8.10.3` |\n| A finished program with your own settings | Its image, and a mount for the file | nginx with your configuration |\n| Your own app | A Dockerfile | Nailbox |\n\nYou meet the order of the steps in three places of your work:\n\n- In a code review. Look for `COPY . .` above an install.\n- In a pipeline that builds an image for each change. There, twenty people wait for the same slow step.\n- In a file that a tool or an AI assistant wrote for you. It works, and it can still be slow.\n\nDocker can also look at the file itself:\n\n```text\n$ docker build --check .\nCheck complete, no warnings found.\n```\n\nThis check finds known faults, such as a `CMD` without brackets. It does not find a bad order, because the slow file is correct. We checked the slow file too, and it has no warning. So for the order, only you and the output of the build can help.",
+   "try": {
+    "title": "Check a Dockerfile, and clean up",
+    "minutes": 3,
+    "steps": [
+     "Run the first line. It checks the file and builds nothing.",
+     "Run the second line. It checks the file of the task below, and prints one warning.",
+     "Run the last two lines. They delete the images and the files of the boxes.",
+     "Put the page and the list back with `git restore page.html requirements.txt`."
+    ],
+    "expect": "First `no warnings found`. Then the warning `JSONArgsRecommended`, about a `CMD` without brackets.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build --check .\ndocker build --check -f Dockerfile.task .\ndocker image rm nailbox:slow nailbox:1.0 nailbox:1.1\nrm .env .dockerignore"
+    }
+   },
+   "no_figure": "Three cases with the same properties are a table.",
+   "q": "Does each program need a Dockerfile?",
+   "next": "Each new version of the image needs a new container. What happens to the orders in the old one? The lesson [Where the data of a container lives](#d20) shows it.",
+   "refs": [
+    {
+     "title": "Docker: checks for a Dockerfile",
+     "url": "https://docs.docker.com/build/checks/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the steps of a build with a suitcase: the shirt that you change each day must lie on top. This picture stops at one place. You can take the jacket out and put the same jacket back. Docker cannot do this. It runs each step after the change again, also when the result is the same.",
+ "in_your_world": "You find a Dockerfile in the main folder of most projects that run in containers. A pipeline reads it for each change, and it often starts with an empty cache, because it runs on a new computer each time. So teams store the cache at a place that the pipeline can reach. In Kubernetes, the image from this file is what each Pod starts.",
+ "mistake": "The usual mistake is `COPY . .` as the first step after the base. It works, all tests are green, and nobody looks at it again. You see it in the output: after a change of one word, the install has no `CACHED`. Copy the list of libraries on its own line, install, and copy the rest after that.",
+ "compare": {
+  "title": "What runs again after each change?",
+  "head": [
+   "You change",
+   "Slow order",
+   "Good order"
+  ],
+  "rows": [
+   [
+    "Nothing, or only the time of a file",
+    "Nothing",
+    "Nothing"
+   ],
+   [
+    "A word in `page.html`",
+    "Copy and install",
+    "Only the last copy"
+   ],
+   [
+    "A line in `app.py`",
+    "Copy and install",
+    "Only the last copy"
+   ],
+   [
+    "The list of libraries",
+    "Copy and install",
+    "List, install and last copy"
+   ],
+   [
+    "The base image",
+    "All steps",
+    "All steps"
+   ]
+  ],
+  "note": "The install is slow, and all other steps are fast. So only the second and the third row make the difference, and these are the changes of each day."
+ },
+ "worked": {
+  "title": "Say which steps are cached",
+  "steps": [
+   {
+    "say": "Read this file, and say for each change which steps run again. It has five steps, because `CMD` has no number in the output.",
+    "code": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"app.py\"]",
+    "lang": "dockerfile"
+   },
+   {
+    "say": "You change a line in `app.py`. Step 3 copies only the list, and the list is the same. Step 4 has the same text, and nothing before it is new. Step 5 copies `app.py`, so it is new. One step runs.",
+    "code": " => CACHED [2/5] WORKDIR /app\n => CACHED [3/5] COPY requirements.txt .\n => CACHED [4/5] RUN pip install -r requirements.txt\n => [5/5] COPY . .",
+    "lang": "text"
+   },
+   {
+    "say": "You add one library to the list. Step 3 is new, so steps 4 and 5 run too. Docker installs all libraries, not only the new one.",
+    "code": " => CACHED [2/5] WORKDIR /app\n => [3/5] COPY requirements.txt .\n => [4/5] RUN pip install -r requirements.txt\n => [5/5] COPY . .",
+    "lang": "text"
+   },
+   {
+    "say": "A library gets a new version on the internet, and you change no file. Docker compares only text and files, so nothing is new. All steps are cached, and the image has the old version.",
+    "code": " => CACHED [2/5] WORKDIR /app\n => CACHED [3/5] COPY requirements.txt .\n => CACHED [4/5] RUN pip install -r requirements.txt\n => CACHED [5/5] COPY . .",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Repair a slow Dockerfile",
+  "minutes": 15,
+  "files": [
+   "labs/nailbox-build/Dockerfile.task",
+   "labs/nailbox-build/requirements.txt",
+   "labs/nailbox-build/app.py"
+  ],
+  "run": "docker build -f Dockerfile.task -t nailbox:task .",
+  "steps": [
+   "Build the file `Dockerfile.task` with the command above. It also installs `jq`, a small tool that reads JSON.",
+   "Change a word in `page.html`, build again, and count the lines with `CACHED`.",
+   "Change the order of the lines, so that a new word makes only one step new. Copy the list of libraries on its own line.",
+   "Repair the `CMD` line, and write a `.dockerignore` with `.git`, `.venv` and `.env`.",
+   "Build two times, with a changed word between, and count again."
+  ],
+  "hints": [
+   "Ask for each line: how often does it change? `jq` changes less often than the list of libraries.",
+   "`WORKDIR` must stand above the lines that use the folder. Then `COPY . /app` becomes `COPY . .`",
+   "`docker build --check -f Dockerfile.task .` finds the fault in the `CMD` line."
+  ],
+  "done_when": "After a changed word, the build shows four lines with `CACHED`, and the check prints `no warnings found`."
+ },
+ "drill": {
+  "title": "Write the file from memory",
+  "minutes": 4,
+  "prompt": "Close this page. Write a Dockerfile for a Python app with the files `requirements.txt` and `app.py`. A change in `app.py` must not start the install. Write one short reason beside each line. Then compare.",
+  "answer": {
+   "lang": "dockerfile",
+   "src": "# the base: a small Linux and Python\nFROM python:3.13-slim\n# the folder for all lines after it\nWORKDIR /app\n# only the list, because it changes rarely\nCOPY requirements.txt .\n# the slow step, cached until the list changes\nRUN pip install -r requirements.txt\n# the code, because it changes each day\nCOPY . .\n# the command for the start of a container\nCMD [\"python\", \"app.py\"]"
+  }
+ },
+ "recap": [
+  "The output of a build shows the time of each step, so read it before you change a line.",
+  "`RUN` works at the build, and `CMD` works at the start of a container.",
+  "The build context is the folder at the end of the command, and `COPY` sees nothing outside of it.",
+  "Docker makes a changed step again, and all steps after it.",
+  "Copy the list, install the libraries, and copy the code last.",
+  "`.dockerignore` keeps the history, local libraries and passwords out of the image."
+ ],
+ "quiz": [
+  {
+   "q": "Your Dockerfile has the good order. You correct a word in `app.py`, and `pip install` still runs again. Which change did you also make?",
+   "options": [
+    "You started a container from the old image",
+    "You changed the version of one library in the list",
+    "You gave the image a new version with `-t`",
+    "You added a name to `.gitignore`"
+   ],
+   "answer": 1,
+   "why": "The step that copies the list is new only when the list changed, and the install comes after it. A new name with `-t` changes no step. `.gitignore` is copied only in the last step."
+  },
+  {
+   "q": "A security fix for a library came out yesterday. Your list says `stripe`, with no version. You build again, and the image has the old version. Why?",
+   "options": [
+    "The registry was not ready",
+    "`COPY` ignored the list",
+    "`pip` cannot get new versions in a container",
+    "The text of the `RUN` line is the same, so Docker used the stored result"
+   ],
+   "answer": 3,
+   "why": "For `RUN`, Docker compares the text and the steps before it, not the internet. Write the new version into the list. Then the list is new, and the install runs."
+  },
+  {
+   "q": "`COPY config.yaml .` stops with `\"/config.yaml\": not found`. The file is in the folder, and the command ends with a dot. Where do you look first?",
+   "options": [
+    "In `.dockerignore`",
+    "In `requirements.txt`",
+    "In the base image",
+    "In the build cache"
+   ],
+   "answer": 0,
+   "why": "A file that `.dockerignore` names is not in the build context, so `COPY` cannot find it. The file on your disk does not help."
+  },
+  {
+   "q": "A teammate writes `RUN python app.py` as the last line, because the app must start. What occurs?",
+   "options": [
+    "The app starts in each container",
+    "The app starts two times",
+    "The build starts the app and waits for its end, so it does not finish",
+    "Docker changes the line to `CMD`"
+   ],
+   "answer": 2,
+   "why": "`RUN` starts the command during the build, and a web app does not end by itself. The command for the start of a container belongs in `CMD`."
+  },
+  {
+   "q": "Nailbox 1.0 and Nailbox 1.1 have the same base and the same libraries. Only the page is different. What must a server download for version 1.1, if it has version 1.0?",
+   "from": "d18",
+   "options": [
+    "The full image",
+    "Only the new layers with the changed files",
+    "Nothing, because the name is the same",
+    "The base image and the page"
+   ],
+   "answer": 1,
+   "why": "Images share equal layers, and a server gets only those that it does not have. So the good order also makes the way to the server faster: the large layer of the libraries stays the same."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Dockerfile",
+   "plain": "A text file with the steps that make an image."
+  },
+  {
+   "term": "Base image",
+   "plain": "The finished image in the line `FROM`. All other steps stand on it."
+  },
+  {
+   "term": "Build context",
+   "plain": "The folder that you give to `docker build`. `COPY` can take files only from it."
+  },
+  {
+   "term": "Build cache",
+   "plain": "The stored results of earlier steps. Docker uses them when nothing is new."
+  },
+  {
+   "term": "Layer",
+   "plain": "The files that one step of the build added or changed."
+  },
+  {
+   "term": "Library",
+   "plain": "Finished code of other people that your app uses."
+  },
+  {
+   "term": ".dockerignore",
+   "plain": "A file with the names that stay out of the build context."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker build -t nailbox:1.0 .",
+   "what": "Make an image from the Dockerfile in this folder."
+  },
+  {
+   "cmd": "docker build -f Dockerfile.slow -t nailbox:slow .",
+   "what": "Use a Dockerfile with a different name."
+  },
+  {
+   "cmd": "docker build --progress=plain -t nailbox:1.0 .",
+   "what": "Show the full output of each step."
+  },
+  {
+   "cmd": "docker build --pull --no-cache -t nailbox:1.0 .",
+   "what": "Get the base again, and run each step."
+  },
+  {
+   "cmd": "docker build --check .",
+   "what": "Look for known faults, and build nothing."
+  },
+  {
+   "cmd": "docker history nailbox:1.0",
+   "what": "Show the layers and their sizes."
+  },
+  {
+   "cmd": "docker run --rm nailbox:1.0 ls -A",
+   "what": "List the files in the image, also the hidden ones."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Our build takes ten minutes, because we have many libraries. We need a faster computer.\" Explain what you look at first, and which change helps.",
+  "answer": "First I change one word, build again, and read the output. If the install has no `CACHED`, the order of the steps is wrong: a copy of the code stands above it. I copy the list of libraries on its own line, run the install, and copy the code last. Then the install runs only when the list changes. A faster computer makes the wrong step faster, but it still runs each time."
+ },
+ "interview": [
+  {
+   "q": "How does the build cache decide if a step runs again?",
+   "a": "It goes from top to bottom. For `COPY` it compares the content of the files, and for `RUN` it compares the text of the line. When one step is new, all steps after it run again. So I put the steps that change rarely at the top, and the code at the end."
+  },
+  {
+   "q": "What is the difference between `RUN` and `CMD`?",
+   "a": "`RUN` starts a command during the build, and its result becomes a layer. `CMD` only stores the command that a container runs at its start. I can replace `CMD` in `docker run`. I write it with square brackets, so that my app gets the stop signal directly."
+  },
+  {
+   "q": "Why do you need a `.dockerignore` file?",
+   "a": "`COPY . .` takes all files of the folder. Without `.dockerignore`, the image can have the Git history, local libraries and a file with passwords. Each person with the image can read them. The file also makes the build faster, because fewer files go to the builder."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Can the install be faster when the list does change?\n\nYes, a little. `pip` keeps each downloaded file in a folder of its own, but this folder is in the layer, and a new install starts without it. A cache mount gives one `RUN` step a folder that stays on the builder:\n\n```dockerfile\nRUN --mount=type=cache,target=/root/.cache/pip \\\n    pip install -r requirements.txt\n```\n\nWe added one library to the list. The install took 9.5 seconds the first time, and 6.4 seconds with the filled folder. The download is not necessary any more, but `pip` still unpacks all files. The help is larger with a slow network, or with a library that `pip` must compile.\n\nThe image also gets smaller, because the downloaded files are not in the layer: 213 MB, and not 227 MB. The option `pip install --no-cache-dir` has the same effect on the size, and it does not make the next install faster. You see it in many Dockerfiles.\n\nWhat occurs with the old image when you build again with the same name? The name moves to the new image. The old one stays on the disk with no name, and `docker images` can show it as `<none>`. `docker image prune` deletes all images with no name that no container uses. Read its question before you say yes."
+ },
+ "sources": [
+  {
+   "title": "Docker: the Dockerfile reference",
+   "url": "https://docs.docker.com/reference/dockerfile/"
+  },
+  {
+   "title": "Docker: what makes the cache invalid",
+   "url": "https://docs.docker.com/build/cache/invalidation/"
+  },
+  {
+   "title": "Docker: optimize the cache",
+   "url": "https://docs.docker.com/build/cache/optimize/"
+  },
+  {
+   "title": "Docker: build context and .dockerignore",
+   "url": "https://docs.docker.com/build/concepts/context/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The image nailbox stands in the middle as a stack of four layers, with the base at the bottom. Ines with her laptop is at the top left. Her folder, or the container, is at the bottom left. The build cache is at the bottom right.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "files, or a result",
+    "mine"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a start",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -279,
+    -166,
+    550,
+    396
+   ],
+   "phone": [
+    -198,
+    -166,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "ines": {
+    "wide": [
+     -182,
+     4
+    ],
+    "phone": [
+     -140,
+     25
+    ]
+   },
+   "low": {
+    "wide": [
+     -182,
+     176
+    ],
+    "phone": [
+     -140,
+     155
+    ]
+   },
+   "cache": {
+    "wide": [
+     168,
+     205
+    ],
+    "phone": [
+     140,
+     191
+    ]
+   },
+   "image": {
+    "wide": [
+     0,
+     92
+    ],
+    "phone": [
+     0,
+     92
+    ]
+   }
+  },
+  "things": {
+   "foot": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "image": {
+    "kind": "Stack",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -7,
+     7
+    ],
+    "name": "Image nailbox",
+    "tag": "over",
+    "opts": {
+     "hu": 34,
+     "hv": 34,
+     "t": 10,
+     "gap": 20,
+     "layers": [
+      {
+       "name": "libraries",
+       "mat": "slab",
+       "tone": "plain"
+      },
+      {
+       "name": "all files",
+       "mat": "slab",
+       "tone": "plain"
+      },
+      {
+       "name": "folder /app",
+       "mat": "slab",
+       "tone": "plain"
+      },
+      {
+       "name": "base: Python",
+       "mat": "slab",
+       "tone": "plain"
+      }
+     ]
+    }
+   },
+   "ines": {
+    "kind": "Person",
+    "at": [
+     -13,
+     0
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Ines",
+    "opts": {
+     "role": "engineer",
+     "cut": "bob",
+     "hair": "#2B2A2C",
+     "shirt": "#7F93AE",
+     "wears": "jumper",
+     "skin": "light",
+     "legs": "#4A4A58",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "files": {
+    "kind": "Docs",
+    "at": [
+     0,
+     -13
+    ],
+    "phone": [
+     0,
+     -10
+    ],
+    "name": "Her folder"
+   },
+   "box": {
+    "kind": "Container",
+    "at": [
+     0,
+     -13
+    ],
+    "phone": [
+     0,
+     -10
+    ],
+    "name": "Container",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "cache": {
+    "kind": "Cabinet",
+    "at": [
+     12,
+     0
+    ],
+    "phone": [
+     10,
+     0
+    ],
+    "name": "Build cache",
+    "opts": {
+     "mat": "green"
+    }
+   }
+  },
+  "links": {
+   "cmd": [
+    "ines",
+    "foot",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "copy": [
+    "files",
+    "foot",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "run": [
+    "foot",
+    "box",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "keep": [
+    "foot",
+    "cache",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Find the slow step",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "files"
+    ],
+    "set": {},
+    "links": {
+     "run": "hide",
+     "keep": "hide"
+    },
+    "beats": [
+     {
+      "say": "Ines changes one word in a file, and starts the build.",
+      "mark": [
+       "ines"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "one changed word",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "Her files are in a low layer, so Docker makes this layer again.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "one changed word",
+        "sand"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "slab",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "The libraries are above it, so Docker installs all of them again.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "more than 10 seconds",
+        "danger"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "slab",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "The output of the build shows the time of each step, and one step is slow.",
+      "mark": [
+       "ines"
+      ],
+      "move": [
+       [
+        "cmd",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "ines",
+        "it is the install",
+        "mint"
+       ],
+       [
+        "image",
+        "more than 10 seconds",
+        "danger"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "copy": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read the times in the output before you change a line."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The lines of a Dockerfile",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "files"
+    ],
+    "set": {},
+    "links": {
+     "run": "hide",
+     "keep": "hide"
+    },
+    "beats": [
+     {
+      "say": "The line FROM takes a finished image with Python as the base.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "FROM",
+        "violet"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "blue",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "WORKDIR makes a folder, and COPY puts the files of Ines into it.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "WORKDIR and COPY",
+        "violet"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "slab",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "blue",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "RUN starts the install during the build, and this makes one more layer.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "RUN",
+        "violet"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "blue",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "CMD only writes down the command that starts the shop later.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "CMD: no new layer",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "copy": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "RUN is for the build, and CMD is for the start of a container."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The first build",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "files"
+    ],
+    "set": {},
+    "links": {
+     "run": "hide",
+     "keep": "hide"
+    },
+    "beats": [
+     {
+      "say": "The dot at the end of the command names the folder of Ines.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "build context",
+        "violet"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "Docker can take files only from this folder, and from no other place.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "only these files",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "When all steps are complete, the image gets its name and its version.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "nailbox:1.0",
+        "mint"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "blue",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "A container starts from the image, and the page shows a wrong word.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "run",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "yuor",
+        "danger"
+       ],
+       [
+        "image",
+        "nailbox:1.0",
+        "mint"
+       ]
+      ],
+      "add": [
+       "box"
+      ],
+      "remove": [
+       "files"
+      ],
+      "links": {
+       "cmd": "dashed",
+       "copy": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A forgotten dot at the end of the command stops the build with an error."
+    ],
+    "part": 2
+   },
+   {
+    "title": "What Docker keeps",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "cache"
+    ],
+    "set": {
+     "cache": {
+      "open": 0
+     }
+    },
+    "links": {
+     "copy": "hide",
+     "run": "hide"
+    },
+    "beats": [
+     {
+      "say": "Docker keeps the result of each step in the build cache.",
+      "mark": [
+       "cache"
+      ],
+      "move": [
+       [
+        "keep",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "cache",
+        "4 results",
+        "mint"
+       ]
+      ],
+      "set": {
+       "cache": {
+        "open": 2
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "keep": "solid"
+      }
+     },
+     {
+      "say": "At the next build, it asks at each step if something is new.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "something new?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     },
+     {
+      "say": "When nothing is new, all results come from the cache in less than a second.",
+      "mark": [
+       "cache"
+      ],
+      "move": [
+       [
+        "keep",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "all steps cached",
+        "mint"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "keep": "solid"
+      }
+     },
+     {
+      "say": "One changed file makes its own layer new, and also each layer above it.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "2 of 4 steps run again",
+        "danger"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "libraries",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "all files",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "folder /app",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Docker makes a changed step again, and all steps after it."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The right order",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "cache"
+    ],
+    "set": {
+     "image": {
+      "layers": [
+       {
+        "name": "all files",
+        "mat": "slab",
+        "tone": "plain"
+       },
+       {
+        "name": "libraries",
+        "mat": "slab",
+        "tone": "plain"
+       },
+       {
+        "name": "the list",
+        "mat": "slab",
+        "tone": "plain"
+       },
+       {
+        "name": "base: Python",
+        "mat": "slab",
+        "tone": "plain"
+       }
+      ]
+     }
+    },
+    "links": {
+     "copy": "hide",
+     "run": "hide"
+    },
+    "beats": [
+     {
+      "say": "Ines puts the list and the libraries below her own files.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "files on top",
+        "violet"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "blue",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     },
+     {
+      "say": "Now she changes one word, and only the top layer is new.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "1 new layer",
+        "mint"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     },
+     {
+      "say": "The libraries come from the cache, so the build takes some seconds at most.",
+      "mark": [
+       "cache"
+      ],
+      "move": [
+       [
+        "keep",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "cache",
+        "the libraries",
+        "mint"
+       ],
+       [
+        "image",
+        "1 new layer",
+        "mint"
+       ]
+      ],
+      "set": {
+       "cache": {
+        "open": 2
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "keep": "solid"
+      }
+     },
+     {
+      "say": "A new library changes the list, so the install runs again, and this is correct.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "the list is new",
+        "sand"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Copy the list, install the libraries, and copy the code last."
+    ],
+    "part": 4
+   },
+   {
+    "title": "What stays out",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "files"
+    ],
+    "set": {
+     "image": {
+      "layers": [
+       {
+        "name": "all files",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "libraries",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "the list",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "base: Python",
+        "mat": "green",
+        "tone": "plain"
+       }
+      ]
+     }
+    },
+    "links": {
+     "run": "hide",
+     "keep": "hide"
+    },
+    "beats": [
+     {
+      "say": "The last step copies the full folder, also a file with a password.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "copy",
+        "poison"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        ".env with a password",
+        "danger"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "orange",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "The file .dockerignore names the things that must not go into the image.",
+      "voice": "The file dot dockerignore names the things that must not go into the image.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "cmd",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        ".env stays here",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "copy": "dashed"
+      }
+     },
+     {
+      "say": "Ines builds again, and the new top layer has no password in it.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        ".env stays here",
+        "mint"
+       ],
+       [
+        "image",
+        "nailbox:1.1",
+        "mint"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "A container starts from the new image, and each word on the page is correct.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "run",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "the page is correct",
+        "mint"
+       ],
+       [
+        "image",
+        "nailbox:1.1",
+        "mint"
+       ]
+      ],
+      "add": [
+       "box"
+      ],
+      "remove": [
+       "files"
+      ],
+      "links": {
+       "cmd": "dashed",
+       "copy": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The limit",
+     "The old image still has the password. Delete it, and change the password."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When to write a Dockerfile",
+    "show": [
+     "foot",
+     "image",
+     "ines",
+     "cache"
+    ],
+    "set": {
+     "image": {
+      "layers": [
+       {
+        "name": "all files",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "libraries",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "the list",
+        "mat": "green",
+        "tone": "plain"
+       },
+       {
+        "name": "base: Python",
+        "mat": "green",
+        "tone": "plain"
+       }
+      ]
+     }
+    },
+    "links": {
+     "copy": "hide",
+     "run": "hide"
+    },
+    "beats": [
+     {
+      "say": "For a finished program, Ines takes its finished image, and she builds nothing.",
+      "mark": [
+       "ines"
+      ],
+      "notes": [
+       [
+        "ines",
+        "no Dockerfile",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "image",
+       "cache"
+      ],
+      "links": {
+       "cmd": "dashed",
+       "keep": "dashed"
+      }
+     },
+     {
+      "say": "For her own shop, she writes a Dockerfile and keeps it beside the code.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "one Dockerfile",
+        "mint"
+       ],
+       [
+        "ines",
+        "her own shop",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     },
+     {
+      "say": "Each change of the page makes only the top layer new.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ],
+       [
+        "keep",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "1 new layer",
+        "mint"
+       ]
+      ],
+      "set": {
+       "image": {
+        "layers": [
+         {
+          "name": "all files",
+          "mat": "blue",
+          "tone": "plain"
+         },
+         {
+          "name": "libraries",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "the list",
+          "mat": "green",
+          "tone": "plain"
+         },
+         {
+          "name": "base: Python",
+          "mat": "green",
+          "tone": "plain"
+         }
+        ]
+       }
+      },
+      "links": {
+       "cmd": "solid",
+       "keep": "solid"
+      }
+     },
+     {
+      "say": "So twenty changes in a day cost her some seconds each.",
+      "mark": [
+       "ines"
+      ],
+      "move": [
+       [
+        "cmd",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "ines",
+        "no long wait",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "keep": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The things that change often come last."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

@@ -1,0 +1,225 @@
+
+## before: the folder of Ines has a history, a Python folder and a file with a password
+$ cp Dockerfile ../fast.txt && mv Dockerfile.slow Dockerfile
+
+$ git init -q && git add app.py page.html && git -c user.name=ines -c user.email=ines@example.com commit -qm "Start page"
+
+$ uv venv -q --python 3.13 .venv && uv pip install -q --python .venv -r requirements.txt
+
+$ echo 'DB_PASSWORD=example' > .env
+
+
+## steps 2 and 11: the first build
+$ docker build -t nailbox:1.0 .
+
+[+] Building 18.4s (9/9) FINISHED                                                        docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 175B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/4] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => CACHED [2/4] WORKDIR /app                                                                            0.0s
+ => [internal] load build context                                                                        2.1s
+ => => transferring context: 34.57MB                                                                     2.0s
+ => [3/4] COPY . .                                                                                       0.4s
+ => [4/4] RUN pip install -r requirements.txt                                                           14.5s
+ => exporting to image                                                                                   1.2s
+ => => exporting layers                                                                                  1.0s
+ => => writing image sha256:f190558fcceb509849006b5fadedc46e8b3c9db1371101f8c863c0ec369eb219             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+0f792afea59f0879475d8ead37c7d4cf9769635133a1884a05e4f346df7593cd
+$ curl localhost:8000
+<h1>Tools for yuor home</h1>
+
+## step 12: a build with no change
+$ docker build -t nailbox:1.0 .
+
+[+] Building 1.6s (9/9) FINISHED                                                         docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.1s
+ => => transferring dockerfile: 175B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.2s
+ => => transferring context: 2B                                                                          0.1s
+ => [1/4] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.6s
+ => => transferring context: 245.79kB                                                                    0.5s
+ => CACHED [2/4] WORKDIR /app                                                                            0.0s
+ => CACHED [3/4] COPY . .                                                                                0.0s
+ => CACHED [4/4] RUN pip install -r requirements.txt                                                     0.0s
+ => exporting to image                                                                                   0.0s
+ => => exporting layers                                                                                  0.0s
+ => => writing image sha256:f190558fcceb509849006b5fadedc46e8b3c9db1371101f8c863c0ec369eb219             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+
+## step 13: she corrects the word, and builds again
+$ echo '<h1>Tools for your home</h1>' > page.html
+
+$ docker build -t nailbox:1.0 .
+
+[+] Building 17.8s (9/9) FINISHED                                                        docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 175B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/4] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.2s
+ => => transferring context: 245.83kB                                                                    0.1s
+ => CACHED [2/4] WORKDIR /app                                                                            0.0s
+ => [3/4] COPY . .                                                                                       1.0s
+ => [4/4] RUN pip install -r requirements.txt                                                           15.7s
+ => exporting to image                                                                                   0.6s
+ => => exporting layers                                                                                  0.6s
+ => => writing image sha256:89173fc852830fad3e65101c47a2b2421e2ec4cfb3a07f5687bc4e9ed2fe3333             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+
+## step 15: the new order, first build
+$ cp ../fast.txt Dockerfile
+
+$ docker build -t nailbox:1.0 .
+
+[+] Building 14.3s (10/10) FINISHED                                                      docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.1s
+ => => transferring dockerfile: 199B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.2s
+ => => transferring context: 245.97kB                                                                    0.2s
+ => CACHED [2/5] WORKDIR /app                                                                            0.0s
+ => [3/5] COPY requirements.txt .                                                                        0.3s
+ => [4/5] RUN pip install -r requirements.txt                                                           12.1s
+ => [5/5] COPY . .                                                                                       0.5s
+ => exporting to image                                                                                   0.8s
+ => => exporting layers                                                                                  0.8s
+ => => writing image sha256:aed3ca1359c3fbf988581aae9dbc64101d4f4d049dd339ef4922abc41703dd48             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+
+## step 16: she changes a word again
+$ echo '<h1>Good tools for your home</h1>' > page.html
+
+$ docker build -t nailbox:1.0 .
+
+[+] Building 1.3s (10/10) FINISHED                                                       docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 199B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.1s
+ => => transferring context: 245.84kB                                                                    0.1s
+ => CACHED [2/5] WORKDIR /app                                                                            0.0s
+ => CACHED [3/5] COPY requirements.txt .                                                                 0.0s
+ => CACHED [4/5] RUN pip install -r requirements.txt                                                     0.0s
+ => [5/5] COPY . .                                                                                       0.4s
+ => exporting to image                                                                                   0.6s
+ => => exporting layers                                                                                  0.5s
+ => => writing image sha256:d56a1a738567df6a6a2338e954a54bba80f94350f69142682a70c9ef52c5f03c             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+
+## step 17: one more library
+$ echo 'qrcode==8.3.1' >> requirements.txt
+
+$ docker build -t nailbox:1.0 .
+
+[+] Building 11.0s (10/10) FINISHED                                                      docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 199B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.1s
+ => => transferring context: 245.87kB                                                                    0.1s
+ => CACHED [2/5] WORKDIR /app                                                                            0.0s
+ => [3/5] COPY requirements.txt .                                                                        0.1s
+ => [4/5] RUN pip install -r requirements.txt                                                            9.3s
+ => [5/5] COPY . .                                                                                       0.4s
+ => exporting to image                                                                                   0.9s
+ => => exporting layers                                                                                  0.8s
+ => => writing image sha256:39d02cdc910494a42dea7d2a2e95f4bcfddf8728f8b1974d057b2190cc8780e6             0.0s
+ => => naming to docker.io/library/nailbox:1.0                                                   0.0s
+
+## step 18: what is in the image?
+$ docker run --rm nailbox:1.0 ls -A
+.env
+.git
+.venv
+Dockerfile
+Dockerfile.task
+README.md
+app.py
+page.html
+requirements.txt
+$ docker run --rm nailbox:1.0 cat .env
+DB_PASSWORD=example
+$ printf '.git\n.venv\n.env\n' > .dockerignore
+
+$ docker build -t nailbox:1.1 .
+
+[+] Building 1.4s (10/10) FINISHED                                                       docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.1s
+ => => transferring dockerfile: 199B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.1s
+ => => transferring context: 56B                                                                         0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.2s
+ => => transferring context: 239B                                                                        0.1s
+ => CACHED [2/5] WORKDIR /app                                                                            0.0s
+ => CACHED [3/5] COPY requirements.txt .                                                                 0.0s
+ => CACHED [4/5] RUN pip install -r requirements.txt                                                     0.0s
+ => [5/5] COPY . .                                                                                       0.3s
+ => exporting to image                                                                                   0.3s
+ => => exporting layers                                                                                  0.2s
+ => => writing image sha256:0fc2ec46338ebad4b3434972ec98d069d26951e36ffc4fc9cd1677165c570b41             0.0s
+ => => naming to docker.io/library/nailbox:1.1                                                   0.0s
+$ docker run --rm nailbox:1.1 ls -A
+.dockerignore
+Dockerfile
+Dockerfile.task
+README.md
+app.py
+page.html
+requirements.txt
+
+## step 19: the new page
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.1
+954c26c0e66b6ea2456c693743896b1e79d5bca7a5954f2ff83899d7e8dfcda7
+$ curl localhost:8000
+<h1>Good tools for your home</h1>
+$ docker images nailbox
+IMAGE                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:1.0   39d02cdc9104        261MB             0B        
+nailbox:1.1   0fc2ec46338e        227MB             0B   U    
+$ docker history --format 'table {{.CreatedBy}}\t{{.Size}}' nailbox:1.1
+CREATED BY                                      SIZE
+CMD ["python" "app.py"]                         0B
+COPY . . # buildkit                             2.42kB
+RUN /bin/sh -c pip install -r requirements.t…   83MB
+COPY requirements.txt . # buildkit              61B
+WORKDIR /app                                    0B
+LABEL run=d19-film1-1798439507                  0B
+CMD ["python3"]                                 0B
+RUN /bin/sh -c set -eux;  for src in idle3 p…   36B
+RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB
+ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B
+ENV PYTHON_VERSION=3.13.18                      0B
+ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B
+RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB
+ENV LANG=C.UTF-8                                0B
+ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B
+# debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB
+$ docker rm -f nailbox
+nailbox
+$ docker image rm nailbox:1.0 nailbox:1.1
+Untagged: nailbox:1.0
+Deleted: sha256:39d02cdc910494a42dea7d2a2e95f4bcfddf8728f8b1974d057b2190cc8780e6
+Untagged: nailbox:1.1
+Deleted: sha256:0fc2ec46338ebad4b3434972ec98d069d26951e36ffc4fc9cd1677165c570b41

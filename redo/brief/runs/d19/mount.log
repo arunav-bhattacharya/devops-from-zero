@@ -1,0 +1,79 @@
+
+## one more library, with a cache mount for pip
+$ printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]\n' > Dockerfile
+
+$ docker build -t nailbox:mount .
+
+[+] Building 10.3s (10/10) FINISHED                                                      docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 242B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [stage-0 1/5] FROM docker.io/library/python:3.13-slim                                                0.0s
+ => [internal] load build context                                                                        0.0s
+ => => transferring context: 2.86kB                                                                      0.0s
+ => CACHED [stage-0 2/5] WORKDIR /app                                                                    0.0s
+ => [stage-0 3/5] COPY requirements.txt .                                                                0.1s
+ => [stage-0 4/5] RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt         9.5s
+ => [stage-0 5/5] COPY . .                                                                               0.0s
+ => exporting to image                                                                                   0.5s
+ => => exporting layers                                                                                  0.5s
+ => => writing image sha256:b9bcddc89f03030109f04c3a9c8b3753b424b520b83998aae5c39717d530bd94             0.0s
+ => => naming to docker.io/library/nailbox:mount                                                 0.0s
+$ echo 'qrcode==8.3.1' >> requirements.txt
+
+$ docker build -t nailbox:mount .
+
+[+] Building 7.0s (10/10) FINISHED                                                       docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.1s
+ => => transferring dockerfile: 242B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [stage-0 1/5] FROM docker.io/library/python:3.13-slim                                                0.0s
+ => [internal] load build context                                                                        0.0s
+ => => transferring context: 291B                                                                        0.0s
+ => CACHED [stage-0 2/5] WORKDIR /app                                                                    0.0s
+ => [stage-0 3/5] COPY requirements.txt .                                                                0.1s
+ => [stage-0 4/5] RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt         6.4s
+ => [stage-0 5/5] COPY . .                                                                               0.0s
+ => exporting to image                                                                                   0.3s
+ => => exporting layers                                                                                  0.3s
+ => => writing image sha256:7fa7668d2e03e72ab1b3be1ee1f88fe10f8fa56c0d76616f684f39c8ee042ed7             0.0s
+ => => naming to docker.io/library/nailbox:mount                                                 0.0s
+$ docker images nailbox:mount
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:mount   7fa7668d2e03        213MB             0B        
+$ docker image rm nailbox:mount
+Untagged: nailbox:mount
+Deleted: sha256:7fa7668d2e03e72ab1b3be1ee1f88fe10f8fa56c0d76616f684f39c8ee042ed7
+
+## the same list with --no-cache-dir
+$ printf 'FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]\n' > Dockerfile
+
+$ docker build -t nailbox:nodir .
+
+[+] Building 6.0s (10/10) FINISHED                                                       docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                     0.0s
+ => => transferring dockerfile: 214B                                                                     0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                                      0.0s
+ => [internal] load .dockerignore                                                                        0.0s
+ => => transferring context: 2B                                                                          0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                                        0.0s
+ => [internal] load build context                                                                        0.0s
+ => => transferring context: 402B                                                                        0.0s
+ => CACHED [2/5] WORKDIR /app                                                                            0.0s
+ => CACHED [3/5] COPY requirements.txt .                                                                 0.0s
+ => [4/5] RUN pip install --no-cache-dir -r requirements.txt                                             5.7s
+ => [5/5] COPY . .                                                                                       0.0s
+ => exporting to image                                                                                   0.3s
+ => => exporting layers                                                                                  0.3s
+ => => writing image sha256:5423b743a185ad9d7c866e36e76b5215fc5204af556e40ed55b3010afd049aa9             0.0s
+ => => naming to docker.io/library/nailbox:nodir                                                 0.0s
+$ docker images nailbox:nodir
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:nodir   5423b743a185        213MB             0B        
+$ docker image rm nailbox:nodir
+Untagged: nailbox:nodir
+Deleted: sha256:5423b743a185ad9d7c866e36e76b5215fc5204af556e40ed55b3010afd049aa9
