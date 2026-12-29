@@ -302,12 +302,13 @@ T0 = step("Make the server of City Power, with its fault", 6,
     "docker compose run --rm web ./certs.sh old\ndocker compose up -d\ndocker compose exec web ./certs.sh new\ncurl -K laptop.curl -I https://pay.citypower.example")
 T1 = step("Hide a word, then read a request on its way", 6,
     ["Run the first two lines of the box. They hide a word, and bring it back.",
-     "Run the first line with `listen.py`, and wait for `port 20112 is open`. Then run the line below it. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
+     "Run the first line with `listen.py`. The sign `&` lets the script run in the background.",
+     "Run the line below it. `sleep 2` waits until the script says `port 20112 is open`. Then curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
      "Read the line that begins with `b'`. This is all that the script got.",
      "Run the last two commands in the same way. This request uses HTTPS.",
      "Look for the words `bill` and `pay.citypower.example` in the second output."],
     "First `ELOO`, then `BILL`. The first output of the script has the full request: `b'GET /bill HTTP/1.1\\r\\nHost: 127.0.0.1:20112`, and more. Its second output has bytes such as `\\x16\\x03\\x01`. You find the name of the server in it, but not the word `bill`. Then curl prints an error. This is correct, because the script never answers.",
-    "echo BILL | tr 'A-Z' 'D-ZA-C'\necho ELOO | tr 'D-ZA-C' 'A-Z'\npython3 listen.py &\ncurl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\ncurl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112")
+    "echo BILL | tr 'A-Z' 'D-ZA-C'\necho ELOO | tr 'D-ZA-C' 'A-Z'\npython3 listen.py &\nsleep 2; curl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\nsleep 2; curl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112")
 T1B = step("Sign a number, as the server does", 4,
     ["Run the first line of the box. You are the browser, and this is your new number.",
      "Run the second line. Now you are the server: it signs the number with the private key.",

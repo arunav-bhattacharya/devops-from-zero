@@ -240,10 +240,10 @@ RUN = "docker run -d --name {} -p {}:8000 localhost:5001/nailbox@$(cat {})"
 T1 = step("Make two prices with one name", 5,
     ["Copy the folder `labs/nailbox-price`, and open a terminal in the copy. Run the first two lines of the box: a build and a container.",
      "Run the next three lines. `sed` changes the offer to 10 in `price.py`. Then you build again with the same name.",
-     "Ask the two containers for the price.",
+     "Ask the two containers for the price. `sleep 2` waits two seconds first, because the shop does not answer directly after the start of its container.",
      "Run `docker ps`, and look at the column `IMAGE`. Then remove the two containers."],
     "`Drill: 79 euros` and `Drill: 89 euros`. The column `IMAGE` has `nailbox:latest` for `server2`, and a short ID for `server1`.",
-    f"{BUILD}\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\n{TO(10)}\n{BUILD}\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\ncurl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2")
+    f"{BUILD}\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\n{TO(10)}\n{BUILD}\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\nsleep 2; curl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2")
 T2 = step("Find a file that is deleted", 5,
     ["Run the first line of the box, and find your own steps at the top.",
      "Run the next two lines. They make a file of 20 MB and build with `Dockerfile.photos`, which copies the file and deletes it.",
@@ -268,11 +268,11 @@ T4 = step("Calculate the digest yourself", 4,
 T5 = step("Start two servers with one digest", 6,
     ["Run the first three lines of the box. The new build gets the version 1.1, and its digest goes into `new.txt`.",
      "Start two containers with this digest. The part `$(cat new.txt)` puts the text of the file into the command.",
-     "Ask both for the price.",
+     "Wait two seconds, and ask both for the price.",
      "Start the old digest from `old.txt`. No tag leads to this image.",
      "Remove the three containers."],
     "`Drill: 89 euros` two times. Then `Drill: 79 euros` from the old digest.",
-    f"docker tag nailbox:latest localhost:5001/nailbox:1.1\ndocker push localhost:5001/nailbox:1.1\n{DIG}1.1 > new.txt\n" + RUN.format("server1", 8001, "new.txt") + "\n" + RUN.format("server2", 8002, "new.txt") + "\ncurl localhost:8001\ncurl localhost:8002\n" + RUN.format("old", 8003, "old.txt") + "\ncurl localhost:8003\ndocker rm -f server1 server2 old")
+    f"docker tag nailbox:latest localhost:5001/nailbox:1.1\ndocker push localhost:5001/nailbox:1.1\n{DIG}1.1 > new.txt\n" + RUN.format("server1", 8001, "new.txt") + "\n" + RUN.format("server2", 8002, "new.txt") + "\nsleep 2; curl localhost:8001\ncurl localhost:8002\n" + RUN.format("old", 8003, "old.txt") + "\nsleep 2; curl localhost:8003\ndocker rm -f server1 server2 old")
 T5["code"]["terminal"] = {"dir": "nailbox-price", "shell": "zsh"}
 T6 = step("Look for names that can move", 4,
     ["Run the first line of the box. It lists each image name in the files of this folder. Run it in a project of your own too.",

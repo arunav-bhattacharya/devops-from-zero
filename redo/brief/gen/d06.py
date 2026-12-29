@@ -238,10 +238,10 @@ def step(title, minutes, steps, expect, src):
 T0 = step("Start the practice server", 6,
     ["Start Docker. Open the folder `labs/sales-report` in the terminal.",
      "Run the first two lines of the box. They build the server and start it.",
-     "Run the third line. It reads the report as a customer of the website does.",
+     "Run the third line. It waits two seconds, because the web server does not answer directly after the start. Then it reads the report as a customer of the website does.",
      "Run the last line. Now you are `victor` on the server."],
     "Five books, and `The Winter Harbour,3`. After the last line, the prompt has the names `victor` and `bookshop`.",
-    "docker build -t bookshop-server:1 .\ndocker run -d --privileged --name bookshop -h bookshop -p 8080:80 bookshop-server:1\ncurl localhost:8080/reports/sales-2026-12.csv\ndocker exec -it -u victor -w /home/victor bookshop bash")
+    "docker build -t bookshop-server:1 .\ndocker run -d --privileged --name bookshop -h bookshop -p 8080:80 bookshop-server:1\nsleep 2; curl localhost:8080/reports/sales-2026-12.csv\ndocker exec -it -u victor -w /home/victor bookshop bash")
 T1 = step("Ask as the job, and see who you are", 4,
     ["Stay on the server. Run the first line of the box. You see the error of the nine nights.",
      "Run the next two lines. They show your user and your groups.",

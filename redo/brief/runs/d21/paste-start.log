@@ -1,0 +1,802 @@
+# d21, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1   LOOK: 1
+$ docker compose up -d --build
+ Image nailbox-web Building 
+ Image nailbox-web Built 
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Volume nailbox_orders Creating 
+ Volume nailbox_orders Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose run --rm web python fill.py
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-run-f0c855bc9968 Creating 
+ Container nailbox-web-run-f0c855bc9968 Created 
+orders: 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 3
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     8 seconds ago   Up 5 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       8 seconds ago   Exited (1) 2 seconds ago   
+$ docker compose logs web
+web-1  | Nailbox reads the catalogue
+web-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[57 s]
+
+## before, round 1, part 2
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose config --services
+redis
+web
+$ docker network ls --filter 'name=nailbox_'
+NETWORK ID     NAME              DRIVER    SCOPE
+255234a956a0   nailbox_default   bridge    local
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+$ docker compose exec web getent hosts redis
+172.25.0.2      redis
+[6 s]
+
+## before, round 1, part 3
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Running 
+$ docker compose exec redis redis-cli llen orders
+(integer) 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+[3 s]
+
+## before, round 1, part 4   LOOK: 1
+$ docker compose up -d redis
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+$ docker compose exec redis redis-cli ping
+(error) LOADING Redis is loading the dataset in memory
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose logs redis
+$ grep 'only file'
+redis-1  | 1:M 29 Dec 2026 03:27:47.091 * DB loaded from append only file: 7.141 seconds
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[11 s]
+
+## before, round 1, part 5
+$ diff compose.yaml compose.right.yaml
+11c11,13
+<       - redis
+---
+>       redis:
+>         condition: service_healthy
+>     restart: unless-stopped
+17a20,25
+>     healthcheck:
+>       test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+>       interval: 2s
+>       timeout: 3s
+>       retries: 30
+>     restart: unless-stopped
+$ cp compose.right.yaml compose.yaml
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     7 seconds ago   Up 7 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       7 seconds ago   Up Less than a second    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[11 s]
+
+## before, round 1, part 6   LOOK: 1
+$ docker compose exec redis redis-cli shutdown
+$ curl localhost:8000
+no database at redis
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+$ docker inspect nailbox-redis-1 --format '{{.RestartCount}}'
+1
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+[32 s]
+
+## before, round 2, part 1   LOOK: 1
+$ docker compose up -d --build
+ Image nailbox-web Building 
+ Image nailbox-web Built 
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Volume nailbox_orders Creating 
+ Volume nailbox_orders Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose run --rm web python fill.py
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-run-62f78f83e673 Creating 
+ Container nailbox-web-run-62f78f83e673 Created 
+orders: 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 3
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     5 seconds ago   Up 3 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       5 seconds ago   Exited (1) 2 seconds ago   
+$ docker compose logs web
+web-1  | Nailbox reads the catalogue
+web-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[46 s]
+
+## before, round 2, part 2
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose config --services
+redis
+web
+$ docker network ls --filter 'name=nailbox_'
+NETWORK ID     NAME              DRIVER    SCOPE
+196c6329d619   nailbox_default   bridge    local
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+$ docker compose exec web getent hosts redis
+172.24.0.2      redis
+[5 s]
+
+## before, round 2, part 3
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Running 
+$ docker compose exec redis redis-cli llen orders
+(integer) 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+[3 s]
+
+## before, round 2, part 4   LOOK: 1
+$ docker compose up -d redis
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+$ docker compose exec redis redis-cli ping
+(error) LOADING Redis is loading the dataset in memory
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose logs redis
+$ grep 'only file'
+redis-1  | 1:M 29 Dec 2026 03:29:43.386 * DB loaded from append only file: 14.565 seconds
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[20 s]
+
+## before, round 2, part 5
+$ diff compose.yaml compose.right.yaml
+11c11,13
+<       - redis
+---
+>       redis:
+>         condition: service_healthy
+>     restart: unless-stopped
+17a20,25
+>     healthcheck:
+>       test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+>       interval: 2s
+>       timeout: 3s
+>       retries: 30
+>     restart: unless-stopped
+$ cp compose.right.yaml compose.yaml
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     13 seconds ago   Up 11 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       13 seconds ago   Up Less than a second     0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[18 s]
+
+## before, round 2, part 6   LOOK: 1
+$ docker compose exec redis redis-cli shutdown
+$ curl localhost:8000
+no database at redis
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+$ docker inspect nailbox-redis-1 --format '{{.RestartCount}}'
+1
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+[24 s]
+
+## before, round 3, part 1   LOOK: 1
+$ docker compose up -d --build
+ Image nailbox-web Building 
+ Image nailbox-web Built 
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Volume nailbox_orders Creating 
+ Volume nailbox_orders Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose run --rm web python fill.py
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-run-64571b4a00a3 Creating 
+ Container nailbox-web-run-64571b4a00a3 Created 
+orders: 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 3
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     4 seconds ago   Up 3 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       4 seconds ago   Exited (1) 2 seconds ago   
+$ docker compose logs web
+web-1  | Nailbox reads the catalogue
+web-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[50 s]
+
+## before, round 3, part 2
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose config --services
+redis
+web
+$ docker network ls --filter 'name=nailbox_'
+NETWORK ID     NAME              DRIVER    SCOPE
+a775228d51cf   nailbox_default   bridge    local
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+$ docker compose exec web getent hosts redis
+172.24.0.2      redis
+[5 s]
+
+## before, round 3, part 3
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Running 
+$ docker compose exec redis redis-cli llen orders
+(integer) 2000000
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+$ docker volume ls --filter 'name=nailbox_'
+DRIVER    VOLUME NAME
+local     nailbox_orders
+[4 s]
+
+## before, round 3, part 4   LOOK: 1
+$ docker compose up -d redis
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+$ docker compose exec redis redis-cli ping
+(error) LOADING Redis is loading the dataset in memory
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+$ sleep 1
+$ docker compose exec redis redis-cli ping
+$ grep PONG
+PONG
+$ docker compose logs redis
+$ grep 'only file'
+redis-1  | 1:M 29 Dec 2026 03:31:39.556 * DB loaded from append only file: 7.556 seconds
+$ docker compose up -d
+ Container nailbox-redis-1 Running 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[13 s]
+
+## before, round 3, part 5
+$ diff compose.yaml compose.right.yaml
+11c11,13
+<       - redis
+---
+>       redis:
+>         condition: service_healthy
+>     restart: unless-stopped
+17a20,25
+>     healthcheck:
+>       test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+>       interval: 2s
+>       timeout: 3s
+>       retries: 30
+>     restart: unless-stopped
+$ cp compose.right.yaml compose.yaml
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     10 seconds ago   Up 9 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       10 seconds ago   Up Less than a second    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ sleep 1
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[13 s]
+
+## before, round 3, part 6   LOOK: 1
+$ docker compose exec redis redis-cli shutdown
+$ curl localhost:8000
+no database at redis
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+$ docker inspect nailbox-redis-1 --format '{{.RestartCount}}'
+1
+$ docker compose down
+ Container nailbox-web-1 Stopping 
+ Container nailbox-web-1 Stopped 
+ Container nailbox-web-1 Removing 
+ Container nailbox-web-1 Removed 
+ Container nailbox-redis-1 Stopping 
+ Container nailbox-redis-1 Stopped 
+ Container nailbox-redis-1 Removing 
+ Container nailbox-redis-1 Removed 
+ Network nailbox_default Removing 
+ Network nailbox_default Removed 
+$ docker compose up -d
+ Network nailbox_default Creating 
+ Network nailbox_default Created 
+ Container nailbox-redis-1 Creating 
+ Container nailbox-redis-1 Created 
+ Container nailbox-web-1 Creating 
+ Container nailbox-web-1 Created 
+ Container nailbox-redis-1 Starting 
+ Container nailbox-redis-1 Started 
+ Container nailbox-redis-1 Waiting 
+ Container nailbox-redis-1 Healthy 
+ Container nailbox-web-1 Starting 
+ Container nailbox-web-1 Started 
+$ curl -s localhost:8000
+$ grep orders
+$ sleep 1
+$ curl -s localhost:8000
+$ grep orders
+Nailbox, tools: 3, orders: 2000000
+[26 s]

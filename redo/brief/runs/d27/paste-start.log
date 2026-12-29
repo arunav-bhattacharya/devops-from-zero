@@ -1,0 +1,926 @@
+# d27, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+6412d5ba191a234c3e7b4cf826b1998387419ff8dee4d13f9816a6e8dcfe3d85
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) af57eba] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+⠋ Resolving dependencies...                                                     ⠋ Resolving dependencies...                                                     ⠙ Resolving dependencies...                                                     ⠙ pyyaml==6.0.5                                                                 ⠙                                                                               ░░░░░░░░░░░░░░░░░░░░ [0/0] Installing wheels...                                 ░░░░░░░░░░░░░░░░░░░░ [0/1] Installing wheels...                                 ░░░░░░░░░░░░░░░░░░░░ [0/1] pyyaml==6.0.5                                        ████████████████████ [1/1] pyyaml==6.0.5                                        Installed 1 package in 3ms
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[8 s]
+
+## before, round 1, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[0 s]
+
+## before, round 1, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main cbc94db] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## before, round 1, part 4
+$ git commit -am 'Try a smaller key'
+[main babf474] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main f7a2caa] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:34:53 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[1 s]
+
+## before, round 1, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[1 s]
+
+## before, round 1, part 6   LOOK: 1
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+91773bb898c9bfc33f52eeec1f348ce896234ea46190ce677788ae8082514fcd
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f shop
+shop
+[4 s]
+
+## before, round 2, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+bc0d0ccf82f1cc368fe48c97595731c073d55a4a1f395c7311b6c4f80dd71b36
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) 8f353a3] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[8 s]
+
+## before, round 2, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[0 s]
+
+## before, round 2, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main 249311d] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## before, round 2, part 4
+$ git commit -am 'Try a smaller key'
+[main 587c77f] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main 16b1d24] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:35:07 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[0 s]
+
+## before, round 2, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[0 s]
+
+## before, round 2, part 6   LOOK: 1
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+a09d8e36d2a5012411c30ef2eb8a4f5ac1c1d3395a678ba5b461319b207252c0
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f shop
+shop
+[4 s]
+
+## before, round 3, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+e7ec08fcb2419eacbc2b52c06c5da5c8dd6245a912ec2de5f00669a6f48dac5d
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) 91848f9] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[8 s]
+
+## before, round 3, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[0 s]
+
+## before, round 3, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main 7b9ed03] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## before, round 3, part 4
+$ git commit -am 'Try a smaller key'
+[main e71964a] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main 2a7d5d5] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:35:21 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[0 s]
+
+## before, round 3, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[0 s]
+
+## before, round 3, part 6   LOOK: 1
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+0721e662cd11694f181577f0fafa6c19b2d130c9cf2674933c85b5492dc5da58
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f shop
+shop
+[4 s]
+
+# d27, after: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## after, round 1, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+7a272a10395e67c0d1f14b946708eeb41f7e9ffb1140061c057ff60157107ab2
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) e488e1c] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+⠋ Resolving dependencies...                                                     ⠙ Resolving dependencies...                                                     ⠋ Resolving dependencies...                                                     ⠙ Resolving dependencies...                                                     ⠙ pyyaml==6.0.5                                                                 ⠙                                                                               ░░░░░░░░░░░░░░░░░░░░ [0/0] Installing wheels...                                 ░░░░░░░░░░░░░░░░░░░░ [0/1] Installing wheels...                                 ░░░░░░░░░░░░░░░░░░░░ [0/1] pyyaml==6.0.5                                        ████████████████████ [1/1] pyyaml==6.0.5                                        Installed 1 package in 6ms
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[9 s]
+
+## after, round 1, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[0 s]
+
+## after, round 1, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main 6f8383c] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## after, round 1, part 4
+$ git commit -am 'Try a smaller key'
+[main 7deac5a] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main d074560] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:37:44 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[0 s]
+
+## after, round 1, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[0 s]
+
+## after, round 1, part 6
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+a3a64e5c835cee02486d8141ff6e914235722b02552dada8da94ce2bf19b982d
+$ sleep 2
+$ curl localhost:8000
+Bookshop 1.5.0
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+$ docker rm -f shop
+shop
+[5 s]
+
+## after, round 2, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+fcc7429f6fe044a711e5acfda626501f6919cf15ab7ac2ac2c9144d25b61aafb
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) 425f5ee] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[9 s]
+
+## after, round 2, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[1 s]
+
+## after, round 2, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main 3b46210] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## after, round 2, part 4
+$ git commit -am 'Try a smaller key'
+[main e13361b] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main 7ce22b9] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:38:02 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[1 s]
+
+## after, round 2, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[1 s]
+
+## after, round 2, part 6
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+76621d75a2bcdfe57bb50732bbe6ff78d985bf82630fc12fb651f24207cc3415
+$ sleep 2
+$ curl localhost:8000
+Bookshop 1.5.0
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+$ docker rm -f shop
+shop
+[7 s]
+
+## after, round 3, part 1
+$ mkdir <work>/home/release
+$ cp -R . <work>/home/release
+$ cd <work>/home/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+3852bc21e14795fe11d79a792511e3975a56d70081867a17fb12e5af141ea93c
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows
+$ cp ../nightly.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in <work>/home/release/bookshop/.git/
+$ git add .
+$ git commit -m 'Publish each night'
+[main (root-commit) 59a7c0f] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo 'ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg=='
+$ base64 -d
+$ base64 -d
+tea-and-paper-27
+[9 s]
+
+## after, round 3, part 2
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+[1 s]
+
+## after, round 3, part 3
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add .
+$ git commit -m 'Release with small keys and fixed steps'
+[main d6e0870] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+[1 s]
+
+## after, round 3, part 4
+$ git commit -am 'Try a smaller key'
+[main 7d4dace] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+$ git revert --no-edit HEAD
+[main 8446d9a] Revert "Try a smaller key"
+ Date: Mon Dec 28 20:38:22 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[1 s]
+
+## after, round 3, part 5
+$ git tag -a v1.5.0 -m 'The shop shows its version'
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+image
+  Waiting: Max must review this job (environment production)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+image
+  Max: reject (environment production)
+[1 s]
+
+## after, round 3, part 6
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+b810b0d5e4d4788fd3b06fb1d5c705d99f09406d6776c22f03154ad1670aabe6
+$ sleep 2
+$ curl localhost:8000
+Bookshop 1.5.0
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+$ docker rm -f shop
+shop
+[7 s]

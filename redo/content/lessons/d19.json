@@ -117,7 +117,7 @@
     "title": "Start the image, then leave the build context",
     "minutes": 5,
     "steps": [
-     "Run the first three lines of the box, and read the page with care.",
+     "Run the first three lines of the box, and read the page with care. `sleep 2` waits two seconds, because the shop does not answer directly after the start.",
      "Run the next line. It writes a small Dockerfile that wants a file from the folder `labs/nailbox`.",
      "Build it, and read the last line of the error.",
      "Run the last line. It deletes the small file."
@@ -126,7 +126,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name nailbox -p 8000:8000 nailbox:slow\ncurl localhost:8000\ndocker rm -f nailbox\nprintf 'FROM python:3.13-slim\\nCOPY ../nailbox/app.py .\\n' > Dockerfile.out\ndocker build -f Dockerfile.out -t nailbox:try .\nrm Dockerfile.out"
+     "src": "docker run -d --name nailbox -p 8000:8000 nailbox:slow\nsleep 2; curl localhost:8000\ndocker rm -f nailbox\nprintf 'FROM python:3.13-slim\\nCOPY ../nailbox/app.py .\\n' > Dockerfile.out\ndocker build -f Dockerfile.out -t nailbox:try .\nrm Dockerfile.out"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -230,13 +230,13 @@
     "steps": [
      "Run the first three lines. They make a file with a password, build, and read it in the image.",
      "Run the next three lines. They write `.dockerignore`, build version 1.1, and look for the file again.",
-     "Run the last three lines, and read the page of the new version."
+     "Run the last three lines. They start the new version, wait two seconds, and show its page."
     ],
     "expect": "First `DB_PASSWORD=example`. In version 1.1: `No such file or directory`. The page says `Good tools for your home`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "echo 'DB_PASSWORD=example' > .env\ndocker build -t nailbox:1.0 .\ndocker run --rm nailbox:1.0 cat .env\nprintf '.git\\n.venv\\n.env\\n' > .dockerignore\ndocker build -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat .env\ndocker run -d --name nailbox -p 8000:8000 nailbox:1.1\ncurl localhost:8000\ndocker rm -f nailbox"
+     "src": "echo 'DB_PASSWORD=example' > .env\ndocker build -t nailbox:1.0 .\ndocker run --rm nailbox:1.0 cat .env\nprintf '.git\\n.venv\\n.env\\n' > .dockerignore\ndocker build -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat .env\ndocker run -d --name nailbox -p 8000:8000 nailbox:1.1\nsleep 2; curl localhost:8000\ndocker rm -f nailbox"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",

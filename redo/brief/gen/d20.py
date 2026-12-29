@@ -214,12 +214,12 @@ RUN = "docker run -d --name nailbox -p 8000:8000 nailbox:1.0"
 REDIS = "docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes"
 T1 = step("Lose an order", 6,
     ["Open a terminal in the folder `labs/nailbox`. Run the first two lines of the box: they make the image and start the shop.",
-     "Run the next line. It saves one order.",
+     "Run the next line. `sleep 2` waits two seconds, because the shop does not answer directly after a start. Then `curl` saves one order.",
      "Restart the container, and ask for the list.",
      "Replace the container with the next two lines.",
      "Run the last line, and compare the two lists."],
-    "After the restart: `1042 hammer`. After the replacement: `no orders`. If `curl` shows an error directly after a start, wait one second and run it again.",
-    f'docker build -t nailbox:1.0 .\n{RUN}\ncurl -d "1042 hammer" localhost:8000/orders\ndocker restart nailbox\ncurl localhost:8000/orders\ndocker rm -f nailbox\n{RUN}\ncurl localhost:8000/orders')
+    "After the restart: `1042 hammer`. After the replacement: `no orders`. If `curl` still shows an error, wait two seconds and run it again.",
+    f'docker build -t nailbox:1.0 .\n{RUN}\nsleep 2; curl -d "1042 hammer" localhost:8000/orders\ndocker restart nailbox\nsleep 2; curl localhost:8000/orders\ndocker rm -f nailbox\n{RUN}\nsleep 2; curl localhost:8000/orders')
 T2 = step("Save the file before the container goes", 4,
     ["Run the first line of the box. The shop of the first box gets a new order.",
      "Run `docker diff`, and find the file with the orders.",
@@ -230,37 +230,37 @@ T2 = step("Save the file before the container goes", 4,
 VF = "docker run -d --name nailbox -p 8000:8000 -v {}:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0"
 T3 = step("Give the shop a volume, then a wrong one", 6,
     ["Run the first two lines of the box. The shop now writes its file to `/data`, and a volume is there.",
-     "Replace the container, and ask for the list. The order is there.",
+     "Replace the container, wait two seconds, and ask for the list. The order is there.",
      "Replace the container again. This time, the name of the volume is wrong by one letter.",
      "Ask for the list, and look at the volumes.",
      "Run the last two lines. They remove the container and the two volumes."],
     "First `1042 hammer`. With the wrong name: `no orders`, and no error. The list of volumes shows `nailbox-file` and `nailbox-fil`.",
-    VF.format("nailbox-file") + '\ncurl -d "1042 hammer" localhost:8000/orders\ndocker rm -f nailbox\n' + VF.format("nailbox-file") + "\ncurl localhost:8000/orders\ndocker rm -f nailbox\n"
-    + VF.format("nailbox-fil") + "\ncurl localhost:8000/orders\ndocker volume ls --filter name=nailbox\ndocker rm -f nailbox\ndocker volume rm nailbox-file nailbox-fil")
+    VF.format("nailbox-file") + '\nsleep 2; curl -d "1042 hammer" localhost:8000/orders\ndocker rm -f nailbox\n' + VF.format("nailbox-file") + "\nsleep 2; curl localhost:8000/orders\ndocker rm -f nailbox\n"
+    + VF.format("nailbox-fil") + "\nsleep 2; curl localhost:8000/orders\ndocker volume ls --filter name=nailbox\ndocker rm -f nailbox\ndocker volume rm nailbox-file nailbox-fil")
 T4 = step("Connect the shop and its database", 6,
     ["Run the first three lines of the box. They make the volume and the network, and start Redis.",
-     "Start the shop with the address `localhost`, and ask for the list.",
+     "Start the shop with the address `localhost`, wait two seconds, and ask for the list.",
      "Remove the shop. Start it again in the network, with the address `redis`.",
      "Ask for the list again."],
     "With `localhost`: `no database at localhost`. With the name: `no orders`. The first `docker run` with Redis is slower if Docker must get the image.",
-    f"docker volume create nailbox-data\ndocker network create nailbox-net\n{REDIS}\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=localhost nailbox:1.0\ncurl localhost:8000/orders\n"
-    "docker rm -f nailbox\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.0\ncurl localhost:8000/orders")
+    f"docker volume create nailbox-data\ndocker network create nailbox-net\n{REDIS}\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=localhost nailbox:1.0\nsleep 2; curl localhost:8000/orders\n"
+    "docker rm -f nailbox\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.0\nsleep 2; curl localhost:8000/orders")
 T5 = step("Replace the database", 4,
     ["Save order 1042 with the first line of the box.",
      "Remove the container of the database, and ask for the list.",
      "Start a new Redis with the same volume, network and name.",
-     "Ask for the list again. You did not touch the shop."],
+     "Ask for the list again, two seconds after the start of Redis. You did not touch the shop."],
     "First `no database at redis`. After the new start: `1042 hammer`.",
-    f'curl -d "1042 hammer" localhost:8000/orders\ndocker rm -f redis\ncurl localhost:8000/orders\n{REDIS}\ncurl localhost:8000/orders')
+    f'curl -d "1042 hammer" localhost:8000/orders\ndocker rm -f redis\ncurl localhost:8000/orders\n{REDIS}\nsleep 2; curl localhost:8000/orders')
 T6 = step("Pack the volume, lose it, get it back", 8,
     ["Stop Redis, and pack the volume with the second line of the box. It writes `orders.tgz` into your folder.",
      "Look into the file with `tar tzf`.",
      "Remove the container and the volume. Now Docker has no order.",
      "Make a new volume, and unpack the file into it.",
-     "Start Redis, and ask for the list."],
+     "Start Redis, wait two seconds, and ask for the list."],
     "`tar tzf` shows `dump.rdb` and the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
     'docker stop redis\ndocker run --rm -v nailbox-data:/data:ro -v "$PWD":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .\ntar tzf orders.tgz\ndocker rm -f redis\ndocker volume rm nailbox-data\n'
-    f'docker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v "$PWD":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\n{REDIS}\ncurl localhost:8000/orders')
+    f'docker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v "$PWD":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\n{REDIS}\nsleep 2; curl localhost:8000/orders')
 T7 = step("Find a container with no mount", 3,
     ["Run the first line of the box. It shows each container on your computer and its mounts.",
      "Find the containers with nothing after the name. Does one of them keep data that you need?",

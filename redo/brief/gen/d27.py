@@ -348,10 +348,10 @@ T4 = step("Stand at the gate", 4,
 T5 = step("Publish 1.5.0, and look at it from outside", 6,
     ["Run the first line. Now Max says yes. Write down the first six signs of the digest.",
      "Run the second line. It asks the registry on your computer, which has the place of `ghcr.io` here.",
-     "Run the next two commands, and read the first line of the page.",
+     "Run the next two commands. `sleep 2` waits two seconds, because the shop does not answer directly after the start. Read the first line of the page.",
      "Run the last line. It removes the container, and the registry stays for the next box."],
     "Two times the same digest, and then `Bookshop 1.5.0`. The digest is a different one than on this page, because your image has files with other times.",
-    RUN + "release.yml --tag v1.5.0 --review approve\ndocker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0\ndocker run -d --name shop --pull always -p 8000:8000 \\\n  localhost:5001/bookshop-example/shop:1.5.0\ncurl localhost:8000\ndocker rm -f shop")
+    RUN + "release.yml --tag v1.5.0 --review approve\ndocker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0\ndocker run -d --name shop --pull always -p 8000:8000 \\\n  localhost:5001/bookshop-example/shop:1.5.0\nsleep 2; curl localhost:8000\ndocker rm -f shop")
 T6 = step("Be Dependabot for one action", 5,
     ["Open `.github/workflows/release.yml`, and change `docker/login-action@v4.7.0` to `@v4.8.0`.",
      "Run the first two lines. The release stops, because the lockfile does not know this version.",

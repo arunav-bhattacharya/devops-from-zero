@@ -168,22 +168,22 @@
     16
    ],
    "still": "16.96",
-   "body": "Read `-p` from the left to the right: the port of your computer, a colon, the port in the container.\n\n```text\n$ docker run -d --name web -p 8080:80 nginx:1.28\n```\n\nThe right number is not your choice. It is the port at which the program waits, and nginx waits at 80. The left number is your choice, if no other program uses it.\n\nWe tried what happens when a number is wrong:\n\n| Command | What you see |\n|---|---|\n| No `-p` | The container runs, and `docker port web` prints nothing |\n| `-p 8080:8080` with nginx | `Recv failure: Connection reset by peer` |\n| `-p 8080:80` for a second container | `Bind for 0.0.0.0:8080 failed: port is already allocated` |\n| `-p 8081:80` for a second container | It works. Each container has its own port 80 |\n\nThe second line surprises most people. Docker opens port 8080 of the laptop, but nobody waits at port 8080 in the container.\n\nAfter the third line, the new container is there with the status `Created`. Remove it with `docker rm` before you use its name again.\n\nWho can reach the port? If you give no address, Docker opens it on all networks of your computer, also on the Wi-Fi of a café. The documentation of Docker calls this insecure by default. For a test on your laptop, add the address `127.0.0.1`:\n\n```text\n$ docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28\n24db103db6f877f7049ddf5c2f08d7e972eadb4fce61c23cb7ab0780707b63ea\n$ docker port web\n80/tcp -> 127.0.0.1:8080\n```\n\nOn a server, Docker writes its own rules for the network. So the firewall `ufw` of Ubuntu does not stop a port that you open with `-p`.",
+   "body": "Read `-p` from the left to the right: the port of your computer, a colon, the port in the container.\n\n```text\n$ docker run -d --name web -p 8080:80 nginx:1.28\n```\n\nThe right number is not your choice. It is the port at which the program waits, and nginx waits at 80. The left number is your choice, if no other program uses it.\n\nWe tried what happens when a number is wrong:\n\n| Command | What you see |\n|---|---|\n| No `-p` | The container runs, and `docker port web` prints nothing |\n| `-p 8080:8080` with nginx | `Recv failure: Connection reset by peer` |\n| `-p 8080:80` for a second container | `Bind for 0.0.0.0:8080 failed: port is already allocated` |\n| `-p 8081:80` for a second container | It works. Each container has its own port 80 |\n\nThe second line surprises most people. Docker opens port 8080 of the laptop, but nobody waits at port 8080 in the container.\n\nIn the first second, a correct start can show the same error, because \"running\" and \"ready to answer\" are two things. Docker prints the ID when the container runs. The program in it still has to start, and only then does it answer. So the box waits two seconds with `sleep 2` before it asks.\n\nAfter the third line, the new container is there with the status `Created`. Remove it with `docker rm` before you use its name again.\n\nWho can reach the port? If you give no address, Docker opens it on all networks of your computer, also on the Wi-Fi of a café. The documentation of Docker calls this insecure by default. For a test on your laptop, add the address `127.0.0.1`:\n\n```text\n$ docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28\n24db103db6f877f7049ddf5c2f08d7e972eadb4fce61c23cb7ab0780707b63ea\n$ docker port web\n80/tcp -> 127.0.0.1:8080\n```\n\nOn a server, Docker writes its own rules for the network. So the firewall `ufw` of Ubuntu does not stop a port that you open with `-p`.",
    "try": {
     "title": "Open a port, then use it two times",
     "minutes": 5,
     "steps": [
-     "Run the first two lines of the box. They start nginx and ask for its page.",
+     "Run the first two lines of the box. They start nginx, wait two seconds with `sleep 2`, and ask for its page.",
      "Open `http://localhost:8080` in your browser. It is the same page.",
      "Run the third line. The second container wants the same port, and it gets an error.",
      "Remove it, and start it with the port 8081.",
-     "Run the last two lines. They ask the second container, and remove it. Let the first one run."
+     "Run the last two lines. They wait again, ask the second container, and remove it. Let the first one run."
     ],
     "expect": "`curl` prints a page with `Welcome to nginx!`. The third line prints `port is already allocated`. With 8081, the answer begins with `HTTP/1.1 200 OK`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name web -p 8080:80 nginx:1.28\ncurl localhost:8080\ndocker run -d --name second -p 8080:80 nginx:1.28\ndocker rm second\ndocker run -d --name second -p 8081:80 nginx:1.28\ncurl -I localhost:8081\ndocker rm -f second"
+     "src": "docker run -d --name web -p 8080:80 nginx:1.28\nsleep 2; curl localhost:8080\ndocker run -d --name second -p 8080:80 nginx:1.28\ndocker rm second\ndocker run -d --name second -p 8081:80 nginx:1.28\nsleep 2; curl -I localhost:8081\ndocker rm -f second"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -288,7 +288,7 @@
     "title": "Start the shop, first with the wrong Python",
     "minutes": 5,
     "steps": [
-     "Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer.",
+     "Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer, also after two seconds.",
      "Run the next two lines. The status and the log tell you why.",
      "Remove the container, and start the shop with the newer Python.",
      "Ask for the page, and clean up with the last line."
@@ -297,7 +297,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.10-slim python app.py\ncurl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\ndocker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.14-slim python app.py\ncurl localhost:8000\ndocker rm -f nailbox"
+     "src": "docker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.10-slim python app.py\nsleep 2; curl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\ndocker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.14-slim python app.py\nsleep 2; curl localhost:8000\ndocker rm -f nailbox"
     }
    },
    "no_figure": "The cases are a table. The film shows the map of all parts.",

@@ -1,0 +1,811 @@
+# d20, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1   LOOK: 3
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+f538c6cffd4416d14527d60ed2e5813c5767c3280ab8b854613ace1b4d94e867
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker restart nailbox
+nailbox
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+95da041771089bf287c9ceaac7744064bd7f661733d079cc9c82a3ea8de5b278
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[3 s]
+
+## before, round 1, part 2   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker diff nailbox
+$ docker cp nailbox:/app/orders.txt .
+Error response from daemon: Could not find the file /app/orders.txt in container nailbox
+$ cat orders.txt
+cat: orders.txt: No such file or directory
+$ docker rm -f nailbox
+nailbox
+[2 s]
+
+## before, round 1, part 3   LOOK: 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+3bc25839a92328ea3c9b40f4e53f4461b4210f11b7bba7225949576156f80135
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+3aef553ac9751ee03eb5b803c6384642722f706772dd8c9b66e423391a7d3948
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+66a2941fb743457e3cf5f2404f19c85fbfcfca8f3413629ea636492b4c193a3e
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[3 s]
+
+## before, round 1, part 4   LOOK: 2
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+f5b52b56675f5d1b9e6e8bdb69d2f762be473ad58d9af961e97a59d6c64e8026
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+90625e597928f240085326f5e1818a17c4f9f5c97d97296f5d50a2be6bd474c1
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+4d3b387087b6e10627016e03416df91b418300bfad60ed497f5971f5343a1b9b
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+766cc4470362e1ad594efc84ea503d0db187a6d45ad43fb4e1564b316d729ac3
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[4 s]
+
+## before, round 1, part 5   LOOK: 2
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+f225c3330c29694a54faadcf1e9a56062f26e5ef1ea1ba2c5408f9664657f1d1
+$ curl localhost:8000/orders
+no orders
+[2 s]
+
+## before, round 1, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+4d81dcc39443e7c142c5bf751d9dc8ca0a796a3c1a896bfd40ff33537e9d89fb
+$ curl localhost:8000/orders
+no orders
+[3 s]
+
+## before, round 1, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+## before, round 2, part 1   LOOK: 3
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+b79090e46243346bd57ef2d0b219032a65ed3966b2998f488a6469c61f5276cc
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker restart nailbox
+nailbox
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+63af2099974cbcec47a0dc20f3babca93c2564bc9a4bed42d895f55f4fe58df0
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[4 s]
+
+## before, round 2, part 2   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (52) Empty reply from server
+$ docker diff nailbox
+$ docker cp nailbox:/app/orders.txt .
+Error response from daemon: Could not find the file /app/orders.txt in container nailbox
+$ cat orders.txt
+cat: orders.txt: No such file or directory
+$ docker rm -f nailbox
+nailbox
+[1 s]
+
+## before, round 2, part 3   LOOK: 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+99a2c8cc0ea2beb6899b800b24b99ce7516f83a8bc22233fe26d964aac37140b
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+39e13108dc0517c232a9dd8da0f8ee6e7716a7eb10293b91cdbb62e872b9ac6f
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+04aa647a83ff1361fc965e63f0b79c4384392765709d94a5aa30fe8952415fa7
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[3 s]
+
+## before, round 2, part 4   LOOK: 2
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+28c948349b502c515e01c44b6dead72d6ae79b10dfd8ce8790f2681da450a9e8
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+f647a1065e90106816c92d3e048ad7c230ea49449c22661afdcca876caaed23a
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+fa77379823db81c0de2336c985b910df0c4202fee336a371577fa199f9966d66
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+720953f14ac648122ab5daeb8bdaa5541b4b46baf585cf7d09f05b61b542c0e0
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[2 s]
+
+## before, round 2, part 5   LOOK: 2
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+0633ecf11bdfaecc62d78a46f196ec3245416357ed10d0b708d78af549da6154
+$ curl localhost:8000/orders
+no orders
+[1 s]
+
+## before, round 2, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+2201ff7869adf73a7cb14f253957bfe79d588dd694874929d88f1fa2009a0633
+$ curl localhost:8000/orders
+no orders
+[3 s]
+
+## before, round 2, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+## before, round 3, part 1   LOOK: 3
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+58692bc520a39e978aafd0c35ccf45faa9ff10b4b4e587543730f1e5c6d7b977
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker restart nailbox
+nailbox
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+f7fd52709531487ba6de31001f6d8de6044d670fa7b20d5141e3baefcebab60e
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[6 s]
+
+## before, round 3, part 2   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker diff nailbox
+$ docker cp nailbox:/app/orders.txt .
+Error response from daemon: Could not find the file /app/orders.txt in container nailbox
+$ cat orders.txt
+cat: orders.txt: No such file or directory
+$ docker rm -f nailbox
+nailbox
+[2 s]
+
+## before, round 3, part 3   LOOK: 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+9b44a33ad2fa8043b0558f5cf996a5982ab1ce55681f6e59342a147049f5cb33
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+cfa33c3147bc2960f82780075070bcde723b0301f2a1afb5c8a61f4f5c83b4c8
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+ba920d2852e5bba641edccf72304feace04266bf8392a8caf4afd417575fade1
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[4 s]
+
+## before, round 3, part 4   LOOK: 2
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+95f5ed4f3835a02ef1487cf7114552261d58873811e647ed7c610d1435aa490f
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+fb4a4026ae69fab7b7c2963b8122d4c45af5c4307ef7673641721f59ff6b786a
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+2a870872505a6dd2fd1c645947d798fa31e0ba48c2454353b9be58fbe12f6c58
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+4b4d212013e70d6f07270e0cbae8974cb2ef030456186860fc88ae317848173b
+$ curl localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+[3 s]
+
+## before, round 3, part 5   LOOK: 2
+$ curl -d '1042 hammer' localhost:8000/orders
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+cf54f8c6b45943c561cc6ae3e46a42f282f697f2bf5f56fc67a31950a8463efd
+$ curl localhost:8000/orders
+no orders
+[2 s]
+
+## before, round 3, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+13db83e2b2e28999ac2cf4b171d0b1e008d5836cb0ddc940ec8e813aaaf4d418
+$ curl localhost:8000/orders
+no orders
+[8 s]
+
+## before, round 3, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+# d20, after: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## after, round 1, part 1
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+2086d53d85a915cfca7a755f4ff20fad2b8ba0a6f9d5d28f4b1035af55a627a8
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker restart nailbox
+nailbox
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+cd77536834014254ec9bdfc3928cfb309619b64171f0afd80a27f9a911a05d3e
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[15 s]
+
+## after, round 1, part 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker diff nailbox
+C /app
+A /app/orders.txt
+$ docker cp nailbox:/app/orders.txt .
+Successfully copied 12B (transferred 2.05kB) to <work>/lab/.
+$ cat orders.txt
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+[3 s]
+
+## after, round 1, part 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+9d9d8a26862606804e2c15049f95f6a3f6a06e897bf99d87e01f0e7ce3a9714a
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+5b11d619620b3c388b12a01023e13d547d8a00d8ba673d019fafdf748febfce4
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+6a15911b509d374bcecd018254b8df4ebb75435a3b255a84502fc90a9fac2f6d
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[11 s]
+
+## after, round 1, part 4   LOOK: 1
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+c0772290ee33a724252385748868826884223fb34b820fcb6130be695d95f245
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+124817f92c5de3014b1b0804cfb857a3eaaa83b166cd31ca2360f94e9006ea5b
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+6fdcc1205d0b422c5cdbee1670cc35477cb0dd8f0728128673922d6309429f11
+$ sleep 2
+$ curl localhost:8000/orders
+no database at localhost
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+2bbad9e644aa2c2f69db9fbced038a8bc872ce7ea396915fad84b24c2ee88107
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[6 s]
+
+## after, round 1, part 5   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+c9c85c6946fe3864c155e1a93e144c0f7b5a86707f304098b6db823ca8912615
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[3 s]
+
+## after, round 1, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+d89b5860a672fddafb6764dc1796b51b35e4dc0c7c59ceaf0b9f56844e4f8522
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[5 s]
+
+## after, round 1, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+## after, round 2, part 1
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+b15047d9031047270c687ab2fa9ee376a312c4b3016f630d64cc732ff64b1145
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker restart nailbox
+nailbox
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+93c56fc6b77c0e9eb024ee1a948c4349ba04bc7bb3992748f4b951a4a8733388
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[9 s]
+
+## after, round 2, part 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker diff nailbox
+C /app
+A /app/orders.txt
+$ docker cp nailbox:/app/orders.txt .
+Successfully copied 12B (transferred 2.05kB) to <work>/lab/.
+$ cat orders.txt
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+[1 s]
+
+## after, round 2, part 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+598f031b02558c83d7e19493ea9d1c2e67197535df7ddc8516cc1f9cb3451fd4
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+5ce8a72fe74c2904f2cf207ef220c115c0b511b45f64935495a32f4c97e1277e
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+173bbe9f25ee61efe85fe47c79a594bcdc70a19c28f17a10686b2f440d0f4aca
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[11 s]
+
+## after, round 2, part 4   LOOK: 1
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+b28842ed91e6f6984b02e999e6cbd90fbc4ab40df7fc34bcd165a62eb808f740
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+315557d2483ccd097f4a69de993c2746e72363122e1521edb9c9104cf247e9d1
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+acf79bf6edcc45d3ec590d7f5eb3a3be640d314fe121fbe413789485334710e6
+$ sleep 2
+$ curl localhost:8000/orders
+no database at localhost
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+a062c7ef9aece49d7b358a0a5c096483691ae56600572700d0afe8160b3a2201
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[7 s]
+
+## after, round 2, part 5   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+fbaea2e9342bf3524c3785d81197e6ef11dfa549b608c2b08fc0e38426e32279
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[3 s]
+
+## after, round 2, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+c5af1fed827bb81827d9981fa91f20d9ad16071f76b56ad4b341d6cfc5b37dab
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[4 s]
+
+## after, round 2, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+## after, round 3, part 1
+$ docker build -t nailbox:1.0 .
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+b33d691d4b435d79628cc8e4d6f4fd5cfac2ec2762003765f0b5bfe29fb518d2
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker restart nailbox
+nailbox
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+253a01cc4dce86a60e0362f839dcbd16cb14d9ce8910f4792ffa97c30781484b
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[12 s]
+
+## after, round 3, part 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker diff nailbox
+C /app
+A /app/orders.txt
+$ docker cp nailbox:/app/orders.txt .
+Successfully copied 12B (transferred 2.05kB) to <work>/lab/.
+$ cat orders.txt
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+[1 s]
+
+## after, round 3, part 3
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+e8ee76f13dd289d802ebad4a84274ce680125e37fbd89e9490464d78f1d110be
+$ sleep 2
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+1b5fa27855587423a75cce6d84be537db97f67ba5e6527d16b5fc645cc9498d0
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e 'ORDERS_FILE=/data/orders.txt' nailbox:1.0
+2fbfcc384476fa80d8d5c7cb12ca6768498311598014c7543ed3852113728f81
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+$ docker volume ls --filter 'name=nailbox'
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+[9 s]
+
+## after, round 3, part 4   LOOK: 1
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+c1f5dd838fc905cd951c3bd8ba04280d4cc17eead558858305d1b373e2de713a
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+3df187cb054418861595892404a6a50d51c85b3815432804cd358f5b9d2c3556
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=localhost' nailbox:1.0
+4356a001fcbbf61b8352610063a7315a12dcd058de3951adc09b4c1713224fd1
+$ sleep 2
+$ curl localhost:8000/orders
+no database at localhost
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e 'REDIS_HOST=redis' nailbox:1.0
+abbe719ada82077160ab13c721b392b4ff79681d72230929e43759e6aedae93d
+$ sleep 2
+$ curl localhost:8000/orders
+no orders
+[6 s]
+
+## after, round 3, part 5   LOOK: 1
+$ curl -d '1042 hammer' localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+2d01d18dcef42a8c5fe0699ff5884ba1ce34efd6bca1fe1c4c9f4bcefdd2e6dc
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[3 s]
+
+## after, round 3, part 6
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v <work>/lab:/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v <work>/lab:/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+2d3750529ac4685a2e5137f1de49c3481e1781f4a707f325e21026d1fe9a2e29
+$ sleep 2
+$ curl localhost:8000/orders
+1042 hammer
+[7 s]
+
+## after, round 3, part 7
+$ docker ps -a --filter 'name=' --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm -f orders.txt orders.tgz
+[1 s]
+
+## why the parts 5 and 6 also wait: docker run -d of a new Redis, and curl of the shop directly after it, 15 times
+  12 1042 hammer
+   3 no database at redis

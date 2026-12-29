@@ -1,0 +1,614 @@
+# d17, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 4   LOOK: 2
+$ docker run -d --name web -p 8080:80 nginx:1.28
+0723443cc31b93cc09ad292f33c204c45583bb6a1cde0fb333603cd882175705
+$ curl localhost:8080
+curl: (56) Recv failure: Connection reset by peer
+$ docker run -d --name second -p 8080:80 nginx:1.28
+f7c9b838f3ef214ba55de879ba025466240b6fbb3c521408d9eba7658a9bdf5b
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (a4b7bc003dde70c4e98d404c5ff2ec7170592d5a3d5c1a8006eb081a7f7115c3): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+2414f91722067600d446556844debcd8d589fb4404c1c1623bb8657a0dd90047
+$ curl -I localhost:8081
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f second
+second
+[2 s]
+
+## before, round 1, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+2026/12/29 03:16:00 [error] 34#34: *1 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:00 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## before, round 1, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+0723443cc31b   nginx:1.28   "/docker-entrypoint.…"   3 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+2026/12/29 03:16:00 [error] 34#34: *1 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:00 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[1 s]
+
+## before, round 1, part 7   LOOK: 3
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+898360a68c29208688c7813016eee44612a1ef0eb9e153264666b50e36017af4
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED        STATUS                  PORTS                                           NAMES
+898360a68c29   python:3.10-slim   "python app.py"   1 second ago   Up Less than a second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+$ docker logs nailbox
+$ docker rm nailbox
+Error response from daemon: cannot remove container "nailbox": container is running: stop the container before removing or force remove
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+docker: Error response from daemon: Conflict. The container name "/nailbox" is already in use by container "898360a68c29208688c7813016eee44612a1ef0eb9e153264666b50e36017af4". You have to remove (or rename) that container to be able to reuse that name.
+Run 'docker run --help' for more information
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+[1 s]
+
+## before, round 2, part 4   LOOK: 2
+$ docker run -d --name web -p 8080:80 nginx:1.28
+b576170dcbd4716f1208300f3f67e2527b300865e23447a72f3ab0fc946b2cad
+$ curl localhost:8080
+curl: (56) Recv failure: Connection reset by peer
+$ docker run -d --name second -p 8080:80 nginx:1.28
+6dd9af672ca750298cb54d6bf519fa0b6ea570b0711854d0205b32e742b2a04d
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (671502051d1f86d820543152c8997e4101961af028ae617db10c72b7d6a6383b): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+015a79357d74625aaf6252cf58e6c21bbdd0928eec5c2136f4f4b9eca96977f2
+$ curl -I localhost:8081
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f second
+second
+[2 s]
+
+## before, round 2, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+2026/12/29 03:16:05 [error] 29#29: *1 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:05 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## before, round 2, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+b576170dcbd4   nginx:1.28   "/docker-entrypoint.…"   3 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+2026/12/29 03:16:05 [error] 29#29: *1 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:05 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[1 s]
+
+## before, round 2, part 7   LOOK: 2
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+f0be1014d9f4bbd3b07dc730e5937f49489654eb75e66a693234e03cbf7780a6
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED                  STATUS                  PORTS                                           NAMES
+f0be1014d9f4   python:3.10-slim   "python app.py"   Less than a second ago   Up Less than a second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+$ docker logs nailbox
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+912e35c3c2d08a85e4193ceba07e3952d8f8f37f694e31f6349e76a5dfcfa359
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+[2 s]
+
+## before, round 3, part 4   LOOK: 1
+$ docker run -d --name web -p 8080:80 nginx:1.28
+b64e4b8ceebccc2eb83ac54cfd69e2af227cef37d527a86ab20a8f2831b30c1d
+$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker run -d --name second -p 8080:80 nginx:1.28
+5cc877e90fb6466877f4dc22d943921b8701c35b3b35d1c1cfccb2c3bd14cd4d
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (615d5f8603ede04ad8afb456e91b6c437f991c05408e85dd9379d0772bbc1a94): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+9c2b38d55db7bc9e9eadb4e91a922d1f0c52b6d598882ae89fae09a0e8b9c63f
+$ curl -I localhost:8081
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f second
+second
+[2 s]
+
+## before, round 3, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+2026/12/29 03:16:11 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:11 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## before, round 3, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+b64e4b8ceebc   nginx:1.28   "/docker-entrypoint.…"   3 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+192.168.65.1 - - [29/Dec/2026:03:16:09 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+2026/12/29 03:16:11 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [29/Dec/2026:03:16:11 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[2 s]
+
+## before, round 3, part 7   LOOK: 2
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+949242711af4b212c5567105bc38aef5f1053bb45a4034bc0d3dc1a7e4533a93
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED                  STATUS                  PORTS                                           NAMES
+949242711af4   python:3.10-slim   "python app.py"   Less than a second ago   Up Less than a second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   nailbox
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+331e60ca4bd7ee17f0193f53747b3cee6b4754085a60fd25cadec9d836ecd581
+$ curl localhost:8000
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f nailbox
+nailbox
+[2 s]
+
+# d17, after: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## after, round 1, part 4
+$ docker run -d --name web -p 8080:80 nginx:1.28
+41c3e9cb4821048044f2fc45d0273a15b7fb68553c8242994c9a45c03b63eafe
+$ sleep 2
+$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker run -d --name second -p 8080:80 nginx:1.28
+e34e71c70c2a6a73d7b0b3e6fbcbf937e812861756dfd8b3f22893625db5d3ee
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (ac50f40b1d344760ed840936057d4f7b5afb88e13271da51f542efd717128f01): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+41db80acbe7b1a7e6ed96a5b02bd5a5fcc9196e81172412852f306b425877e81
+$ sleep 2
+$ curl -I localhost:8081
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:23:27 GMT
+Content-Type: text/html
+Content-Length: 615
+Last-Modified: Tue, 24 Mar 2026 18:33:23 GMT
+Connection: keep-alive
+ETag: "69c2d8f3-267"
+Accept-Ranges: bytes
+$ docker rm -f second
+second
+[5 s]
+
+## after, round 1, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+192.168.65.1 - - [29/Dec/2026:03:23:28 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:28 [error] 28#28: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## after, round 1, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+41c3e9cb4821   nginx:1.28   "/docker-entrypoint.…"   6 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+192.168.65.1 - - [29/Dec/2026:03:23:25 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+192.168.65.1 - - [29/Dec/2026:03:23:28 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:28 [error] 28#28: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[1 s]
+
+## after, round 1, part 7   LOOK: 1
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+6105a42e6f2136caea856b5a30185abdbf40c64d346379fbde7022fa40e05e52
+$ sleep 2
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED         STATUS                    PORTS     NAMES
+6105a42e6f21   python:3.10-slim   "python app.py"   3 seconds ago   Exited (1) 1 second ago             nailbox
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+6e6b880af0fd98be557ee129ebfd4ccf77f9661b3423760d4eab5ae0eac3eef1
+$ sleep 2
+$ curl localhost:8000
+Nailbox 0.9 is open. Time: 03:23 UTC
+$ docker rm -f nailbox
+nailbox
+[5 s]
+
+## after, round 2, part 4
+$ docker run -d --name web -p 8080:80 nginx:1.28
+c2c65997b8b0ba27578f0d489c4125feee2e0d8a9af63a2c4dcd38fa6f2fdf18
+$ sleep 2
+$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker run -d --name second -p 8080:80 nginx:1.28
+c9eeef18df3b1e9e553783455f435e04ed24cbddb7cab1e592c6627578cdd91b
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (adc38f59640cffb1dfe2c12c271ce68ee9aabf02715b0ef104cc8f71c27484a2): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+40636ca839f66c939e3568f46a8f320057cffa587d06689e080654fec8c07c56
+$ sleep 2
+$ curl -I localhost:8081
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:23:39 GMT
+Content-Type: text/html
+Content-Length: 615
+Last-Modified: Tue, 24 Mar 2026 18:33:23 GMT
+Connection: keep-alive
+ETag: "69c2d8f3-267"
+Accept-Ranges: bytes
+$ docker rm -f second
+second
+[5 s]
+
+## after, round 2, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+192.168.65.1 - - [29/Dec/2026:03:23:39 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:39 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## after, round 2, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+c2c65997b8b0   nginx:1.28   "/docker-entrypoint.…"   6 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+192.168.65.1 - - [29/Dec/2026:03:23:37 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+192.168.65.1 - - [29/Dec/2026:03:23:39 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:39 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[1 s]
+
+## after, round 2, part 7   LOOK: 1
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+8373edcfe4df324cb2bb784f34d5bfaeed3cb1213ec2fbade0955502992e2626
+$ sleep 2
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED         STATUS                    PORTS     NAMES
+8373edcfe4df   python:3.10-slim   "python app.py"   2 seconds ago   Exited (1) 1 second ago             nailbox
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+4a6b1d20b702652c7afc8b95931679ee6750c777f34cf2dec61def094bfecea7
+$ sleep 2
+$ curl localhost:8000
+Nailbox 0.9 is open. Time: 03:23 UTC
+$ docker rm -f nailbox
+nailbox
+[5 s]
+
+## after, round 3, part 4
+$ docker run -d --name web -p 8080:80 nginx:1.28
+67a4a33bd8543f6b434acd43df62649cfca72afd80ca30344e596a7c1f4738f3
+$ sleep 2
+$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker run -d --name second -p 8080:80 nginx:1.28
+87bb99f8577887b03946a44886f45a14a6e3a6148e091119fcc0f695eae71963
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (4c68f0e4af60a28a71e1b8df9e853270d0a9de6e7c3c94233d2b35c92f19df3b): Bind for 0.0.0.0:8080 failed: port is already allocated
+Run 'docker run --help' for more information
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+652b74a4349f663b42ae662bd02c9caa915004a297e8ee22ee192918370cba26
+$ sleep 2
+$ curl -I localhost:8081
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:23:51 GMT
+Content-Type: text/html
+Content-Length: 615
+Last-Modified: Tue, 24 Mar 2026 18:33:23 GMT
+Connection: keep-alive
+ETag: "69c2d8f3-267"
+Accept-Ranges: bytes
+$ docker rm -f second
+second
+[5 s]
+
+## after, round 3, part 5
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+192.168.65.1 - - [29/Dec/2026:03:23:51 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:51 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+[0 s]
+
+## after, round 3, part 6   LOOK: 1
+$ docker stop web
+web
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                              PORTS     NAMES
+67a4a33bd854   nginx:1.28   "/docker-entrypoint.…"   6 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web
+$ grep GET
+192.168.65.1 - - [29/Dec/2026:03:23:48 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+192.168.65.1 - - [29/Dec/2026:03:23:51 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+2026/12/29 03:23:51 [error] 30#30: *2 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a --filter 'name='
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[1 s]
+
+## after, round 3, part 7   LOOK: 1
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.10-slim python app.py
+47d1e07ad3e749eec0d8ddcd8e636b56025dba27239a88627d4b0eb77183b267
+$ sleep 2
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+$ docker ps --filter 'name=' -a
+CONTAINER ID   IMAGE              COMMAND           CREATED         STATUS                    PORTS     NAMES
+47d1e07ad3e7   python:3.10-slim   "python app.py"   2 seconds ago   Exited (1) 1 second ago             nailbox
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v <work>/lab:/app -w /app python:3.14-slim python app.py
+e281c6cc5fb40c5c02765caa8e317b944ca61e41c6f7bb0492608bb6e94c61ba
+$ sleep 2
+$ curl localhost:8000
+Nailbox 0.9 is open. Time: 03:23 UTC
+$ docker rm -f nailbox
+nailbox
+[5 s]

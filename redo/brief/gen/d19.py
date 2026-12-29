@@ -241,12 +241,12 @@ T2 = step("Look at the layers and the default command", 4,
     "The layer of `pip install` has 83 MB, or about 97 MB in a new installation of Docker, which counts the space on the disk. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
     "docker history nailbox:slow\ndocker run --rm nailbox:slow python --version\ndocker image inspect nailbox:slow --format '{{json .Config.Cmd}}'")
 T3 = step("Start the image, then leave the build context", 5,
-    ["Run the first three lines of the box, and read the page with care.",
+    ["Run the first three lines of the box, and read the page with care. `sleep 2` waits two seconds, because the shop does not answer directly after the start.",
      "Run the next line. It writes a small Dockerfile that wants a file from the folder `labs/nailbox`.",
      "Build it, and read the last line of the error.",
      "Run the last line. It deletes the small file."],
     "The page says `Tools for yuor home`. The build stops with `\"/nailbox/app.py\": not found`.",
-    RUN.format("nailbox:slow") + "\ncurl localhost:8000\ndocker rm -f nailbox\n"
+    RUN.format("nailbox:slow") + "\nsleep 2; curl localhost:8000\ndocker rm -f nailbox\n"
     "printf 'FROM python:3.13-slim\\nCOPY ../nailbox/app.py .\\n' > Dockerfile.out\ndocker build -f Dockerfile.out -t nailbox:try .\nrm Dockerfile.out")
 T4 = step("One word, and all libraries again", 6,
     ["Build one time with no change, and count the lines with `CACHED`.",
@@ -265,11 +265,11 @@ T5 = step("The same change with the good order", 8,
 T6 = step("Find a password in an image, and keep it out", 6,
     ["Run the first three lines. They make a file with a password, build, and read it in the image.",
      "Run the next three lines. They write `.dockerignore`, build version 1.1, and look for the file again.",
-     "Run the last three lines, and read the page of the new version."],
+     "Run the last three lines. They start the new version, wait two seconds, and show its page."],
     "First `DB_PASSWORD=example`. In version 1.1: `No such file or directory`. The page says `Good tools for your home`.",
     "echo 'DB_PASSWORD=example' > .env\ndocker build -t nailbox:1.0 .\ndocker run --rm nailbox:1.0 cat .env\n"
     "printf '.git\\n.venv\\n.env\\n' > .dockerignore\ndocker build -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat .env\n"
-    + RUN.format("nailbox:1.1") + "\ncurl localhost:8000\ndocker rm -f nailbox")
+    + RUN.format("nailbox:1.1") + "\nsleep 2; curl localhost:8000\ndocker rm -f nailbox")
 T7 = step("Check a Dockerfile, and clean up", 3,
     ["Run the first line. It checks the file and builds nothing.",
      "Run the second line. It checks the file of the task below, and prints one warning.",

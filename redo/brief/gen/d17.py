@@ -141,6 +141,8 @@ We tried what happens when a number is wrong:
 
 The second line surprises most people. Docker opens port 8080 of the laptop, but nobody waits at port 8080 in the container.
 
+In the first second, a correct start can show the same error, because "running" and "ready to answer" are two things. Docker prints the ID when the container runs. The program in it still has to start, and only then does it answer. So the box waits two seconds with `sleep 2` before it asks.
+
 After the third line, the new container is there with the status `Created`. Remove it with `docker rm` before you use its name again.
 
 Who can reach the port? If you give no address, Docker opens it on all networks of your computer, also on the Wi-Fi of a café. The documentation of Docker calls this insecure by default. For a test on your laptop, add the address `127.0.0.1`:
@@ -279,13 +281,13 @@ T3 = step("Make the error of the server on your desk", 4,
     "First the `ImportError`, then no text, then `Python 3.13.18` or a newer 3.13. The list shows three images. The column `DISK USAGE` has 204 to 211 MB for each one in a new installation of Docker, and about 145 MB in an older one.",
     'docker run --rm python:3.10-slim python -c "from datetime import UTC"\ndocker run --rm python:3.14-slim python -c "from datetime import UTC"\ndocker run --rm python:3.13-slim python --version\ndocker image ls python')
 T4 = step("Open a port, then use it two times", 5,
-    ["Run the first two lines of the box. They start nginx and ask for its page.",
+    ["Run the first two lines of the box. They start nginx, wait two seconds with `sleep 2`, and ask for its page.",
      "Open `http://localhost:8080` in your browser. It is the same page.",
      "Run the third line. The second container wants the same port, and it gets an error.",
      "Remove it, and start it with the port 8081.",
-     "Run the last two lines. They ask the second container, and remove it. Let the first one run."],
+     "Run the last two lines. They wait again, ask the second container, and remove it. Let the first one run."],
     "`curl` prints a page with `Welcome to nginx!`. The third line prints `port is already allocated`. With 8081, the answer begins with `HTTP/1.1 200 OK`.",
-    f"{WEB}\ncurl localhost:8080\ndocker run -d --name second -p 8080:80 nginx:1.28\ndocker rm second\ndocker run -d --name second -p 8081:80 nginx:1.28\ncurl -I localhost:8081\ndocker rm -f second")
+    f"{WEB}\nsleep 2; curl localhost:8080\ndocker run -d --name second -p 8080:80 nginx:1.28\ndocker rm second\ndocker run -d --name second -p 8081:80 nginx:1.28\nsleep 2; curl -I localhost:8081\ndocker rm -f second")
 T5 = step("Find your request in the log", 4,
     ["Run the first line of the box. It asks for a page that does not exist.",
      "Run the second line, and find your request in the log. Look at its status.",
@@ -300,12 +302,12 @@ T6 = step("Stop, look, start, remove", 5,
     "The status is `Exited (0)`. The log still shows your requests for `/` and for `/tools`. Your browser can add a line for `/favicon.ico`, the small picture of a page. Then `cannot remove container`. After the last line, `web` is not in the list. Other containers of yours can be there.",
     "docker stop web\ndocker ps -a\ndocker start web\ndocker logs web 2>&1 | grep GET\ndocker rm web\ndocker stop web\ndocker rm web\ndocker ps -a")
 T7 = step("Start the shop, first with the wrong Python", 5,
-    ["Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer.",
+    ["Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer, also after two seconds.",
      "Run the next two lines. The status and the log tell you why.",
      "Remove the container, and start the shop with the newer Python.",
      "Ask for the page, and clean up with the last line."],
     "First `Exited (1)`, and a log that ends with the `ImportError`. If the status is still `Up`, wait a second and ask again. Then `Nailbox 0.9 is open`, with the time in UTC.",
-    SHOP.format("python:3.10-slim") + "\ncurl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\n" + SHOP.format("python:3.14-slim") + "\ncurl localhost:8000\ndocker rm -f nailbox")
+    SHOP.format("python:3.10-slim") + "\nsleep 2; curl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\n" + SHOP.format("python:3.14-slim") + "\nsleep 2; curl localhost:8000\ndocker rm -f nailbox")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 RUNREF = D + "reference/cli/docker/container/run/"

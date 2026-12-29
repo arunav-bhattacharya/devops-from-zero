@@ -1,0 +1,397 @@
+# d10, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1
+$ docker compose up -d --build
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Pulling 
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Error pull access denied for shop-move, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+ Image shop-move:1 Building 
+ Image shop-move:1 Built 
+ Network shop-move_street Creating 
+ Network shop-move_street Created 
+ Container shop-move-phone-1 Creating 
+ Container shop-move-names-1 Creating 
+ Container shop-move-old-1 Creating 
+ Container shop-move-laptop-1 Creating 
+ Container shop-move-new-1 Creating 
+ Container shop-move-mobile-dns-1 Creating 
+ Container shop-move-office-dns-1 Creating 
+ Container shop-move-new-1 Created 
+ Container shop-move-old-1 Created 
+ Container shop-move-mobile-dns-1 Created 
+ Container shop-move-office-dns-1 Created 
+ Container shop-move-laptop-1 Created 
+ Container shop-move-names-1 Created 
+ Container shop-move-phone-1 Created 
+ Container shop-move-new-1 Starting 
+ Container shop-move-names-1 Starting 
+ Container shop-move-mobile-dns-1 Starting 
+ Container shop-move-office-dns-1 Starting 
+ Container shop-move-phone-1 Starting 
+ Container shop-move-old-1 Starting 
+ Container shop-move-laptop-1 Starting 
+ Container shop-move-new-1 Started 
+ Container shop-move-mobile-dns-1 Started 
+ Container shop-move-phone-1 Started 
+ Container shop-move-old-1 Started 
+ Container shop-move-office-dns-1 Started 
+ Container shop-move-laptop-1 Started 
+ Container shop-move-names-1 Started 
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Tue, 29 Dec 2026 03:23:30 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: old
+[3 s]
+
+## before, round 1, part 2
+$ cat dns/bookshop.zone
+$ORIGIN bookshop.example.
+@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60
+@    3600   IN  NS   ns1
+ns1  3600   IN  A    203.0.113.10
+www  86400  IN  A    203.0.113.20
+$ docker compose exec phone dig @203.0.113.10 +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86399	IN	A	203.0.113.20
+$ sleep 3
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86396	IN	A	203.0.113.20
+[4 s]
+
+## before, round 1, part 3
+$ cp steps/2-moved.zone dns/bookshop.zone
+$ docker compose exec names nsd-control reload
+ok
+$ sleep 1
+$ docker compose exec laptop dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86395	IN	A	203.0.113.20
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Laura' -d 'book=The_Blue_Harbour' -d 'price=18.00'
+Thank you. Your order is 3119.
+$ docker compose exec old tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:23 Laura  The_Blue_Harbour    18.00
+$ docker compose exec new tail -n 2 /data/orders.txt
+3117 18:22 Ivan   Maps_of_the_North   24.00
+3118 18:47 Clara  A_Garden_in_May     15.50
+[2 s]
+
+## before, round 1, part 4   LOOK: 2
+$ docker compose exec phone nc -zv 203.0.113.80 443
+Connection to 203.0.113.80 443 port [tcp/https] succeeded!
+$ docker compose exec phone nc -zv 203.0.113.80 8080
+nc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused
+$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432
+nc: connect to 203.0.113.80 port 5432 (tcp) timed out: Operation now in progress
+$ docker compose exec phone nc -zv 203.0.113.80 8000
+nc: connect to 203.0.113.80 port 8000 (tcp) failed: Connection refused
+$ docker compose exec new nc -zv 127.0.0.1 8000
+Connection to 127.0.0.1 8000 port [tcp/*] succeeded!
+[4 s]
+
+## before, round 1, part 5   LOOK: 2
+$ docker compose exec phone curl -sSI https://ww.bookshop.example
+curl: (6) Could not resolve host: ww.bookshop.example
+$ docker compose exec phone dig ww.bookshop.example
+$ grep status
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 15537
+$ docker compose exec phone curl -sSI https://www.bookshop.example:8080
+curl: (7) Failed to connect to www.bookshop.example port 8080 after 1 ms: Couldn't connect to server
+$ docker compose exec phone curl -sSI --connect-timeout 3 https://203.0.113.80:5432
+curl: (28) Failed to connect to 203.0.113.80 port 5432 after 3005 ms: Timeout was reached
+[4 s]
+
+## before, round 1, part 6
+$ cp steps/send-on.conf old/site.conf
+$ docker compose exec old nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec old nginx -s reload
+2026/12/29 03:23:43 [notice] 37#37: signal process started
+$ sleep 1
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86386	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+$ grep X-Served
+X-Served-By: new
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Rita' -d 'book=A_Garden_in_May' -d 'price=15.50'
+Thank you. Your order is 3119.
+$ docker compose exec new tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:23 Rita   A_Garden_in_May     15.50
+$ docker compose exec new python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00
+order 3120 added
+[2 s]
+
+## before, round 2, part 1
+$ docker compose up -d --build
+ Image shop-move:1 Building 
+ Image shop-move:1 Built 
+ Network shop-move_street Creating 
+ Network shop-move_street Created 
+ Container shop-move-mobile-dns-1 Creating 
+ Container shop-move-new-1 Creating 
+ Container shop-move-office-dns-1 Creating 
+ Container shop-move-phone-1 Creating 
+ Container shop-move-names-1 Creating 
+ Container shop-move-laptop-1 Creating 
+ Container shop-move-old-1 Creating 
+ Container shop-move-mobile-dns-1 Created 
+ Container shop-move-laptop-1 Created 
+ Container shop-move-old-1 Created 
+ Container shop-move-office-dns-1 Created 
+ Container shop-move-phone-1 Created 
+ Container shop-move-new-1 Created 
+ Container shop-move-names-1 Created 
+ Container shop-move-old-1 Starting 
+ Container shop-move-new-1 Starting 
+ Container shop-move-phone-1 Starting 
+ Container shop-move-laptop-1 Starting 
+ Container shop-move-names-1 Starting 
+ Container shop-move-mobile-dns-1 Starting 
+ Container shop-move-office-dns-1 Starting 
+ Container shop-move-old-1 Started 
+ Container shop-move-new-1 Started 
+ Container shop-move-phone-1 Started 
+ Container shop-move-laptop-1 Started 
+ Container shop-move-names-1 Started 
+ Container shop-move-office-dns-1 Started 
+ Container shop-move-mobile-dns-1 Started 
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Tue, 29 Dec 2026 03:23:47 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: old
+[1 s]
+
+## before, round 2, part 2
+$ cat dns/bookshop.zone
+$ORIGIN bookshop.example.
+@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60
+@    3600   IN  NS   ns1
+ns1  3600   IN  A    203.0.113.10
+www  86400  IN  A    203.0.113.20
+$ docker compose exec phone dig @203.0.113.10 +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86399	IN	A	203.0.113.20
+$ sleep 3
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86396	IN	A	203.0.113.20
+[4 s]
+
+## before, round 2, part 3
+$ cp steps/2-moved.zone dns/bookshop.zone
+$ docker compose exec names nsd-control reload
+ok
+$ sleep 1
+$ docker compose exec laptop dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86394	IN	A	203.0.113.20
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Laura' -d 'book=The_Blue_Harbour' -d 'price=18.00'
+Thank you. Your order is 3119.
+$ docker compose exec old tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:23 Laura  The_Blue_Harbour    18.00
+$ docker compose exec new tail -n 2 /data/orders.txt
+3117 18:22 Ivan   Maps_of_the_North   24.00
+3118 18:47 Clara  A_Garden_in_May     15.50
+[2 s]
+
+## before, round 2, part 4   LOOK: 2
+$ docker compose exec phone nc -zv 203.0.113.80 443
+Connection to 203.0.113.80 443 port [tcp/https] succeeded!
+$ docker compose exec phone nc -zv 203.0.113.80 8080
+nc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused
+$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432
+nc: connect to 203.0.113.80 port 5432 (tcp) timed out: Operation now in progress
+$ docker compose exec phone nc -zv 203.0.113.80 8000
+nc: connect to 203.0.113.80 port 8000 (tcp) failed: Connection refused
+$ docker compose exec new nc -zv 127.0.0.1 8000
+Connection to 127.0.0.1 8000 port [tcp/*] succeeded!
+[4 s]
+
+## before, round 2, part 5   LOOK: 2
+$ docker compose exec phone curl -sSI https://ww.bookshop.example
+curl: (6) Could not resolve host: ww.bookshop.example
+$ docker compose exec phone dig ww.bookshop.example
+$ grep status
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 183
+$ docker compose exec phone curl -sSI https://www.bookshop.example:8080
+curl: (7) Failed to connect to www.bookshop.example port 8080 after 1 ms: Couldn't connect to server
+$ docker compose exec phone curl -sSI --connect-timeout 3 https://203.0.113.80:5432
+curl: (28) Failed to connect to 203.0.113.80 port 5432 after 3002 ms: Timeout was reached
+[5 s]
+
+## before, round 2, part 6
+$ cp steps/send-on.conf old/site.conf
+$ docker compose exec old nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec old nginx -s reload
+2026/12/29 03:24:03 [notice] 37#37: signal process started
+$ sleep 1
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86383	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+$ grep X-Served
+X-Served-By: new
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Rita' -d 'book=A_Garden_in_May' -d 'price=15.50'
+Thank you. Your order is 3119.
+$ docker compose exec new tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:24 Rita   A_Garden_in_May     15.50
+$ docker compose exec new python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00
+order 3120 added
+[2 s]
+
+## before, round 3, part 1
+$ docker compose up -d --build
+ Image shop-move:1 Building 
+ Image shop-move:1 Built 
+ Network shop-move_street Creating 
+ Network shop-move_street Created 
+ Container shop-move-office-dns-1 Creating 
+ Container shop-move-old-1 Creating 
+ Container shop-move-new-1 Creating 
+ Container shop-move-phone-1 Creating 
+ Container shop-move-laptop-1 Creating 
+ Container shop-move-names-1 Creating 
+ Container shop-move-mobile-dns-1 Creating 
+ Container shop-move-laptop-1 Created 
+ Container shop-move-phone-1 Created 
+ Container shop-move-office-dns-1 Created 
+ Container shop-move-old-1 Created 
+ Container shop-move-new-1 Created 
+ Container shop-move-mobile-dns-1 Created 
+ Container shop-move-names-1 Created 
+ Container shop-move-laptop-1 Starting 
+ Container shop-move-names-1 Starting 
+ Container shop-move-old-1 Starting 
+ Container shop-move-new-1 Starting 
+ Container shop-move-mobile-dns-1 Starting 
+ Container shop-move-office-dns-1 Starting 
+ Container shop-move-phone-1 Starting 
+ Container shop-move-names-1 Started 
+ Container shop-move-laptop-1 Started 
+ Container shop-move-phone-1 Started 
+ Container shop-move-new-1 Started 
+ Container shop-move-mobile-dns-1 Started 
+ Container shop-move-office-dns-1 Started 
+ Container shop-move-old-1 Started 
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Tue, 29 Dec 2026 03:24:07 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: old
+[1 s]
+
+## before, round 3, part 2
+$ cat dns/bookshop.zone
+$ORIGIN bookshop.example.
+@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60
+@    3600   IN  NS   ns1
+ns1  3600   IN  A    203.0.113.10
+www  86400  IN  A    203.0.113.20
+$ docker compose exec phone dig @203.0.113.10 +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ sleep 3
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86397	IN	A	203.0.113.20
+[3 s]
+
+## before, round 3, part 3
+$ cp steps/2-moved.zone dns/bookshop.zone
+$ docker compose exec names nsd-control reload
+ok
+$ sleep 1
+$ docker compose exec laptop dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86395	IN	A	203.0.113.20
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Laura' -d 'book=The_Blue_Harbour' -d 'price=18.00'
+Thank you. Your order is 3119.
+$ docker compose exec old tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:24 Laura  The_Blue_Harbour    18.00
+$ docker compose exec new tail -n 2 /data/orders.txt
+3117 18:22 Ivan   Maps_of_the_North   24.00
+3118 18:47 Clara  A_Garden_in_May     15.50
+[2 s]
+
+## before, round 3, part 4   LOOK: 2
+$ docker compose exec phone nc -zv 203.0.113.80 443
+Connection to 203.0.113.80 443 port [tcp/https] succeeded!
+$ docker compose exec phone nc -zv 203.0.113.80 8080
+nc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused
+$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432
+nc: connect to 203.0.113.80 port 5432 (tcp) timed out: Operation now in progress
+$ docker compose exec phone nc -zv 203.0.113.80 8000
+nc: connect to 203.0.113.80 port 8000 (tcp) failed: Connection refused
+$ docker compose exec new nc -zv 127.0.0.1 8000
+Connection to 127.0.0.1 8000 port [tcp/*] succeeded!
+[4 s]
+
+## before, round 3, part 5   LOOK: 2
+$ docker compose exec phone curl -sSI https://ww.bookshop.example
+curl: (6) Could not resolve host: ww.bookshop.example
+$ docker compose exec phone dig ww.bookshop.example
+$ grep status
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 44733
+$ docker compose exec phone curl -sSI https://www.bookshop.example:8080
+curl: (7) Failed to connect to www.bookshop.example port 8080 after 1 ms: Couldn't connect to server
+$ docker compose exec phone curl -sSI --connect-timeout 3 https://203.0.113.80:5432
+curl: (28) Failed to connect to 203.0.113.80 port 5432 after 3004 ms: Timeout was reached
+[4 s]
+
+## before, round 3, part 6
+$ cp steps/send-on.conf old/site.conf
+$ docker compose exec old nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec old nginx -s reload
+2026/12/29 03:24:20 [notice] 37#37: signal process started
+$ sleep 1
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86386	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+$ grep X-Served
+X-Served-By: new
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d 'customer=Rita' -d 'book=A_Garden_in_May' -d 'price=15.50'
+Thank you. Your order is 3119.
+$ docker compose exec new tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 03:24 Rita   A_Garden_in_May     15.50
+$ docker compose exec new python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00
+order 3120 added
+[2 s]

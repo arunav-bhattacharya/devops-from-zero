@@ -308,9 +308,9 @@ T4 = step("Give the address one home", 7,
     ["Open `roles/mail/vars/main.yml`, and delete the line with `mail_host`.",
      "Run the first line of the box. One line gives the value, and one line uses it.",
      "Run the second line. Find the line with a minus and the line with a plus.",
-     "Run the last three lines. Wait five seconds before `./inbox.sh`."],
+     "Run the last three lines. `sleep 5` waits five seconds before `./inbox.sh`, because each server tries to send its emails only every three seconds."],
     "The plan shows `mail-old` with a minus and `mail-new` with a plus on each server. After the run, `./inbox.sh` shows three emails, with the numbers `PP-4821` to `PP-4823`. Their order can change. The last recap says `changed=0`, and now this is good.",
-    "grep -rn mail_host .\nansible-playbook site.yml --check --diff\nansible-playbook site.yml\n./inbox.sh\nansible-playbook site.yml")
+    "grep -rn mail_host .\nansible-playbook site.yml --check --diff\nansible-playbook site.yml\nsleep 5; ./inbox.sh\nansible-playbook site.yml")
 T5 = step("Lock the password, and close the file", 10,
     ["Run the first line of the box. Type `mail_password` as the name and `practice-mail-two` as the secret. You do not see the secret.",
      "Open `group_vars/web.yml`. Replace the line of the open password with the new text, from `mail_password: !vault |` to the last number.",

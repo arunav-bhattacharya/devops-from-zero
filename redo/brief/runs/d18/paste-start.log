@@ -1,0 +1,1194 @@
+# d18, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1   LOOK: 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+1048f207454e66a45a908e40374d3cafe7e95b07744ff929e8884b4daa3a8a88
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+806403ab31f8d8a300ac7ef515b602c7b8fc471378b915fe0a56ec5e9b8b1370
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND                  CREATED                  STATUS                  PORTS                                           NAMES
+806403ab31f8   nailbox:latest   "python app.py"          Less than a second ago   Up Less than a second   0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+1048f207454e   b6285b4e58ef             "python app.py"          1 second ago             Up 1 second             0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+[2 s]
+
+## before, round 1, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   20 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:b94e54d74bbbff551fbbf289315ec54334f13da97969265151eec32693c6b3d4
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+b94e54d74bbb   1 second ago    CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago    RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      2 seconds ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      20 hours ago    COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago    COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago    WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago     CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago     ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago     # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:b94e54d74bbbff551fbbf289315ec54334f13da97969265151eec32693c6b3d4
+$ rm photos.zip
+[3 s]
+
+## before, round 1, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+b6e73cd13ccf60e0bcceffeab067d96ac5ba378d1723a596ba32136cd7f6a3e6
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting ac813387a3b2: Pushing [==================================================>]     512Bac813387a3b2: Pushing [==================================================>]   5.12kB0c536d760b03: Pushing [==================================================>]     512Bd6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869B0c536d760b03: Pushing [==================================================>]   2.56kBd6c4ac5cc7e5: Pushing [==================================================>]  3.072kBc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MB9d77e92c6001: Pushing  1.536kB0c536d760b03: Pushed ac813387a3b2: Pushed d6c4ac5cc7e5: Pushed 9d77e92c6001: Pushed 3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [===>                                               ]  2.784MB/39.04MB3fb6f831a1f7: Pushing [=============================>                     ]  2.211MB/3.719MBc95cc7f41db8: Pushing [======>                                            ]  5.171MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB3fb6f831a1f7: Pushed 5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MBc95cc7f41db8: Pushing [===========>                                       ]   8.71MB/39.04MB5de7abcf0b93: Pushing [=>                                                 ]  3.816MB/101MBc95cc7f41db8: Pushing [==============>                                    ]  11.13MB/39.04MB5de7abcf0b93: Pushing [===>                                               ]  7.058MB/101MBc95cc7f41db8: Pushing [=================>                                 ]  13.92MB/39.04MB5de7abcf0b93: Pushing [=====>                                             ]  10.32MB/101MBc95cc7f41db8: Pushing [=====================>                             ]  17.12MB/39.04MB5de7abcf0b93: Pushing [=======>                                           ]  14.65MB/101MBc95cc7f41db8: Pushing [==========================>                        ]  20.76MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]  17.42MB/101MBc95cc7f41db8: Pushing [===============================>                   ]  24.89MB/39.04MB5de7abcf0b93: Pushing [==========>                                        ]  21.28MB/101MBc95cc7f41db8: Pushing [====================================>              ]  28.47MB/39.04MB5de7abcf0b93: Pushing [===========>                                       ]  24.02MB/101MBc95cc7f41db8: Pushing [========================================>          ]  31.26MB/39.04MB5de7abcf0b93: Pushing [=============>                                     ]   27.8MB/101MBc95cc7f41db8: Pushing [==========================================>        ]  33.29MB/39.04MB5de7abcf0b93: Pushing [================>                                  ]  33.82MB/101MBc95cc7f41db8: Pushing [==============================================>    ]   36.1MB/39.04MB5de7abcf0b93: Pushing [===================>                               ]  40.37MB/101MBc95cc7f41db8: Pushing [=================================================> ]   38.5MB/39.04MB5de7abcf0b93: Pushing [=====================>                             ]  43.09MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.11MBc95cc7f41db8: Pushing [==================================================>]  40.41MB5de7abcf0b93: Pushing [=======================>                           ]  48.03MB/101MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [=========================>                         ]  51.34MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  54.58MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.33MB/101MB5de7abcf0b93: Pushing [=============================>                     ]  60.12MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  62.88MB/101MB5de7abcf0b93: Pushing [================================>                  ]  65.03MB/101MB5de7abcf0b93: Pushing [================================>                  ]  66.09MB/101MB5de7abcf0b93: Pushing [================================>                  ]  66.62MB/101MB5de7abcf0b93: Pushing [=================================>                 ]  67.15MB/101MB5de7abcf0b93: Pushing [==================================>                ]  69.29MB/101MB5de7abcf0b93: Pushing [===================================>               ]  71.99MB/101MB5de7abcf0b93: Pushing [=====================================>             ]  74.75MB/101MB5de7abcf0b93: Pushing [======================================>            ]     78MB/101MB5de7abcf0b93: Pushing [=======================================>           ]  80.67MB/101MB5de7abcf0b93: Pushing [=========================================>         ]   83.3MB/101MB5de7abcf0b93: Pushing [===========================================>       ]   88.2MB/101MB5de7abcf0b93: Pushing [=============================================>     ]  91.98MB/101MB5de7abcf0b93: Pushing [===============================================>   ]   95.7MB/101MB5de7abcf0b93: Pushing [================================================>  ]   98.9MB/101MB5de7abcf0b93: Pushing [==================================================>]  102.7MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists c95cc7f41db8: Layer already exists 3fb6f831a1f7: Layer already exists 9d77e92c6001: Layer already exists 5de7abcf0b93: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[8 s]
+
+## before, round 1, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## before, round 1, part 5   LOOK: 2
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting ac813387a3b2: Layer already exists c95cc7f41db8: Layer already exists 5d6f258450c3: Layer already exists 9d77e92c6001: Layer already exists 3fb6f831a1f7: Layer already exists d6c4ac5cc7e5: Layer already exists 5de7abcf0b93: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+5ef6e2e80d2f1f0bedb6e33deb3a89a3c5ecb3815370a9f86be64fd4f97a0597
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+24cb8214e5ce44fcc6b4beae48b7f52a77add8e972f188f8a2de4f93f22d4017
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+911b40205603b3c9a1d4830e8291ebd4d2f46c5613ceb4b7bbf1e7497ea9eb3b
+$ curl localhost:8003
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[4 s]
+
+## before, round 2, part 1   LOOK: 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+c8a94eb4cd3b5a5055e719a2b6c5b573c44a746125f67aa45e1ca7c2f6c3f568
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+eb2277820792e3432ea53376eb14737003450b32ba22a8d97173100ce71769b8
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND                  CREATED         STATUS                  PORTS                                               NAMES
+eb2277820792   nailbox:latest   "python app.py"          1 second ago    Up Less than a second   0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp       server2
+c8a94eb4cd3b   b6285b4e58ef             "python app.py"          2 seconds ago   Up 1 second             0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp       server1
+$ docker rm -f server1 server2
+server1
+server2
+[4 s]
+
+## before, round 2, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   20 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:c04d2655820095ab57bb079f3a2a4322e9496147ec4069c752ae98a404d4a96d
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+c04d26558200   1 second ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:c04d2655820095ab57bb079f3a2a4322e9496147ec4069c752ae98a404d4a96d
+$ rm photos.zip
+[3 s]
+
+## before, round 2, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+ae798747767632da27675ef2f224c9a07eea7b0ac44eb4011deca807192014b0
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting ac813387a3b2: Pushing [==================================================>]     512Bac813387a3b2: Pushing [==================================================>]   5.12kB0c536d760b03: Pushing [==================================================>]     512B0c536d760b03: Pushing [==================================================>]   2.56kBc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MB9d77e92c6001: Pushing  1.536kBd6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869Bd6c4ac5cc7e5: Pushing [==================================================>]  3.072kBc95cc7f41db8: Pushing [====>                                              ]  3.191MB/39.04MBac813387a3b2: Pushed 0c536d760b03: Pushed 9d77e92c6001: Pushed d6c4ac5cc7e5: Pushed 3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [=======>                                           ]  5.958MB/39.04MB3fb6f831a1f7: Pushing [=========================================>         ]  3.124MB/3.719MBc95cc7f41db8: Pushing [==========>                                        ]  8.317MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MB3fb6f831a1f7: Pushed c95cc7f41db8: Pushing [==============>                                    ]  11.13MB/39.04MB5de7abcf0b93: Pushing [=>                                                 ]  3.276MB/101MBc95cc7f41db8: Pushing [=================>                                 ]  13.92MB/39.04MB5de7abcf0b93: Pushing [===>                                               ]  6.501MB/101MBc95cc7f41db8: Pushing [====================>                              ]   16.3MB/39.04MB5de7abcf0b93: Pushing [====>                                              ]   9.78MB/101MBc95cc7f41db8: Pushing [=========================>                         ]  19.53MB/39.04MB5de7abcf0b93: Pushing [======>                                            ]  13.57MB/101MBc95cc7f41db8: Pushing [=============================>                     ]  23.24MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]  16.86MB/101MBc95cc7f41db8: Pushing [==================================>                ]  27.28MB/39.04MB5de7abcf0b93: Pushing [=========>                                         ]  19.63MB/101MBc95cc7f41db8: Pushing [=====================================>             ]  29.26MB/39.04MB5de7abcf0b93: Pushing [===========>                                       ]  23.46MB/101MBc95cc7f41db8: Pushing [========================================>          ]  31.66MB/39.04MB5de7abcf0b93: Pushing [=============>                                     ]  27.26MB/101MBc95cc7f41db8: Pushing [===========================================>       ]  34.07MB/39.04MB5de7abcf0b93: Pushing [================>                                  ]  32.73MB/101MBc95cc7f41db8: Pushing [=============================================>     ]  35.68MB/39.04MB5de7abcf0b93: Pushing [==================>                                ]   37.1MB/101MBc95cc7f41db8: Pushing [================================================>  ]  37.69MB/39.04MB5de7abcf0b93: Pushing [=====================>                             ]  42.55MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.41MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [========================>                          ]  48.57MB/101MB5de7abcf0b93: Pushing [=========================>                         ]  51.87MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  55.13MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.89MB/101MB5de7abcf0b93: Pushing [==============================>                    ]  60.67MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  63.42MB/101MB5de7abcf0b93: Pushing [================================>                  ]  66.62MB/101MB5de7abcf0b93: Pushing [==================================>                ]  70.35MB/101MB5de7abcf0b93: Pushing [====================================>              ]  73.63MB/101MB5de7abcf0b93: Pushing [======================================>            ]  76.92MB/101MB5de7abcf0b93: Pushing [=======================================>           ]  79.59MB/101MB5de7abcf0b93: Pushing [=========================================>         ]   83.3MB/101MB5de7abcf0b93: Pushing [===========================================>       ]  88.74MB/101MB5de7abcf0b93: Pushing [=============================================>     ]  92.52MB/101MB5de7abcf0b93: Pushing [===============================================>   ]  96.23MB/101MB5de7abcf0b93: Pushing [=================================================> ]    100MB/101MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 5de7abcf0b93: Waiting 3fb6f831a1f7: Waiting d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists 9d77e92c6001: Layer already exists c95cc7f41db8: Layer already exists 5de7abcf0b93: Layer already exists 3fb6f831a1f7: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[9 s]
+
+## before, round 2, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## before, round 2, part 5   LOOK: 2
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists 9d77e92c6001: Layer already exists c95cc7f41db8: Layer already exists 5d6f258450c3: Layer already exists 3fb6f831a1f7: Layer already exists 5de7abcf0b93: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+36658bfc7c36c6bea8fb1d7583c22b21e5cb6e4851ecabb41add6d59101300a2
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+730825b6e6c9728d311c97aa0a9f655c624dfa36c0c7c75102af0688f62c6fd0
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+5c63c37ec3a7123954e475df3c6359442524a2830044ed8c8d769b6c731280aa
+$ curl localhost:8003
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[6 s]
+
+## before, round 3, part 1   LOOK: 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+709aa6e47ee59737307334a815bc54d937840866759ce09225a4354ebcc40ea1
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+03d41870fcd84cbbd5b9f612fda510216510705197eb622563e30d49eb4e9790
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS                  PORTS                                           NAMES
+03d41870fcd8   nailbox:latest   "python app.py"          1 second ago     Up Less than a second   0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+709aa6e47ee5   b6285b4e58ef             "python app.py"          3 seconds ago    Up 2 seconds            0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+[5 s]
+
+## before, round 3, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   20 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:0de49bab24e8f54d1e5c3d84f562bd4403ec9e5df038828c6be8e7df2c70c5ac
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+0de49bab24e8   1 second ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:0de49bab24e8f54d1e5c3d84f562bd4403ec9e5df038828c6be8e7df2c70c5ac
+$ rm photos.zip
+[4 s]
+
+## before, round 3, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+17710a2e86c28db808e1e490f9a27e9e4561f4db5abdd656cf7f1f1a73eff233
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting 0c536d760b03: Pushing [==================================================>]     512B0c536d760b03: Pushing [==================================================>]   2.56kBac813387a3b2: Pushing [==================================================>]     512Bd6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869Bac813387a3b2: Pushing [==================================================>]   5.12kBd6c4ac5cc7e5: Pushing [==================================================>]  3.072kB9d77e92c6001: Pushing  1.536kBc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MB0c536d760b03: Pushed d6c4ac5cc7e5: Pushed ac813387a3b2: Pushed 9d77e92c6001: Pushed c95cc7f41db8: Pushing [===>                                               ]  2.784MB/39.04MB3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [======>                                            ]  5.171MB/39.04MB3fb6f831a1f7: Pushing [====================>                              ]  1.513MB/3.719MB5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MBc95cc7f41db8: Pushing [=========>                                         ]   7.53MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB5de7abcf0b93: Pushing [=>                                                 ]  2.725MB/101MBc95cc7f41db8: Pushing [============>                                      ]  9.534MB/39.04MB3fb6f831a1f7: Pushed 5de7abcf0b93: Pushing [==>                                                ]  5.428MB/101MBc95cc7f41db8: Pushing [==============>                                    ]  11.13MB/39.04MB5de7abcf0b93: Pushing [====>                                              ]  8.139MB/101MBc95cc7f41db8: Pushing [=================>                                 ]  13.53MB/39.04MB5de7abcf0b93: Pushing [=====>                                             ]  10.87MB/101MBc95cc7f41db8: Pushing [====================>                              ]  15.91MB/39.04MB5de7abcf0b93: Pushing [======>                                            ]  13.03MB/101MBc95cc7f41db8: Pushing [======================>                            ]  17.91MB/39.04MB5de7abcf0b93: Pushing [=======>                                           ]  15.75MB/101MBc95cc7f41db8: Pushing [==========================>                        ]  20.36MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]  17.42MB/101MBc95cc7f41db8: Pushing [=============================>                     ]  23.24MB/39.04MB5de7abcf0b93: Pushing [=========>                                         ]  19.63MB/101MBc95cc7f41db8: Pushing [==============================>                    ]  24.05MB/39.04MB5de7abcf0b93: Pushing [==========>                                        ]  20.72MB/101MBc95cc7f41db8: Pushing [================================>                  ]  25.71MB/39.04MB5de7abcf0b93: Pushing [===========>                                       ]  23.46MB/101MBc95cc7f41db8: Pushing [===================================>               ]  27.68MB/39.04MB5de7abcf0b93: Pushing [============>                                      ]  25.64MB/101MBc95cc7f41db8: Pushing [====================================>              ]  28.87MB/39.04MB5de7abcf0b93: Pushing [=============>                                     ]   27.8MB/101MBc95cc7f41db8: Pushing [======================================>            ]  30.05MB/39.04MB5de7abcf0b93: Pushing [==============>                                    ]  29.99MB/101MBc95cc7f41db8: Pushing [========================================>          ]  31.26MB/39.04MB5de7abcf0b93: Pushing [=================>                                 ]  34.91MB/101MBc95cc7f41db8: Pushing [==========================================>        ]  32.87MB/39.04MB5de7abcf0b93: Pushing [===================>                               ]  39.27MB/101MBc95cc7f41db8: Pushing [============================================>      ]  34.87MB/39.04MB5de7abcf0b93: Pushing [=====================>                             ]  44.19MB/101MBc95cc7f41db8: Pushing [===============================================>   ]  37.29MB/39.04MB5de7abcf0b93: Pushing [========================>                          ]  49.11MB/101MBc95cc7f41db8: Pushing [==================================================>]   39.7MB5de7abcf0b93: Pushing [=========================>                         ]  51.34MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.41MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [==========================>                        ]  53.47MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  55.66MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.89MB/101MB5de7abcf0b93: Pushing [=============================>                     ]  59.56MB/101MB5de7abcf0b93: Pushing [==============================>                    ]  61.23MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  62.88MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  64.49MB/101MB5de7abcf0b93: Pushing [================================>                  ]  66.09MB/101MB5de7abcf0b93: Pushing [=================================>                 ]  68.23MB/101MB5de7abcf0b93: Pushing [==================================>                ]  70.35MB/101MB5de7abcf0b93: Pushing [===================================>               ]  70.88MB/101MB5de7abcf0b93: Pushing [===================================>               ]  71.99MB/101MB5de7abcf0b93: Pushing [====================================>              ]  73.63MB/101MB5de7abcf0b93: Pushing [=====================================>             ]  75.31MB/101MB5de7abcf0b93: Pushing [======================================>            ]  76.92MB/101MB5de7abcf0b93: Pushing [======================================>            ]  78.53MB/101MB5de7abcf0b93: Pushing [=======================================>           ]  80.14MB/101MB5de7abcf0b93: Pushing [========================================>          ]  81.72MB/101MB5de7abcf0b93: Pushing [=========================================>         ]  83.83MB/101MB5de7abcf0b93: Pushing [===========================================>       ]  87.67MB/101MB5de7abcf0b93: Pushing [============================================>      ]  89.28MB/101MB5de7abcf0b93: Pushing [=============================================>     ]  91.45MB/101MB5de7abcf0b93: Pushing [==============================================>    ]  93.05MB/101MB5de7abcf0b93: Pushing [===============================================>   ]  95.17MB/101MB5de7abcf0b93: Pushing [===============================================>   ]  96.23MB/101MB5de7abcf0b93: Pushing [================================================>  ]  97.83MB/101MB5de7abcf0b93: Pushing [================================================>  ]   98.9MB/101MB5de7abcf0b93: Pushing [=================================================> ]  100.6MB/101MB5de7abcf0b93: Pushing [==================================================>]  102.2MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Layer already exists c95cc7f41db8: Layer already exists 9d77e92c6001: Layer already exists ac813387a3b2: Layer already exists 3fb6f831a1f7: Layer already exists 5de7abcf0b93: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[14 s]
+
+## before, round 3, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## before, round 3, part 5   LOOK: 2
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Layer already exists 9d77e92c6001: Layer already exists c95cc7f41db8: Layer already exists 5d6f258450c3: Layer already exists ac813387a3b2: Layer already exists 3fb6f831a1f7: Layer already exists 5de7abcf0b93: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+a84fde13ed18962dc6ea3db78ee78ebee0975322c2bb6c07a61135dbc002569d
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+dc228d44daa0f100b4cf07b577fd700701b5ff993421663b2dcb0ca855e77fac
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+curl: (56) Recv failure: Connection reset by peer
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+9014f8cf74884c06ec56ab0d5d4834b44e412552a1bb8b4d00fba5ec04c9597f
+$ curl localhost:8003
+curl: (56) Recv failure: Connection reset by peer
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[4 s]
+
+# d18, after: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## after, round 1, part 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+2f5df98398206c5f05cdd3622ed643d110e2d950e62defb8f5b31c85ecb5f024
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+2638c38c1e02b0eb491619cebbf3e7d8f2fd6d6da94b9fb2c3e018ea6cfc27e2
+$ sleep 2
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker ps
+CONTAINER ID   IMAGE                         COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+2638c38c1e02   nailbox:latest        "python app.py"          3 seconds ago    Up 2 seconds    0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+2f5df9839820   b6285b4e58ef                  "python app.py"          4 seconds ago    Up 4 seconds    0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+[6 s]
+
+## after, round 1, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   20 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:7dc285f018e3869def7d6e0df95c46488042ad24d10c9231441c2d42b8066dcd
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+7dc285f018e3   1 second ago    CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago    RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      2 seconds ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      20 hours ago    COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      20 hours ago    COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago    WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago     CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago     ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago     ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago     # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:7dc285f018e3869def7d6e0df95c46488042ad24d10c9231441c2d42b8066dcd
+$ rm photos.zip
+[6 s]
+
+## after, round 1, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+cee9330808f302e2e74dff19bd9dca6e1e2c1b87e802438d649b25626bbffa30
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting ac813387a3b2: Pushing [==================================================>]     512Bac813387a3b2: Pushing [==================================================>]   5.12kB9d77e92c6001: Pushing  1.536kBd6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869Bd6c4ac5cc7e5: Pushing [==================================================>]  3.072kB0c536d760b03: Pushing [==================================================>]     512Bc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MB0c536d760b03: Pushing [==================================================>]   2.56kBc95cc7f41db8: Pushing [===>                                               ]  2.393MB/39.04MBac813387a3b2: Pushed 9d77e92c6001: Pushed d6c4ac5cc7e5: Pushed 0c536d760b03: Pushed 3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [=====>                                             ]  4.385MB/39.04MB3fb6f831a1f7: Pushing [========================>                          ]  1.845MB/3.719MB5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MBc95cc7f41db8: Pushing [========>                                          ]  6.351MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB5de7abcf0b93: Pushing [=>                                                 ]  2.725MB/101MB3fb6f831a1f7: Pushed c95cc7f41db8: Pushing [===========>                                       ]  9.127MB/39.04MB5de7abcf0b93: Pushing [==>                                                ]  5.966MB/101MBc95cc7f41db8: Pushing [==============>                                    ]  11.13MB/39.04MB5de7abcf0b93: Pushing [====>                                              ]  8.677MB/101MBc95cc7f41db8: Pushing [=================>                                 ]  13.53MB/39.04MB5de7abcf0b93: Pushing [=====>                                             ]  11.96MB/101MBc95cc7f41db8: Pushing [====================>                              ]   16.3MB/39.04MB5de7abcf0b93: Pushing [=======>                                           ]   15.2MB/101MBc95cc7f41db8: Pushing [=======================>                           ]  18.33MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]  17.42MB/101MBc95cc7f41db8: Pushing [==========================>                        ]  20.76MB/39.04MB5de7abcf0b93: Pushing [=========>                                         ]  19.63MB/101MBc95cc7f41db8: Pushing [==============================>                    ]  23.66MB/39.04MB5de7abcf0b93: Pushing [===========>                                       ]   22.9MB/101MBc95cc7f41db8: Pushing [==================================>                ]  26.89MB/39.04MB5de7abcf0b93: Pushing [============>                                      ]  25.64MB/101MBc95cc7f41db8: Pushing [=====================================>             ]  29.26MB/39.04MB5de7abcf0b93: Pushing [==============>                                    ]  28.35MB/101MBc95cc7f41db8: Pushing [=======================================>           ]  30.86MB/39.04MB5de7abcf0b93: Pushing [================>                                  ]  33.82MB/101MBc95cc7f41db8: Pushing [==========================================>        ]  32.87MB/39.04MB5de7abcf0b93: Pushing [===================>                               ]  39.27MB/101MBc95cc7f41db8: Pushing [============================================>      ]  34.87MB/39.04MB5de7abcf0b93: Pushing [======================>                            ]  45.29MB/101MBc95cc7f41db8: Pushing [===============================================>   ]   36.9MB/39.04MB5de7abcf0b93: Pushing [========================>                          ]  49.11MB/101MBc95cc7f41db8: Pushing [==================================================>]  39.31MB5de7abcf0b93: Pushing [=========================>                         ]  51.34MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.41MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [==========================>                        ]  53.47MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  55.66MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.89MB/101MB5de7abcf0b93: Pushing [==============================>                    ]  60.67MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  62.88MB/101MB5de7abcf0b93: Pushing [================================>                  ]  65.55MB/101MB5de7abcf0b93: Pushing [=================================>                 ]  68.23MB/101MB5de7abcf0b93: Pushing [===================================>               ]  70.88MB/101MB5de7abcf0b93: Pushing [====================================>              ]  73.09MB/101MB5de7abcf0b93: Pushing [=====================================>             ]  75.31MB/101MB5de7abcf0b93: Pushing [======================================>            ]  77.46MB/101MB5de7abcf0b93: Pushing [=======================================>           ]  79.59MB/101MB5de7abcf0b93: Pushing [========================================>          ]  81.72MB/101MB5de7abcf0b93: Pushing [=========================================>         ]  83.83MB/101MB5de7abcf0b93: Pushing [===========================================>       ]  87.67MB/101MB5de7abcf0b93: Pushing [============================================>      ]  90.37MB/101MB5de7abcf0b93: Pushing [==============================================>    ]  93.05MB/101MB5de7abcf0b93: Pushing [===============================================>   ]   95.7MB/101MB5de7abcf0b93: Pushing [================================================>  ]  97.83MB/101MB5de7abcf0b93: Pushing [=================================================> ]  100.6MB/101MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting 9d77e92c6001: Layer already exists ac813387a3b2: Layer already exists d6c4ac5cc7e5: Layer already exists c95cc7f41db8: Layer already exists 3fb6f831a1f7: Layer already exists 5de7abcf0b93: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[9 s]
+
+## after, round 1, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## after, round 1, part 5
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Layer already exists 9d77e92c6001: Layer already exists c95cc7f41db8: Layer already exists ac813387a3b2: Layer already exists 5d6f258450c3: Layer already exists 5de7abcf0b93: Layer already exists 3fb6f831a1f7: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+1488f4436d1751b6154c1d842552d1d9df11eec082b9675b0318c9d2b8485466
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+c74ab237adcf77fa04162df653a3eb601e8fcce564a46906bf59e7b181700b88
+$ sleep 2
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+d844f8e6568be2c12dfe6e459c191e4de6c656a0947b569519ef4f028dcf647d
+$ sleep 2
+$ curl localhost:8003
+Drill: 79 euros
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[7 s]
+
+## after, round 2, part 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+b37b110cf2e0aa610aa27ede6aa377ead150eeccf4c97098de51949cf86497b2
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+33bdda5765df87b94ce8eb45c8e32d391ed83fa9377e6b3f7f80745d478e57ea
+$ sleep 2
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker ps
+CONTAINER ID   IMAGE                         COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+33bdda5765df   nailbox:latest        "python app.py"          2 seconds ago    Up 2 seconds    0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+b37b110cf2e0   b6285b4e58ef                  "python app.py"          3 seconds ago    Up 3 seconds    0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+[5 s]
+
+## after, round 2, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   21 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:80c6c5ecaf72b6aab30357db3e80194ba90ddf39be18fd99687d9983a32d7cc0
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+80c6c5ecaf72   1 second ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      1 second ago   COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:80c6c5ecaf72b6aab30357db3e80194ba90ddf39be18fd99687d9983a32d7cc0
+$ rm photos.zip
+[2 s]
+
+## after, round 2, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+c19adfc30ea55fef285561310ffdf182dc6b6fe1c63f52ab4a3f29dac55a2fca
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869B0c536d760b03: Pushing [==================================================>]     512Bd6c4ac5cc7e5: Pushing [==================================================>]  3.072kB0c536d760b03: Pushing [==================================================>]   2.56kB9d77e92c6001: Pushing  1.536kBac813387a3b2: Pushing [==================================================>]     512Bac813387a3b2: Pushing [==================================================>]   5.12kBc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MBd6c4ac5cc7e5: Pushed 0c536d760b03: Pushed 9d77e92c6001: Pushed ac813387a3b2: Pushed c95cc7f41db8: Pushing [===>                                               ]  2.784MB/39.04MB3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [======>                                            ]  5.171MB/39.04MB3fb6f831a1f7: Pushing [======================>                            ]  1.694MB/3.719MB5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MBc95cc7f41db8: Pushing [=========>                                         ]  7.137MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB5de7abcf0b93: Pushing [=>                                                 ]  2.725MB/101MB3fb6f831a1f7: Pushed c95cc7f41db8: Pushing [============>                                      ]  9.926MB/39.04MB5de7abcf0b93: Pushing [==>                                                ]  5.428MB/101MBc95cc7f41db8: Pushing [===============>                                   ]  11.92MB/39.04MB5de7abcf0b93: Pushing [====>                                              ]  8.139MB/101MBc95cc7f41db8: Pushing [==================>                                ]  14.32MB/39.04MB5de7abcf0b93: Pushing [=====>                                             ]  10.87MB/101MBc95cc7f41db8: Pushing [====================>                              ]   16.3MB/39.04MB5de7abcf0b93: Pushing [======>                                            ]  13.57MB/101MBc95cc7f41db8: Pushing [=======================>                           ]  18.33MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]   16.3MB/101MBc95cc7f41db8: Pushing [===========================>                       ]  21.18MB/39.04MB5de7abcf0b93: Pushing [=========>                                         ]  18.53MB/101MBc95cc7f41db8: Pushing [===============================>                   ]  24.47MB/39.04MB5de7abcf0b93: Pushing [==========>                                        ]  21.82MB/101MBc95cc7f41db8: Pushing [==================================>                ]  27.28MB/39.04MB5de7abcf0b93: Pushing [===========>                                       ]  24.02MB/101MBc95cc7f41db8: Pushing [====================================>              ]  28.87MB/39.04MB5de7abcf0b93: Pushing [============>                                      ]  26.18MB/101MBc95cc7f41db8: Pushing [=======================================>           ]  30.46MB/39.04MB5de7abcf0b93: Pushing [==============>                                    ]  29.44MB/101MBc95cc7f41db8: Pushing [==========================================>        ]  32.87MB/39.04MB5de7abcf0b93: Pushing [=================>                                 ]  35.46MB/101MBc95cc7f41db8: Pushing [============================================>      ]  34.47MB/39.04MB5de7abcf0b93: Pushing [===================>                               ]  40.37MB/101MBc95cc7f41db8: Pushing [==============================================>    ]  36.49MB/39.04MB5de7abcf0b93: Pushing [======================>                            ]  45.84MB/101MBc95cc7f41db8: Pushing [=================================================> ]   38.5MB/39.04MB5de7abcf0b93: Pushing [========================>                          ]  49.11MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.41MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [=========================>                         ]  51.34MB/101MB5de7abcf0b93: Pushing [==========================>                        ]  53.47MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  55.66MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.89MB/101MB5de7abcf0b93: Pushing [=============================>                     ]  60.12MB/101MB5de7abcf0b93: Pushing [==============================>                    ]  62.32MB/101MB5de7abcf0b93: Pushing [===============================>                   ]  64.49MB/101MB5de7abcf0b93: Pushing [=================================>                 ]  67.15MB/101MB5de7abcf0b93: Pushing [==================================>                ]  69.82MB/101MB5de7abcf0b93: Pushing [===================================>               ]  71.43MB/101MB5de7abcf0b93: Pushing [====================================>              ]  73.63MB/101MB5de7abcf0b93: Pushing [=====================================>             ]  75.84MB/101MB5de7abcf0b93: Pushing [======================================>            ]     78MB/101MB5de7abcf0b93: Pushing [=======================================>           ]  80.67MB/101MB5de7abcf0b93: Pushing [=========================================>         ]   83.3MB/101MB5de7abcf0b93: Pushing [===========================================>       ]  87.67MB/101MB5de7abcf0b93: Pushing [============================================>      ]  90.37MB/101MB5de7abcf0b93: Pushing [==============================================>    ]  93.58MB/101MB5de7abcf0b93: Pushing [===============================================>   ]   95.7MB/101MB5de7abcf0b93: Pushing [================================================>  ]  97.83MB/101MB5de7abcf0b93: Pushing [=================================================> ]  100.6MB/101MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting c95cc7f41db8: Layer already exists 3fb6f831a1f7: Layer already exists d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists 9d77e92c6001: Layer already exists 5de7abcf0b93: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[9 s]
+
+## after, round 2, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## after, round 2, part 5
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting 5d6f258450c3: Layer already exists 9d77e92c6001: Layer already exists d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists 3fb6f831a1f7: Layer already exists 5de7abcf0b93: Layer already exists c95cc7f41db8: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+d812424496ee5488280da8db46fb7389b8b982983e890c0844311c415e6f4bb7
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+78bf84494f711e9c62b0fda91c1d43a9dc720ec4f7fb43b56a45cdafddfd29b0
+$ sleep 2
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+48d1f47b4c51ba4697da0acb85e884d8cb86f6927932337221b0ce1d889178a6
+$ sleep 2
+$ curl localhost:8003
+Drill: 79 euros
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[9 s]
+
+## after, round 3, part 1
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+c88b595df03e2eb0b5aa84a01511874a1508797dcb62fc20597f4557db716deb
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+e4839beb5c20f7a83174d663ce1fb8474f7a542ddc233b105b47e61fca7640db
+$ sleep 2
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+e4839beb5c20   nailbox:latest   "python app.py"          2 seconds ago    Up 2 seconds    0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+c88b595df03e   b6285b4e58ef             "python app.py"          3 seconds ago    Up 2 seconds    0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+[4 s]
+
+## after, round 3, part 2
+$ docker history nailbox:latest
+IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
+9b2d42f3b3a2   21 hours ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      21 hours ago   COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago    CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago    RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago    ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago    ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago    # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom
+$ docker build -q '--provenance=false' -f Dockerfile.photos -t nailbox:photos .
+sha256:a00d3124dc06ca30a9d73b3023233cdf869e8b8868d4fab318cba5f76d7025e3
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED                  CREATED BY                                      SIZE      COMMENT
+a00d3124dc06   Less than a second ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      Less than a second ago   RUN /bin/sh -c rm photos.zip # buildkit         0B        buildkit.dockerfile.v0
+<missing>      1 second ago             COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      21 hours ago             COPY price.py . # buildkit                      109B      buildkit.dockerfile.v0
+<missing>      21 hours ago             COPY app.py . # buildkit                        869B      buildkit.dockerfile.v0
+<missing>      22 hours ago             WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      10 days ago              CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      10 days ago              RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      10 days ago              RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
+<missing>      10 days ago              ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago              ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      10 days ago              ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago              RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
+<missing>      10 days ago              ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      10 days ago              ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      11 days ago              # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE               
+nailbox:latest
+nailbox:photos
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:a00d3124dc06ca30a9d73b3023233cdf869e8b8868d4fab318cba5f76d7025e3
+$ rm photos.zip
+[3 s]
+
+## after, round 3, part 3
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:b6285b4e58ef423bbb5a2ddaf50e9e7c60adad73d08701d239a57bffee3985b8
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+f04a58a15faf07ea227b0ac7786bbc3c3650ebcf079e94427a7527c00615ebcb
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+0c536d760b03: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting d6c4ac5cc7e5: Pushing [=============================>                     ]     512B/869Bd6c4ac5cc7e5: Pushing [==================================================>]  3.072kB0c536d760b03: Pushing [==================================================>]     512B9d77e92c6001: Pushing  1.536kB0c536d760b03: Pushing [==================================================>]   2.56kBc95cc7f41db8: Pushing [>                                                  ]  392.7kB/39.04MBac813387a3b2: Pushing [==================================================>]     512Bac813387a3b2: Pushing [==================================================>]   5.12kBd6c4ac5cc7e5: Pushed 9d77e92c6001: Pushed 0c536d760b03: Pushed ac813387a3b2: Pushed 3fb6f831a1f7: Pushing [>                                                  ]  37.38kB/3.719MBc95cc7f41db8: Pushing [======>                                            ]  4.778MB/39.04MB3fb6f831a1f7: Pushing [==================================================>]   4.03MB5de7abcf0b93: Pushing [>                                                  ]  548.9kB/101MBc95cc7f41db8: Pushing [===========>                                       ]  9.127MB/39.04MB5de7abcf0b93: Pushing [==>                                                ]  5.966MB/101MB3fb6f831a1f7: Pushed c95cc7f41db8: Pushing [================>                                  ]  13.11MB/39.04MB5de7abcf0b93: Pushing [=====>                                             ]  11.42MB/101MBc95cc7f41db8: Pushing [======================>                            ]  17.51MB/39.04MB5de7abcf0b93: Pushing [========>                                          ]  16.86MB/101MBc95cc7f41db8: Pushing [=============================>                     ]  23.24MB/39.04MB5de7abcf0b93: Pushing [==========>                                        ]  21.82MB/101MBc95cc7f41db8: Pushing [====================================>              ]  28.47MB/39.04MB5de7abcf0b93: Pushing [=============>                                     ]  26.73MB/101MBc95cc7f41db8: Pushing [========================================>          ]  31.66MB/39.04MB5de7abcf0b93: Pushing [================>                                  ]  32.73MB/101MBc95cc7f41db8: Pushing [===========================================>       ]  34.07MB/39.04MB5de7abcf0b93: Pushing [====================>                              ]  41.47MB/101MBc95cc7f41db8: Pushing [===============================================>   ]  37.29MB/39.04MB5de7abcf0b93: Pushing [========================>                          ]  48.57MB/101MBc95cc7f41db8: Pushing [==================================================>]  40.41MBc95cc7f41db8: Pushed 5de7abcf0b93: Pushing [=========================>                         ]  51.87MB/101MB5de7abcf0b93: Pushing [===========================>                       ]  54.58MB/101MB5de7abcf0b93: Pushing [============================>                      ]  57.89MB/101MB5de7abcf0b93: Pushing [==============================>                    ]  61.77MB/101MB5de7abcf0b93: Pushing [================================>                  ]  65.55MB/101MB5de7abcf0b93: Pushing [==================================>                ]  70.35MB/101MB5de7abcf0b93: Pushing [====================================>              ]  73.63MB/101MB5de7abcf0b93: Pushing [======================================>            ]  76.92MB/101MB5de7abcf0b93: Pushing [========================================>          ]   81.2MB/101MB5de7abcf0b93: Pushing [===========================================>       ]  87.67MB/101MB5de7abcf0b93: Pushing [=============================================>     ]  91.98MB/101MB5de7abcf0b93: Pushing [===============================================>   ]  96.23MB/101MB5de7abcf0b93: Pushing [=================================================> ]    100MB/101MB5de7abcf0b93: Pushing [==================================================>]  103.5MB5de7abcf0b93: Pushed latest: digest: sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374 size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+$ cat old.txt
+sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374+zsh:30> sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+$ docker build -q '--provenance=false' -t nailbox:latest .
+sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 5de7abcf0b93: Waiting 3fb6f831a1f7: Waiting 9d77e92c6001: Layer already exists c95cc7f41db8: Layer already exists d6c4ac5cc7e5: Layer already exists 3fb6f831a1f7: Layer already exists ac813387a3b2: Layer already exists 5de7abcf0b93: Layer already exists 5d6f258450c3: Pushing [==================================================>]     512B5d6f258450c3: Pushing [==================================================>]   2.56kB5d6f258450c3: Pushed latest: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb+zsh:35> curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+[6 s]
+
+## after, round 3, part 4
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+   "config": {
+      "mediaType": "application/vnd.docker.container.image.v1+json",
+      "size": 6422,
+      "digest": "sha256:9b2d42f3b3a2aeb516b7ab231b4f671339f0615bc7a994f8d5df81b8bc9d976a"
+   },
+   "layers": [
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 31516338,
+         "digest": "sha256:fea7d73563aaea6ecb39998adc821871db7149fdec2a431a653b1161d7b5ab2f"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 1231346,
+         "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 11860161,
+         "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 249,
+         "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 91,
+         "digest": "sha256:8ce09bb7e9c0a03ca9bb035d3a7cb5b8dfbd7ff2267dbf6e517c10e4b190d07a"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 621,
+         "digest": "sha256:97c60c6340ea4615267516ab227ce6c0e908140cbec8ce65d3de027993c983cd"
+      },
+      {
+         "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+         "size": 219,
+         "digest": "sha256:3d2608aa52bfffc9c5677c61a9d1f1404e614b34ad446c1e04df28669f696594"
+      }
+   ]
+}+zsh:39> docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+$ shasum -a 256
+cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+[1 s]
+
+## after, round 3, part 5
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+5d6f258450c3: Preparing 
+d6c4ac5cc7e5: Preparing 
+9d77e92c6001: Preparing 
+ac813387a3b2: Preparing 
+c95cc7f41db8: Preparing 
+3fb6f831a1f7: Preparing 
+5de7abcf0b93: Preparing 3fb6f831a1f7: Waiting 5de7abcf0b93: Waiting 5d6f258450c3: Layer already exists c95cc7f41db8: Layer already exists d6c4ac5cc7e5: Layer already exists ac813387a3b2: Layer already exists 9d77e92c6001: Layer already exists 5de7abcf0b93: Layer already exists 3fb6f831a1f7: Layer already exists 1.1: digest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb size: 1779
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1
+$ cat new.txt
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+45ef1421debef15eb2a43b118ed036e44317277d8e7fdd8289aba55c10f4147e
+$ cat new.txt
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb
+70fc343e60b812d79bcb5eb780ebf66c9e650d5f4c9ee6c92cc69d9b836bb4eb
+$ sleep 2
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ cat old.txt
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@sha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374
+5bf1a35b84043d7f625f95c01c191a0fa5f565446f122102cb5f1a338b25210e
+$ sleep 2
+$ curl localhost:8003
+Drill: 79 euros
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+[7 s]

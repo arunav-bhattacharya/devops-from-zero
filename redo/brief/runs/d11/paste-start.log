@@ -1,0 +1,977 @@
+# d11, before: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## before, round 1, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-55e436cd450d Creating 
+ Container city-power-web-run-55e436cd450d Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[3 s]
+
+## before, round 1, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+[1] 71338
+$ python3 listen.py
+$ curl -m 2 http://127.0.0.1:20112/bill
+curl: (7) Failed to connect to 127.0.0.1 port 20112 after 1 ms: Couldn't connect to server
+[2] 71341
+port 20112 is open for one minute
+$ python3 listen.py
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03P\xcc\xdb7\xa8a\xf4&V=c\xfe\x9a\xc3\xf8\x81o\xde\x80\xb0Geq;\xf1_\x101bW\xb0{ &|T\x9a\x86\xf1}\x00f\x88\x8cC\x0bF\xe5\xeb\x00>\xb5X\x05\xaf\xa2V\x9e\xe9\x12_9\xbf\xae\x8a\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \x8f\xb6\xe3\x01\x93\x81\xc7\xed\xbe\x87\xde9\xcb\xefB8=5\x92\xc0Z\xf0\xcbY\xd4\x832\xb3\xfd\xa1\x100\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+curl: (35) Recv failure: Connection reset by peer
+[0 s]
+
+## before, round 1, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Traceback (most recent call last):
+  File "<work>/lab/listen.py", line 4, in <module>
+    with socket.create_server(("127.0.0.1", 20112)) as door:
+         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 974, in create_server
+    raise error(err.errno, msg) from None
+OSError: [Errno 48] Address already in use (while attempting to bind on address ('127.0.0.1', 20112))
+[2]  + exit 1     python3 listen.py
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[0 s]
+
+## before, round 1, part 4
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+$ openssl x509 -noout -enddate
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## before, round 1, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:24:46 [notice] 63#63: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:24:48 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[2 s]
+
+## before, round 1, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:24:48 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 172.24.0.1 - - [29/Dec/2026:03:24:48 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+web-1  | 2026/12/29 03:24:48 [error] 69#69: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.24.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[2 s]
+
+## before, round 1, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:24:51 [notice] 82#82: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[3 s]
+
+## before, round 2, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-16188f7bd738 Creating 
+ Container city-power-web-run-16188f7bd738 Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[3 s]
+
+## before, round 2, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+[1] 71839
+$ curl -m 2 http://127.0.0.1:20112/bill
+$ python3 listen.py
+curl: (7) Failed to connect to 127.0.0.1 port 20112 after 0 ms: Couldn't connect to server
+[2] 71848
+$ python3 listen.py
+port 20112 is open for one minute
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03\t'\x8ad\x80\x93Y\x00\xa4\xd2\xe0Cs(\xf2\x04\xf8\xf9\x02\xefv?v9\x98\xfdv\x8c\x9c\x8a\xb7F \xb0\x05\x97\x9f\xe7\x1e\xbd/:\x1b\x16\x8a tx\xb12\x08\xd8\x9b\xe6\xdfk\xf5\x0b\xa1\n\xf15>$\xde\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \xd6r\xd4\x06r4s['\x11\xdf?\xa5*i\x89\x17lQ\xa6\xa6\xd7\xd6\x9c\xc7\xc6eb#\xeds:\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+curl: (35) Recv failure: Connection reset by peer
+[0 s]
+
+## before, round 2, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+port 20112 is open for one minute
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[1 s]
+
+## before, round 2, part 4
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+$ openssl x509 -noout -enddate
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## before, round 2, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:24:59 [notice] 63#63: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:25:00 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[2 s]
+
+## before, round 2, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:25:01 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 172.24.0.1 - - [29/Dec/2026:03:25:01 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+web-1  | 2026/12/29 03:25:01 [error] 67#67: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.24.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[3 s]
+
+## before, round 2, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:25:05 [notice] 82#82: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[5 s]
+
+## before, round 3, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-ad59a2a138f5 Creating 
+ Container city-power-web-run-ad59a2a138f5 Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[4 s]
+
+## before, round 3, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+[1] 72488
+$ python3 listen.py
+$ curl -m 2 http://127.0.0.1:20112/bill
+curl: (52) Empty reply from server
+port 20112 is open for one minute
+[2] 72491
+$ python3 listen.py
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03 \x99\x87\x0c\x84\x13\xa1\xc34:\xac%\x85\xc4\x87\x94\xfe\xb4d\xbb*)f\xf2a\xc2\xe1\xea\xb6\x07\xe8^ \xff*\x84El*\xcet&\xd4~2\x88\xcc\xf3\x93*\xf6y2\xecY\x03\xe5H?@\x18\x12\xf1\xad\xa8\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \xfbn\x8a\x88\n\x03e\xaa+(\xa8\xd3\xc9\x18_r\xaa2\x98%\xd5\xa3\xa4D\x06\xbb\x854\xdd\x82e\x05\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+curl: (35) Recv failure: Connection reset by peer
+[0 s]
+
+## before, round 3, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[1 s]
+
+## before, round 3, part 4
+$ openssl x509 -noout -enddate
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## before, round 3, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:25:16 [notice] 63#63: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:25:17 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[3 s]
+
+## before, round 3, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:25:18 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 2026/12/29 03:25:18 [error] 70#70: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.24.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.24.0.1 - - [29/Dec/2026:03:25:18 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[3 s]
+
+## before, round 3, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:25:22 [notice] 82#82: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[6 s]
+
+# d11, after: each box pasted at once into zsh, 3 times (28 December 2026)
+
+## after, round 1, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-0f4a737ebb20 Creating 
+ Container city-power-web-run-0f4a737ebb20 Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[4 s]
+
+## after, round 1, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+[1] 80298
+$ python3 listen.py
+$ sleep 2
+port 20112 is open for one minute
+$ curl -m 2 http://127.0.0.1:20112/bill
+b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
+curl: (52) Empty reply from server
+[2] 80315
+$ python3 listen.py
+$ sleep 2
+[1]  - done       python3 listen.py
+port 20112 is open for one minute
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03\xd8V\x16;\xfbn\xb3\x15?\xca\xe7%a)\x12\xd4\xf7\xad\xad4\xe0{[r\xc6\x07\xb1n,\xbe\x06| \xc0\xc6\xd0d\xbdg\xcbt<xQ\x978\xb9\x19\xf0\x887[\xd8\xcc\x80Mi\xa2^\xe6x\xf6\xf1LJ\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \xdf\n\xc58\xb1\x92+\x8b\x0e\xecu5\xf1\x17\x01\xd8\xed\xed\xd5\x10\x89m{g\x16\xaf\\22#\xc88\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+curl: (35) Recv failure: Connection reset by peer
+[2]  + done       python3 listen.py
+[4 s]
+
+## after, round 1, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[0 s]
+
+## after, round 1, part 4
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+$ openssl x509 -noout -enddate
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## after, round 1, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:28:53 [notice] 62#62: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:28:54 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[2 s]
+
+## after, round 1, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:28:54 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 2026/12/29 03:28:54 [error] 67#67: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.25.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.25.0.1 - - [29/Dec/2026:03:28:54 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[2 s]
+
+## after, round 1, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:28:57 [notice] 81#81: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[3 s]
+
+## after, round 2, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-31ec5bf5015f Creating 
+ Container city-power-web-run-31ec5bf5015f Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[3 s]
+
+## after, round 2, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+$ python3 listen.py
+[1] 80575
+$ sleep 2
+port 20112 is open for one minute
+$ curl -m 2 http://127.0.0.1:20112/bill
+b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
+curl: (52) Empty reply from server
+$ python3 listen.py
+[2] 80605
+$ sleep 2
+[1]  - done       python3 listen.py
+port 20112 is open for one minute
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03\x11\xeb\xce\xb7g\x1cY\xbb\x82\xf4J(0a5\x1fwY\xa5se\xa1\xc2\xee)bK\x17\xea\r\x90\x00 \xaa\x12\x9f\x96c\xe8\x82\xb7\xc2\xb9\x06/m<|@\x92\x89\\\x07?\xf7\xecx]\x1d$q\x9f\x00\x921\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \xe6l\x82u\xfe\x8f\xaa\x16q\x02\xea$B\xf4\xc2\xd7b\x86\x15\xa2\xa9\x04\x80\xd5i\xd4|_\x9e\xc7v\x1f\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+curl: (35) Recv failure: Connection reset by peer
+[4 s]
+
+## after, round 2, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[0 s]
+
+## after, round 2, part 4
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+$ openssl x509 -noout -enddate
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## after, round 2, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:29:09 [notice] 63#63: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:29:10 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[2 s]
+
+## after, round 2, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:29:10 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 2026/12/29 03:29:10 [error] 67#67: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.25.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.25.0.1 - - [29/Dec/2026:03:29:10 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[2 s]
+
+## after, round 2, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:29:13 [notice] 82#82: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[3 s]
+
+## after, round 3, part 1
+$ docker compose run --rm web ./certs.sh old
+ Network city-power_default Creating 
+ Network city-power_default Created 
+ Container city-power-web-run-2ea68e15d256 Creating 
+ Container city-power-web-run-2ea68e15d256 Created 
+new file: certs/pay.crt
+$ docker compose up -d
+ Container city-power-web-1 Creating 
+ Container city-power-web-1 Created 
+ Container city-power-app-one-1 Creating 
+ Container city-power-app-one-1 Created 
+ Container city-power-web-1 Starting 
+ Container city-power-web-1 Started 
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ docker compose exec web ./certs.sh new
+new file: certs/pay.crt
+$ curl -K laptop.curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[3 s]
+
+## after, round 3, part 2   LOOK: 2
+$ echo BILL
+$ tr A-Z D-ZA-C
+ELOO
+$ echo ELOO
+$ tr D-ZA-C A-Z
+BILL
+[1] 80940
+$ python3 listen.py
+$ sleep 2
+port 20112 is open for one minute
+$ curl -m 2 http://127.0.0.1:20112/bill
+b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
+curl: (52) Empty reply from server
+[2] 80980
+$ sleep 2
+[1]  - done       python3 listen.py
+$ python3 listen.py
+port 20112 is open for one minute
+$ curl -m 2 https://pay.citypower.example/bill --connect-to pay.citypower.example:443:127.0.0.1:20112
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03M\x9d\xcf^\xff&v\x89\xe1~\x9cc}\xc8nJ\x92\xc4\x04~\xa3\xbaR\xd2\x18\x06\x1cm\xec\xfa\xa6\xe8 \x91b\xb4\x1b]\x1e;\xe1\x97K\r(&\x00\xbf\xae\xdb\xfa\xe4\xd0x+\x1ew(\xd2\xed\x01\xe9\xe0\n\xd7\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 q\xfd\x8b\xdb\xfa3\x18\xaf9\x86\t}\xcfe\xac1{\xe9e)\xd5\xa9\xfd\xa7\xc6\x81\xeet\xac\xec\x13N\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+[2]  + done       python3 listen.py
+curl: (35) Recv failure: Connection reset by peer
+[4 s]
+
+## after, round 3, part 3
+$ echo 58214
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+$ echo 90377
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verification failure
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+$ rm number.txt sign.bin public.key
+[0 s]
+
+## after, round 3, part 4
+$ openssl s_client -connect 127.0.0.1:20110 -servername pay.citypower.example
+$ openssl x509 -noout -enddate
+notAfter=Dec 28 23:59:59 2026 GMT
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Feb 27 23:59:59 2027 GMT
+[0 s]
+
+## after, round 3, part 5
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Dec 28 23:59:59 2026 GMT
+Certificate will expire
+$ echo 1
+1
+$ echo 'nginx -s reload'
+$ docker compose exec web ./renew.sh
+new file: certs/pay.crt
+2026/12/29 03:29:24 [notice] 62#62: signal process started
+$ sleep 1
+$ ./check-door.sh 127.0.0.1:20110
+notAfter=Feb 27 23:59:59 2027 GMT
+Certificate will not expire
+$ echo 0
+0
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:29:26 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+[2 s]
+
+## after, round 3, part 6   LOOK: 2
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ curl -K laptop.curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Tue, 29 Dec 2026 03:29:26 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+$ docker compose logs web --tail 2
+web-1  | 2026/12/29 03:29:26 [error] 70#70: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.25.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.25.0.1 - - [29/Dec/2026:03:29:26 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+$ docker compose start app-one
+ Container city-power-app-one-1 Starting 
+ Container city-power-app-one-1 Started 
+$ sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[2 s]
+
+## after, round 3, part 7
+$ docker compose up -d app-two
+ Container city-power-web-1 Running 
+ Container city-power-app-two-1 Creating 
+ Container city-power-app-two-1 Created 
+ Container city-power-app-two-1 Starting 
+ Container city-power-app-two-1 Started 
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec web nginx -s reload
+2026/12/29 03:29:28 [notice] 81#81: signal process started
+$ sleep 1
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ docker compose stop app-one
+ Container city-power-app-one-1 Stopping 
+ Container city-power-app-one-1 Stopped 
+$ i=1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=2
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=3
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+$ i=4
+$ curl -K laptop.curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[3 s]

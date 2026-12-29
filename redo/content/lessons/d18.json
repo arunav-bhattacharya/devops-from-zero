@@ -50,14 +50,14 @@
     "steps": [
      "Copy the folder `labs/nailbox-price`, and open a terminal in the copy. Run the first two lines of the box: a build and a container.",
      "Run the next three lines. `sed` changes the offer to 10 in `price.py`. Then you build again with the same name.",
-     "Ask the two containers for the price.",
+     "Ask the two containers for the price. `sleep 2` waits two seconds first, because the shop does not answer directly after the start of its container.",
      "Run `docker ps`, and look at the column `IMAGE`. Then remove the two containers."
     ],
     "expect": "`Drill: 79 euros` and `Drill: 89 euros`. The column `IMAGE` has `nailbox:latest` for `server2`, and a short ID for `server1`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\ncurl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2"
+     "src": "docker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\nsleep 2; curl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2"
     }
    },
    "no_figure": "The film shows the two servers beside each other. The table has the facts.",
@@ -216,7 +216,7 @@
     "steps": [
      "Run the first three lines of the box. The new build gets the version 1.1, and its digest goes into `new.txt`.",
      "Start two containers with this digest. The part `$(cat new.txt)` puts the text of the file into the command.",
-     "Ask both for the price.",
+     "Wait two seconds, and ask both for the price.",
      "Start the old digest from `old.txt`. No tag leads to this image.",
      "Remove the three containers."
     ],
@@ -224,7 +224,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker tag nailbox:latest localhost:5001/nailbox:1.1\ndocker push localhost:5001/nailbox:1.1\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1 > new.txt\ndocker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@$(cat new.txt)\ndocker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@$(cat new.txt)\ncurl localhost:8001\ncurl localhost:8002\ndocker run -d --name old -p 8003:8000 localhost:5001/nailbox@$(cat old.txt)\ncurl localhost:8003\ndocker rm -f server1 server2 old",
+     "src": "docker tag nailbox:latest localhost:5001/nailbox:1.1\ndocker push localhost:5001/nailbox:1.1\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1 > new.txt\ndocker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@$(cat new.txt)\ndocker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@$(cat new.txt)\nsleep 2; curl localhost:8001\ncurl localhost:8002\ndocker run -d --name old -p 8003:8000 localhost:5001/nailbox@$(cat old.txt)\nsleep 2; curl localhost:8003\ndocker rm -f server1 server2 old",
      "terminal": {
       "dir": "nailbox-price",
       "shell": "zsh"
