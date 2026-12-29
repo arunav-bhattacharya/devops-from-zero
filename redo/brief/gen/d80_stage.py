@@ -88,8 +88,8 @@ STEPS = [
     ], ("warn", "The trap", "The queue cannot see if the worker died before the email or after it.")),
 
     step("A list makes the second try harmless", WORK + ["list"], ["take", "send", "look"], [
-        beat("This worker looks into a list first, and 4711 is not there.", None, ["list"], [("take", "req"), ("look", "req", 800)], [("front", "4711: not there", "sand")], queue=N(1)),
-        beat("It sends the email, writes 4711 into the list, and then it dies.", None, ["worker"], [("send", "req"), ("look", "req", 800)], [("right", "1 email", "mint"), ("front", "4711: sent", "mint")], list={"rows": 1}, queue=N(1)),
+        beat("This worker looks into a list first, and 4711 is not there.", "This worker looks into a list first, and forty-seven eleven is not there.", ["list"], [("take", "req"), ("look", "req", 800)], [("front", "4711: not there", "sand")], queue=N(1)),
+        beat("It sends the email, writes 4711 into the list, and then it dies.", "It sends the email, writes forty-seven eleven into the list, and then it dies.", ["worker"], [("send", "req"), ("look", "req", 800)], [("right", "1 email", "mint"), ("front", "4711: sent", "mint")], list={"rows": 1}, queue=N(1)),
         beat("The message comes back, and a new worker finds the number.", None, ["list"], [("take", "req"), ("look", "back", 800, "back")], [("left", "try 2", "sand"), ("front", "4711: is there", "mint")], list={"rows": 1}, queue=N(1)),
         beat("It sends nothing, and only deletes the message.", None, ["queue"], [], [("left", "0 messages", "mint"), ("right", "still 1 email", "mint")], list={"rows": 1}, queue=N(0)),
     ], ("tip", "Do this", "Use a number that belongs to the order, and not to the try.")),

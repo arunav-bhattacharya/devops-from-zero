@@ -87,7 +87,7 @@ STEPS = [
         work=CART, tray=IN, repo={"open": 1}, log={"lines": 3}, main=pages()),
 
     step("Branch and HEAD", [
-        beat("The repository has all commits, and each one has an id.", None, ["repo"], [], [("repo", "ids", "sand")]),
+        beat("The repository has all commits, and each one has an id.", "The repository has all commits, and each one has an I D number.", ["repo"], [], [("repo", "ids", "sand")]),
         beat("The branch main is a name for one of them: the newest one.", None, ["main"], [("name", "back")], [("main", "9d8d7c6", "violet")]),
         beat("HEAD points at main, so the next commit moves main.", None, ["main"], [], [("main", "HEAD is here", "violet")]),
         beat("The reflog writes down each place where HEAD was.", None, ["log"], [("note", "write")], [("log", "each move", "sand")]),
@@ -104,7 +104,7 @@ STEPS = [
     ], ("warn", "The trap", "Of the three forms, only the hard one changes your files."), **FULL),
 
     step("Lost and found", [
-        beat("The branch is three commits back, but the reflog still has the lost id.", None, ["log"], [], [("main", "3 back", "danger"), ("log", "HEAD@{1}", "violet")]),
+        beat("The branch is three commits back, but the reflog still has the lost id.", "The branch is three commits back, but the reflog still has the lost I D number.", ["log"], [], [("main", "3 back", "danger"), ("log", "HEAD@{1}", "violet")]),
         beat("Grace reads this line, and gives the commit the name rescue.", None, ["grace"], [("read", "req")], [("repo", "rescue", "mint")]),
         beat("A hard reset to rescue brings the three commits and the files back.", None, ["main", "work"], [("name", "back"), ("commit", "back", 700, "back"), ("add", "back", 1600, "back")],
              [("main", "3 commits", "mint"), ("tray", "cart again", "mint"), ("work", "cart again", "mint")], main=pages("10", "11", "12"), tray=IN, work=CART, log={"lines": 7}),
@@ -114,7 +114,7 @@ STEPS = [
     step("Choose the undo", [
         beat("If a change has no commit, git restore takes it out of the working folder.", None, ["work"], [("add", "back", 0, "back")], [("work", "git restore", "sand")]),
         beat("If only Grace has the commit, a soft reset moves the name, and her work stays.", None, ["main"], [("name", "back")], [("main", "reset --soft", "sand"), ("tray", "still staged", "mint")], main=pages("10", "11")),
-        beat("She repairs the cart, and makes a new commit with a new id.", None, ["repo"], [("edit", "req"), ("add", "write", 900), ("commit", "write", 1800)], [("main", "1a63c4c", "mint")], main=pages("10", "11", "13")),
+        beat("She repairs the cart, and makes a new commit with a new id.", "She repairs the cart, and makes a new commit with a new I D number.", ["repo"], [("edit", "req"), ("add", "write", 900), ("commit", "write", 1800)], [("main", "1a63c4c", "mint")], main=pages("10", "11", "13")),
         beat("If the team has the commit, git revert adds a new one that takes it back.", None, ["repo"], [("commit", "write")], [("repo", "git revert", "sand"), ("main", "one more", "mint")]),
     ], ("tip", "Do this", "Ask two questions: is it committed, and is it pushed?"), **FULL),
 

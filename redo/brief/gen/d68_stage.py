@@ -87,7 +87,7 @@ STEPS = [
 
     step("Run, and look from outside", [
         beat("Argo CD reads Git, and brings the shop into the cluster.", "Argo C D reads Git, and brings the shop into the cluster.", ["argo", "shop"], [("read", "mine", 0, "back"), ("bring", "msg", 800)], [("shop", "two copies, one Redis", "mint")], shop=node(B, B, G)),
-        beat("The group run is green: servers, cluster and Argo CD.", "The group run is green: servers, cluster and Argo C D.", ["felix"], [], [("felix", "6 pass, 8 fail", "sand")]),
+        beat("The group run is green: servers, cluster and Argo CD.", "The group run is green: servers, cluster and the Argo C D part.", ["felix"], [], [("felix", "6 pass, 8 fail", "sand")]),
         beat("Numbers, log lines and traces come out of each copy.", None, ["shop"], [("bring", "back", 0, "back")], [("shop", "one order each second", "sand")]),
         beat("The phone is silent, because the orders are good.", None, ["phone", "felix"], [], [("phone", "silent", "mint"), ("felix", "11 pass, 3 fail", "sand")]),
     ], ("tip", "Do this", "Look from outside, as a visitor does."), git=OLDT, shop=node()),
@@ -102,7 +102,7 @@ STEPS = [
     step("One greeting goes the full way", [
         beat("Felix changes one line, and types git push.", None, ["felix", "git"], [("push", "mine")], [("git", "new greeting", "violet")], git=NEWT),
         beat(f"The pipeline is green after {V['PIPE']}.", None, ["pipe"], [("make", "mine"), ("make", "back", 900, "back")], [("pipe", "new image", "mint")]),
-        beat("Then the change waits for the next question of Argo CD.", "Then the change waits for the next question of Argo C D.", ["argo"], [("read", "req")], [("argo", "the longest wait", "sand")]),
+        beat("Then the change waits for the next question of Argo CD.", "Then the change waits for the next question of the Argo C D program.", ["argo"], [("read", "req")], [("argo", "the longest wait", "sand")]),
         beat("New copies start, and a visitor reads the new greeting.", None, ["shop"], [("bring", "msg")], [("shop", "new greeting", "mint")], shop=node(P, P, G)),
     ], ("insight", "Key idea", "Most of the time is a wait, and not work."), git=OLDT, shop=node(B, B, G)),
 

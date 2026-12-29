@@ -75,7 +75,7 @@ STEPS = [
     step("One space too much", BASE + ["rm"], ["jack", "prog", "logs", "rest"], [
         beat("Jack sends one line from his terminal to the shell on the server.", None,
              ["jack"], [("jack", "req")], [("jack", "one space too much", "danger")]),
-        beat("The shell makes a list of names from the star, and gives it to rm.", "The shell makes a list of names from the star, and gives it to R M.",
+        beat("The shell makes a list of names from the star, and gives it to rm.", "The shell makes a list of names from the star, and gives it to the R M command.",
              ["post"], [("prog", "msg", 900)], [("post", "a list of 5 names", "danger")], post=LIST("logs", "app", bad=True)),
         beat("The program rm deletes each folder on the list, and it prints nothing.", "The program R M deletes each folder on the list, and it prints nothing.",
              ["rm"], [], [("logs", "deleted", "danger"), ("rest", "deleted", "danger")], ("logs", "rest"), off=["logs", "rest"]),

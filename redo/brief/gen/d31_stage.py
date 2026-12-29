@@ -133,13 +133,13 @@ STEPS = [
              ["docker"], [("docker", "write")], [("docker", "id 2b9a62a62049", "mint")]),
         beat("Then she changes the port, and the plan shows a minus and a plus.", None,
              ["file"], [("file", "mine"), ("rosa", "msg", 1200, "back")], [("rosa", "1 to add, 1 to destroy", "danger")]),
-        beat("The old container goes away, and a new one comes with a new id.", None,
+        beat("The old container goes away, and a new one comes with a new id.", "The old container goes away, and a new one comes with a new I D number.",
              ["docker", "state"], [("docker", "write"), ("state", "write", 1300)], [("docker", "new: id 96df932c2aae", "sand"), ("state", "the new id", "violet")], docker=pods(NEW)),
     ], ("warn", "The trap", "One small edit in the file can replace the complete thing."),
         docker=pods(ON), state={"rows": 2}),
 
     step("The server is gone, and comes back", [
-        beat("Rosa removes the container by hand, but the state still has its id.", None,
+        beat("Rosa removes the container by hand, but the state still has its id.", "Rosa removes the container by hand, but the state still has its I D number.",
              ["docker"], [], [("docker", "tea-shop is gone", "danger")], docker=pods("", HAND)),
         beat("Terraform asks for this id, and Docker does not know it any more.", None,
              ["post"], [("state", "back", 0, "back"), ("docker", "back", 1200, "back")], [("post", "1 to add", "sand")]),

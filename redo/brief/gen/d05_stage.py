@@ -76,7 +76,7 @@ STEPS = [
              ["first"], [("read", "mine")], [("top", "12,400 lines", "sand")]),
         beat("It lets only the addresses with an error through.", None,
              ["first"], [], [("right", "400 or more", "violet")]),
-        beat("The pipe carries these addresses to the next tool, wc.", "The pipe carries these addresses to the next tool, W C.",
+        beat("The pipe carries these addresses to the next tool, wc.", "The pipe carries these addresses to the next tool, the W C command.",
              ["count"], [("pipe", "mine")], [("count", "1,900 lines come in", "sand")]),
         beat("Only the last output comes to the screen of Alice: one number.", None,
              ["alice"], [("out", "mine")], [("alice", "1900", "mint")]),

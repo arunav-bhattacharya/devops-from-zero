@@ -78,7 +78,7 @@ STEPS = [
     step("What is in the state", [
         beat("On the laptop of Tom, the state has four lines.", None,
              ["state"], [("tom", "req"), ("state", "back", 1200, "back")], [("state", "4 addresses", "violet")]),
-        beat("Each line joins an address in the file with a real id.", None,
+        beat("Each line joins an address in the file with a real id.", "Each line joins an address in the file with a real I D number.",
              ["file", "state"], [("file", "mine")], [("state", "main: 4b8d1b...", "violet")]),
         beat("Docker has the same id, at the blue database.", None,
              ["docker"], [("docker", "back", 0, "back")], [("docker", "4b8d1b...", "mint")]),
@@ -107,7 +107,7 @@ STEPS = [
     ], ("tip", "Do this", "Read the names in the plan before you say yes to destroy."), docker=pods(C, F), state={"rows": 4}),
 
     step("A new name, and a thing made by hand", [
-        beat("In the file of Tom, the database gets a better name: db.", "In the file of Tom, the database gets a better name: D B.",
+        beat("In the file of Tom, the database gets a better name: db.", "In the file of Tom, the database gets a better name, D B, for database.",
              ["file"], [("file", "mine")], [("post", "1 to add, 1 to destroy", "danger")]),
         beat("A moved block changes only the address, and the id stays.", None,
              ["state"], [("state", "write")], [("state", "main is db now", "violet"), ("post", "0 to destroy", "mint")]),

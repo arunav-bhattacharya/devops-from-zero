@@ -36,6 +36,14 @@ REFS = os.environ.get("VOICE_REFS", os.path.expanduser("~/.claude/skills/my-clon
 VOICE, TTS_MODEL, ASR_MODEL = "algieba", "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16", "small.en"
 SR, HOP, QUIET_DB = 24000, 240, -45
 LEAD, BEAT_GAP, TAIL, SLACK = 0.5, 0.75, 1.3, 0.12
+def spoken(text, lid=""):
+    """The same names as in the films: the table "say" of videos/story/cv.json, the table of the film of this lesson, and the short table of the engine (kubectl -> cube control). Only the voice gets this text; the script and the captions keep the real name."""
+    p = ROOT.parent / "videos/story/cv.json"; f = ROOT.parent / "videos/story" / lid / "story.json"
+    if not p.exists(): return text
+    t = {"AI": "A I", "API": "A P I", "APIs": "A P I s", "HTTP": "H T T P", "CPU": "C P U", "URL": "U R L", "SQS": "S Q S", "SLO": "S L O", "SLI": "S L I", **json.loads(p.read_text()).get("say", {}), **(json.loads(f.read_text()).get("say", {}) if lid and f.exists() else {})}
+    return re.sub(r"(?<![A-Za-z0-9-])(" + "|".join(sorted(map(re.escape, t), key=len, reverse=True)) + r")(?![A-Za-z0-9-])", lambda m: t[m.group(1)], text)
+
+
 PIVOTS = ("So", "Now", "But", "Then", "Notice", "Next")
 SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'`])")   # the same rule as site/validate.py and site/stage/player.js
 
@@ -88,25 +96,30 @@ def run(py, *args):
     return r.returncode
 
 
-def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args:
-        print(__doc__.split("\n\n")[1]); sys.exit(2)
-    lid, check = args[0], "--check" in sys.argv
+def prepare(lid):
+    """The list of the takes of one lesson: (the folder of the takes, the folder of the audio, the steps)."""
     L = json.loads((ROOT / "content/lessons" / f"{lid}.json").read_text())
     if not L.get("stage"):
         sys.exit(f"{lid} has no stage")
     work, out = ROOT / "build/stagevoice" / lid, ROOT / "content/stage" / lid
     work.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
-    S = script(L["stage"])
-    takes = [{"id": f"s{i + 1}", "file": f"{i + 1}.mp3", "beats": beats, "text": " ".join(s for b in beats for s in b)} for i, beats in enumerate(S)]
-    (work / "takes.json").write_text(json.dumps(takes, indent=1, ensure_ascii=False))
+    takes = [{"id": f"s{i + 1}", "file": f"{i + 1}.mp3", "beats": beats, "text": " ".join(s for b in beats for s in b)} for i, beats in enumerate(script(L["stage"]))]
     for t in takes:
         n = len(t["text"].split())
         if re.search(r"\d|[`$%#*]", t["text"]):
             sys.exit(f"step {t['id'][1:]}: the text for the voice has a digit or a symbol. Write a 'voice' for that beat: {t['text'][:90]}")
         if n > 90:
             sys.exit(f"step {t['id'][1:]}: {n} words for the voice (90 at most in one take; make the step shorter)")
+    (work / "takes.json").write_text(json.dumps(takes, indent=1, ensure_ascii=False))
+    return work, out, takes
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args:
+        print(__doc__.split("\n\n")[1]); sys.exit(2)
+    lid, check = args[0], "--check" in sys.argv
+    work, out, takes = prepare(lid)
     # One speech model at a time on this Mac: a second run waits here. The lock goes away when the run ends.
     lock = open(ROOT / "build/stagevoice/.lock", "w")
     try:
@@ -133,24 +146,31 @@ def main():
 
 
 # ---------------------------------------------------------------- worker 1: the voice (run with VOICE_PY)
-def tts(work):
+def tts(*works):
+    """The takes of one lesson or of many (the model loads one time)."""
+    m = None
+    for w in works: m = tts_one(w, m)
+
+
+def tts_one(work, m=None):
     import numpy as np, soundfile as sf
     work = pathlib.Path(work); takes = json.loads((work / "takes.json").read_text()); d = work / "takes"; d.mkdir(exist_ok=True)
     todo = [t for t in takes if not ((d / (t["id"] + ".wav")).exists() and (d / (t["id"] + ".txt")).exists() and (d / (t["id"] + ".txt")).read_text() == t["text"])]
     print(f"{VOICE}: {len(todo)} of {len(takes)} takes to make", flush=True)
     if not todo:
-        return
+        return m
     from mlx_audio.tts.utils import load_model
     ref, ref_text = os.path.join(REFS, VOICE + ".wav"), open(os.path.join(REFS, "ref_text.txt")).read().strip()
-    m = load_model(TTS_MODEL)
+    m = m or load_model(TTS_MODEL)
     for t in todo:
         parts, sr = [], SR
-        for r in m.generate(text=t["text"], ref_audio=ref, ref_text=ref_text):
+        for r in m.generate(text=spoken(t["text"], work.name), ref_audio=ref, ref_text=ref_text):
             parts.append(np.array(r.audio, dtype=np.float32).squeeze()); sr = getattr(r, "sample_rate", SR)
         a = np.concatenate(parts); p = d / (t["id"] + ".wav")
         sf.write(str(p) + ".part.wav", a, sr); os.replace(str(p) + ".part.wav", p)   # a take appears only when it is complete
         (d / (t["id"] + ".txt")).write_text(t["text"])
         print(f"  {t['id']}  {len(a) / sr:5.1f} s  {len(t['text'].split())} words", flush=True)
+    return m
 
 
 # ---------------------------------------------------------------- worker 2: hear, cut, lay and write (run with ASR_PY)
@@ -333,7 +353,7 @@ def hear_files(work, out):
 
 
 if __name__ == "__main__":
-    if "--tts" in sys.argv: tts(sys.argv[sys.argv.index("--tts") + 1])
+    if "--tts" in sys.argv: tts(*sys.argv[sys.argv.index("--tts") + 1:])
     elif "--build" in sys.argv: i = sys.argv.index("--build"); build(sys.argv[i + 1], sys.argv[i + 2])
     elif "--hear" in sys.argv: i = sys.argv.index("--hear"); hear_files(sys.argv[i + 1], sys.argv[i + 2])
     else: main()
