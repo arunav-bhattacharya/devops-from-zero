@@ -244,17 +244,18 @@ Do not do this:
 
 
 def step(title, minutes, steps, expect, src):
-    return {"title": title, "minutes": minutes, "steps": steps, "expect": expect, "code": {"lang": "bash", "title": "Terminal", "src": src}}
+    return {"title": title, "minutes": minutes, "steps": steps, "expect": expect, "code": {"lang": "bash", "title": "Terminal", "on": "bookshop", "src": src}}      # on: the copy button gives a form that runs only in the container
 
 
 T1 = step("Break the shop, and get it back", 6,
-    ["Open Docker Desktop, and run the first line of the box in your terminal. It starts the container.",
+    ["Open Docker Desktop, and run this line in your terminal. It starts the container: `docker run -it --rm --network none --hostname bookshop python:3.13-slim bash`",
      "Look at the prompt. It must begin with `root@bookshop`. If it does not, stop here: you are still on your own computer.",
      "Copy the lines of `shop.sh` from this part, paste them after the prompt, and press Enter.",
-     "Run the next three lines of the box. The third one is the mistake.",
-     "Run the last three lines. They show the empty folder, bring the shop back, and list it."],
+     "Run the two lines of the box. They make the shop and list it.",
+     "Now type the mistake yourself: `rm -rf logs/old *`. Type it only after the prompt `root@bookshop`. On your own computer, it deletes your files, so it does not stand in the box.",
+     "Type `ls`: the folder is empty. Then type `shop` and `ls` again: the shop is back."],
     "Before the mistake, `ls` prints `app  config  logs  photos`. After it, `ls` prints nothing. After `shop`, the four names are there again. The first line needs more time if Docker must get the image. To leave the container, type `exit`: it is then deleted, with all that is in it.",
-    "docker run -it --rm --network none --hostname bookshop python:3.13-slim bash\nshop\nls\nrm -rf logs/old *\nls\nshop\nls")
+    "shop\nls")
 T2 = step("See what a program gets", 5,
     ["Stay in the container, and type `shop`. Run the first line of the box. It makes a small program that prints each argument on a line of its own.",
      "Run the next two lines, and compare them. Find the piece that is only in the first one.",
@@ -275,12 +276,12 @@ T4 = step("Guess the names, then look", 4,
     "`echo *` prints `app config logs photos`. `echo logs/*` prints four names, each with `logs/` in front. `echo logs/a*` prints the two log files. `ls -A` shows `.env`, and `echo .e*` prints it, because this pattern begins with a dot.",
     "echo *\necho logs/*\necho logs/a*\nls -A\necho .e*")
 T5 = step("Do the job of Jack", 5,
-    ["Type `shop`. Run the first three lines of the box, and read the list.",
-     "Press the arrow key up. Take `echo` away, and press Enter: this is the fourth line.",
-     "Run the next two lines, and count the names.",
-     "Run the last two lines: `shop`, and then the line of the mistake with the option `-I`. Answer `n`."],
-    "The third line prints `rm -r logs/old-2026-09 logs/old-2026-10`. After the fourth line, `ls logs` prints `access.log  app.log`, and `ls` prints the four folders. The last line asks `rm: remove 5 arguments recursively?`.",
-    "pwd\nls logs\necho rm -r logs/old*\nrm -r logs/old*\nls logs\nls\nshop\nrm -rI logs/old *")
+    ["Type `shop`. Run the three lines of the box, and read the list.",
+     "Press the arrow key up. Take `echo` away, and press Enter: now the shell deletes the names that you read.",
+     "Type `ls logs` and `ls`, and count the names.",
+     "Type `shop`. Then type the line of the mistake with the option `-I`: `rm -rI logs/old *`. Type it only after the prompt `root@bookshop`, and answer `n`."],
+    "The third line prints `rm -r logs/old-2026-09 logs/old-2026-10`. After you delete, `ls logs` prints `access.log  app.log`, and `ls` prints the four folders. The last line asks `rm: remove 5 arguments recursively?`.",
+    "pwd\nls logs\necho rm -r logs/old*")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds commands, tables and exceptions."
 SECTIONS = [

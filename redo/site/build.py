@@ -247,14 +247,27 @@ def code(c):
            "run": c.get("run", ""), "file": c.get("file", "")}
     if TERM["shell"] != "zsh":
         out["shell"] = TERM["shell"]
+    for k in ("on", "in"):      # the copy button gives a form that runs only on this practice server, or only in this folder (safePaste in app.js)
+        if c.get(k): out[k] = c[k]
     if c.get("alt"):
         out["alt"] = code(c["alt"])
     return out
 
 
+def guard(L):
+    """The first box of a lesson that talks to a cluster: (its number, a warning). If the practice cluster did not start, kubectl still talks to the cluster that the reader used before, perhaps the one at work."""
+    for k, s in enumerate(L.get("sections", [])):
+        src = ((s.get("try") or {}).get("code") or {}).get("src", "")
+        if re.search(r"^(kubectl|helm|istioctl|linkerd|argocd|kind create cluster)\b", src, re.M):
+            m = re.search(r"kind create cluster[^\n]*--name[ =](\S+)", src); at = f"It must say <code>kind-{html.escape(m[1])}</code>." if m else "The answer must begin with <code>kind-</code>."
+            return k, f"Do you use <code>kubectl</code> at work too? If the practice cluster does not start, <code>kubectl</code> still talks to the cluster that you used before. So look before you go on: <code>kubectl config current-context</code>. {at}"
+    return None, ""
+
+
 def lesson(L, n, track):
     home = {"dir": "~", "branch": "", "shell": "zsh", **CFG.get("terminal", {}), **L.get("terminal", {})}
     secs = []; KEYS_SEEN.clear()
+    warn = guard(L)
     for s in L.get("sections", []):
         TERM.update({**home, **s.get("terminal", {})})      # a part can work in its own folder
         t = s.get("try")
@@ -275,7 +288,7 @@ def lesson(L, n, track):
             **({"zoom": {**s["zoom"], "title": inline(s["zoom"]["title"]), "lead": inline(s["zoom"]["lead"]), "caption": inline(s["zoom"]["caption"]),
                          "stops": [{**q, "text": inline(q["text"]), "cmd": term(q["cmd"]) if q.get("cmd") else ""} for q in s["zoom"]["stops"]]}} if s.get("zoom") else {}),
             "try": {"title": inline(t.get("title", "")), "minutes": t.get("minutes", 3),
-                    "steps": [inline(x) for x in t.get("steps", [])], "code": code(t.get("code")),
+                    "steps": [inline(x) for x in t.get("steps", [])], "code": code(t.get("code")), **({"guard": warn[1]} if warn[0] == len(secs) else {}),
                     "expect": keys((t.get("code") or {}).get("src", "")) + md(t.get("expect", ""))} if t else None,
             "refs": [{"title": inline(r["title"]), "url": r["url"], "kind": r.get("kind", "read")} for r in s.get("refs", [])],
             # optional sidebar: the question a reader is likely to ask at this point, answered in a few lines

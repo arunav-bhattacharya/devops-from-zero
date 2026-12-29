@@ -168,11 +168,18 @@
   const isle = (lang, code, name, below) => `<div class="codebox isle" data-lang="${esc(lang || "text")}"><div class="bar"><span class="nm">${esc(name || TABS[lang] || lang || "Text")}</span>${copyBtn}</div><pre><span class="ln" aria-hidden="true">${code.replace(/\n$/, "").split("\n").map((x, i) => i + 1).join("\n")}</span><code>${code}</code></pre>${below || ""}</div>`;
   const runBar = (c) => (c.run ? `<div class="run"><span class="ps1"></span><code>${esc(c.run)}</code><button class="copy" data-act="copy" data-text="${esc(c.run)}" aria-label="Copy command" title="Copy">${copyIcon}</button></div>` : "");
   const labOf = (lb) => { const p = String((lb.files || [])[0] || "").split("/"); return p[0] === "labs" && p[1] ? p[0] + "/" + p[1] : ""; };      // the folder of the lab: from its first file, because each lesson has its own lab
+  // What the copy button gives. A pasted box runs all its lines, also when an early one failed. So the line that the rest needs (the folder, the practice cluster) stops the rest,
+  // a box for a practice server runs only there (code.on: its host name), and a box that deletes something runs only in its folder (code.in: the name of the folder)
+  function safePaste(cmds, on, inn) {
+    let n = 0; const L = cmds.map((t, i) => (i < cmds.length - 1 && /^(cd\s+[^\s;&|]+|kind create cluster[^;&|]*)$/.test(t.trim()) ? (n++, t + " && {") : t)); const body = L.join("\n") + "\n}".repeat(n);
+    const test = [on && `[ "$(hostname)" = ${on} ]`, inn && `[ "\${PWD##*/}" = ${inn} ]`].filter(Boolean).join(" && "); if (!test) return body;
+    return `if ${test}; then\n${body}\nelse echo "${on ? `This is not the server ${on}` : `Open the folder ${inn} first`}. Nothing ran."; fi`;
+  }
   function codeBox(c, title) {
     if (!c) return "";
     if (c.lang === "md") return `<div class="prose">${c.html}</div>`;
     if (!/class="tl/.test(c.html)) return isle(c.lang, c.html, (c.file || "").split("/").pop() || title || c.title, runBar(c));
-    return `<div class="codebox"><div class="bar"><span class="nm">${esc(title || c.title || c.lang)}</span><span class="label">${esc(c.shell || "zsh")}</span>${copyBtn}</div>
+    return `<div class="codebox"${c.on ? ` data-on="${esc(c.on)}"` : ""}${c.in ? ` data-in="${esc(c.in)}"` : ""}><div class="bar"><span class="nm">${esc(c.on ? "On the server " + c.on : title || c.title || c.lang)}</span><span class="label">${esc(c.shell || "zsh")}</span>${copyBtn}</div>
       <pre><code>${c.html}</code></pre>${runBar(c)}</div>`;
   }
 
@@ -975,7 +982,7 @@
   function tryIt(t) {
     return `<aside class="tryit"><div class="th"><span class="mins">Try it · ${t.minutes} min</span><b>${t.title}</b></div>
       <ol class="prose">${t.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-      ${t.code ? codePair(t.code) : ""}
+      ${t.guard ? `<p class="guard">${t.guard}</p>` : ""}${t.code ? codePair(t.code) : ""}
       ${t.code && t.code.file ? `<span class="label">In the repo: ${esc(t.code.file)}${t.code.alt && t.code.alt.file ? ` and ${esc(t.code.alt.file)}` : ""}</span>` : ""}
       ${t.expect ? `<div class="expect"><div class="prose">${seeIt(t.expect)}</div></div>` : ""}</aside>`;
   }
@@ -1338,7 +1345,7 @@
       case "scroll": { const el = document.getElementById(id); if (el) unfold(el); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); break; }
       case "zoom": { const fig = a.closest(".zoom"); zoomTo(fig, [...fig.querySelectorAll(".zstops button")].findIndex((b) => b.dataset.z === a.dataset.z)); break; }
       case "copy": copyText(a.dataset.text, a); break;
-      case "copy-code": { const pre = a.closest(".codebox").querySelector("pre"), cmds = [...pre.querySelectorAll(".tl.cmd")]; copyText(cmds.length ? cmds.map((c) => c.textContent).join("\n") : pre.querySelector("code").textContent.replace(/\n$/, ""), a); break; }
+      case "copy-code": { const pre = a.closest(".codebox").querySelector("pre"), cmds = [...pre.querySelectorAll(".tl.cmd")]; copyText(cmds.length ? safePaste(cmds.map((c) => c.textContent), a.closest(".codebox").dataset.on, a.closest(".codebox").dataset.in) : pre.querySelector("code").textContent.replace(/\n$/, ""), a); break; }
       case "sim-step": simStep(id, +a.dataset.ti); simRender(a.closest(".sim")); break;
       case "sim-reset": simReset(id); simRender(a.closest(".sim")); break;
       case "export": copyText(JSON.stringify(syncDoc()), null).then(() => toast("Progress copied. Paste it on the other device.")); break;
