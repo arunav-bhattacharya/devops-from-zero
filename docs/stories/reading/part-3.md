@@ -167,15 +167,15 @@
 
 ## On the screen
 
-Cues and words in the scenes moved with the sentences: d42 (the current time), d43, d45 (this number), d46, d47, d50, d51 (`signs.txt`), d53 (a finished dashboard), d56, d60 (All other visitors get the same line; nearly every week), d61 (always up to date).
+Cues and words in the scenes moved with the sentences: d41, d42 (the current time), d43, d45 (this number), d46, d47, d50, d51 (`signs.txt`), d53 (a finished dashboard), d56, d60 (All other visitors get the same line; nearly every week), d61 (always up to date, also in `signs.txt`).
 
 ## Somebody must decide
 
-1. **`.py`:** d50, d51 and d54 now say “P Y”, as the order says. Lessons outside this part still say “pie” (d23, d24, d25, d66, d69, d70, d71, d72, d75 when this list was made).
-2. **Paths and options in words:** “slash pay” (d50 6.4, d51 7.1), “slash metrics” (d50 8.5), “slash orders” (d52 3.2, 4.2), “minus o wide” (d41 3.4). The full course does this (d12, d19, d20, d21, d69), so they stay. For the caption, `/pay` with a sound in `say` is better, but then in all lessons.
+1. **`.py`:** d50, d51 and d54 now say “P Y”, as the order says. d48 (not in this part, and open at another helper) still spells the name in the line, “compare dot py”, with the sound “compare dot pie”: it needs `compare.py` and “compare dot P Y”.
+2. **Paths and options in words:** “slash pay” (d50 6.4, d51 7.1), “slash metrics” (d50 8.5), “slash orders” (d52 3.2, 4.2), “minus o wide” (d41 3.4). Other lessons do this too (d12, d19, d20, d21, d69), so they stay. For the caption, `/pay` with a sound in `say` is better, but then in all lessons.
 3. **“Do this: … Do not do this: …”** begins five of six sentences in the step “Dos and don’ts” of d49 to d54. The other lessons say the rule directly, and this is better for the ear. It is a question of style, so it stays.
 4. **The title of d42, step 16,** “The file changes alone”, and of d47, step 21, “Can it set the value back alone?”: “by itself” is right. Titles are not spoken, so they stay.
-5. **Redis** has two sounds: “red iss” (d53) and “reddis” (d57). **JSON** has “jason” and “jay-son” (d55). Listen one time and take one.
+5. **Redis** has two sounds in the course: “red iss” (d53) and “reddis”. **JSON** has two: “jason” and “jay-son”. Listen one time and take one for all lessons.
 
 ## Faults that came in many lessons
 

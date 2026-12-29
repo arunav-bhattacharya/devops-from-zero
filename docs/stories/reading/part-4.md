@@ -152,6 +152,7 @@ Lessons d62 d76 d75 d77 d74 d73 d81 d79 d80 d83 d84 d63 d64 d65 d66 d72 d69 d71 
 ## With the sentences
 - The claim of d74 has the same new sentence as 32.6.
 - The list `say`: each name with a file ending has the sound of the order (`P Y`, `M D`, `S H`, `text`). Changed also where the sentence stayed: `look.py` (d75), `agent.py` (d66), `measure.py` (d72), `group.py` (d69), `normal.py` and `holidays.txt` (d71), `assistant.py` (d70).
+- No cue waits for a word inside a file name, a command or a number of the changed sentences any more (`main.tf` and so on). In d62, the cues on `DynaKube`, `OneAgent` and `loglevel` moved to a normal word too, and in d71 the one on `orders.csv`.
 - Cues that waited for a word that is gone have the new word. Words in the pictures changed with their sentence: d64 (2.5, 9.5, 12.5), d72 (7.4, 7.5), d76 (14.7), d79 (18.7, 28.4), d80 (14.2), d81 (28.2), d84 (25.6).
 - Pages and diagrams: the same faults are repaired in the generators (`redo/brief/gen/<id>.py`, `_stage.py`, `_fig.py`, `_facts.py`), mostly "some seconds" for "a few seconds", "the version of now", "at three in the night", "random signs".
 
@@ -163,6 +164,8 @@ Lessons d62 d76 d75 d77 d74 d73 d81 d79 d80 d83 d84 d63 d64 d65 d66 d72 d69 d71 
 5. "In the night" with no hour ("in the night, a stranger wrote an issue") stays in many sentences. "At night" is a little more natural, but nobody stops there.
 
 6. **Films that will stop after the voice.** The estimate of the word times cuts a name at `_`, `/` and `=`, and the times from the voice do not. So a cue such as `@key` for `for_each` or `@origin` for `origin/gift-cards` works now and gives "has no word" later. In part 4, d75 (9.1, 23.2) and d79 (14.3) are repaired. Still there: d03 11.5, d06 16.5, d07 9.4, d09 8.4 and 14.4, d11 18.6, d24 11.4 and 11.5, d26 12.2 and 18.4, d27 11.1 and 20.2 to 20.5, d32 6.3, 19.3, 22.5, 24.4 and 24.7, d34 8.2, d39 10.3, 16.4 and 16.6 (some of these cues belong to another sentence of the same step). The better repair is one line in `cv.py` (`est`) or `hear.py`, so that both cut in the same way.
+
+7. **Cues on names that the list `say` spells** were there before this reading: textfix (28 in d63), db1 and db2 (d79), k6 and p95 (d77), nginx and HTTPRoute (d76), psql (d75), kubectl, Kyverno, and short forms such as AWS, ARN, DQL, JSON, RBAC. The new rule for cues names them too, if it is meant strictly. They are not changed.
 
 ## Faults that came in many lessons
 - "At one in the night": English says "at one in the morning" (d69, d71, d74, d79). Look for it in the other lessons.

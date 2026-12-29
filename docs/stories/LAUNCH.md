@@ -27,3 +27,7 @@ Timed or loaded labs, one after the other on the second Mac, when no other lab a
 
 ## When the second Mac is back
 It left the network at about 12:20 on 28 December, in the middle of labs. Remove only what our labs left there: clusters and containers with `dfz-` (d44x, d46, d48, d56, d59, d60, d64, d73-evening, d78), the images `bookshop:2.3`, `2.4`, `2.5`, and old folders in `~/dfz-mirror/tmp`. Nothing of the other project.
+
+## One table of sounds (after the last reading)
+The voice reads the list `say`: first the table of the engine, then `say` in videos/story/cv.json (for all films), then the list of a story. 15 words have more than one sound today (SQL, GitHub, JSON, PostgreSQL, Redis, kubelet, nginx, OOMKilled, AKIA, .gitignore, moto and others), and many lessons have no sound for `kubectl`. So: one table in cv.json for each word that comes in two or more lessons, and out of the lists of the stories. d38 has its voice already: a word that stands in d38 gets there, in its own list, the sound that it has now, so that no sentence of d38 changes.
+Together with it: the captions show an option as it is typed (`--rm`, `-t`, `/app`), and its sound goes into the list; the titles "Who makes a file is its owner" (d06, 12) and "It starts again alone" (d14, 16) get right English; d08 23.4 speaks of places and not of pegs.
