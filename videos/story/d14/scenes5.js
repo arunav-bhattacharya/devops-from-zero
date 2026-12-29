@@ -19,7 +19,7 @@
 
   S[13] = function () {
     k.dir = d.DIR; k.shell = 'zsh'; var s = '', y = function (i) { return 164 + i * 32; }, Y = 446, H = 190;
-    s += t.term(96, 100, W, 322, 'Terminal', { on: 0, now: [] }) + t.typ('t13', C, y(0), W - 24, '$ ./server-up.sh', { on: 1, now: ['1@emma'], wait: '@now' }, L(1, '@types', 0), 90);
+    s += t.term(96, 100, W, 322, 'Terminal', { on: 0, now: [] }) + t.cmd(C, y(0), W - 24, '$ ', { on: 0, off: 1, now: [] }) + t.typ('t13', C, y(0), W - 24, '$ ./server-up.sh', { on: 1, now: ['1@emma'], wait: 0 }, L(1, '@types', 0), 90);
     FOUR.forEach(function (q, i) { s += t.cmd(C, y(i + 1), W - 24, q, { on: 2, now: [], wait: L(2, '@first', 0) + i * 160 }); });
     s += t.cmd(C, y(5), W - 24, d.GR('5. server: ' + X.id + ' is running'), { on: 2, now: ['2@server'], wait: '@fifth' }) + t.cmd(C, y(6), W - 24, 'export INSTANCE_ID=' + X.id, { on: 2, now: [], wait: '@runs' }) + d.mark(C + 8 + 11 * 12, y(5), 19 * 12 + 8, { on: 3, off: 4, wait: '@number' }, '#7CC4F2') + t.cmd(C, y(7), W - 24, '$ export INSTANCE_ID=' + X.id, { on: 3, now: ['3@copies'], wait: '@copies' });
     s += d.dash(96, Y, 520, H, { on: 0, off: '2@runs', now: [] }, 'no server yet') + d.srv(96, Y, 520, H, 'practice-desk-server', { on: 2, now: ['2@runs'], wait: '@runs' }) + t.txt(356, Y + 110, 't4g.micro, Ubuntu 24.04', { on: 2, off: 4, wait: '@runs' }, { a: 'middle', s: T26 }) + t.txt(126, Y + 80, 'AWS says', { on: 4, wait: '@running' }, { c: 'k', s: 'font-size:22px' }) + d.pill(290, Y + 73, X.running, 'ok', { on: 4, now: ['4@running'], wait: '@running' }) + t.txt(370, Y + 80, 'the computer is on', { on: 4, wait: '@computer' }, { s: 'font-size:22px;font-weight:600' });

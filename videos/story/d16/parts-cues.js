@@ -8,7 +8,7 @@ KIT.cues = {"2": [[6, "no", "bad", "(no line)", 0], [7, "never", "bad", "The old
  "9": [[5, "never", "bad", "Nobody reads", 0]],
  "10": [[4, "short", "bad", "Short list, no error", 0]],
  "11": [[4, "next", "good", "next", 0]],
- "12": [[5, "complete", "good", "names in it", 0]],
+ "12": [[5, "complete", "good", "=The list", 0]],
  "13": [[5, "page", "bad", "No loop: photo-import is not read", 0], [6, "past", "good", "The loop reads past the edge", 0]],
  "14": [[2, "twelve", "good", "gh_repos: 112 repositories", 0], [4, "finds", "good", "104: photo-import", 0]],
  "15": [[3, "waits", "bad", "It waits", 0], [4, "no", "bad", "Blocked, and no error", 0], [6, "clear", "good", "gh_repos: no answer after 10 seconds", 0]],

@@ -20,4 +20,4 @@ KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [3, "public", "bad
  "20": [[4, "nobody", "good", "Instance", 0], [6, "only", "good", "Only the load balancer", 0]],
  "21": [[2, "money", "bad", "still costs money", 0], [8, "real", "good", "New, with no way in", 0]],
  "22": [[1, "work", "look", "It is work", 0], [2, "enough", "good", "A container service", 0], [4, "same", "good", "The same idea", 0], [6, "only", "look", "You must keep SSH", 0]],
- "24": [[2, "calls", "good", "The server calls out", 0], [2, "checks", "good", "AWS checks who you are", 0], [4, "five", "bad", "Only for five minutes?", 0]]};
+ "24": [[2, "calls", "good", "The server calls out", 0], [2, "checks", "good", "AWS checks who you are", 0], [4, "minutes", "bad", "A rule has no end date", 0]]};

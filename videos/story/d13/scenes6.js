@@ -12,7 +12,7 @@
     [3, 8].forEach(function (i, j) { s += box(X + 58, y(i) - 17, W - 84, 156, { on: 3, off: j ? 5 : 4, now: [], wait: L(3, '@blocks', 0) + j * 260 }) + box(X + 58, y(i) - 17, W - 84, 156, { on: j ? 5 : 4, off: 6, now: [], wait: 0 }, '#4FBF84'); });
     s += d.hotel(RX, 130, 'The list of doors', { on: 2, off: 4, wait: '@list' });
     s += I.policy(RX, 170, RW, 'It may do this', [['See the list', { on: 4, now: ['4@list'], wait: '@list' }, 'ok'], ['Read a file', { on: 5, now: ['5@read'], wait: '@read' }, 'ok'], ['Delete a file', { on: 6, now: ['6@delete'], wait: '@delete' }, 'bad'], ['Start a server', { on: 6, now: ['6@server'], wait: '@server' }, 'bad']], { on: 4, now: [], wait: 0 }, { H: 54 });
-    s += part('<g class="own">' + I.R(RX, 476, RW, 72, 14, '#FBE4DC', BAD, 2.2) + '</g>' + text(RX + RW / 2, 521, 'AWS refuses', { a: 'middle', s: T26 }), KP({ on: 7, now: [], wait: '@refuses' })) + part(I.strangerArt(RX + 40, 600, .8) + text(RX + 90, 594, 'No server', B) + text(RX + 90, 624, 'starts', B), KP({ on: 7, wait: '@strangers' }));
+    s += part('<g class="own">' + I.R(RX, 476, RW, 72, 14, '#FBE4DC', BAD, 2.2) + '</g>' + text(RX + RW / 2, 521, 'AWS refuses', { a: 'middle', s: T26 }), KP({ on: 7, now: [], wait: '@refuses' })) + part(I.strangerArt(RX + 40, 600, .8) + text(RX + 90, 609, 'No server', B), KP({ on: 7, wait: '@strangers' }));
     return { s: s, dy: 0 };
   };
 

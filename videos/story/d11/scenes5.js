@@ -6,8 +6,9 @@
   S[23] = function () {
     var s = '', Y = [112, 282, 452], LX = 146, LW = 470, RX = 700, RW = 484;
     var q = function (i, sign, a, b, o, o2) { return k.num(112, Y[i] + 47, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 250 }) + k.duoI(sign, LX, Y[i], LW, a, b, Object.assign({ wait: L(1, '@three', 0) + i * 250 }, o), {}, o2); };
+    s += [0, 1, 2].map(function (i) { return part('<g class="own"><rect x="' + LX + '" y="' + Y[i] + '" width="' + LW + '" height="94" rx="10" fill="#F6F8FC" stroke="#8EA3C6" stroke-width="1.800" stroke-dasharray="8 7"/></g>' + text(LX + LW / 2, Y[i] + 55, '?', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: '1@three+' + i * 250, now: [] })); }).join('');
     s += q(0, 'cloud', 'A service shows your page?', 'It gives you a certificate', { on: 1, now: ['2@service'] }, { on: 2, wait: '@certificate' }) + q(1, 'node', 'A server with your own apps?', 'You look after it', { on: 1, now: ['4@server'] }, { on: 1, wait: L(1, '@three', 0) + 300 }) + q(2, 'citypower', 'Is a stop of minutes fine?', 'Think of your customers', { on: 1, now: ['6@fine'] }, { on: 1, wait: L(1, '@three', 0) + 550 });
-    s += [0, 1].map(function (i) { return part('<path class="rule" d="M96,' + (Y[i] + 132) + ' H1184"/>', KP({ on: 1, now: [], wait: 0 })); }).join('');
+    s += [0, 1].map(function (i) { return part('<path class="rule" d="M96,' + (Y[i] + 132) + ' H1184"/>', KP({ on: 0, now: [] })); }).join('');
     var ar = function (y, y2, o) { return t.ar('M' + (LX + LW + 8) + ',' + y + ' H' + (RX - 20), [RX - 8, y], o, NAVY); };
     s += ar(Y[0] + 47, 0, { on: 3, now: [], wait: 0 }) + k.duoI('certificate', RX, Y[0], RW, 'The service renews it', 'No nginx of your own', { on: 3, now: ['3@service'], wait: '@renews' }, { s: 'font-weight:650;fill:' + OKC }, { on: 3, wait: '@no' });
     s += ar(Y[1] + 47, 0, { on: 5, now: [], wait: 0 }) + k.duoI('nginx', RX, Y[1], RW, 'One server in front', 'A program renews the certificate', { on: 5, now: ['5@front'], wait: '@put' }, { c: 'k' }, { on: 5, wait: '@program' });

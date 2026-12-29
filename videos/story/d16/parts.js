@@ -90,3 +90,4 @@
   AP.ONE = [[20, D.k('def') + ' ' + D.f('all_repos') + '(org):'], [21, '    repos, link = ask(f' + D.s('"{API}/orgs/{org}/repos?sort=created"') + ')'], [22, '    ' + D.k('return') + ' repos']];
   AP.ALL = [[27, D.k('def') + ' ' + D.f('all_repos') + '(org):'], [28, '    repos = []'], [29, '    url = f' + D.s('"{API}/orgs/{org}/repos?sort=created"')], [30, '    ' + D.k('while') + ' url:'], [31, '        page, link = ask(url)'], [32, '        repos += page'], [33, '        url = next_page(link)'], [34, '    ' + D.k('return') + ' repos']];
 })();
+KIT.LINES['$ '] = ' ';      // a prompt that waits
