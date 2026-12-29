@@ -2,8 +2,8 @@
 
 A list of small things that are only right at the end. Each one has the lesson that found it.
 
-- `redo/content/course.json`, `about`: "This sample ... Only the lesson Why Kubernetes is complete" and "The Manim style" get old. Also look at `tagline`, `lede` and the texts of the parts (d02).
-- d63: look one more time that nobody has the name `textfix` on PyPI (it was free on 28 December 2026).
+- `redo/content/course.json`: the text "This sample" is gone since 28 December ("The course has 84 lessons in 23 parts"). When the old videos go, take "The Manim style keeps the first version" out of "The voice and the videos".
+- d63: nobody had the name `textfix` on PyPI on 28 December 2026 in the evening. Look again on the day of the launch.
 - d02, d15, d30, d37, d65, d66: the runs in the repository `hello-devops`, if the owner says yes. Until then the pages say what did not run.
 - d14, d35, d13: the AWS texts have one place in the parts of each film (`d.TX`, `H.T`, `KIT.ident.T`), if a real account confirms them.
 - d61, d62: the Playground of Dynatrace, if the owner signs up.
@@ -12,9 +12,7 @@ A list of small things that are only right at the end. Each one has the lesson t
 - Signs for Loki, Alloy (d54) and k6 (d77): drawn signs stand there now, not the logos. The same small files from Simple Icons would do.
 - Signs for Datadog and CloudWatch (d71 step 29 has one general sign for them). They need two small files from Simple Icons, or the general sign stays.
 - Idea for the boxes: a click on one line copies only this line. The steps often say "Run the third line", and the Copy button takes the full box.
-- File names that the caption spells out ("main dot T F"): the line gets the real name, and its sound goes into the list `say` of the story. Places: d07, d08, d12, d19, d21, d31 (3), d32, d33, d36, d37, d41 (2), d44, d63, d67 (2). Look at the cues of the line after the change.
 - d38 (the approved sample): the first box says "Count to three"; the wait belongs into the box as `sleep 3`. Change the page together with the next build of the site.
-- One reading of all 83 scripts only for the language (found by chance: "think the afternoon again" in d83).
 
 ## Quiet runs
 Timed or loaded labs, one after the other on the second Mac, when no other lab and no browser check runs. Compare with the page; a difference changes the page, not only the log.
@@ -31,6 +29,7 @@ It left the network at about 12:20 on 28 December, in the middle of labs. Remove
 ## Directly before the voice
 `redo/tools/cuecheck.sh` builds and opens all films: "0 faults". Last good run: 28 December 2026, 84 films.
 
-## One table of sounds (after the last reading)
-The voice reads the list `say`: first the table of the engine, then `say` in videos/story/cv.json (for all films), then the list of a story. 15 words have more than one sound today (SQL, GitHub, JSON, PostgreSQL, Redis, kubelet, nginx, OOMKilled, AKIA, .gitignore, moto and others), and many lessons have no sound for `kubectl`. So: one table in cv.json for each word that comes in two or more lessons, and out of the lists of the stories. d38 has its voice already: a word that stands in d38 gets there, in its own list, the sound that it has now, so that no sentence of d38 changes.
-Together with it: the captions show an option as it is typed (`--rm`, `-t`, `/app`), and its sound goes into the list; the titles "Who makes a file is its owner" (d06, 12) and "It starts again alone" (d14, 16) get right English; d08 23.4 speaks of places and not of pegs.
+## The voice: what is prepared
+- One table of sounds: `say` in videos/story/cv.json, 134 words for all films (docs/stories/reading/part-6.md has the list). A word of one lesson stands in the story of this lesson. The approved d38 gets the same text for the voice as before (its own `kubectl` = `kubectl`). Listen to d38 step 17, sentence 6: if its "kubectl" sounds different from "cube control" in the other films, record this one sentence again.
+- All 84 scripts had their language reading (docs/stories/reading/part-1.md to part-6.md; d68 and d82 with their fresh check), and all captions show names and options as a person types them.
+- The order: `redo/tools/cuecheck.sh` (0 faults), then `cv.py videos/story/<id> voice time`, then the movements that the notes of each lesson name in `## Film`, then `slides` and the record, then the render.
