@@ -32,6 +32,6 @@
   sc.play('kb', { o: 0 }, [[4, '@old', { o: 1 }, 140], [6, '@gitops', { o: 0 }, 160]]); sc.play('ho', {}, [[4, '@old', { o: 0 }, 140], [6, '@gitops', { o: 0 }, 60]]); sc.play('hr', { o: 0 }, [[4, '@old', { o: 1 }, 140], [6, '@gitops', { o: 0 }, 160]]);
   sc.play('hn', { o: 0 }, [[6, '@git', { o: 1 }, 260, -160]]); sc.play('kg', { o: 0 }, [[6, '@git', { o: 1 }, 260, -300]]); sc.play('tk', { s: .4, o: 0 }, [[6, '@program', { s: 1, o: 1 }, 300]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['GitOps with', 'Argo CD'], ['Git holds what must run,', 'and a program keeps it so'], { on: 6, wait: '@gitops+800' }, '@holds+700', 88) + t.promise(92, 420, [['Let Argo CD follow Git', '@follows'], ['Change something by hand', '@hand'], ['Go back safely', '@back']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['GitOps with', 'Argo CD'], ['Git holds what must run,', 'and a program keeps it so'], { on: 6, wait: '@gitops+800' }, '@holds+700', 88) + t.promise(92, 420, [['Let Argo CD follow Git', '@follows'], ['Change something by hand', '@manual'], ['Go back safely', '@back']], 7) };
   };
 })();

@@ -156,7 +156,7 @@ outlier_detection:
 
 A try that ends at the time limit counts as a failure too. The real break is a little longer than 30 seconds, because Envoy looks at the list only every 5 seconds. The break also grows: its base is 30 seconds, then 60, then 90.
 
-The line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second. It is not each second request, because each retry takes the turn of copy A. So the next request goes to copy B again.
+The line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second. It is not every second request, because each retry takes the turn of copy A. So the next request goes to copy B again.
 
 An active health check is the other way: Envoy asks a page such as `/health` again and again. Here it does damage. When the page says `ok`, Envoy puts the copy back into the list. We measured it with copy B sick all the time:
 

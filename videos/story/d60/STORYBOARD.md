@@ -59,14 +59,14 @@
 | 31 | Dos and don’ts |  | 37 s |
 | 32 | The next Sunday, and your turn |  | 31 s |
 
-Total: about 17:23.
+Total: about 17:22.
 
 ### 1. Three programs, and no boat
 
 **Picture:** Nora on the bench in the park, the phone in her hand, the pond behind her (cu7-park). The large phone shows the app Rowboat: “Rent a boat”, the button “Rent”, then the line “Sorry, no boats now”. Signs: Expected “Boat rented” (green) at “rent”, Wrong “No boats now” (red) at “sorry”. At “visitor” two more small phones with the same line. Behind the scene, at “three small programs”: a beam balance, straight from the front, large. On the right tray stand three small blocks: app, boats, booking. At “certificate” the left tray comes with a large block “service mesh”, and the left side goes down to the ground. On the large block lie three small weights: at “costs work” the words updates, memory, certificates. The weight “certificates” is red at “ended this morning” (it shows an end date with a cross). The large line above: “3 programs, 1 mesh”. At the title: the same balance, level, the beam green. On the left tray only two small weights: “time limit” and “network policy”. On the right tray the three programs.
 
 1. Nora sits in the park on a Sunday, and she wants to rent a boat with her phone.
-2. The app Rowboat answers: sorry, no boats now. Each other visitor gets the same line.
+2. The app Rowboat answers: sorry, no boats now. All other visitors get the same line.
 3. But the boats lie at the pier, and the three small programs of the app all run.
 4. They do not reach each other, because a signed file with an end date ended this morning.
 5. This file, a certificate, belongs to a service mesh: helpers that carry and protect each call.
@@ -151,7 +151,7 @@ Total: about 17:23.
 
 1. Think of the proof as a chain of questions. At some point, you must believe one answer.
 2. So each proxy gets one certificate in advance, when it starts. It believes this one with no proof.
-3. It compares each other certificate with this one. The paper of the app fits, so its call goes in.
+3. It compares all other certificates with this one. The paper of the app fits, so its call goes in.
 4. The paper of the stranger does not fit, so the connection ends.
 5. This first certificate is called the trust anchor. A different word for it is root certificate.
 6. When the trust anchor is not valid, no paper fits any more, not even the paper of the app.
@@ -161,7 +161,7 @@ Total: about 17:23.
 **Picture:** Left a cluster frame, right a safe. The trust anchor stands with a key (gold) in the cluster. At “each day” three new proxies come and get their names, the key signs. At “steals” a grey hand takes the key, and grey papers “app”, “boats”, “booking” come out of it, red. Then back: at “only one helper” the anchor signs one paper “issuer” with a small key of its own, and at “safe” the gold key goes into the safe, the door closes, green. The small key signs the names of new proxies. At “chain” three papers stand in a row with two arrows: trust anchor, issuer, name “boats”.
 
 1. Each certificate that signs has a secret key. Only this key can make its signatures.
-2. New proxies start on each day. So a key must be in the cluster all the time, and sign.
+2. New proxies start each day. So a key must be in the cluster all the time, and sign.
 3. If somebody steals the key of the anchor, this person can sign a paper with any name.
 4. So the anchor signs only one helper, and then its key goes into a safe place.
 5. The helper stays in the cluster and signs the names. It is called the issuer.
@@ -175,7 +175,7 @@ Total: about 17:23.
 1. Why does such a file have an end at all? Because a thief can steal its secret key.
 2. With an end date, a stolen key is good for a short time only, and not for all time.
 3. The name of a proxy lives for one day. Linkerd makes a new one before the old one ends.
-4. The anchor and the issuer live for one year here. Less is more work, and more helps the thief.
+4. The anchor and the issuer live one year. A shorter life is more work, a longer one helps a thief.
 5. Nobody renews these two for you. This is work of the team.
 6. And no name lives longer than its anchor. On that day, all of them end at the same second.
 
@@ -183,10 +183,10 @@ Total: about 17:23.
 
 **Picture:** Two proxies, app and boats, with a gap between them. At “opens a line” a line comes between them, and at its start the two papers are shown, two ticks. At “many calls” small parts go over the line one after the other, no papers. A calendar page above turns to the end date at “after the end”: the line stays, and the parts go on, green, with a counter “4 minutes”. Then the line goes away (grey, “quiet, closed”). At “new line” a new line tries to start, the papers are shown, red cross. At the last sentence the clock “Sunday, morning” and the phone of Nora.
 
-1. When does a proxy look at the date? Not at each call, because this check needs time.
+1. When does a proxy look at the date? Not at every call, because this check needs time.
 2. Two proxies first open a line between them, a connection. Then many calls go over this line.
 3. They show their papers only at its start. So an open line can go on after the end.
-4. In our test, a call each two seconds still arrived, until we stopped, four minutes after the end.
+4. In our test, a call every two seconds still arrived, until we stopped, four minutes after the end.
 5. But a line with no calls is closed after a short time, and a new line needs a valid paper.
 6. In the night nobody rented a boat, so all lines were closed. The first guest got the error.
 
@@ -195,7 +195,7 @@ Total: about 17:23.
 **Picture:** The terminal beside the three Pods. `kubectl rollout restart deployment/boats` at “starts boats again”. Then `kubectl get pods` at “list”: the real lines, the new Pod of boats 0/2 Init:1/2 (red at “zero of two”), the old one 2/2 Running (green at “old one”). In the picture the new Pod stands beside the old one, its proxy has an empty paper “name: ?”, and its program is dark. At “control plane” the box of the control plane with the text of the log “certificate has expired”, small.
 
 1. Many people try one thing first: start it again. Max starts boats again.
-2. The new Pod asks Linkerd for its name. But the issuer has ended too, so it signs nothing.
+2. The new Pod asks Linkerd for its name. But the issuer ended too, so it signs nothing.
 3. With no name, the new proxy does not start, and the program behind it waits: zero of two.
 4. Kubernetes sees this, and it keeps the old Pod until the new one is ready.
 5. So the old programs go on, new lines fail, and new Pods do not start.
@@ -258,7 +258,7 @@ Total: about 17:23.
 2. He has one wish: ten of one hundred calls go to a new version of boats, as a careful test.
 3. In the past, each mesh had its own form for this wish. A new mesh meant: write it again.
 4. So the people of many projects made one form for all. It is a Kubernetes file: an HTTP route.
-5. It says for which calls it is good, and which part of them goes to which place.
+5. It says for which calls it counts, and which part of them goes to which place.
 
 ### 20. Read the route
 
@@ -266,7 +266,7 @@ Total: about 17:23.
 
 1. This is the file of Max. Read it in two parts.
 2. The first part is the parent. Here, it is the service boats: the fixed name of these Pods.
-3. So the rule is good for each call to boats, and the proxy of the caller obeys it.
+3. So the rule counts for each call to boats, and the proxy of the caller obeys it.
 4. The second part has the shares: ninety for the old version, and ten for the new one.
 5. A route with a service as its parent is called a GAMMA route. GAMMA is the project behind it.
 
@@ -328,7 +328,7 @@ Total: about 17:23.
 **Picture:** A calendar of one year, twelve fields. At “new version” small blue marks come in many of the fields; at one of them the three Pods start again. At “two dates” two red-ringed days for anchor and issuer. At “fault” one long way of a call with five places, and a question mark at each: app, proxy, proxy, boats, control plane. At “name” an empty name sign “owner of the mesh: ?”, which stays empty.
 
 1. The third cost is the time of people, and for a small team it is the largest one.
-2. Linkerd has a new version nearly each week. A proxy gets it only when its Pod starts again.
+2. Linkerd has a new version nearly every week. A proxy gets it only when its Pod starts again.
 3. The certificates have their dates, and somebody must know how to change them.
 4. And in each fault, two more programs stand on the way. This Sunday showed it.
 5. So a mesh needs an owner: a person with a name, and a second one for the holidays.

@@ -34,7 +34,7 @@
 | 9 | An old program must start again |  | 33 s |
 | 10 | What is an ActiveGate? |  | 34 s |
 | 11 | What is Grail? |  | 31 s |
-| 12 | What is Smartscape? |  | 34 s |
+| 12 | What is Smartscape? |  | 35 s |
 | 13 | What is a PurePath? |  | 31 s |
 | 14 | What is not normal? |  | 34 s |
 | 15 | From the events to the cause |  | 34 s |
@@ -48,7 +48,7 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | The phone call again, and your turn |  | 33 s |
 
-Total: about 13:21.
+Total: about 13:22.
 
 ### 1. Thirty-four alarms, one cause
 
@@ -67,7 +67,7 @@ Total: about 13:21.
 **Picture:** Emma (cast) at her desk at the left on the next morning, a cup beside her. Beside her a screen. At “four tools” four window tabs come: graphs, logs, requests, page check. They are neutral windows with no brand and the note “Example”. At “graphs” a line of response times goes up at 19:55. At “logs” five log lines, one of them “remaining connection slots are reserved”. At “requests” one bar chart of a slow request POST /pay. At “page check” a small globe with two cities and a red cross. At “not link” the four windows stand beside each other, and between them are empty gaps with question marks.
 
 1. This was the evening of Ingrid, head of operations at Ticketline, a shop for concert tickets.
-2. On the next morning, Emma looks at it again. She looks after the systems of the shop.
+2. The next morning, Emma looks at it again. She looks after the systems of the shop.
 3. The shop has four tools, and each one looks at a different thing.
 4. The first tool draws graphs: the pages get slow at five to eight.
 5. The second tool keeps logs: the lines that each program writes about its work.
@@ -184,7 +184,7 @@ Total: about 13:21.
 3. So a line stays on the map: the web page calls the checkout.
 4. The map has a second kind of line: this program runs on this server.
 5. When a new copy starts, it comes onto the map by itself.
-6. This is the file with four lines that Emma wrote, but always new.
+6. This is the file with four lines that Emma wrote, but it is always up to date.
 7. For the detective, these are the threads.
 
 ### 13. What is a PurePath?

@@ -167,7 +167,9 @@
 
 ## On the screen
 
-Cues and words in the scenes moved with the sentences: d41, d42 (the current time), d43, d45 (this number), d46, d47, d50, d51 (`signs.txt`), d53 (a finished dashboard), d56, d60 (All other visitors get the same line; nearly every week), d61 (always up to date, also in `signs.txt`).
+Cues and words in the scenes moved with the sentences: d41, d42 (the current time), d43, d45 (this number), d46, d47, d50, d51 (`signs.txt`), d53 (a finished dashboard), d56, d60 (All other visitors get the same line; nearly every week), d61 (The lines are up to date, also in `signs.txt`).
+
+No cue uses a word inside a name that has a sound in `say` (d41 12.5 now waits for “is”, the word before `prices.default`).
 
 ## Somebody must decide
 
@@ -180,7 +182,7 @@ Cues and words in the scenes moved with the sentences: d41, d42 (the current tim
 ## Faults that came in many lessons
 
 - “alone” in place of “by itself” (d42, d47).
-- “nobody must” in place of “nobody has to” (d46, d47, d49, d52, d54, and seven pages).
+- “nobody must” in place of “nobody has to” (d46, d47, d49, d52, d54, and five pages).
 - “each other app”, “each other Pod”: the ear hears “each other”. “All other apps” is clear. “Every other” is not: it can mean each second one (d41, d59, d60).
 - “not each”, “nearly each week”, “each thirty seconds” in place of “every” (d56, d59, d60).
 - A sentence that begins with “Who …” and is no question (d42, d47, d59).

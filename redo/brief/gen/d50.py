@@ -170,7 +170,7 @@ Then run `docker compose restart prometheus`. A question can still show the old 
 
 `sample_limit` counts the lines of one visit. Above the limit, Prometheus throws the full visit away, and `up` is 0. The reason on the page Targets is `sample limit exceeded`. So choose a limit with much room: the shop shows about 50 lines, and the limit is ten times that.
 
-After the repair, the count of the metric is correct at the next visit. The memory comes back later, because Prometheus clears old time series only when it writes a block to the disk, usually each two hours.
+After the repair, the count of the metric is correct at the next visit. The memory comes back later, because Prometheus clears old time series only when it writes a block to the disk, usually every two hours.
 
 And which value can be a label? The figure has the three questions."""
 

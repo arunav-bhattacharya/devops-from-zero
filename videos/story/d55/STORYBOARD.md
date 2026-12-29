@@ -50,7 +50,7 @@
 | 24 | Dos and don’ts |  | 36 s |
 | 25 | Carl again, and your turn |  | 39 s |
 
-Total: about 13:17.
+Total: about 13:16.
 
 ### 1. Two payments and no log
 
@@ -210,13 +210,13 @@ Total: about 13:17.
 4. The second form is a keyword. It stays in one piece, and it is good for names and numbers.
 5. Max searches the event for the word payment. As text, he finds one line. As a keyword, zero.
 6. The keyword needs the full value: payment taken.
-7. An order number is such a value. You count orders, and you never search for a half number.
+7. An order number is such a value. You count orders, and you never search for half a number.
 
 ### 16. The evening of Carl again
 
 **Picture:** At the left the orders 4711 (Carl, €48.00), 4712 (€31.50), 4713 (€96.00) come into the container 1.4, one after the other, with the terminal below: the three curl commands. The container shows three steps for each order: pay, make the ticket, save. At “twenty” a small clock at “make the ticket”. typed: VERSION=1.5 docker compose up -d --build app. At “deletes”, the container 1.4 goes away; its three orders stand in the volume with the word “open” (sand). Container 1.5 comes, reads “open”, and takes the three payments again: three red second coins.
 
-1. Now Max plays that evening again, on his test system. Three orders come in. The first is of Carl.
+1. Now Max plays that evening again, on his test system. Three orders come. The first is from Carl.
 2. For each order, the shop takes the payment, makes the ticket, and then saves the order.
 3. In this test, the ticket needs twenty seconds. In this time, Max starts version one point five.
 4. Docker stops the old container and deletes it. It took the payments, but it saved nothing.
@@ -307,7 +307,7 @@ Total: about 13:17.
 4. Send each line at once, because the container can go away at any moment.
 5. Do not write a password or a card number, because each copy keeps it.
 6. Do not trust a zero, because the word in the store can be a different one.
-7. Do not open the store to the internet with no password. All can then read and delete it.
+7. Do not open the store to the internet with no password. Then anybody can read and delete lines.
 
 ### 25. Carl again, and your turn
 

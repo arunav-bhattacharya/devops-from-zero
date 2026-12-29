@@ -46,7 +46,7 @@ Look at the output of the command that Sam used (the column AGE is left out here
 @@GET1@@
 ```
 
-`READY 1/1` means: one copy is ready, and the plan wants one. Both numbers come from the plan of now. So this command can never tell you that the plan itself is wrong. You need a second thing to compare with: the file in which your team wrote the number.
+`READY 1/1` means: one copy is ready, and the plan wants one. Both numbers come from the current plan. So this command can never tell you that the plan itself is wrong. You need a second thing to compare with: the file in which your team wrote the number.
 
 The numbers 4 and 2 are examples of this lab. But the rule holds for each app: when more work comes than the copies complete, the queue grows until customers give up.
 

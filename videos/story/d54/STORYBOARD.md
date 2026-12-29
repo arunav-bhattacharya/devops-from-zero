@@ -43,7 +43,7 @@
 | 13 | Is the number of a student a good label? |  | 46 s |
 | 14 | What is Alloy? |  | 37 s |
 | 15 | Where does the label come from? |  | 42 s |
-| 16 | Alice adds the two new programs |  | 35 s |
+| 16 | Alice adds the two new programs |  | 36 s |
 | 17 | One page, one clock |  | 44 s |
 | 18 | The fault again |  | 35 s |
 | 19 | First the shelf |  | 38 s |
@@ -54,14 +54,14 @@
 | 24 | A number from log lines |  | 39 s |
 | 25 | What is an alert rule in Grafana? |  | 43 s |
 | 26 | Who gets the message? |  | 39 s |
-| 27 | An empty answer has two meanings |  | 47 s |
+| 27 | An empty answer has two meanings |  | 48 s |
 | 28 | Write, keep, look |  | 31 s |
 | 29 | When is another tool better? |  | 44 s |
 | 30 | When is a simpler thing enough? |  | 28 s |
 | 31 | Dos and don’ts |  | 44 s |
 | 32 | The work is handed in |  | 38 s |
 
-Total: about 20:46.
+Total: about 20:48.
 
 ### 1. Two clocks that do not agree
 
@@ -258,7 +258,7 @@ Total: about 20:46.
 
 1. Alice has the campus on her laptop: three services, Prometheus and Grafana.
 2. A script plays the students.
-3. It also has the store, the small database with the work of the students.
+3. The laptop also has the store, the small database with the work of the students.
 4. A second file has the new programs: Loki, Alloy, and a small script that plays a phone.
 5. Compose can read two files.
 6. The option f names a file, and the second one adds its parts to the first.
@@ -346,7 +346,7 @@ Total: about 20:46.
 2. But the questions in Explore are gone when she closes the page. The next evening needs them ready.
 3. So she makes a dashboard with two parts. Above is the graph, and below are the failed lines.
 4. Both questions have the same label, homework. And the time at the top of the page is for both.
-5. The page is a file, as each good dashboard. Grafana loads it at its start.
+5. The page is a file, like each good dashboard. Grafana loads it at its start.
 6. Now a jump in the graph and its reason stand one above the other.
 
 ### 24. A number from log lines
@@ -370,7 +370,7 @@ Total: about 20:46.
 2. Prometheus can have such rules, but it asks only itself.
 3. It cannot read log lines. Grafana can ask Loki too, so this rule lives in Grafana.
 4. The query counts the lines with ConnectionError in one minute. The limit is five. Why five?
-5. One or two can come from a short break, and nobody must get up for this.
+5. One or two can come from a short break, and nobody has to get up for this.
 6. A dead store makes about fifty.
 7. And the number must stay over the limit for one minute, because a break can end by itself.
 8. Each limit has two costs.
@@ -397,9 +397,9 @@ Total: about 20:46.
 2. So the answer of Loki is empty, and this is good news.
 3. In the rule, Alice writes it down: no data means OK.
 4. But now she stops Alloy. No new line comes to Loki, so the answer is empty too.
-5. This time it is no good news. The store can be dead, and nobody knows it.
+5. This time it is not good news. The store can be dead, and nobody knows it.
 6. So she adds a second rule. It counts all lines of homework, good or bad.
-7. Homework writes sixty lines in a minute. If none came in two, it rings.
+7. Homework writes sixty lines in a minute. If none comes in two minutes, the rule rings.
 8. She waits, and the message comes: no log lines. So the second rule watches over the first one.
 9. This is right only for an app that always has visitors. At night, silence can be normal.
 
@@ -443,7 +443,7 @@ Total: about 20:46.
 
 **Picture:** The two lists of lib.js: at the left three dos in green, at the right three don'ts in red. Each one comes at its sentence, short: “same label in graph and log”, “let the program write UTC”, “an end date: 7 days”; “no student number as a label”, “no password in a line”, “no alarm that never rang”.
 
-1. Do this: use the same label for the graph and for the log, because then nobody must translate.
+1. Do this: use the same label for the graph and for the log, because then nobody has to translate.
 2. Do this: let each program write world time, because this clock never goes back.
 3. Do this: give the lines an end date, because each disk gets full.
 4. Here, Loki deletes them after seven days, so a fault of this week is still there.

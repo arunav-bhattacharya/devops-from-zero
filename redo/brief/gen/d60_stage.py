@@ -105,7 +105,7 @@ STEPS = [
         a=MESH, b=MESH, paper={"name": "End dates", **rows(("anchor", None), ("names", None))}),
 
     step("Three meshes, one route", ["mesh", "paper", "a", "b"], ["a", "b"], [
-        beat("The route is good for each call to the service boats, its parent.", None,
+        beat("The route counts for each call to the service boats, its parent.", None,
              ["paper"], [], [("post", "calls boats", "sand")]),
         beat("It gives 90 parts to the old version and 10 parts to the new one.", "It gives ninety parts to the old version and ten parts to the new one.",
              ["a", "b"], [], [("a", "weight 90", "mint"), ("b", "weight 10", "mint")], paper=rows(("v1 90", "ok"), ("v2 10", "ok"))),

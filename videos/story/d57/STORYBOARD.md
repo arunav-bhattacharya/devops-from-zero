@@ -57,7 +57,7 @@ Total: about 14:01.
 **Picture:** Ivo on the platform beside the open doors of his train, with a phone (cu8-platform). The large phone shows the page of Train Tickets: “1 ticket, €19.50”, the button “Buy” is pressed at “buys”, then a circle that turns and a counter that grows to 8 s. At “close” the doors of the train close (a small train at the foot of the phone, or the sign alone). Signs: Expected “Ticket in a second” (green, at “buys”), Wrong “Eight seconds” (red, at “eight”). Behind the scene, at “Five”: the map of a metro line, straight, with five stations from top to bottom: ticket, price, seat, payment, store. A train goes from station to station, and a clock counts. Between payment and store it stands, and this part of the line gets red at “wait”. Beside each station a small time: price, seat, payment, store get a tick at “fast”, ticket gets “8 s”. At the title the same line is green from the first station to the last, the train goes through without a stop, and one number stands on the train (the trace).
 
 1. Ivo stands beside his train. The doors are open, and he buys his ticket on the phone.
-2. The page turns and turns, for eight seconds. The doors close, and the train leaves without him.
+2. A ring turns on the page for eight seconds. The doors close, and the train leaves without him.
 3. Five programs work on this ticket, and each team measures its own part.
 4. The first team sees eight seconds. The four other teams say: my part is fast.
 5. All of them are right, because nobody measures the wait between two parts.
@@ -95,7 +95,7 @@ Total: about 14:01.
 
 1. How can time go away? Look at one service with a line in front of its door.
 2. A request arrives, but the service is busy. So the request waits for five seconds.
-3. Then the service starts to work, and only now its clock starts. One second later, it is ready.
+3. Then the service starts to work, and its clock starts only now. One second later, it is ready.
 4. The service says: I needed one second. For the customer, it was six.
 5. Nobody lies here. The wait in the line belongs to no service.
 6. Max has five programs, so he has many places for such a line. He needs to see all of them.
@@ -212,7 +212,7 @@ Total: about 14:01.
 
 1. First, Max buys a normal ticket: order forty-nine oh one.
 2. Then he opens the page of Jaeger. One order gives eight spans, and each span is one row.
-3. The bar shows when the span started and how long it was. The bars go down as stairs.
+3. The bar shows when the span started and how long it was. The bars go down like stairs.
 4. So this picture has the name waterfall.
 5. The bar at the top is the full order: thirty-seven milliseconds.
 6. Most of this time is the payment, with thirty milliseconds. This is how a good order looks.
@@ -317,7 +317,7 @@ Total: about 14:01.
 
 1. Look at Ivo one more time. The doors are open, and he buys his ticket.
 2. The clean-up runs again, but three connections are free. The ticket comes at once.
-3. He sits in his train, on seat three C.
+3. He sits on his train, on seat three C.
 4. A trace follows one request through all programs, and shows the wait that no team measures.
 5. Now it is your turn. Take one slow page of your app, and add the times of all its parts.
 6. Compare the sum with the time that your customer waits.

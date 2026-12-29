@@ -374,7 +374,7 @@ ot = "both faults"
 WORKED = [
     {"say": "A teammate sends a checkout with two faults: a wrong version of the image, and the old name of the list. Question one shows only one word. The other columns are left out here.",
      "code": "$ kubectl get pods\n" + table(out(ot, "kubectl get pods"), "AGE", "READY", "RESTARTS"), "lang": "text"},
-    {"say": "Image: station 2. The events agree, and they say nothing about the list. The Pod did not come so far.",
+    {"say": "Image: station 2. The events agree, and they say nothing about the list. The Pod did not come that far.",
      "code": wrap(event(out(ot, "kubectl describe pod"), "Failed", "to pull"), 64), "lang": "text"},
     {"say": "Correct only the version, and send the file. Then ask question one again. A new Pod comes, with a new word. The old one stays beside it until the new one is ready.",
      "code": "$ kubectl get pods\n" + table(out(ot, "kubectl get pods", 1), "AGE", "READY", "RESTARTS"), "lang": "text"},
@@ -397,7 +397,7 @@ L = {
         "why": "The container was never built, so no program ran and no log is there. Only the cluster knows what is missing, and it writes this into the events. The part \"Events: the image and the settings\" shows it."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the search with an emergency room. The doctor asks the same questions in the same order. Does the patient breathe? What happened? Where does it hurt? Is there a pulse in the foot?\n\nOnly then comes one medicine, and a new look. A person who does not breathe cannot say where it hurts, and a container that never started has no log.\n\nThis picture stops at one place. A doctor cannot replace the patient. Kubernetes replaces a Pod in seconds, and the old Pod takes its log and its last state with it.",
+    "analogy": "The film compares the search with an emergency room. The doctor asks the same questions in the same order. Does the patient breathe? What happened? Where does it hurt? Is there a pulse in the foot?\n\nOnly then does the patient get one medicine, and a new look. A person who does not breathe cannot say where it hurts, and a container that never started has no log.\n\nThis picture stops at one place. A doctor cannot replace the patient. Kubernetes replaces a Pod in seconds, and the old Pod takes its log and its last state with it.",
     "in_your_world": "Read the last three fault reports of your team. What did the first person type: a question, or a change? In many teams it is a restart, because it helped one time. Then look at your tools. Can the person on call read events and logs in the live cluster? \n\nDo the logs go to [a store outside the Pod](#d54)? With such a store, a deleted Pod does not take its words with it.",
     "mistake": "The usual mistake is to open the log first, for each fault. It feels right, because the log is the place for errors. But at the stations 1 to 3, no program runs, so the log is empty. And after a stop for memory, the log ends in the middle with no error. People then say \"the log is clean\", and they start the app again.\n\nAsk for the state first. It costs one command, and it tells you if a log can have the answer.",
     "compare": {

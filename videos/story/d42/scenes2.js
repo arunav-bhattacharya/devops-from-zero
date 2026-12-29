@@ -33,7 +33,7 @@
   S[8] = function () {
     var s = '', X = 96, W = 560, RX = 684, RW = 500, big = function (n) { return { on: n }; };
     s += part(k.podHole(X, 112, W, 528), KP({ on: 0 }));
-    s += '<g id="p8g">' + k.open42(X, 112, W, 528, 'bookshop', { on: 0, now: ['2@program', '5@container'] }) + k.env('e8', X + 48, 268, 'DELIVERY_PRICE', [4, 6], { on: 1, now: ['1@environment', '2@value', '3@delivery'], wait: '@environment' }, { z: 28, h: 64 })
+    s += '<g id="p8g">' + k.open42(X, 112, W, 528, 'bookshop', { on: 0, now: ['2@program', '5@container'] }) + k.env('e8', X + 48, 268, 'DELIVERY_PRICE', [4, 6], { on: 1, now: ['1@environment', '2@value', '3@reads'], wait: '@environment' }, { z: 28, h: 64 })
       + t.ar('M' + (X + 200) + ',310 V396', [X + 200, 408], { on: 2, now: [], wait: '@starts' }, NAVY, { a: 90 }) + t.txt(X + 226, 366, 'One time, at the start', { on: 2, wait: '@starts' }, { s: 'font-size:24px;font-weight:650' }) + k.page42('g8', X + 48, 424, 464, [4, 6], { on: 2, now: [], wait: '@starts' }, { h: 130 }) + '</g>';
     s += k.duoI('settings', RX, 112, RW, 'Environment variable', 'A value with a name', { on: 1, now: ['1@environment'], wait: '@environment' }, {}, { on: 2, wait: '@value' });
     s += t.ide(RX, 230, RW, 128, 'shop.py', { on: 3, now: ['3@code'], wait: '@code' }) + t.src(RX + 12, 312, RW - 24, 0, 'os.environ.get(' + D.s('"DELIVERY_PRICE"') + ')', { on: 3, now: ['3@line'], wait: '@line' });

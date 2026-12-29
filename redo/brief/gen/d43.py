@@ -32,7 +32,7 @@ These are the three marks:
 
 137 is an [exit code](#d07), the number that a program leaves at its end. Linux makes it from 128 + 9. A signal is a short message to a process, and 9 is the one that no process can refuse. So 137 alone does not prove a memory kill: each hard stop has this code. The word `OOMKilled` is the proof.
 
-Look at `Last State`, not only at `State`. `State` shows the container of now. In one run it said `CrashLoopBackOff`: the kubelet waits longer after each stop, as in [the lesson about the first Pod](#d39).
+Look at `Last State`, not only at `State`. `State` shows the current container. In one run it said `CrashLoopBackOff`: the kubelet waits longer after each stop, as in [the lesson about the first Pod](#d39).
 
 `--previous` is important too. Without it, you read the log of the new container, and it knows nothing about the kill. After some kills, the answer can be `unable to retrieve container logs`. Then the old container is deleted already, and only `Last State` is left."""
 
@@ -460,7 +460,7 @@ L = {
          "options": ["An autoscaler with a lower target", "A shorter liveness check", "More copies before 20:00", "A processor limit"],
          "answer": 2, "why": "The autoscaler must measure first, and then the copies must start. When you know the time, set the lower border before it."},
         {"q": "You take the price from a ConfigMap as a variable and change it. In the night, one container is killed for its memory and starts again in the same Pod. Which price does it have?", "from": "d42",
-         "options": ["The old one, because the Pod is the same", "The new one, because the container started after the change", "None, until a rollout", "The one of the other copies"],
+         "options": ["The old one, because the Pod is the same", "The new one, because the container started after the change", "None, until a rollout", "The price of the other copies"],
          "answer": 1, "why": "The last start of the container decides. The kubelet reads the ConfigMap each time that it makes a container."}],
     "terms": [
         {"term": "Memory limit", "plain": "The most memory that a container may use. Over it, Linux kills the container."},

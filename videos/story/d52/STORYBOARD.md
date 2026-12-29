@@ -51,14 +51,14 @@
 | 23 | Dos and don’ts |  | 37 s |
 | 24 | The order is saved |  | 27 s |
 
-Total: about 13:39.
+Total: about 13:41.
 
 ### 1. The alarm that never rang
 
 **Picture:** Priya (cu9-balcony) stands on her balcony between her plants, with her phone. The phone shows the page “Bookshop”, the last page of an order: “A book about plants”, 1 book, the button “Order”. It is Saturday, 19:40 (the clock of the phone too). At “not possible” a red line comes on the page: “Order not possible”. Signs: Expected “Order saved” (green), Wrong “Order not possible” (red). Behind the scene, at “The team has an alarm”: a smoke detector on a ceiling, open, large and straight. Smoke goes up to it. Its label says “OK”. At “old name” the place for the battery gets visible, and it is empty and red. At “stays green” the label “OK” is still green, and the smoke is all around. At “The cure” a battery stands in this place, in green, a finger holds the test button, and the lamp is on. At “Alertmanager” a line goes from the lamp to a pager.
 
 1. On Saturday evening, Priya orders a book about plants. The shop says: order not possible.
-2. The disk of the order database is full since noon, so the shop cannot save new orders.
+2. The disk of the order database became full at noon, so the shop cannot save new orders.
 3. The team has an alarm for exactly this. But nobody gets a call, and nobody comes until Monday.
 4. The alarm asks for a number with an old name. The new name is a little longer.
 5. So it finds no number, and no error comes. On its page, the alarm stays green.
@@ -152,7 +152,7 @@ Total: about 13:39.
 
 1. The word for gives a time. Here, the disk must stay under the limit for two minutes.
 2. Why? A program can write a large file, and delete it after some seconds.
-3. Nobody must get up at night for this. So an alarm has three states.
+3. Nobody has to get up at night for this. So an alarm has three states.
 4. With no row, it is inactive. With the first row it is pending: it waits.
 5. After two minutes it is firing, and now the alarm goes out.
 6. If the row goes away before that, the clock goes back to zero.
@@ -245,7 +245,7 @@ Total: about 13:39.
 2. He knows that CopyDown rings then. So he makes a silence.
 3. A silence is a planned pause for one alarm. It has an end, a name and a reason.
 4. He stops the two copies. In Prometheus both alarms are firing, but no message comes.
-5. All other alarms still ring. A full disk calls him also now.
+5. All other alarms still ring. A full disk calls him now too.
 6. After thirty minutes, the silence ends by itself. Nobody can forget to remove it.
 
 ### 18. An alarm for no number
@@ -278,7 +278,7 @@ Total: about 13:39.
 1. Leo sends his rule to the cluster with kubectl apply. The answer is: created.
 2. But on the page Rules of Prometheus, the rule is not there. And no error comes.
 3. Why? A cluster can have more than one Prometheus, and each one has its own rules.
-4. So this Prometheus looks only for rules with the label release, value monitoring.
+4. So this Prometheus looks only for rules with the label release and the value monitoring.
 5. Leo adds the label. About half a minute later, the rule is there.
 6. So after each apply, look at the page Rules.
 
@@ -300,7 +300,7 @@ Total: about 13:39.
 1. When do you need all this, and when is a simpler thing enough?
 2. For one server, an alarm of your cloud provider for the disk is enough. Let it ring one time too.
 3. Take Prometheus and Alertmanager when you have many servers, or numbers of your own app.
-4. If nobody must do something, you need no alarm. A graph is enough.
+4. If nobody has to do anything, you need no alarm. A graph is enough.
 5. And one check must come from outside, because a dead Prometheus cannot call you.
 
 ### 23. Dos and don’ts

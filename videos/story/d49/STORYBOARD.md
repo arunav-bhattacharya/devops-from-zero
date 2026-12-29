@@ -158,7 +158,7 @@ Total: about 13:38.
 
 **Picture:** The number 90.9 % with a question mark. Then a scale from 90 to 100 percent: the needle stands at 90.9. At “target” a line comes on the scale at 99.9, green. Beside it a card, like a short file with the name slo.txt: “payments: 99.9% good in 30 days”. At “one thousand” a field of a thousand small dots, and one of them is red. At the last sentence two words: under the needle “SLI: what you measure”, at the line “SLO: what you want”.
 
-1. Is ninety point nine percent good or bad? Without a target, nobody can say it.
+1. Is ninety point nine percent good or bad? Without a target, nobody can say.
 2. So the team writes down a target for the SLI, and a time for it.
 3. For the payments, they take ninety-nine point nine percent, in thirty days.
 4. This target is an SLO, a service level objective.
@@ -195,7 +195,7 @@ Total: about 13:38.
 2. A new version of the shop comes, and it has a fault. Forty payments fail.
 3. This is not good, but the budget has room for it. The team repairs the fault and continues.
 4. When the budget is empty, the team makes no new features. It repairs the shop first.
-5. All agreed on this rule before, so nobody must discuss it in a bad moment.
+5. All agreed on this rule before, so nobody has to discuss it in a bad moment.
 
 ### 14. What is a burn rate?
 
@@ -236,12 +236,12 @@ Total: about 13:38.
 **Picture:** A long bar: the budget of 30 days, cut into 30 days, 720 hours. At “two percent” its first small piece gets amber, true to scale. Below it the calculation: 2% of 720 hours = 14.4 hours. At “speed” two rows: one hour on the clock, 14.4 hours of the budget. At “morning” three cards with what is left: after 1 hour 98%, after 8 hours 84%, after 2 days nothing. At “shop” 300 failures in 30 days, 2% = 6, and the phone that rings.
 
 1. Why fourteen point four, and not ten? You can calculate this number.
-2. The budget is for thirty days. These are seven hundred and twenty hours.
+2. The budget is for thirty days. This is seven hundred and twenty hours.
 3. A small part can go in each hour. But the book says: two percent in one hour is too much.
-4. Two percent of seven hundred and twenty hours are fourteen point four hours.
+4. Two percent of seven hundred and twenty hours is fourteen point four hours.
 5. So at this speed, one hour takes the budget of more than fourteen hours.
 6. Can it wait? Eight hours of sleep cost sixteen percent, and after about two days, all is gone.
-7. In this shop, two percent of three hundred failures are six.
+7. In this shop, two percent of three hundred failures is six.
 8. So with more than six failed payments in one hour, the phone rings.
 
 ### 18. What is a ticket?
@@ -295,8 +295,8 @@ Total: about 13:38.
 
 1. Does each app need all this? No.
 2. A shop with ten orders in a day learns nothing from a percentage: one failure is ten percent.
-3. For such a shop, one check from outside is enough: each minute, a service asks for a page.
-4. But ask for the page that counts. In that night, the front page was good, and the payments failed.
+3. For such a shop, one check from outside is enough: each minute, a service opens one web page.
+4. But open the web page that counts. That night, the front page was good, and the payments failed.
 5. Write an SLO when many customers need the app, and when people are on call for it.
 
 ### 23. Dos and don’ts
@@ -318,6 +318,6 @@ Total: about 13:38.
 2. Two minutes later, the phone of Frida rings. It is the only alarm of this night.
 3. It says: customers cannot pay. Under it is the note: look at the store first.
 4. She starts the store again, and at twenty-five past two, the payments go through.
-5. These are fifteen minutes. The budget of the month has room for them.
+5. This took fifteen minutes. The budget of the month has room for them.
 6. Now it is your turn. Take your last ten alarms, and write next to each one what a person did.
 7. Is the answer nothing? Then move the alarm to the dashboard, or delete it.

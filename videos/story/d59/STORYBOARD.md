@@ -37,7 +37,7 @@
 | 10 | An old Pod gets no proxy |  | 36 s |
 | 11 | Each app gets a name |  | 32 s |
 | 12 | Who says that the name is true? |  | 44 s |
-| 13 | A badge for one day |  | 44 s |
+| 13 | A badge for one day |  | 43 s |
 | 14 | Both sides show their badge |  | 42 s |
 | 15 | A caller with no certificate |  | 34 s |
 | 16 | Kubernetes learns a new word |  | 36 s |
@@ -55,7 +55,7 @@
 | 28 | Dos and don’ts |  | 37 s |
 | 29 | The letter again, and your turn |  | 33 s |
 
-Total: about 17:41.
+Total: about 17:40.
 
 ### 1. Nobody asks who calls
 
@@ -65,7 +65,7 @@ Total: about 17:41.
 2. She did not. A stranger used the card that she saved in your bicycle shop.
 3. The stranger got into a small program of the shop: the one that sends the newsletter.
 4. From there, one call went to the payment service, and the service took the money.
-5. It did not ask who calls, so this call looked like each other call, and no error came.
+5. It did not ask who calls, so this call looked like all other calls, and no error came.
 6. Istio gives each program a name that it must prove, and each service a list of callers.
 7. In this video, you see how to prove the name, hide the text, and say who may call the payments.
 
@@ -190,14 +190,14 @@ Total: about 17:41.
 3. Under the text stands a signature. Kubernetes calculates it from the text, with a secret key.
 4. Alice changes one letter of the name, and shows the pass to Kubernetes. The answer is no.
 5. The signature fits only the old text, and nobody else has the key to make a new one.
-6. Such a pass is a token. Who reads it can act as the newsletter, so it stays in the Pod.
+6. This is a token. Anybody who reads it can act as the newsletter, so it stays in the Pod.
 7. The proxy shows its token to istiod, and so istiod knows that the name is true.
 
 ### 13. A badge for one day
 
 **Picture:** Three things in a row: the Pod newsletter with its proxy, istiod, and a paper. At “private key” a small key comes at the proxy, and it stays there. At “signs” a certificate comes from istiod: a paper with a seal, with the real text spiffe://cluster.local/ns/shop/sa/newsletter, and the last part ns/shop/sa/newsletter is marked at “name”. At “one day” a clock with 24 hours on it. Then the terminal: `istioctl proxy-config secret deploy/newsletter`, and the real line of the resource default, shortened: default, Cert Chain, ACTIVE, true, NOT AFTER 2026-12-29T..., NOT BEFORE 2026-12-28T.... The two dates are marked at “one day later”.
 
-1. The token is only for istiod. For its calls, the newsletter needs a badge that it can show to all.
+1. The token is only for istiod. For its calls, the newsletter needs a badge to show to everybody.
 2. You know such a badge from a web server: a certificate, a small signed file with a name.
 3. A certificate can be public, because only its owner has the private key that belongs to it.
 4. Istiod is the office here. It signs a certificate for each proxy, with the name of its app.
@@ -222,7 +222,7 @@ Total: about 17:41.
 
 **Picture:** A second frame at the left with the name office, and one Pod “report” in it, with no proxy. The frame shop at the right. `kubectl get pods -n office` at “one container”: the real line report-... 1/1 Running, 1/1 is marked. Then `kubectl exec -n office deploy/report -- curl -sS \` with `-w '\n%{http_code}\n' payments.shop/version` at “asks”: version 1, then 200. The call goes as an open, grey line from report to the proxy at payments, and the proxy lets it in. At “permissive” a sign at this proxy: “permissive: with or without a certificate”.
 
-1. But not each program is in the mesh. The office of Wheelhouse has an old report program.
+1. But not every program is in the mesh. The office of Wheelhouse has an old report program.
 2. It runs in a different namespace. Its Pod has one container, so it has no proxy.
 3. The report asks the payments for their version, and it still gets an answer.
 4. The proxy at the payments takes calls with a certificate, and also calls with none.
@@ -367,7 +367,7 @@ Total: about 17:41.
 1. A mesh is work, and each proxy needs memory. So ask three questions.
 2. Do you only want to say which Pods may connect?
 3. Then a network policy of Kubernetes can be enough: a list of labels for a group of Pods.
-4. It works only if the network of your cluster reads such files. Not each one does.
+4. It works only if the network of your cluster reads such files. Not every one does.
 5. It looks at labels, and it does not encrypt. A Pod with a copied label gets in.
 6. Do you need a proven name, and encrypted calls between many services?
 7. Then use a mesh such as Istio, and plan a team that looks after it.

@@ -38,7 +38,7 @@
 | 11 | How long must the window be? |  | 31 s |
 | 12 | Three copies of the shop |  | 30 s |
 | 13 | First rate, then sum |  | 33 s |
-| 14 | How many requests fail? |  | 27 s |
+| 14 | How many requests fail? |  | 28 s |
 | 15 | No answer is not zero |  | 36 s |
 | 16 | What is p95? |  | 25 s |
 | 17 | From the boxes to a number |  | 31 s |
@@ -107,7 +107,7 @@ Total: about 13:22.
 
 1. The counter in the shop is this step counter, and a restart is the new battery.
 2. Prometheus looks at it every fifteen seconds, and writes each number down with its time.
-3. PromQL does the last part: it takes these looks, and makes a speed of them.
+3. PromQL does the last part: it takes these looks, and makes a speed from them.
 4. One thing is different. The steps of your day are a good number, because each day has a start.
 5. A program has no such day. It counts from its last start, and nobody asks for this.
 
@@ -205,7 +205,7 @@ Total: about 13:22.
 **Picture:** Three empty cards in a row: “How many?”, “How many fail?”, “How slow?”. The first one has a green tick and 300 each minute. The second one gets large. At “twenty errors” two groups of small squares: one with 30 squares, 20 of them red; one with a very large number of squares, 20 of them red and almost lost. At “divide” the query is built from two parts: above the line sum(rate(shop_responses_total{code=~"5.."}[5m])), below the line sum(rate(shop_responses_total[5m])). At “error share” this name in blue. At “two of one hundred” a block of 100 squares with 2 red ones, and 0.02 = 2%. At the last sentence the terminal with the query in three lines and “no rows”.
 
 1. Leo has his first answer, the orders. The second question is: how many requests fail?
-2. Twenty errors in one minute: is this much? With thirty requests, yes. With ten thousand, no.
+2. Twenty errors in one minute: is this a lot? With thirty requests, yes. With ten thousand, no.
 3. So he divides: the errors each second, by all answers each second.
 4. The result is the error share. Zero point zero two means that two of one hundred requests fail.
 5. Leo sends the query to Prometheus, and again he gets no rows.
@@ -283,7 +283,7 @@ Total: about 13:22.
 1. This is the way of the number, from a payment to the phone.
 2. A payment adds one to the counter in its copy of the shop.
 3. Prometheus writes the counters down, and the window takes the last five minutes.
-4. Then rate makes a speed of each counter, and sum adds the three copies.
+4. Then rate makes a speed from each counter, and sum adds the three copies.
 5. The rule keeps the answer, and the graph asks only for the name of the rule.
 6. One copy restarts, and its counter goes to zero. But the line on the phone goes on.
 

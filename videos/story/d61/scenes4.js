@@ -97,7 +97,7 @@
     // a new copy
     s += W.node('c12', CP, 'payments', { on: 5, now: ['5@copy'], wait: '@starts' }, 23) + t.tag('New copy', CP[0] + CP[2] / 2, CP[1] - 38, { on: 5, now: [], wait: '@copy' });
     s += t.ar('M' + (G.checkout[0] - 4) + ',' + (G.checkout[1] + 39) + ' H212 q-14,0 -14,14 V' + (CP[1] - 78), [198, CP[1] - 66], { on: 5, now: [], wait: L(5, '@comes', 0) }, '#4F6FA5', { a: 90, w: 3.4, k: 1.15 }) + t.ar('M198,' + (CP[1] + 82) + ' V' + (G['orders-db'][1] + 25) + ' q0,14 14,14 H' + (G.web[0] - 16), [G.web[0] - 4, G['orders-db'][1] + 39], { on: 5, now: [], wait: L(5, '@comes', 0) + 300 }, '#4F6FA5', { w: 3.4, k: 1.15 });
-    s += k.duo(X, 228, w, 'map.csv, by hand', 'Four lines, old after a week', { on: 6, now: ['6@file'], wait: '@file' }, '#9AA5B8') + k.duo(X, 344, w, 'Smartscape', 'The same lines, always new', { on: 6, now: ['6@new'], wait: '@always' }, GR) + k.duo(X, 500, w, 'For the detective', 'These are the threads', { on: 7, now: ['7@threads'], wait: 0 }, BLUE);
+    s += k.duo(X, 228, w, 'map.csv, by hand', 'Four lines, old after a week', { on: 6, now: ['6@file'], wait: '@file' }, '#9AA5B8') + k.duo(X, 344, w, 'Smartscape', 'The lines are up to date', { on: 6, now: ['6@date'], wait: '@always' }, GR) + k.duo(X, 500, w, 'For the detective', 'These are the threads', { on: 7, now: ['7@threads'], wait: 0 }, BLUE);
     return { s: s, dy: 0, go: k.ev(7, function (n, mv) { W.states('m12', false, 'good'); W.state('c12', 'payments', n === 5 && mv, 'good', n < 5 ? null : [[L(5, '@itself', 0), 'fine']]); U.forEach(function (q, i) { if (mv && n === q[2]) k.along('d12' + i, W.path(G, q[0], q[1]), mv, L(n, q[3], 0) + q[4], 800); else k.see('d12' + i, 0); }); }) };
   };
 })();

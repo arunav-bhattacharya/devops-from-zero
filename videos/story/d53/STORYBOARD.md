@@ -26,7 +26,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Forty-four lines and no answer |  | 47 s |
+| 1 | Forty-four lines and no answer |  | 48 s |
 | 2 | How do you see that a site is well? |  | 35 s |
 | 3 | How forty-four lines came together |  | 31 s |
 | 4 | Three questions on paper |  | 31 s |
@@ -40,7 +40,7 @@
 | 12 | The number behind the line |  | 36 s |
 | 13 | A question and its picture |  | 35 s |
 | 14 | The word behind the number |  | 34 s |
-| 15 | When is a number bad? |  | 50 s |
+| 15 | When is a number bad? |  | 49 s |
 | 16 | The first row: is it broken? |  | 34 s |
 | 17 | Is it slow? Does it answer? |  | 35 s |
 | 18 | The second row: since when? |  | 44 s |
@@ -50,7 +50,7 @@
 | 22 | The third row: where? |  | 30 s |
 | 23 | Three services, one page |  | 24 s |
 | 24 | One place for the name |  | 35 s |
-| 25 | The test with a second person |  | 37 s |
+| 25 | The test with a second person |  | 36 s |
 | 26 | The page is a text |  | 31 s |
 | 27 | Check it, and put it into Git |  | 28 s |
 | 28 | A new Grafana with no click |  | 34 s |
@@ -68,9 +68,9 @@ Total: about 17:42.
 1. It is half past eight in the evening. An alarm says: students cannot open their courses.
 2. Iris opens the dashboard on her phone. Forty-four lines run through one picture.
 3. No line has a unit. Two lines have the same name: value. One of them is at zero point nine.
-4. Is that good or bad? Iris looks for twenty-five minutes, and then she calls a colleague.
+4. Is that good or bad? Iris looks at them for twenty-five minutes, and then she calls a colleague.
 5. The answer was on the page from the start: nine of ten requests failed.
-6. In the day, somebody always knows each line. In the evening, Iris is alone with them.
+6. During the day, somebody always knows each line. In the evening, Iris is alone with them.
 7. The cure is a page with four large numbers. The errors are red: ninety-one point seven percent.
 8. In this video, you build such a page with Grafana, give it units, and keep it in Git.
 
@@ -121,7 +121,7 @@ Total: about 17:42.
 **Picture:** The same television at the left, small and calm. At the right an empty page fills up, each thing at its word: “sun and the storm” → a few large numbers, “degrees” → the small sign % behind a number, “red field” → one number on red, “your region” → a list with courses, library, homework. No technical name yet (unit, threshold, variable come later). At “tomorrow” the map changes to the next day, with “Tomorrow” on it. At “until now” a line chart at the right ends at a vertical line “now”, and the place after it is empty and dashed.
 
 1. Our page can do the same. The sun and the storm become a few very large numbers.
-2. Each number gets the word that says what it is, as the degrees on the map.
+2. Each number gets the word that says what it is, like the degrees on the map.
 3. A bad number gets a red field. Your region becomes a list with the parts of the campus.
 4. One thing is different. The weather map also shows tomorrow.
 5. A dashboard shows only what was measured until now.
@@ -222,7 +222,7 @@ Total: about 17:42.
 5. With a lower limit, Iris acts for nothing. With a higher one, many students wait too long.
 6. She writes zero point zero one for orange, and zero point zero five for red. Below, it is green.
 7. Such a limit with a colour is called a threshold. Now the panel is red, and Iris knows enough.
-8. But use a colour only where somebody must act. If all is red or green, no colour says a thing.
+8. But use a colour only where somebody must act. If all is red or green, no colour says anything.
 
 ### 16. The first row: is it broken?
 
@@ -250,7 +250,7 @@ Total: about 17:42.
 
 **Picture:** On the sheet, line 2 gets the mark. The second row of the dashboard, large, as in pics/bad-wide.png: Errors since when?, Requests by code, Time (95 of 100), with the time at the bottom. At “flat at zero” the first line grows from the left at 0%, at “goes up” it climbs to about 92%, and a vertical mark stands at this minute (time in the notes). At “new version” two small cards at the mark: “new version?”, “disk full?”. At “dashed line” the limit at 5% gets a mark. At “one or two lines” each graph gets its number of lines. At “thirty minutes” the field with the time gets a mark, and three cards come: 5 minutes, 30 minutes, a full day.
 
-1. One number now does not say when it began. For this, you need the numbers before it, as a line.
+1. One number does not say when the fault began. For this, you need the numbers before it, as a line.
 2. So the second row shows errors, requests and time again, over the last thirty minutes.
 3. The errors are flat at zero, and then the line goes up. In this minute, the fault began.
 4. Now Iris can ask what changed in this minute: a new version, or a full disk?
@@ -262,7 +262,7 @@ Total: about 17:42.
 
 **Picture:** One graph, large: a line over thirty minutes. At “made of points” the line falls apart into its points. At “fifteen seconds” two neighbours get large, with 15 s between them. At “four” one minute of the axis with 4 points in it, then 30 × 4 = 120. At “looks back” one point gets a blue field to its left, one minute wide, with the words “window: 1 minute”. At the last sentence the blue fields of all points come: each one covers its neighbour, so no place of the axis is white.
 
-1. Before the next step, look at such a line from near. It is made of points.
+1. Before the next step, look at such a line from close up. It is made of points.
 2. A new point comes every fifteen seconds, with each visit of Prometheus. This is four each minute.
 3. Thirty minutes have one hundred and twenty points. For each one, Grafana gets one answer.
 4. And each answer looks back over its window. Here, this is one minute: four visits of Prometheus.
@@ -275,7 +275,7 @@ Total: about 17:42.
 1. One day, Alice wants to see the last seven days on the same graph.
 2. The screen has no room for forty thousand points. So Grafana takes about one thousand.
 3. Seven days in one thousand steps: now the next point comes after ten minutes.
-4. But the window of each point is still one minute. Nobody looks at the nine minutes between.
+4. But the window of each point is still one minute. Nobody looks at the nine minutes in between.
 5. A fault of four minutes falls into this gap. It really happened, and the graph is flat.
 
 ### 21. A window that grows
@@ -285,7 +285,7 @@ Total: about 17:42.
 1. The cure: the window must be as wide as the gap between two points.
 2. But the gap changes when somebody chooses more or fewer days. Nobody can write a fixed number.
 3. Grafana knows the gap. So Alice writes a name in place of the number: rate interval.
-4. Grafana puts the right time there. For seven days: the gap, and one visit of Prometheus more.
+4. Grafana puts the right time there. For seven days: the gap, and one more visit of Prometheus.
 5. Now the four minutes are on the graph, as a clear peak.
 6. The peak is lower than the real fault, because the good minutes beside it count too.
 
@@ -324,8 +324,8 @@ Total: about 17:42.
 **Picture:** The terminal: docker compose start redis with its last line; the panel Errors goes from red 91.7% to green 0.0%. At “did not see” Iris comes, with a phone; the phone has the new dashboard, all calm. At “stops it again” the terminal, empty: docker compose stop redis. A clock begins at 0:00. At “courses are broken” Errors on her phone is red, at “three minutes” the line of the second row, at “only the pages” the open table; each one gets a mark at its word, with a tick at question 1, 2, 3 of the sheet. At “forty seconds” the clock stops at 0:40. Small note: Example of the story.
 
 1. Alice starts the store again. After about one minute, the panel is green, at zero percent.
-2. Is the page good now? Alice cannot say it, because she knows what each box means.
-3. Iris did not see it yet. So Alice stops the store again. After three minutes, Iris gets the page.
+2. Is the page good now? Alice cannot say, because she knows what each box means.
+3. Iris does not know it. So Alice stops the store again. After three minutes, Iris gets the page.
 4. Iris reads from the top down. It is broken, she says, and it began three minutes ago.
 5. Then she opens the table. Only the pages that need the store do not work.
 6. This took forty seconds, and not twenty-five minutes. A person who did not build it can read it.
@@ -379,7 +379,7 @@ Total: about 17:42.
 
 1. When do you need such a dashboard, and when is a simpler thing enough?
 2. For one question that you ask one time, the page of Prometheus is enough.
-3. For a known program, such as a database, Grafana has many ready dashboards. Begin with one.
+3. For a known program, such as a database, Grafana has many finished dashboards. Begin with one.
 4. Build your own page for the app that your team must repair at night.
 5. And a dashboard does not call you. For this, you still need an alarm.
 

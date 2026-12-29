@@ -430,7 +430,7 @@ L = {
         {"q": "What is the difference between Prometheus and Alertmanager?",
          "a": "Prometheus collects the numbers and checks the rules, so it says that something is wrong. Alertmanager gets the firing alarms and decides about the messages: it groups them, stops silenced ones, and takes the route to a receiver. Many Prometheus servers can use one Alertmanager, so the rules for calls are in one place."},
         {"q": "What does `for` do, and how do you choose its value?",
-         "a": "The condition must be true at each check for this time, and only then the alarm is `firing`. It stops alarms for short peaks. The value is a choice between speed and calm. For failed payments I take one or two minutes. For a disk that fills slowly, I can take ten."},
+         "a": "The condition must be true at each check for this time, and only then is the alarm `firing`. It stops alarms for short peaks. The value is a choice between speed and calm. For failed payments I take one or two minutes. For a disk that fills slowly, I can take ten."},
         {"q": "How do you know that an alarm works?",
          "a": "I put the query without the limit into Prometheus, and look for a row. I write a test with promtool, with names from the exporter. And I let it ring one time on the full way, to see that the message arrives. For a number that can disappear, I add a rule with `absent()`."},
         {"q": "You apply a PrometheusRule, and the rule does not appear. What do you check?",

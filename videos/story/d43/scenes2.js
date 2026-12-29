@@ -30,7 +30,7 @@
   };
 
   S[4] = function () {
-    var s = '', M = k.market(0, 0, 1), RX = 480, i, W4 = [['Checkout', 'bookshop', 'A copy of the shop', 1, '@checkout', '@copy'], ['Belt', 'memory', 'Its work space', 1, '@belt', '@work'], ['The sign: open', 'browser', '“I am open”', 2, '@sign', '@shop'], ['A look at the cashier', 'find', 'A question to the copy', 3, '@looks', '@still'], ['One more checkout', 'bookshop', 'One more copy', 3, '@one', '@more']];
+    var s = '', M = k.market(0, 0, 1), RX = 480, i, W4 = [['Checkout', 'bookshop', 'A copy of the shop', 1, '@checkout', '@copy'], ['Belt', 'memory', 'Its work space', 1, '@belt', '@work'], ['The sign: open', 'browser', '“I am open”', 2, '@sign', '@shop'], ['A look at the cashier', 'find', 'A question to the copy', 3, '@checks', '@still'], ['One more checkout', 'bookshop', 'One more copy', 3, '@one', '@more']];
     // one checkout, large
     s += k.field(96, 112, 352, 528, { on: 0, now: [] }, { c: '#F6F8FC' });
     var f = 2.25, X = 262, Y = 400, at = function (u, v, z) { var q = PRO.Q(0, 0, u, v, z || 0); return [X + f * q[0], Y + f * q[1]]; }, cs = at(-22, 24), q0 = at(2, -40);

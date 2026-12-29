@@ -427,7 +427,7 @@ L = {
          "a": "A part in the chain has no monitoring, so the path stops too early. Or the parts below have no alert of their own. The two events can also be too far apart in time. I check one trace, find the part that is missing, and add it to the monitoring."}],
     "deeper": {"minutes": 6, "body": """Why does a problem sometimes come two times?
 
-Signals do not come at the same moment. One check looks each minute, another one looks each five minutes. The engine must choose: it can wait until all is there, or it can tell you now. The documentation says that Dynatrace chooses the fast message, and it accepts two results of this choice:
+Signals do not come at the same moment. One check looks every minute, another one looks every five minutes. The engine must choose: it can wait until all is there, or it can tell you now. The documentation says that Dynatrace chooses the fast message, and it accepts two results of this choice:
 
 - A problem grows. It begins with one event, and more events come into it. So read the card again after ten minutes. The cause can be different from the first message.
 - A duplicate comes. Two problems are found, and later the engine sees that they are one. The second one gets the mark `dt.davis.is_duplicate`. For this reason, each query for problems has the line `filter not(dt.davis.is_duplicate)`.

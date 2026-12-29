@@ -22,12 +22,12 @@
   var body = function (b, T) {
     var x = b.x, y = b.y + 4, w = b.w, d = T.d;
     return T.t(x, y, 'Rent a boat', 30, { b: 2 }) + T.svg(d.box(x, y + 52, w, 116, 14, '#E3EEF8', 1.3, '#A9B9D6') + d.shape('M' + (x + 48) + ' ' + (y + 112) + 'h' + (w - 96) + 'l-20 28h' + (-(w - 136)) + 'z', '#fff', 1.8) + d.line('M' + (x + w / 2 - 8) + ' ' + (y + 112) + 'l-14 -30M' + (x + w / 2 + 26) + ' ' + (y + 112) + 'l16 -30', T.INK, 2.4) + d.line('M' + (x + 16) + ' ' + (y + 152) + 'q14 -9 28 0t28 0t28 0t28 0t28 0', '#6E8FCB', 2.6)) + T.t(x, y + 180, 'One hour on the pond', 21.5, { c: T.MUT })
-      + T.btn('bt', x, y + 220, w, 'Rent') + T.tap('tp', x + w - 44, y + 246) + T.note('ow', x, y + 288, w, ['Sorry, no boats now'], 'bad') + T.note('ot', x, y + 352, w, ['Each other visitor', 'gets the same line']);
+      + T.btn('bt', x, y + 220, w, 'Rent') + T.tap('tp', x + w - 44, y + 246) + T.note('ow', x, y + 288, w, ['Sorry, no boats now'], 'bad') + T.note('ot', x, y + 352, w, ['All other visitors', 'get the same line']);
   };
   sc = k.scr({ id: 'o1', open: 1, pair: 'cu7-park', clean: 1, tag: 'Nora, visitor', app: 'Rowboat', field: false, sad: [2, '@sorry'], three: [3, '@three'], off: [7, '@video'], ray: [1, '@rent'],
     cue: { want: ['Boat rented', [1, '@rent']], got: ['No boats now', [2, '@sorry']] }, panel: panel, body: body });
   sc.play('bt', {}, []); sc.play('tp', { s: 1.6, o: 0 }, [[1, '@phone', { s: 1, o: 1 }, 200], [1, '@phone', { s: 1.5, o: 0 }, 240, -300]]);
-  sc.play('ow', { o: 0, y: 14 }, [[2, '@sorry', { o: 1, y: 0 }, 260]]); sc.play('ot', { o: 0, y: 14 }, [[2, '@visitor', { o: 1, y: 0 }, 260]]);
+  sc.play('ow', { o: 0, y: 14 }, [[2, '@sorry', { o: 1, y: 0 }, 260]]); sc.play('ot', { o: 0, y: 14 }, [[2, '@visitors', { o: 1, y: 0 }, 260]]);
   sc.play('h0', {}, [[5, '@mesh', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[5, '@mesh', { o: 1 }, 260, -180], [7, '@mesh', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[7, '@mesh', { o: 1 }, 260, -180]]);
   var UP = { x: 9, y: -45 }, DOWN = { x: 9, y: 45 }, RU = { x: -9, y: -45 }, RD = { x: -9, y: 45 };
   [['b0', 0], ['b1', 1]].forEach(function (q) { sc.play(q[0], { rz: 22.4, o: q[1] ? 0 : 1 }, [[5, '@mesh', { rz: -22.4 }, 620, -340], [7, '@mesh', { rz: 0 }, 620, -200], [7, '@mesh', { o: q[1] ? 1 : 0 }, 200, -840]]); });

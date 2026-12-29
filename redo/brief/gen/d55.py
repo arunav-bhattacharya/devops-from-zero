@@ -403,7 +403,7 @@ L = {
         {"term": "Kibana and KQL", "plain": "Kibana is the web page for Elasticsearch. KQL is its short search language: a field, a colon, a value."}],
     "commands": [
         {"cmd": "docker logs tickets-old", "what": "Show the log of one container, also when it is stopped."},
-        {"cmd": "docker compose logs app", "what": "Show the log of one service. It has only the container of now."},
+        {"cmd": "docker compose logs app", "what": "Show the log of one service. It has only the current container."},
         {"cmd": "kubectl logs deploy/tickets --previous", "what": "Show the log of the container before the last crash."},
         {"cmd": "docker compose up -d --build", "what": "Build the shop and start all parts."},
         {"cmd": "curl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'", "what": "Show the index of each day, and how many documents it has."},

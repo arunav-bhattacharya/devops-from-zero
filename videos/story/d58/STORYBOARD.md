@@ -240,7 +240,7 @@ Total: about 12:50.
 1. Now the test from the start: twenty orders at the same moment, with copy B still sick.
 2. All twenty are sent, and this took a small part of one second.
 3. The front page is open too, because no worker waits for copy B now.
-4. The timetable of copy B still stands. Tom repaired nothing there.
+4. The timetable of copy B is still stopped. Tom repaired nothing there.
 5. The proxy only keeps the fault small, so Tom has time to look for the cause.
 
 ### 19. The way of one request

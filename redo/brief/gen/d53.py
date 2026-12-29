@@ -118,7 +118,7 @@ Take care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917
 
 **The threshold** is a limit with a colour. A new panel has one at 80, in red. Grafana compares it with the number in Prometheus, not with the 91.7 on the page. A share is never more than 1, so it never gets there. Write your own limits in the same way: 0.01 for one percent, and 0.05 for five.
 
-How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour.
+How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody has to do anything, take no colour.
 
 Both directions have a cost. With a lower limit, a person acts, and the fault was gone already. With a higher one, many students wait before somebody acts."""
 

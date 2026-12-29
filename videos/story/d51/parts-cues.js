@@ -11,7 +11,7 @@ KIT.cues = {"2": [[2, "good", "good", "Looks good", 0], [3, "ninety", "look", "9
  "11": [[1, "no", "bad", "no rows", 0], [3, "empty", "bad", "empty", 0], [4, "four", "good", "Four visits", 0], [5, "still", "good", "Three are left", 0], [6, "later", "bad", "change", 0]],
  "12": [[4, "sum", "look", "=sum", 0], [5, "stays", "look", "this label stays", 0], [6, "five", "good", "5.01 each second", 0]],
  "13": [[1, "wrong", "bad", "First sum, then rate", 0], [3, "falls", "bad", "2,000", 0], [5, "never", "bad", "never came", 0], [6, "right", "good", "First rate, then sum", 0]],
- "14": [[2, "much", "look", "20 errors", 0], [4, "share", "look", "error share", 0], [5, "no", "bad", "no rows", 0]],
+ "14": [[2, "lot", "look", "20 errors", 0], [4, "share", "look", "error share", 0], [5, "no", "bad", "no rows", 0]],
  "15": [[1, "not", "bad", "no such row", 0], [2, "nothing#2", "bad", "=nothing", 0], [4, "vector", "look", "or vector(0)", 0], [5, "zero", "good", "No errors", 0]],
  "16": [[2, "row", "look", "fastest", 0], [3, "p95", "look", "p95", 0], [5, "up", "good", "p95 shows the slow ones", 0]],
  "17": [[2, "adds", "look", "sum by (le)", 0], [3, "le", "look", "=le", 0], [5, "fifteen", "good", "0.015 s", 0], [6, "estimate", "look", "an estimate", 0]],

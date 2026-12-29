@@ -15,7 +15,7 @@ step("The repair that went away", "Miriam in the waiting room of a medical pract
     On Monday, a colleague sends a new version from these files, and the old value comes back.
     The repair is lost. Nobody deleted it on purpose, and no tool showed an error.
     The answer is GitOps: Git holds what must run, and a program keeps the system equal to it.
-    In this video, Argo CD follows Git, takes a change by hand away, and brings you back safely.""",
+    In this video, Argo CD follows Git, removes a manual change, and brings you back safely.""",
     open={"problem": "A repair by hand stood only in the running system. The next deploy from the files took it away.", "topic": "GitOps with Argo CD", "promise": "You let Argo CD follow Git, change something by hand, and go back safely."})
 step("What does the page need?", "Grace at the left with her laptop. At the right the small system, one part after the other at its word: a phone, the booking page as two containers (two copies), and the calendar as one container of another team. A question goes from the page to the calendar, “a free time?”, and the answer comes back: “13 January, 09:30”. At sentence 3 a tag comes onto the page: CALENDAR_URL. Then the terminal: kubectl logs deployment/clinic, the two lines of the log. In the second line http://calendar-old gets a red mark. At the last sentence the way from the page ends at an empty place with the name calendar-old, and calendar-new stands beside it.", """
     Grace looks after this page. It runs in a cluster: a group of servers that Kubernetes manages.
@@ -64,7 +64,7 @@ step("See the difference", "The terminal: kubectl diff -f k8s/, and only the two
     It changes nothing. It only shows what the next apply will change.
     The minus is the value in the cluster now, and the plus is the value in the file.
     You know the name for such a difference from Terraform: drift.
-    With this look, the colleague sees the fault before the deploy.
+    With this command, the colleague sees the fault before the deploy.
     But the command looks only when a person types it. On Friday evening, nobody did.""")
 step("A program must look, not a person", "The big picture of the lesson begins: at the left a Git repository with the folder k8s, at the right the cluster. At sentence 2 a small machine with a loop stands between them, in the cluster: read, compare, repair. At “one rule” the rule in large words: “A change goes into Git, and nowhere else.” At sentence 4 a person walks with a value to the cluster, a red cross, and then to Git, a green tick. At the last sentence the name GitOps comes in large, and under it the line of the history: who, when, why.", """
     So a program must look, and not a person. Kubernetes already has such programs: the controllers.
@@ -88,13 +88,13 @@ step("Three parts for this work", "The big picture: in the cluster the namespace
     They are normal Pods, thin boxes around containers, in a namespace: a folder for names.""")
 step("Grace installs it for a test", "The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.", """
     Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-    The next command makes the namespace for them, with the name argocd.
+    The next command makes a namespace for the three parts, with the name argocd.
     Then she applies one long file of the project. Its version is fixed, so each install is the same.
     The option server-side is important. A normal apply writes a copy of each file onto its object.
     One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
     After some minutes, seven Pods run.""")
 step("The files go into Git", "The big picture, the left side: a laptop with the folder booking/k8s and its three files, one after the other at its word: configmap.yaml, deployment.yaml, service.yaml. At sentence 3 a small server with the sign of Git beside the cluster, with the clear label “practice Git server, in place of GitHub”. Then the terminal: git push -u origin main. The commit goes from the laptop to the server. At the last sentence the file configmap.yaml opens: CALENDAR_URL: http://calendar-old, red.", """
-    Argo CD needs a repository that it can read. The one of the clinic has the folder k8s.
+    Argo CD needs a repository that it can read. The repository of the clinic has the folder k8s.
     Three files are in it. The first one has the settings.
     The Deployment keeps two copies of the page, and the Service gives them one fixed name.
     At work, this repository is on GitHub. For the test, a small Git server on the laptop stands in.
@@ -106,7 +106,7 @@ step("From where, and to where?", "At sentence 1 Argo CD stands between many rep
     Grace writes one in a short file.
     The source says from where: this repository, the branch main, the folder k8s.
     The destination says to where: this cluster, the namespace clinic.
-    And the sync policy says that Argo CD can apply a new commit alone.
+    And the sync policy says that Argo CD can apply a new commit by itself.
     Two more options stand there, and both are off. Grace looks at them later, one by one.""")
 step("The first sync", "The terminal: typed: kubectl apply -n argocd -f application.yaml, answer application.argoproj.io/clinic created. In the big picture the way goes one time, slow: the repo server gets the files, the controller compares them with the empty namespace, and three objects appear one after the other: ConfigMap, Service, Deployment with its two Pods. At “sync” the word SYNC large. At the last sentence the laptop of Grace has no arrow to the namespace clinic, a green tick.", """
     She applies this one file, and then she does nothing more.
@@ -140,7 +140,7 @@ step("Grace plays Friday again", "The terminal: typed: the kubectl patch command
     Grace starts the copies again, and the page books a visit.
     So OutOfSync does not mean broken. It means: Git does not know this.""")
 step("Does the change stay?", "A line of time. At the left the change by hand, calendar-new, green. Then a colleague makes another commit in Git: a small change in service.yaml, with nothing about the address. At “sync” the controller takes the full folder, all three files go into the cluster, and the address becomes calendar-old, red. At the last sentence two rows below each other: “kubectl apply on Monday” and “sync of Argo CD”, with the same result.", """
-    Does this repair stay? Until the next commit.
+    Does this repair stay? Only until the next commit.
     A colleague changes one line in another file, and pushes it.
     Argo CD sees a new commit, and it syncs. A sync takes all files, not only the changed one.
     So the old address comes back, exactly as on Monday.
@@ -152,14 +152,14 @@ step("Can it set the value back alone?", "The editor with application.yaml: in l
     After about one second, the old address is back.
     She tries it again. This time it takes some seconds longer, but it comes back too.
     The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
-    So a change by hand has no chance any more, a good one and a bad one.
+    So a change by hand has no chance any more, good or bad.
     This sounds hard. But now each person sees at once that the repair belongs in Git.""")
 step("The repair goes into Git", "The editor with two files, one after the other. configmap.yaml: name: clinic-config becomes clinic-config-2, and calendar-old becomes calendar-new, each with a red line and a green line. deployment.yaml: in configMapRef the name becomes clinic-config-2. At sentence 3 a small picture: the same name gives no new copies; a new name changes the Pod template, and new copies come. Then the terminal: git commit -am \"Calendar has a new address\", git push.", """
     So now Grace does it right. She opens the file with the settings, and writes the new address.
     She also gives the list a new name: clinic-config-2. The Deployment gets this name too.
     Why? A copy reads a setting only at its start.
     The new name changes the pattern for the copies, the Pod template. So new copies come.
-    So nobody must start the copies by hand.
+    So nobody has to start the copies by hand.
     Then she commits the two files, with a message that says why, and she pushes them.""")
 step("How soon does Argo CD see it?", "A line of minutes from 0 to 3. At sentence 2 the controller looks at Git at regular marks; the pushed commit waits on the line until the next mark. At sentence 3 the marks have different distances, from 2 to 3 minutes. Then the terminal: argocd app get clinic --refresh, and the way from Git to the cluster lights up at once. Two new containers with calendar-new come, one after the other. Then python book.py: Visit booked: 13 January, 09:30. Do not show the state here: it is OutOfSync until prune (step 25). At the last sentence the commit in Git: Grace, Monday, “Calendar has a new address”.", """
     She looks at once, and nothing changes. Why?
@@ -181,10 +181,10 @@ step("The list that nobody needs", "The terminal: kubectl -n clinic get configma
     One thing is left over: the list with the old name.
     It is not in Git any more, but it is still in the cluster.
     So the first word is still OutOfSync.
-    Argo CD does not delete it alone. A deletion can take an app away, so you must allow it.
+    Argo CD does not delete it by itself. A deletion can take an app away, so you must allow it.
     This option is called prune, as a gardener cuts off dead wood. Grace turns it on.
     Soon the old list goes away, and the cluster is equal to Git again.
-    But be careful: who removes a file from Git now also removes the thing from the cluster.""")
+    But be careful: a person who removes a file from Git now also removes the thing from the cluster.""")
 step("A bad release", "The editor with deployment.yaml: the line image: clinic:1.3 becomes image: clinc:1.4; the missing i gets a small red mark only at “letter”. Then the terminal: git push, and after it kubectl -n argocd get application clinic: Synced, Progressing. The three Pods: two old ones Running, green, and one new one ImagePullBackOff, red. A stopwatch: after one minute the word turns to Degraded. At sentence 5 a phone books a visit with an old copy, green.", """
     The next version is one point four. Grace writes it into the file of the Deployment.
     But one letter is missing in the name of the image, the packed files of the program.

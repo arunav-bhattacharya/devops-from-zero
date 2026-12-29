@@ -177,7 +177,7 @@ The names follow the documentation, with a colon between three pieces:
 | Metric | `shop_orders` | The name, with no `_total` after a rate |
 | Operation | `rate5m` | What the rule did |
 
-A rule keeps the number for each second. The graph multiplies by 60. So each rule has the same unit, and nobody must guess.
+A rule keeps the number for each second. The graph multiplies by 60. So each rule has the same unit, and nobody has to guess.
 
 Prometheus reads the file only when its own file names it. These two lines go to the end of `prometheus/query.yml`:
 

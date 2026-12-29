@@ -27,8 +27,8 @@
 |---|---|---|---|
 | 1 | Two hours, and one line |  | 45 s |
 | 2 | Three orders, and no question |  | 37 s |
-| 3 | What does a restart take away? |  | 48 s |
-| 4 | The emergency room |  | 39 s |
+| 3 | What does a restart take away? |  | 49 s |
+| 4 | The emergency room |  | 40 s |
 | 5 | The hospital and the cluster |  | 37 s |
 | 6 | The way of a new copy |  | 39 s |
 | 7 | Who knows the answer? |  | 37 s |
@@ -54,10 +54,10 @@
 | 27 | Many Pods at the same time |  | 41 s |
 | 28 | When do you act first? |  | 35 s |
 | 29 | When is a restart right? |  | 39 s |
-| 30 | Dos and don’ts |  | 37 s |
+| 30 | Dos and don’ts |  | 38 s |
 | 31 | Saturday again, and your turn |  | 50 s |
 
-Total: about 19:50.
+Total: about 19:52.
 
 ### 1. Two hours, and one line
 
@@ -87,7 +87,7 @@ Total: about 19:50.
 
 **Picture:** A Pod with the name letters, large, and beside it an open diary: the log. At “order” the page has two lines: “order 1042”, “letters stops: order 1042 has no address”. At “started its container again” the diary closes, a counter RESTARTS goes from 0 to 1, and a new, empty diary comes in front of the old one. Then the terminal: kubectl logs with the name of the Pod and --previous, and the last line (notes), with a blue mark. At “delete” the full Pod box goes away with both diaries; a new Pod comes, green, RESTARTS 0, with one new diary. The terminal: the same command for the new Pod, and its answer (notes), red mark at “not found”. At the last sentence order 1042 stands alone, with a question mark.
 
-1. But is a restart not a good first try? Look at letters, a small app that prints labels.
+1. But is a restart not a good first try? Take the small app with the name letters. It prints labels.
 2. In the night, its program stopped one time. Kubernetes started the container again, and it runs.
 3. Why did it stop? The log, the diary of the program, still has the answer.
 4. Kubectl logs, with the option previous, shows the diary from before the stop.
@@ -105,8 +105,8 @@ Total: about 19:50.
 3. Does he breathe? What happened, and when? Where does it hurt? Is there a pulse in his foot?
 4. The first answer needs one second, and it decides about the next question.
 5. A person who does not breathe cannot tell you where it hurts.
-6. Only then, the man gets one medicine. And the doctor looks at him again.
-7. In a full room, this order helps even more: nobody must think about what comes next.
+6. Only then does the man get one medicine. And the doctor looks at him again.
+7. In a full room, this order helps even more: nobody has to think about what comes next.
 
 ### 5. The hospital and the cluster
 
@@ -139,7 +139,7 @@ Total: about 19:50.
 1. At each station, somebody works. So ask the one who did this work.
 2. The first three stations are work of the cluster. It writes a note about each step: the events.
 3. Then the program starts. The cluster sees that it runs, but not what it does inside.
-4. What happens inside, only the program can say, in its log.
+4. Only the program can say, in its log, what happens inside.
 5. At the last station, nobody writes a note. The app waits, and no call comes.
 6. Then you must follow the way of the call yourself.
 7. But first, you must know the station. So the first question of all is the state.
@@ -213,7 +213,7 @@ Total: about 19:50.
 3. Here, the pull failed. The server tries again and again, and it waits longer each time.
 4. Back off means: this pause before the next try.
 5. So the full word says: I did not get the image, and I wait before I try again.
-6. In the moment of a try, you can also read ErrImagePull. It is the same fault.
+6. At the moment of a try, you can also read ErrImagePull. It is the same fault.
 
 ### 14. An image that does not exist
 
@@ -256,9 +256,9 @@ Total: about 19:50.
 
 1. You know this line: it was the line of Saturday. But the list got its new name on Tuesday.
 2. Why did the shop work for four days? A program reads these settings one time, at its start.
-3. The copies of the shop had started long before. They had their values already.
+3. The copies of the shop started long before that. They had their values already.
 4. On Saturday, the servers got an update. For this, each server must be empty for a short time.
-5. So all copies started new, and each new copy looked for the old name.
+5. So all copies were replaced, and each new copy looked for the old name.
 6. Now you also see why a restart does not help. It makes one more copy with the same question.
 
 ### 18. An app that stops again and again
@@ -282,7 +282,7 @@ Total: about 19:50.
 3. The cluster keeps a record of the last stop. In kubectl describe pod, its name is last state.
 4. It gives a reason, OOMKilled, and an exit code, one hundred thirty-seven.
 5. An exit code is the number that a program leaves at its end. Zero is good.
-6. One hundred twenty-eight is the sign for an order of Linux. And order nine is: stop at once.
+6. One hundred twenty-eight is the sign for an order from Linux. And order nine is: stop at once.
 7. O O M means out of memory: the program needed more than its limit, and Linux stopped it.
 8. Between two starts, the state can also show this word. So look two times.
 
@@ -349,8 +349,8 @@ Total: about 19:50.
 
 **Picture:** A Pod with the name covers; its container is a small box with one thing in it: the program httpd. The terminal: kubectl exec covers -- sh, and its error (notes; only the end: "sh": executable file not found in $PATH), red. At “on purpose” a stranger at the door of this box finds no tools, green. At “beside it” a second container comes into the same Pod, blue, with a small tool box: “busybox”. The terminal: kubectl debug covers -c helper --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000 (in some lines), then kubectl logs covers -c helper, and the answer: covers: 3 pictures. At “same Pod” a line goes from the tool to the program, inside of the box. At the last sentence the helper has a grey sign “stays until the Pod goes”.
 
-1. Sometimes you must look inside of a container. But some images have only the program in them.
-2. The app covers is like this. No shell, no tool: the command is not found.
+1. Sometimes you must look inside a container. But some images have only the program in them.
+2. The app with the name covers is like this. No shell, no tool: the command is not found.
 3. This is on purpose. A stranger who gets in finds nothing to work with.
 4. So how do you look inside? Kubectl debug puts a second container beside the first one.
 5. It has small tools with it. And it is in the same Pod, so it uses the same network.
@@ -409,7 +409,7 @@ Total: about 19:50.
 
 1. Some rules help you when the next alarm comes.
 2. Ask the questions in their order, because each answer says where you look next.
-3. Make one change and look again, because only then you know what helped.
+3. Make one change and look again, because only then do you know what helped.
 4. Write the time beside each step, because the next person must see what you did, and when.
 5. Do not delete the Pod first, because its log and its last state go with it.
 6. Do not change three things at one time, because you cannot tell which one was right.
@@ -425,7 +425,7 @@ Total: about 19:50.
 4. Two commands, one line, one name. After two minutes, he knows the cause.
 5. So he writes the right name, checkout-settings, into the file of the app, and he sends it.
 6. Each new copy finds its list, and the customers can pay again.
-7. The log and the way were not necessary, because the Pod never came so far.
+7. The log and the way were not necessary, because the Pod never came that far.
 8. Now it is your turn. The lab has a fifth app, profile. It runs, but it starts again and again.
 9. Its log looks healthy. Which question gives you the answer?
 10. And write the five words on a card: state, events, log, way, change.

@@ -25,7 +25,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One minute for one order |  | 46 s |
+| 1 | One minute for one order |  | 47 s |
 | 2 | Sam counts the copies |  | 34 s |
 | 3 | Why one copy needs a minute |  | 34 s |
 | 4 | A kitchen from a catalogue |  | 33 s |
@@ -55,13 +55,13 @@
 | 28 | Dos and don’ts |  | 39 s |
 | 29 | Six copies, and your turn |  | 34 s |
 
-Total: about 16:35.
+Total: about 16:36.
 
 ### 1. One minute for one order
 
 **Picture:** Carl on a bench in his garden, his phone in his hand (cu2-garden). The large phone is the app of Bookshop, clock 15:00: a book about roses and the button “Order”. At “turns” the button shows a turning ring, and a small counter runs to 60 s, red. Signs: Expected “Order in one second” (green), Wrong “Order takes a minute” (red). At “gives up” he closes the page. Behind the scene, at “An hour ago”: a mixing desk from the front, straight and large, with four sliders side by side: copies, memory, text, version. Beside each slider a small mark shows the factory position. First all four sliders stand up, with 6 at copies. At “one copy” the slider copies falls to its mark at 1 and gets red. At “only one setting” the slider version stands up, blue. At “fell back” the sliders memory and text fall to their marks too (sand). At the title the cure: the same desk with a card beside it, values-prod.yaml, with four lines. All four sliders stand at the lines of the card, and copies is at 6, green.
 
-1. Carl sits in his garden and orders a book about roses. The button turns for a minute.
+1. Carl sits in his garden and orders a book about roses. On the button, a ring turns for a minute.
 2. He gives up, and so do many other customers of this bookshop.
 3. An hour ago, the shop got a new version, with one short command. The answer was: deployed.
 4. But since this command, one copy of the shop does the work of six.
@@ -76,7 +76,7 @@ Total: about 16:35.
 
 1. Sam is an engineer at this bookshop. The shop runs in a cluster, a group of servers.
 2. A Deployment is the plan of the shop in the cluster: which version, and how many copies.
-3. Kubernetes, the system of the cluster, reads this plan and keeps so many copies alive.
+3. Kubernetes, the system of the cluster, reads this plan and keeps this many copies alive.
 4. With the command kubectl, Sam asks for the Deployment. The answer: one of one is ready.
 5. So for Kubernetes, all is well. The plan wants one copy, and one copy is there.
 6. But yesterday, the plan said six. Who changed this number?
@@ -198,14 +198,14 @@ Total: about 16:35.
 3. So the maker of the chart writes a first value for each hole, into the file values.yaml.
 4. Such a value is called a default. It counts when nobody gives a different one.
 5. Which number of copies does Sam take? One, because the chart must also run on a small laptop.
-6. This one will be important later.
+6. This number will be important later.
 
 ### 14. Your own list
 
 **Picture:** Two cards side by side: at the left the defaults (values.yaml in the chart) with four lines, sand; at the right a new card values-prod.yaml, blue, with copies: 6, memory: 256Mi, text: Free delivery for books, version: "2.0". At “Which one” the two lines copies get a question mark. At “begins with” the left card moves into the middle. At “over them” the lines of the right card go over its lines, one after the other; 1 becomes 6. At “small list” a short example below: your list has only copies: 6, and the result has copies: 6 in blue and memory: 128Mi in sand. At the last sentence the option -f with the name of the file, large.
 
 1. Production needs other values. But they do not go into the chart, because the test uses it too.
-2. He makes a list of his own, values-prod.yaml: six copies, more memory, a text and a version.
+2. Sam makes a list of his own, values-prod.yaml: six copies, more memory, a text and a version.
 3. Now two lists have a line with the name copies. Which one counts?
 4. Helm begins with the defaults. Then it writes your list over them, line by line.
 5. So your six wins. And a line that your list does not have keeps its default.
@@ -259,7 +259,7 @@ Total: about 16:35.
 1. Now you know enough to look with Sam. An hour later, he finds one copy in place of six.
 2. He asks Helm for the list of this release. Before, it had four lines.
 3. Now it has one line: the version. The six, the memory and the text are gone.
-4. So the hole of the copies got the default of the chart. And this is the one.
+4. So the hole of the copies got the default of the chart. And this default is one.
 5. The word deployed was true. It says only: the files are complete, and the cluster took them.
 
 ### 20. With a value, or with none
@@ -282,7 +282,7 @@ Total: about 16:35.
 2. Number one is the installation with six copies. Number two is the short command.
 3. Helm rollback with the number one takes the finished files of note one, and sends them again.
 4. Six copies are ready, and the list has its four lines again.
-5. The old version of the shop is back too, because a rollback brings back all of that moment.
+5. The old version of the shop is back too: a rollback brings back everything from that moment.
 6. And the history gets longer: number three, rollback to one. The mistake stays in the list.
 
 ### 22. The right upgrade

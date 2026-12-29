@@ -31,7 +31,7 @@
 | 4 | One line for each bed | Hospital | 32 s |
 | 5 | What is a metric? |  | 39 s |
 | 6 | Read one line from left to right |  | 32 s |
-| 7 | What is Prometheus? |  | 28 s |
+| 7 | What is Prometheus? |  | 29 s |
 | 8 | What is a scrape? |  | 30 s |
 | 9 | What is an exporter? |  | 27 s |
 | 10 | Leo starts Prometheus |  | 26 s |
@@ -48,9 +48,9 @@
 | 21 | Show, collect, ask |  | 32 s |
 | 22 | When is a simpler thing enough? |  | 29 s |
 | 23 | Dos and don’ts |  | 37 s |
-| 24 | The graph is there again |  | 38 s |
+| 24 | The graph is there again |  | 37 s |
 
-Total: about 13:25.
+Total: about 13:26.
 
 ### 1. The graphs that stopped
 
@@ -72,7 +72,7 @@ Total: about 13:25.
 1. The shop itself still runs. Can Leo not ask the shop?
 2. Yes, he can. The shop shows its numbers on a small page.
 3. The page says: forty requests wait for their answer now.
-4. But is forty much? And how many were there before the shop got slow?
+4. But is forty a lot? And how many were there before the shop got slow?
 5. The page does not know this. It shows only this moment.
 6. Leo needs the last hour, with a time at each number. Exactly this is gone.
 
@@ -124,7 +124,7 @@ Total: about 13:25.
 
 **Picture:** At the left the shop with its page, which shows “2.0”; the old “1.0” falls out of the page and fades at “forgot”. At “Prometheus” its sign comes at the right, large, with the name. At “gets the page” an arrow goes from Prometheus to the shop, and a copy of the page comes back; this happens two times. At “with its time” a table grows beside Prometheus: “23:01:00  1”, “23:01:15  2”, “23:01:30  2”. At “disk” the sign of a disk under the table. At “sends nothing” an arrow from the shop to Prometheus comes in grey and gets a red cross; the arrow from Prometheus to the shop stays in blue. At the last sentence Prometheus turns grey with a red cross, and a payment of a customer still goes through the shop, with a green tick. A small note: Example times.
 
-1. The page shows two now, and it forgot the one. So another program must remember it.
+1. The page shows a two now, and it forgot the one from before. So another program must remember it.
 2. This program is Prometheus.
 3. It gets the page of the shop again and again, and keeps each value with its time, on a disk.
 4. Look at the direction. The shop sends nothing. Prometheus comes and gets the numbers.
@@ -202,7 +202,7 @@ Total: about 13:25.
 
 1. The third kind is for times. How long does a payment take?
 2. An average hides the slow ones. One customer waits two seconds, and nobody sees it.
-3. The shop has boxes with fixed limits. The first is ten milliseconds: ten thousandths of a second.
+3. The shop has boxes with fixed limits. The first is ten milliseconds: one hundredth of a second.
 4. Each box counts the payments that are not slower than its limit.
 5. A payment of thirty milliseconds counts in the box of fifty, and in each larger box.
 6. This kind is called a histogram. It costs more, because each box is a time series.
@@ -261,7 +261,7 @@ Total: about 13:25.
 1. Leo takes the word out of the code. He starts the shop again, and pays as customer seventeen.
 2. After the next visit, he counts again: one time series.
 3. The old rows leave the memory too, but only after some hours.
-4. And when he wants to know what customer seventeen did? The question is good.
+4. And what if he wants to know what customer seventeen did? The question is good.
 5. But its place is the log. One line has the time, the order and the customer.
 6. A log line is written one time. A time series gets a new value every fifteen seconds.
 7. So a metric says how many, and a log says who.
@@ -294,7 +294,7 @@ Total: about 13:25.
 **Picture:** Two cases beside each other. Left, at “one small app”: one small shop; a clock that sends one request each minute to it, and a log with some lines, both with a green tick. At “cloud platform” a cloud with a ready graph. Right, at “many programs”: six containers and two servers, with Prometheus in the middle and one graph for all. At “before” an empty hour in the graph fills with a line. At the last sentence one customer with a question mark, and an arrow to the log, not to Prometheus.
 
 1. Does each app need Prometheus? No.
-2. For one small app, a service that asks for the page each minute and the log are enough.
+2. For one small app, the log is enough, and a service that asks for the page each minute.
 3. Many cloud platforms also show such graphs, and you install nothing.
 4. Take Prometheus when you have many programs, and one place must show them all.
 5. Take it when you ask: how was it before? And when a number must wake a person.
@@ -308,7 +308,7 @@ Total: about 13:25.
 2. Do this: give all wrong addresses one name, because strangers can invent new ones all day.
 3. Do this: set a limit for each scrape, because then one bad app stops only itself.
 4. Do not do this: put a customer, an email or an order into a label. Each one makes new rows.
-5. Do not do this: add a label that you maybe need later. It costs memory now.
+5. Do not do this: add a label because you may need it later. It costs memory now.
 6. And do not forget the metric up, because a dead target shows no error, only a gap.
 
 ### 24. The graph is there again
@@ -318,7 +318,7 @@ Total: about 13:25.
 1. It is ten past three again, some days later. Many customers come, and the shop gets slow.
 2. Leo looks at his phone, and this time all graphs are there.
 3. A new customer makes no new row, so the memory has enough room.
-4. The requests that wait went from two to forty, and this began at five past three.
+4. Forty requests wait now, not two, and this began at five past three.
 5. Now he knows where to look first.
 6. Now it is your turn. Ask your Prometheus for the five metrics with the most time series.
 7. Look at the labels of the first one. Is one of them a customer or an order? Take it out.

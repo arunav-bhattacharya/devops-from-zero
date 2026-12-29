@@ -25,7 +25,7 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | White page at ten |  | 46 s |
-| 2 | Sam finds the proof |  | 43 s |
+| 2 | Sam finds the proof |  | 42 s |
 | 3 | Three checkouts in a supermarket |  | 26 s |
 | 4 | The supermarket and the shop |  | 36 s |
 | 5 | The work space of a program |  | 34 s |
@@ -35,7 +35,7 @@
 | 9 | One processor, many programs |  | 37 s |
 | 10 | A turn can wait |  | 33 s |
 | 11 | A reserved place |  | 43 s |
-| 12 | A copy that is closed |  | 35 s |
+| 12 | A copy that is closed |  | 34 s |
 | 13 | A copy that is stuck |  | 39 s |
 | 14 | How often, how long, how many times |  | 31 s |
 | 15 | A copy that starts slowly |  | 34 s |
@@ -43,7 +43,7 @@
 | 17 | A crowd that is not real |  | 41 s |
 | 18 | What one copy uses |  | 33 s |
 | 19 | The new numbers |  | 35 s |
-| 20 | How busy is a copy? |  | 34 s |
+| 20 | How busy is a copy? |  | 35 s |
 | 21 | The number of copies follows the crowd |  | 40 s |
 | 22 | Three become six |  | 32 s |
 | 23 | The autoscaler comes late |  | 32 s |
@@ -52,7 +52,7 @@
 | 26 | Dos and don’ts |  | 37 s |
 | 27 | Ten in the evening again |  | 32 s |
 
-Total: about 16:01.
+Total: about 16:00.
 
 ### 1. White page at ten
 
@@ -74,7 +74,7 @@ Total: about 16:01.
 1. Sam is an engineer at the bookshop. The shop runs in a cluster, a group of servers.
 2. With the command kubectl, he asks the cluster for the copies. Each copy lives in a Pod.
 3. None of the three is ready, and each one was started again two or three times. Why?
-4. The command kubectl describe pod shows the last stop: OOMKilled, and the number one three seven.
+4. kubectl describe pod shows the last stop: OOMKilled, and the number one hundred thirty-seven.
 5. The first letters mean out of memory: the copy needed more work space than it was allowed.
 6. The number is an exit code. This one says: somebody stopped the program from outside.
 7. So the log, the diary of the program, has no error. The program had no time to write one.
@@ -95,7 +95,7 @@ Total: about 16:01.
 
 1. Each checkout is one copy of the shop. Its belt is the work space of this copy.
 2. The sign over the checkout says: open. A copy of the shop can say this too.
-3. The manager looks if each cashier still works, and opens one more checkout when the queues grow.
+3. The manager checks if each cashier still works, and opens one more checkout when the queues grow.
 4. The cluster can do both for the shop. But somebody must tell it how, and with which numbers.
 5. One thing is different. A cashier with a full belt works slowly, but goes on.
 6. A copy that needs too much work space is stopped at once, with all its customers.
@@ -176,14 +176,14 @@ Total: about 16:01.
 4. Two of them fit. For the third one, only two hundred are free, so it goes to another server.
 5. This number is the request: the part that a server keeps free for one copy.
 6. The scheduler, the part of the cluster that chooses the server, reads only this number.
-7. If no server has so much free, the copy waits. Its status is then Pending.
+7. If no server has this much free, the copy waits. Its status is then Pending.
 8. So the request is a reserved place, and the limit is a border.
 
 ### 12. A copy that is closed
 
 **Picture:** The big picture: the Service as the door of the shop with three containers behind it, each one with a small lamp. At sentence 2 the kubelet, a small helper on the server, asks the first copy: “/readyz?”, and the answer “yes” makes the lamp green. At sentence 3 the terminal: kubectl exec bookshop-69d854cff5-j79bm -- python close.py. The helper asks again: “no”. The lamp goes out, sand, and the stream of customers goes to the other two. The terminal: kubectl get pods -l app=bookshop with 0/1 for this copy, and RESTARTS 0. At sentence 6 the lamp is green again, and customers come back. At the last sentence the sign “open” of a checkout, small, for one moment.
 
-1. A copy can run and still not be able to serve, for example when its basket is away.
+1. A copy can run and still not serve, for example when its basket is away.
 2. So the kubelet, the helper on each server, asks each copy again and again: can you take customers?
 3. This is the readiness check. For a test, Sam closes one copy for a moment. It answers no.
 4. Now the Service sends nobody to it. No customer sees a fault.
@@ -240,7 +240,7 @@ Total: about 16:01.
 **Picture:** The clock goes from the sale to the next morning. At sentence 2 a sign “test cluster” over a small copy of the shop, and the real shop beside it with a lock. At sentence 3 a program as a terminal: kubectl exec crowd -- python crowd.py 45. At “forty-five” 45 small figures come out of it and open the page again and again. At sentence 5 the name “load test”. At the last sentence two crowds beside each other: 45, “normal evening”, and 150, “sale”. Sentence 7: in the test cluster the line “Memory limit here: high, so that no copy dies”.
 
 1. Now Sam can repair the shop. But which numbers are right? He does not guess, he measures.
-2. He cannot wait for the next sale, and he must not try things with real customers.
+2. He cannot wait for the next sale, and he must not try things on real customers.
 3. So he uses a second cluster with the same shop, and a small program that plays the customers.
 4. It opens the page for forty-five customers at one time, again and again.
 5. This is a load test: you make the crowd yourself, on a day when it can do no harm.
@@ -276,7 +276,7 @@ Total: about 16:01.
 1. Three copies carry this crowd now. But they are quite busy. How do you say how busy?
 2. Compare what a copy uses with its request. It reserved two hundred fifty parts of the processor.
 3. If it uses one hundred twenty-five, that is fifty percent. If it uses all, that is one hundred.
-4. It can also go over it, when the server has free time. The request is no border.
+4. A copy can also go over its request, when the server has free time. The request is not a border.
 5. A copy at fifty percent has room for more customers. This is what Sam wants.
 6. But without a request, nobody can calculate this number.
 

@@ -294,7 +294,7 @@ L = {
                  ["What must be there?", "A note with the first command", "A name: who does it?", "A clear title"]],
         "note": "A fourth place is the bin. If an alarm fits in none of the three, delete it."},
     "worked": {
-        "title": "How fast does the phone ring in that night?",
+        "title": "How fast does the phone ring that night?",
         "steps": [
             {"say": "At 02:10, all payments fail. The target is 99.9 percent, so the budget is 0.1 percent."},
             {"say": "The rule for a page: the burn rate of the last hour is above 14.4. This is a failed share of 14.4 times 0.1, so 1.44 percent.",
@@ -336,7 +336,7 @@ L = {
          "why": "The processor is a possible cause, and the customers get good answers. Look at it when a symptom comes, or when you plan more servers."},
         {"q": "The target is 99.9 percent. In the last three days, 0.2 percent of the requests failed, all the time. What is right?",
          "options": ["A page, because the budget is used two times", "Nothing, because 99.8 percent is almost the target", "A ticket: the burn rate is 2, and the budget lasts 15 days", "A page, because it lasts for three days already"], "answer": 2,
-         "why": "0.2 divided by 0.1 is a burn rate of 2. This is above 1 for three days, so it needs work in the day. It is far below 6 and 14.4, so nobody must wake up."},
+         "why": "0.2 divided by 0.1 is a burn rate of 2. This is above 1 for three days, so it needs work in the day. It is far below 6 and 14.4, so nobody has to wake up."},
         {"q": "Your SLI for the speed counts all answers below 0.3 seconds as good. The store of the shop stops, no payment is good, and this SLI still says 100 percent. Why?",
          "options": ["The failed answers are fast too, and the rule does not look at the status", "No customer comes at this time, so the shop is fast", "The SLI needs a longer time window", "The store has no influence on the payments"], "answer": 0,
          "why": "A shop that fails at once is fast. On the test Mac, each failed payment took less than 0.2 seconds. The rule must ask for two things: a good status and a good time."},

@@ -36,7 +36,7 @@
 | 9 | A program must look, not a person |  | 28 s |
 | 10 | Why does it stand in the cluster? |  | 35 s |
 | 11 | Three parts for this work |  | 26 s |
-| 12 | Grace installs it for a test |  | 33 s |
+| 12 | Grace installs it for a test |  | 34 s |
 | 13 | The files go into Git |  | 34 s |
 | 14 | From where, and to where? |  | 35 s |
 | 15 | The first sync |  | 25 s |
@@ -45,8 +45,8 @@
 | 18 | Two good words, one broken page |  | 31 s |
 | 19 | Grace plays Friday again |  | 32 s |
 | 20 | Does the change stay? |  | 25 s |
-| 21 | Can it set the value back alone? |  | 45 s |
-| 22 | The repair goes into Git |  | 31 s |
+| 21 | Can it set the value back alone? |  | 44 s |
+| 22 | The repair goes into Git |  | 32 s |
 | 23 | How soon does Argo CD see it? |  | 43 s |
 | 24 | Can the Git server tell it? |  | 32 s |
 | 25 | The list that nobody needs |  | 37 s |
@@ -57,7 +57,7 @@
 | 30 | Dos and don’ts |  | 37 s |
 | 31 | The visit is booked, and your turn |  | 35 s |
 
-Total: about 16:45.
+Total: about 16:46.
 
 ### 1. The repair that went away
 
@@ -69,7 +69,7 @@ Total: about 16:45.
 4. On Monday, a colleague sends a new version from these files, and the old value comes back.
 5. The repair is lost. Nobody deleted it on purpose, and no tool showed an error.
 6. The answer is GitOps: Git holds what must run, and a program keeps the system equal to it.
-7. In this video, Argo CD follows Git, takes a change by hand away, and brings you back safely.
+7. In this video, Argo CD follows Git, removes a manual change, and brings you back safely.
 
 ### 2. What does the page need?
 
@@ -145,7 +145,7 @@ Total: about 16:45.
 3. It changes nothing. It only shows what the next apply will change.
 4. The minus is the value in the cluster now, and the plus is the value in the file.
 5. You know the name for such a difference from Terraform: drift.
-6. With this look, the colleague sees the fault before the deploy.
+6. With this command, the colleague sees the fault before the deploy.
 7. But the command looks only when a person types it. On Friday evening, nobody did.
 
 ### 9. A program must look, not a person
@@ -185,7 +185,7 @@ Total: about 16:45.
 **Picture:** The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.
 
 1. Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-2. The next command makes the namespace for them, with the name argocd.
+2. The next command makes a namespace for the three parts, with the name argocd.
 3. Then she applies one long file of the project. Its version is fixed, so each install is the same.
 4. The option server-side is important. A normal apply writes a copy of each file onto its object.
 5. One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
@@ -195,7 +195,7 @@ Total: about 16:45.
 
 **Picture:** The big picture, the left side: a laptop with the folder booking/k8s and its three files, one after the other at its word: configmap.yaml, deployment.yaml, service.yaml. At sentence 3 a small server with the sign of Git beside the cluster, with the clear label “practice Git server, in place of GitHub”. Then the terminal: git push -u origin main. The commit goes from the laptop to the server. At the last sentence the file configmap.yaml opens: CALENDAR_URL: http://calendar-old, red.
 
-1. Argo CD needs a repository that it can read. The one of the clinic has the folder k8s.
+1. Argo CD needs a repository that it can read. The repository of the clinic has the folder k8s.
 2. Three files are in it. The first one has the settings.
 3. The Deployment keeps two copies of the page, and the Service gives them one fixed name.
 4. At work, this repository is on GitHub. For the test, a small Git server on the laptop stands in.
@@ -211,7 +211,7 @@ Total: about 16:45.
 3. Grace writes one in a short file.
 4. The source says from where: this repository, the branch main, the folder k8s.
 5. The destination says to where: this cluster, the namespace clinic.
-6. And the sync policy says that Argo CD can apply a new commit alone.
+6. And the sync policy says that Argo CD can apply a new commit by itself.
 7. Two more options stand there, and both are off. Grace looks at them later, one by one.
 
 ### 15. The first sync
@@ -269,7 +269,7 @@ Total: about 16:45.
 
 **Picture:** A line of time. At the left the change by hand, calendar-new, green. Then a colleague makes another commit in Git: a small change in service.yaml, with nothing about the address. At “sync” the controller takes the full folder, all three files go into the cluster, and the address becomes calendar-old, red. At the last sentence two rows below each other: “kubectl apply on Monday” and “sync of Argo CD”, with the same result.
 
-1. Does this repair stay? Until the next commit.
+1. Does this repair stay? Only until the next commit.
 2. A colleague changes one line in another file, and pushes it.
 3. Argo CD sees a new commit, and it syncs. A sync takes all files, not only the changed one.
 4. So the old address comes back, exactly as on Monday.
@@ -285,7 +285,7 @@ Total: about 16:45.
 4. After about one second, the old address is back.
 5. She tries it again. This time it takes some seconds longer, but it comes back too.
 6. The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
-7. So a change by hand has no chance any more, a good one and a bad one.
+7. So a change by hand has no chance any more, good or bad.
 8. This sounds hard. But now each person sees at once that the repair belongs in Git.
 
 ### 22. The repair goes into Git
@@ -296,7 +296,7 @@ Total: about 16:45.
 2. She also gives the list a new name: clinic-config-2. The Deployment gets this name too.
 3. Why? A copy reads a setting only at its start.
 4. The new name changes the pattern for the copies, the Pod template. So new copies come.
-5. So nobody must start the copies by hand.
+5. So nobody has to start the copies by hand.
 6. Then she commits the two files, with a message that says why, and she pushes them.
 
 ### 23. How soon does Argo CD see it?
@@ -330,10 +330,10 @@ Total: about 16:45.
 1. One thing is left over: the list with the old name.
 2. It is not in Git any more, but it is still in the cluster.
 3. So the first word is still OutOfSync.
-4. Argo CD does not delete it alone. A deletion can take an app away, so you must allow it.
+4. Argo CD does not delete it by itself. A deletion can take an app away, so you must allow it.
 5. This option is called prune, as a gardener cuts off dead wood. Grace turns it on.
 6. Soon the old list goes away, and the cluster is equal to Git again.
-7. But be careful: who removes a file from Git now also removes the thing from the cluster.
+7. But be careful: a person who removes a file from Git now also removes the thing from the cluster.
 
 ### 26. A bad release
 

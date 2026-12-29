@@ -351,7 +351,7 @@ L = {
         "run": "docker compose up -d --build ticket",
         "steps": ["The bar `SET` has the wait and the write in it. In this task, you separate them. Start the lab again with `docker compose up -d --build`.",
                   "In `ticket.py`, import `trace` from `opentelemetry`. Below the line with `app =`, make a tracer: `tracer = trace.get_tracer(\"ticket\")`.",
-                  "In the function `buy`, replace the line with `store.set`. First take one connection with `line = store.client()`, inside of a span with the name `wait for a connection`. Then write the order with `line.set`, and give the connection back.",
+                  "In the function `buy`, replace the line with `store.set`. First take one connection with `line = store.client()`, inside a span with the name `wait for a connection`. Then write the order with `line.set`, and give the connection back.",
                   "Run the command above. Fill the store, start the clean-up, and buy the order 4902 one second later.",
                   "Open the newest trace. Read the length of the wait and the length of `SET`."],
         "hints": ["A span of your own is a `with` block: `with tracer.start_as_current_span(\"wait for a connection\"):`. The line with `store.client()` stands in this block.",

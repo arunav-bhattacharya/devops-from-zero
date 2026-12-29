@@ -89,7 +89,7 @@ What we saw in the lab, after the last second of the anchor:
 | Thing | Goes on? | What we saw |
 |---|---|---|
 | Programs and their health checks | Yes | `2/2`, `Running` |
-| A line between two proxies that is in use | Yes | One call each two seconds, no failure in four minutes |
+| A line between two proxies that is in use | Yes | One call every two seconds, no failure in four minutes |
 | A new line between two proxies | No | The app gave up after two seconds |
 | A new Pod | No | It stays at `0/2`, `Init:1/2` |
 | New names for proxies that run | No | `CA cert validation failure` in the log of Linkerd |
@@ -126,7 +126,7 @@ S3 = """Choose a mesh by the place of its proxies, by what it can do, and by the
 
 | Release | Who makes it | Free for |
 |---|---|---|
-| Edge, nearly each week | The open source project | Everybody |
+| Edge, nearly every week | The open source project | Everybody |
 | Stable, with a long care | Companies, for example Buoyant | Buoyant: free for a company with fewer than 50 people, also for real customers. A larger company pays for production |
 
 The build of Buoyant also needs a license key. This lab uses the edge release of version 2.20. Its name is `edge-26.6.3`, and it stands in `linkerd-values.yaml`. Without this file, the program `linkerd` from Homebrew asks for images with the name `version-2.20`. Nobody publishes them for free, so no Pod starts.
@@ -139,7 +139,7 @@ The build of Buoyant also needs a license key. This lab uses the edge release of
 
 `group: ""` looks strange. The oldest group of Kubernetes objects has an empty name, and the Service is in it.
 
-The route is good for all calls that go to `boats` through a proxy. A call that fits no rule of a route is refused. Our rule has no condition, so each call fits.
+The route counts for all calls that go to `boats` through a proxy. A call that fits no rule of a route is refused. Our rule has no condition, so each call fits.
 
 Three limits:
 
@@ -397,7 +397,7 @@ L = {
          "a": "When nobody can name a problem that a smaller tool does not solve, or when the mesh has no owner. For a few services of one team, a time limit in the code, network policies and one entrance with TLS are often enough. I write down what can change my answer, and I look at it again later."},
         {"q": "What is good about a GAMMA route?",
          "a": "It is a normal HTTP route of the Gateway API, with a service as its parent. More than one mesh reads it, so I do not write the route again when I change the mesh. The limits are the version of the Gateway API and the special settings of each mesh."}],
-    "deeper": {"minutes": 8, "body": """Can a tool renew the certificates for you? Yes, a large part. cert-manager is a program for Kubernetes that makes and renews certificates. It can sign a new issuer before the old one ends, and nobody must do this by hand.
+    "deeper": {"minutes": 8, "body": """Can a tool renew the certificates for you? Yes, a large part. cert-manager is a program for Kubernetes that makes and renews certificates. It can sign a new issuer before the old one ends, and nobody has to do this by hand.
 
 The anchor is harder. All proxies must believe the new one before anybody uses it, so the change has an order and needs restarts. The documentation of Linkerd says that a person must still start this work.
 
