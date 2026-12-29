@@ -12,7 +12,7 @@
     s += part(b.s, { on: 2, cls: 'keep', wait: '@group' }) + F.look(b.G, [0, 0], o(3, '@pod', [], 4)) + p(own(R(340, 240, 844, 230, 16, '#EEF2F9', '#B4C2D8', 2, ' stroke-dasharray="9 7"')) + tx(762, 366, 'The cluster of the shop', 30, 'middle', 650, C.MUT), o(1, '@cluster', [], 2));
     // four minutes of waiting
     var X = function (m) { return 420 + m * 180; }; s += F.tx(96, 588, 'State: Pending', 28, o(6, '@pending', ['6@pending']), 'start', 750, C.BAD) + F.tx(96, 622, 'They wait', 24, o(6, '@wait'), 'start', 650) + p(own('<path d="M' + X(0) + ',584 H' + X(4) + '" stroke="#C9D5E8" stroke-width="12" stroke-linecap="round"/>'), o(6, '@four')) + part('<defs><clipPath id="k2"><rect x="' + (X(0) - 8) + '" y="570" width="736" height="28"/></clipPath></defs><g clip-path="url(#k2)"><g id="l2">' + own('<path d="M' + X(0) + ',584 H' + X(4) + '" stroke="#C4573F" stroke-width="12" stroke-linecap="round"/>') + '</g></g>', { on: 6, cls: 'keep', wait: '@four' }) + [0, 1, 2, 3, 4].map(function (m) { return F.tx(X(m), 628, '20:0' + m, 23, o(6, '@four'), m === 4 ? 'end' : 'middle', 650); }).join('');
-    s += k.duoI('alarm', 96, 112, 1088, 'Alarms of last evening: none', 'For Kubernetes, a copy that waits is no error', o(7, '@alarm', ['7@alarm']), {}, o(7, '@because'));
+    s += k.duoI('alarm', 96, 112, 1088, 'Alarms of last evening: none', 'For Kubernetes, a copy that waits is not an error', o(7, '@alarm', ['7@alarm']), {}, o(7, '@because'));
     return { s: s, dy: 0, go: N.tell(7, [b.act, [F.roll('n2', 2), 0, { 5: [['@forty', 0, 1]] }], [F.move('l2'), [-730, 0], { 6: [['@four', 100, [0, 0], 1500]] }]]) };
   };
 

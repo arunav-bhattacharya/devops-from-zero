@@ -6,7 +6,7 @@ The map, the same places in each step:
   left           Sam with his laptop
   middle         the control plane with the scheduler
   behind         the node autoscaler (a robot), and a dial: how long the crowd waits
-  below, right   three machines. Each box on a machine is two copies, so a full machine has two boxes
+  below, right   three machines. Each box on a machine is up to two copies, so a full machine has two boxes, and one with three copies too (the night of the run: three and one)
 
 A box: orange = the shop works, green = new, pale = waits or starts, purple = placeholders. The bus company of the film is not in the diagram.
 Nodes, places and links are as in d78_stage.py.
@@ -71,7 +71,7 @@ def step(title, beats, call, **state):
 FULL, OFF = node("oo"), node(off=True)
 STEPS = [
     step("A machine is full, and it has nothing to do", [
-        beat("Each box here is two copies of the shop, so four copies stand on worker.", None,
+        beat("Each box here is up to two copies of the shop. So worker has four copies.", None,
              ["n1"], [], [("n1", "4 copies", "sand"), ("n2", "4 copies", "sand"), ("n3", "switched off", "sand")]),
         beat("Each copy asks for 250 parts, and the machine has 1000 for copies.", "Each copy asks for two hundred fifty parts, and the machine has one thousand for copies.",
              ["n1"], [], [("n1", "4 x 250 = 1000", "sand")]),
@@ -139,8 +139,8 @@ STEPS = [
     step("A budget with a fixed number keeps a machine on", [
         beat("In the evening, the crowd goes, and the empty machine worker3 is switched off.", "In the evening, the crowd goes, and the empty machine worker three is switched off.",
              ["n3"], [("n3", "kill")], [("n3", "not needed", "sand"), ("n1", "4 copies", "sand"), ("n2", "4 copies", "sand")], n3=OFF),
-        beat("At night, four copies are enough, and one machine has room for them.", None,
-             ["n2"], [("n2", "kill")], [("n1", "not full", "sand"), ("n2", "not full", "sand"), ("post", "worker2 can go", "sand"), ("n3", "switched off", "sand")], n1=node("o"), n2=node("o")),
+        beat("At night, four copies are enough: three on worker and one on worker2.", "At night, four copies are enough: three on worker and one on worker two.",
+             ["n2"], [("n2", "kill")], [("n1", "3 copies, 1 place free", "sand"), ("n2", "1 copy", "sand"), ("post", "worker2 can go", "sand"), ("n3", "switched off", "sand")], n2=node("o")),
         beat("But a budget says that eight copies must stay, and only four run.", None,
              ["post"], [("n2", "back", 0, "back")], [("post", "4 - 8: nobody may leave", "danger")]),
         beat("With at most one copy away, worker2 gets empty and goes.", "With at most one copy away, worker two gets empty and goes.",
@@ -149,12 +149,12 @@ STEPS = [
     ], ("warn", "The trap", "A machine that nobody needs costs the same money."), n1=FULL, n2=FULL, n3=node()),
 
     step("Choose by the load of one week", [
-        beat("With the same load each day, a fixed number of machines is simpler.", None,
+        beat("With the same load every day, a fixed number of machines is simpler.", None,
              ["n1", "n2"], [], [("n1", "always on", "sand"), ("n2", "always on", "sand"), ("n3", "not needed", "sand")]),
         beat("For a crowd at a known hour, order the copies before it.", None,
              ["sam", "n3"], [("sam", "req"), ("n3", "msg", 900)], [("sam", "half an hour before", "violet"), ("n3", "ready at eight", "mint")], n3=node("nn")),
         beat("For a crowd that nobody knows, keep a small reserve.", None,
-             ["n3"], [], [("n3", "4 placeholders", "mint"), ("sam", "each day", "violet")], n3=node("rr")),
+             ["n3"], [], [("n3", "4 placeholders", "mint"), ("sam", "every day", "violet")], n3=node("rr")),
         beat("And set an alarm for a copy that waits more than five minutes.", None,
              ["post"], [], [("post", "Pending: alarm", "sand")]),
     ], ("next", "Your turn", "Look for the word Pending in your cluster."), n1=FULL, n2=FULL, n3=OFF),
@@ -164,7 +164,7 @@ for i, s in enumerate(STEPS):
 
 STAGE = {
     "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop, and the scheduler is in the middle. A dial shows how long the crowd waits. "
-           "Two machines with copies of the shop stand below, and a third machine, on or off, stands at the right. Each box on a machine is two copies.",
+           "Two machines with copies of the shop stand below, and a third machine, on or off, stands at the right. Each box on a machine is up to two copies.",
     "legend": [["a wish", "req"], ["a file", "mine"], ["an order of the cluster", "msg"], ["an answer", "back"], ["Pods go", "kill"]],
     "view": {"wide": [-275, -136, 550, 344], "phone": [-207, -170, 414, 376]},
     "slots": SLOTS, "things": THINGS,

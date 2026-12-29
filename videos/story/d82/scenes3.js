@@ -5,7 +5,7 @@
   S[11] = function () {
     k.dir = DIR; var s = '', T = F.term(96, FY, TW, 5, 0, { on: 3, off: 6, wait: 0 }), n = ['recipes-control-plane   Ready    ...   v1.37.0', 'recipes-worker          Ready    ...   v1.37.0', 'recipes-worker2         Ready    ...   v1.37.0'], X = '', o3 = { on: 3, off: 6, wait: '@two' };
     var b = F.big('f11', { y: 326, h: 320, stand: 1 }, '|11xx||.', { 3: [['@switched', 0, '|1100||.']], 5: [['@script', 0, '|1100||-']] });
-    s += k.duoI('laptop', 96, 112, 1088, 'A small cluster on the laptop of Sam', 'Not the live shop', { on: 1, off: 3, now: ['1@small'], wait: '@tool' }, {}, { on: 1, off: 3, wait: '@laptop' }) + k.duoI('container', 96, 220, 1088, 'In kind, each machine is only a container', 'So no cloud is here', { on: 2, off: 3, now: ['2@machine'], wait: '@machine' }, {}, { on: 2, off: 3, wait: '@cloud' });
+    s += k.duoI('laptop', 96, 112, 1088, 'A small cluster on Sam’s laptop', 'Not the live shop', { on: 1, off: 3, now: ['1@small'], wait: '@tool' }, {}, { on: 1, off: 3, wait: '@laptop' }) + k.duoI('container', 96, 220, 1088, 'In kind, each machine is only a container', 'So no cloud is here', { on: 2, off: 3, now: ['2@machine'], wait: '@machine' }, {}, { on: 2, off: 3, wait: '@cloud' });
     s += T.s + T.l(0, '$ kubectl get nodes', { on: 3, off: 6, wait: 0 }) + T.l(1, 'NAME                    STATUS   ...   VERSION', o3) + n.map(function (q, i) { return T.l(2 + i, q, { on: 3, off: 6, now: i ? ['3@two'] : ['4@control'], wait: '@two' }); }).join('');
     s += F.side(SX, FY, SW, T.h, 'node', ['On: two', 'Off: two'], { on: 3, off: 4, now: ['3@switched'], wait: '@switched' }) + F.side(SX, FY, SW, T.h, 'control-plane', ['It decides', 'Takes no copies'], { on: 4, off: 5, now: ['4@decides'], wait: '@part' }) + F.side(SX, FY, SW, T.h, 'settings', ['cloud.py', 'A stand-in'], { on: 5, off: 6, now: ['5@stand'], wait: '@script' }, C.SAND);
     s += part(b.s, { on: 1, cls: 'keep', wait: '@builds' }) + [0, 1].map(function (i) { return F.look(b.G, 'm' + i, { on: 3, off: 4, wait: '@two' }); }).join('') + F.look(b.G, 'cp', { on: 4, off: 5, wait: '@control' }) + F.look(b.G, 's', { on: 5, off: 6, wait: '@script' });
@@ -27,7 +27,7 @@
   };
 
   // two terminals side by side: the stand-in at the left, the crowd at the right
-  F.two = function (rows, o, o2) { o = o || { on: 0 }; var a = F.term(96, FY, 548, rows, 'Stand-in, no real autoscaler', o), b = F.term(660, FY, 524, rows, 'Terminal of Sam', o2 || o); return { a: a, b: b, h: a.h, s: a.s.replace(/Stand-in, no real autoscaler/, '<tspan fill="#F0D08A">Stand-in, no real autoscaler</tspan>') + b.s }; };
+  F.two = function (rows, o, o2) { o = o || { on: 0 }; var a = F.term(96, FY, 548, rows, 'Stand-in, no real autoscaler', o), b = F.term(660, FY, 524, rows, 'Sam’s terminal', o2 || o); return { a: a, b: b, h: a.h, s: a.s.replace(/Stand-in, no real autoscaler/, '<tspan fill="#F0D08A">Stand-in, no real autoscaler</tspan>') + b.s }; };
 
   S[13] = function () {
     k.dir = DIR; var s = '', W = F.two(5, { on: 1, wait: '@starts' }, { on: 2, wait: 0 }), a = W.a, c = W.b, A = 'SSSS SSSS ', o = function (n, w, now) { return { on: n, wait: w, now: now || [] }; };

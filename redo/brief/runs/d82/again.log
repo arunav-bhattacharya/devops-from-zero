@@ -1,0 +1,135 @@
+12 cores; Docker: 12 processors, 8321232896 bytes
+Tue Dec 29 02:01:48 UTC 2026
+19:01  up 13:32, 2 users, load averages: 63.75 79.00 82.70
+Creating cluster "recipes" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 10s 💚
+Set kubectl context to "kind-recipes"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-recipes
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker2", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-control-plane", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker3", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker4", loading...
+Ready. Two machines are on, and two are off.
+[78.3 s]
+## no reserve, run 1
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 4
+ 69 s  ready:  8  without a place: 0
+ 74 s  ready: 12  without a place: 0
+## no reserve, run 2
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 4
+ 72 s  ready:  8  without a place: 0
+ 78 s  ready: 12  without a place: 0
+## no reserve, run 3
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 4
+ 72 s  ready:  8  without a place: 0
+ 77 s  ready: 12  without a place: 0
+## the reserve comes
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker3 Ready 
+## with a reserve, run 1
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 3
+  1 s  ready:  8  without a place: 1
+  1 s  ready:  8  without a place: 0
+  5 s  ready: 12  without a place: 0
+## with a reserve, run 2
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 4
+  1 s  ready:  8  without a place: 0
+  5 s  ready: 12  without a place: 0
+## with a reserve, run 3
+$ python3 crowd.py 12
+  0 s  ready:  8  without a place: 4
+  1 s  ready:  8  without a place: 0
+  5 s  ready: 12  without a place: 0
+## the night
+night 1:
+bookshop-75998f679b-49nsc 1/1 Running recipes-worker2
+bookshop-75998f679b-4bxmd 1/1 Running recipes-worker2
+bookshop-75998f679b-87kvn 1/1 Running recipes-worker2
+bookshop-75998f679b-rr85q 1/1 Running recipes-worker2
+night 2:
+bookshop-75998f679b-49nsc 1/1 Running recipes-worker2
+bookshop-75998f679b-4bxmd 1/1 Running recipes-worker2
+bookshop-75998f679b-87kvn 1/1 Running recipes-worker2
+bookshop-75998f679b-rr85q 1/1 Running recipes-worker2
+night 3:
+bookshop-75998f679b-49nsc 1/1 Running recipes-worker2
+bookshop-75998f679b-4bxmd 1/1 Running recipes-worker2
+bookshop-75998f679b-87kvn 1/1 Running recipes-worker2
+bookshop-75998f679b-rr85q 1/1 Running recipes-worker2
+## the rule for eight
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   8               N/A               0                     3m15s
+recipes-control-plane Ready recipes-worker2 Ready 
+$ kubectl apply -f budget-one-away.yaml
+poddisruptionbudget.policy/bookshop configured
+[0.2 s]
+recipes-control-plane Ready recipes-worker2 Ready 
+bookshop-75998f679b-49nsc 1/1 Running recipes-worker2
+bookshop-75998f679b-4bxmd 1/1 Running recipes-worker2
+bookshop-75998f679b-87kvn 1/1 Running recipes-worker2
+bookshop-75998f679b-rr85q 1/1 Running recipes-worker2
+--- cloud.log
+19:03:12  I look every 10 seconds. At least 1 machine, at most 4.
+19:03:23  4 Pods wait for a place. I order 1 new machine.
+19:04:27  recipes-worker3 is ready.
+19:05:51  recipes-worker3 is empty. I take it away.
+19:05:54  recipes-worker3 is switched off.
+19:06:04  4 Pods wait for a place. I order 1 new machine.
+19:07:05  recipes-worker3 is ready.
+19:08:30  recipes-worker3 is empty. I take it away.
+19:08:30  recipes-worker3 is switched off.
+19:08:41  4 Pods wait for a place. I order 1 new machine.
+19:09:45  recipes-worker3 is ready.
+19:11:11  recipes-worker3 is empty. I take it away.
+19:11:13  recipes-worker3 is switched off.
+19:11:27  4 Pods wait for a place. I order 1 new machine.
+19:12:34  recipes-worker3 is ready.
+19:12:44  4 Pods wait for a place. I order 1 new machine.
+19:13:49  recipes-worker4 is ready.
+19:15:08  recipes-worker3 is empty. I take it away.
+19:15:09  recipes-worker3 is switched off.
+19:15:20  4 Pods wait for a place. I order 1 new machine.
+19:16:22  recipes-worker3 is ready.
+19:17:41  recipes-worker4 is empty. I take it away.
+19:17:43  recipes-worker4 is switched off.
+19:17:53  4 Pods wait for a place. I order 1 new machine.
+19:18:57  recipes-worker4 is ready.
+19:20:11  recipes-worker3 is empty. I take it away.
+19:20:13  recipes-worker3 is switched off.
+19:20:24  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+19:21:28  recipes-worker4 is empty. I take it away.
+19:21:30  recipes-worker4 is switched off.
+19:22:16  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+19:23:20  recipes-worker is empty. I take it away.
+19:23:21  recipes-worker is switched off.
+---
+end
+Tue Dec 29 02:23:29 UTC 2026
+19:23  up 13:54, 2 users, load averages: 44.85 62.35 71.77
+redo/brief/runs/d82/lib.sh: line 8: 98341 Terminated: 15          python3 -u cloud.py > cloud.log 2>&1

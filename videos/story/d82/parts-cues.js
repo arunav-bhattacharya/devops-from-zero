@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"2": [[6, "pending", "bad", "State: Pending", 0], [7, "error", "bad", "For Kubernetes, a copy that waits is no error", 0]],
+KIT.cues = {"2": [[6, "pending", "bad", "State: Pending", 0], [7, "error", "bad", "For Kubernetes, a copy that waits is not an error", 0]],
  "4": [[3, "reserve", "good", "= the reserve", 0], [5, "never", "bad", "It stays outside", 0]],
  "5": [[4, "quarter", "look", "One quarter", 0], [6, "place", "look", "One place", 0]],
  "6": [[4, "nothing", "bad", "Free: 0", 0]],
@@ -23,7 +23,7 @@ KIT.cues = {"2": [[6, "pending", "bad", "State: Pending", 0], [7, "error", "bad"
  "24": [[4, "places", "good", "places", 0], [6, "wait", "bad", "Four copies wait again", 0], [6, "pays", "bad", "He pays for ten machines", 0]],
  "25": [[1, "twenty", "bad", "20 − 8 = 12 wait", 0], [4, "nobody", "good", "40 copies are ready", 0], [5, "repair", "look", "Time for repairs: 25 minutes", 0]],
  "26": [[5, "many", "bad", "4 too many", 0], [6, "month", "bad", "about 115 dollars", 0]],
- "27": [[4, "fits", "good", "It fits. So machine 1 is not needed", 0], [6, "again", "good", "The clock begins again at 0", 0], [7, "costs", "bad", "Each minute costs money", 0]],
+ "27": [[4, "fits", "good", "It fits. So machine 1 is not needed", 0], [6, "again", "good", "The clock begins again at 0", 0], [7, "costs", "bad", "Every minute costs money", 0]],
  "28": [[4, "exactly", "good", "= 12 places = 3 machines", 0]],
  "29": [[2, "both", "bad", "But two machines are on", 0], [4, "budget", "look", "The disruption budget", 0], [6, "copy", "bad", "So nobody may leave", 0], [7, "fits", "good", "This fits 8 copies, and 4", 0], [9, "goes", "good", "...       recipes-worker2 is switched off.", 0]],
  "30": [[2, "simpler", "good", "A fixed number of machines", 0], [5, "go", "good", "Let the machines come and go", 0], [6, "more", "bad", "It costs more", 0]],

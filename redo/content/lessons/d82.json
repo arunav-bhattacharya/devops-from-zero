@@ -43,7 +43,7 @@
     7
    ],
    "still": "6.96",
-   "body": "Build the practice cluster, and fill it.\n\nA short reminder: a [cluster](#d38) is a group of machines that Kubernetes manages as one. Each copy of an app lives in a [Pod](#d39). The [request](#d43) of a copy is the part of a machine that is kept for it.\n\nThis is the calculation for one machine of the lab:\n\n| | Thousandths of a processor |\n|---|---|\n| The machine has for all Pods | 1100m |\n| Its network helper asks for | 100m |\n| Left for the copies | 1000m |\n| One copy asks for | 250m |\n| Places | 1000 / 250 = 4 |\n\n`m` means one thousandth of a processor. The value that is there for Pods has the name `Allocatable`. It is always smaller than the full machine, because Linux and the [kubelet](#d38) need a part too.\n\nThis is a machine with four copies. On this page, `...` stands for the lines and columns that we left out:\n\n```text\n$ kubectl describe node recipes-worker\n...\nAllocated resources:\n  ...\n  Resource   Requests\n  --------   --------\n  cpu        1100m (100%)   ...\n```\n\n100 percent of the processor is reserved. And this is what the same machine uses at this moment:\n\n```text\n$ docker stats --no-stream recipes-worker\n...  NAME             CPU %   ...\n...  recipes-worker   3.48%   ...\n```\n\n`CPU %` counts in percent of one processor. We looked three times and saw 3, 17 and 4 percent. The number jumps, because the helpers of the machine work now and then. So the machine is full, and it has almost nothing to do.\n\nWhy does the scheduler not look at the real use? The use changes each second, but a Pod stays for days. If a crowd comes, all copies need their part at the same moment.\n\nA machine has memory too, and a copy can ask for it in the same way. The machine is full when one of the two is gone:\n\n| Free on the machine | A copy asks for | Result |\n|---|---|---|\n| 500m, 2 Gi | 250m, 1 Gi | It fits |\n| 0m, 2 Gi | 250m, 1 Gi | `Insufficient cpu` |\n| 500m, 0.5 Gi | 250m, 1 Gi | `Insufficient memory` |\n\nA copy with no request asks for zero. We tried it: it also started on a full machine. There it takes time from the others.",
+   "body": "Build the practice cluster, and fill it.\n\nA short reminder: a [cluster](#d38) is a group of machines that Kubernetes manages as one. Each copy of an app lives in a [Pod](#d39). The [request](#d43) of a copy is the part of a machine that is kept for it.\n\nThis is the calculation for one machine of the lab:\n\n| | Thousandths of a processor |\n|---|---|\n| The machine has for all Pods | 1100m |\n| Its network helper asks for | 100m |\n| Left for the copies | 1000m |\n| One copy asks for | 250m |\n| Places | 1000 / 250 = 4 |\n\n`m` means one thousandth of a processor. The value that is there for Pods has the name `Allocatable`. It is always smaller than the full machine, because Linux and the [kubelet](#d38) need a part too.\n\nThis is a machine with four copies. On this page, `...` stands for the lines and columns that we left out:\n\n```text\n$ kubectl describe node recipes-worker\n...\nAllocated resources:\n  ...\n  Resource   Requests\n  --------   --------\n  cpu        1100m (100%)   ...\n```\n\n100 percent of the processor is reserved. And this is what the same machine uses at this moment:\n\n```text\n$ docker stats --no-stream recipes-worker\n...  NAME             CPU %   ...\n...  recipes-worker   3.48%   ...\n```\n\n`CPU %` counts in percent of one processor. We looked three times and saw 3, 17 and 4 percent. The number jumps, because the helpers of the machine work now and then. So the machine is full, and it has almost nothing to do.\n\nWhy does the scheduler not look at the real use? The use changes every second, but a Pod stays for days. If a crowd comes, all copies need their part at the same moment.\n\nA machine has memory too, and a copy can ask for it in the same way. The machine is full when one of the two is gone:\n\n| Free on the machine | A copy asks for | Result |\n|---|---|---|\n| 500m, 2 Gi | 250m, 1 Gi | It fits |\n| 0m, 2 Gi | 250m, 1 Gi | `Insufficient cpu` |\n| 500m, 0.5 Gi | 250m, 1 Gi | `Insufficient memory` |\n\nA copy with no request asks for zero. We tried it: it also started on a full machine. There it takes time from the others.",
    "try": {
     "title": "Fill two machines",
     "minutes": 8,
@@ -79,7 +79,7 @@
     10
    ],
    "still": "8.96",
-   "body": "Look for the word `Pending`, and read the reason before you do anything.\n\n```text\n$ kubectl get pods --field-selector status.phase=Pending\nNAME                       READY   STATUS\nbookshop-9cd464797-jg7fp   0/1     Pending\nbookshop-9cd464797-q2kvv   0/1     Pending\nbookshop-9cd464797-qzsl4   0/1     Pending\nbookshop-9cd464797-z2tcz   0/1     Pending\n```\n\nThe event of such a Pod gives the reason, shortened here:\n\n```text\n... 0/3 nodes are available:\n1 node(s) had untolerated taint(s),\n2 Insufficient cpu. ...\n```\n\n| Part of the text | Meaning |\n|---|---|\n| `0/3 nodes are available` | None of the three machines can take this Pod |\n| `untolerated taint` | A machine has a sign that keeps Pods away. Here it is the control plane |\n| `Insufficient cpu` | Too little of the processor is free. This is about requests, not about the real use |\n\nA taint is a mark on a machine: only Pods that accept this mark may start there. The control plane has one, so that apps do not take its place.\n\nTwo programs change numbers here, and it is easy to mix them up:\n\n| | Autoscaler for Pods ([HPA](#d43)) | Node autoscaler |\n|---|---|---|\n| Changes | The number of copies | The number of machines |\n| Looks at | The use of the copies | Pods that wait for a place |\n| Time until it helps | About one minute, if there is a place | Some minutes more |\n| Without the other one | Copies wait as `Pending` | Nobody asks for more copies |\n\nA node autoscaler adds a machine only when this helps. It calculates first: does the waiting Pod fit on a new, empty machine? A Pod that is larger than each machine waits with no end.\n\nThe number of new machines is a division, rounded up. Twenty copies with four places on each machine need five. Twenty-one copies need six.",
+   "body": "Look for the word `Pending`, and read the reason before you do anything.\n\n```text\n$ kubectl get pods --field-selector status.phase=Pending\nNAME                      ...  STATUS\nbookshop-9cd464797-jg7fp  ...  Pending\nbookshop-9cd464797-q2kvv  ...  Pending\nbookshop-9cd464797-qzsl4  ...  Pending\nbookshop-9cd464797-z2tcz  ...  Pending\n```\n\nThe event of such a Pod gives the reason, shortened here:\n\n```text\n... 0/3 nodes are available:\n1 node(s) had untolerated taint(s),\n2 Insufficient cpu. ...\n```\n\n| Part of the text | Meaning |\n|---|---|\n| `0/3 nodes are available` | None of the three machines can take this Pod |\n| `untolerated taint` | A machine has a sign that keeps Pods away. Here it is the control plane |\n| `Insufficient cpu` | Too little of the processor is free. This is about requests, not about the real use |\n\nA taint is a mark on a machine: only Pods that accept this mark may start there. The control plane has one, so that apps do not take its place.\n\nTwo programs change numbers here, and it is easy to mix them up:\n\n| | Autoscaler for Pods ([HPA](#d43)) | Node autoscaler |\n|---|---|---|\n| Changes | The number of copies | The number of machines |\n| Looks at | The use of the copies | Pods that wait for a place |\n| Time until it helps | About one minute, if there is a place | 3 to 4 minutes more on Google Cloud |\n| Without the other one | Copies wait as `Pending` | Nobody asks for more copies |\n\nA node autoscaler adds a machine only when this helps. It calculates first: does the waiting Pod fit on a new, empty machine? A Pod that is larger than every machine waits with no end.\n\nThe number of new machines is a division, rounded up. Twenty copies with four places on each machine need five. Twenty-one copies need six.",
    "try": {
     "title": "Four copies with no place",
     "minutes": 4,
@@ -89,7 +89,7 @@
      "Run the next line, and find the two reasons in the text.",
      "Run the last line. It takes the four copies back."
     ],
-    "expect": "Four lines with `Pending`, and four events with `2 Insufficient cpu`. Nothing changes, also when you wait longer.",
+    "expect": "Four lines with `Pending`, and four events with `2 Insufficient cpu`. Nothing changes, even when you wait longer.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -114,7 +114,7 @@
     13
    ],
    "still": "13.96",
-   "body": "Start the stand-in, and play the crowd.\n\n`cloud.py` is not a real autoscaler. It has the same rules, and it plays the cloud too:\n\n| Step | Real cloud | `cloud.py` |\n|---|---|---|\n| See a Pod that waits | Each 10 seconds | Each 10 seconds |\n| Order a machine | A request to the cloud | It waits 60 seconds on purpose |\n| The machine starts | A new computer | `docker restart` for a container |\n| The machine joins the cluster | The same | The same |\n\nThis is the crowd, four copies more than there are places:\n\n```text\n$ python3 crowd.py 12\n  0 s  ready:  8  without a place: 4\n 71 s  ready:  8  without a place: 0\n 76 s  ready: 12  without a place: 0\n```\n\nAnd this is what the stand-in wrote:\n\n```text\n15:15:05  I look every 10 seconds. At least 1 machine, at most 4.\n15:15:26  4 Pods wait for a place. I order 1 new machine.\n15:16:29  recipes-worker3 is ready.\n```\n\nWe played this crowd four times. All twelve copies were ready after 76 to 79 seconds. Most of this time is the minute of the stand-in.\n\nFor a real cluster, you choose one of these two programs:\n\n| | Cluster Autoscaler | Karpenter |\n|---|---|---|\n| What you give it | Groups of equal machines, each with a smallest and a largest number | Rules, for example which sizes are allowed |\n| What it orders | One more machine of a group | A machine that fits the Pods that wait |\n| Highest number | The largest number of each group | A limit for processor and memory |\n\nMany clouds have one of them ready, as an option of the cluster. Set the highest number in each case. A wrong number in one file can order a hundred machines, and each one costs money.\n\nThe highest number has a price too: over it, copies wait. We asked for sixteen copies and set `MOST=3`. The stand-in wrote:\n\n```text\n8 Pods wait for a place. But 3 machines are the most.\n```\n\nSo set an alarm for this state.",
+   "body": "Start the stand-in, and play the crowd.\n\n`cloud.py` is not a real autoscaler. It has the same rules, and it plays the cloud too:\n\n| Step | Real cloud | `cloud.py` |\n|---|---|---|\n| See a Pod that waits | Every 10 seconds | Every 10 seconds |\n| Order a machine | A request to the cloud | It waits 60 seconds on purpose |\n| The machine starts | A new computer | `docker restart` for a container |\n| The machine joins the cluster | The same | The same |\n\nThis is the crowd, four copies more than there are places:\n\n```text\n$ python3 crowd.py 12\n  0 s  ready:  8  without a place: 4\n 71 s  ready:  8  without a place: 0\n 76 s  ready: 12  without a place: 0\n```\n\nAnd this is what the stand-in wrote:\n\n```text\n15:15:05  I look every 10 seconds. At least 1 machine, at most 4.\n15:15:26  4 Pods wait for a place. I order 1 new machine.\n15:16:29  recipes-worker3 is ready.\n```\n\nWe played this crowd seven times. All twelve copies were ready after 74 to 79 seconds. Most of this time is the minute of the stand-in.\n\nFor a real cluster, you choose one of these two programs:\n\n| | Cluster Autoscaler | Karpenter |\n|---|---|---|\n| What you give it | Groups of equal machines, each with a smallest and a largest number | Rules, for example which sizes are allowed |\n| What it orders | One more machine of a group | A machine that fits the Pods that wait |\n| Highest number | The largest number of each group | A limit for processor and memory |\n\nMany clouds have one of them ready, as an option of the cluster. Set the highest number in each case. A wrong number in one file can order a hundred machines, and each one costs money.\n\nThe highest number has a price too: over it, copies wait. We asked for sixteen copies and set `MOST=3`. The stand-in wrote:\n\n```text\n8 Pods wait for a place. But 3 machines are the most.\n```\n\nSo set an alarm for this state.",
    "try": {
     "title": "Let a machine come",
     "minutes": 6,
@@ -123,7 +123,7 @@
      "Run the next line. It orders twelve copies and shows the time. It needs more than one minute.",
      "Run the last two lines. Read what the stand-in did, and look at the machines."
     ],
-    "expect": "First `without a place: 4`, then twelve ready copies after about 70 to 90 seconds. `recipes-worker3` is in the list.",
+    "expect": "First `without a place: 4`, then twelve ready copies after about 65 to 90 seconds. `recipes-worker3` is in the list.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -153,13 +153,13 @@
     15
    ],
    "still": "14.96",
-   "body": "Cut the wait into pieces, and measure each piece in your own cloud.\n\n| Piece | Time | Source |\n|---|---|---|\n| The autoscaler for Pods sees the crowd | Usually about 1 minute | Documentation |\n| The node autoscaler sees the Pod | Less than 30 seconds in most cases | Documentation |\n| The machine starts and joins | 3 to 4 minutes on Google Cloud | Documentation |\n| The machine loads the image | Size divided by speed | Calculate it |\n| The app starts and is ready | 2 seconds in the lab | Our app |\n\nThe first three values are from the documentation of the Cluster Autoscaler. It says that the full way is usually about five minutes. Other clouds and other machines have other times.\n\nA calculation for the image, with a network that brings 100 MB each second:\n\n| Image | Calculation | Time |\n|---|---|---|\n| 2,000 MB | 2000 / 100 | 20 seconds |\n| 150 MB | 150 / 100 | 1.5 seconds |\n\nA new machine has no image yet, so it pays this time for each app. A [small image](#d22) is good work, but it does not touch the largest piece.\n\nHow do you measure the real wait? Compare two times of the same Pod: when somebody made it, and when it got its machine.\n\n```bash\n$ kubectl get events --sort-by=.lastTimestamp\n```\n\nLook for `FailedScheduling` and then `Scheduled` with the same name. In the test, you see at once which piece counts: with `MACHINE=20`, the stand-in waits 20 seconds and not 60. The box shows what this changes.",
+   "body": "Cut the wait into pieces, and measure each piece in your own cloud.\n\n| Piece | Time | Source |\n|---|---|---|\n| The autoscaler for Pods sees the crowd | Usually about 1 minute | Documentation |\n| The node autoscaler sees the Pod and orders | Less than 30 seconds in most cases | Documentation |\n| The machine starts and joins | 3 to 4 minutes on Google Cloud | Documentation |\n| The machine loads the image | Size divided by speed | Calculate it |\n| The app starts and is ready | 2 seconds in the lab | Our app |\n\nThe first three values are from the documentation of the Cluster Autoscaler. It says that the full way is usually about five minutes. Other clouds and other machines have other times.\n\nA calculation for the image, with a network that brings 100 MB every second:\n\n| Image | Calculation | Time |\n|---|---|---|\n| 2,000 MB | 2000 / 100 | 20 seconds |\n| 150 MB | 150 / 100 | 1.5 seconds |\n\nA new machine has no image yet, so it pays this time for each app. A [small image](#d22) is good work, but it does not touch the largest piece.\n\nHow do you measure the real wait? Compare two times of the same Pod: when somebody made it, and when it got its machine.\n\n```bash\n$ kubectl get events --sort-by=.lastTimestamp\n```\n\nLook for `FailedScheduling` and then `Scheduled` with the same name. In the test, you see at once which piece counts: with `MACHINE=20`, the stand-in waits 20 seconds and not 60. The box shows what this changes.",
    "try": {
     "title": "Make one piece shorter",
     "minutes": 7,
     "steps": [
      "Run the first line of the box. The crowd goes.",
-     "Run the next line. It waits until the third machine is gone, after about one minute.",
+     "Run the next line. The script `until.py` waits until only two machines are on. This needs about one minute.",
      "Run the next three lines. They stop the stand-in and start it again, now with 20 seconds for a machine.",
      "Run the crowd again, and compare the seconds with the box before.",
      "Run the last four lines. The crowd goes, and the stand-in gets its normal time back."
@@ -168,7 +168,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl scale deployment/bookshop --replicas=8\nkubectl wait --for=delete node/recipes-worker3 --timeout=180s\nkill \"$(cat cloud.pid)\"\nMACHINE=20 python3 cloud.py > cloud.log 2>&1 &\necho $! > cloud.pid\npython3 crowd.py 12\nkubectl scale deployment/bookshop --replicas=8\nkill \"$(cat cloud.pid)\"\npython3 cloud.py > cloud.log 2>&1 &\necho $! > cloud.pid"
+     "src": "kubectl scale deployment/bookshop --replicas=8\npython3 until.py 2\nkill \"$(cat cloud.pid)\"\nMACHINE=20 python3 cloud.py > cloud.log 2>&1 &\necho $! > cloud.pid\npython3 crowd.py 12\nkubectl scale deployment/bookshop --replicas=8\nkill \"$(cat cloud.pid)\"\npython3 cloud.py > cloud.log 2>&1 &\necho $! > cloud.pid"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The pieces are a table with their sources.",
@@ -189,12 +189,12 @@
     20
    ],
    "still": "18.96",
-   "body": "Give your reserve a number and a size.\n\nThe first file gives a name to a priority:\n\n```yaml priority.yaml:5\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: placeholder\nvalue: -10\nglobalDefault: false\ndescription: \"Keeps a place free, and leaves when another Pod needs it.\"\n```\n\nThe second file uses this name. Four Pods sleep, and each one keeps one place:\n\n```yaml reserve.yaml:15,16,21\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: reserve\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: reserve\n  template:\n    metadata:\n      labels:\n        app: reserve\n    spec:\n      priorityClassName: placeholder\n      terminationGracePeriodSeconds: 1\n      containers:\n        - name: pause\n          image: registry.k8s.io/pause:3.10\n          resources:\n            requests:\n              cpu: 250m\n```\n\n| Line | Why |\n|---|---|\n| `priorityClassName` | The Pods get minus ten. A Pod with no name has zero, so it is stronger |\n| `terminationGracePeriodSeconds: 1` | The longest time that the Pod can keep its place after the order to stop. The normal value is 30 seconds |\n| `pause:3.10` | A very small program that sleeps. Each machine of the lab has it already |\n| `cpu: 250m` | The same request as the shop. The hole must be large enough for one copy |\n\nWhy not zero for the grace period? We tried it with eight crowds. In two of them, one copy waited for more than 20 seconds, although its place was free. In an earlier run, it waited more than five minutes. With one second, all eight crowds were ready after 12 seconds or less. The documentation asks for zero or a small number, so test yours.\n\nWhy does an empty machine not do the same? The autoscaler takes it away, because nobody needs it. It sees only Pods.\n\nThe Pods of the reserve first wait too, and so they order their own machine:\n\n```text\n15:18:02  4 Pods wait for a place. I order 1 new machine.\n15:19:06  recipes-worker3 is ready.\n```\n\nWhen the scheduler stops a weaker Pod for a stronger one, this is preemption. Three things to know:\n\n- It works for all Pods, not only for a reserve. If your cluster is full, the numbers say which app loses.\n- Between equal numbers, nobody leaves.\n- A [disruption budget](#d78) does not stop it for sure. The scheduler tries to respect it, but it goes on without it.",
+   "body": "Give your reserve a number and a size.\n\nThe first file gives a name to a priority:\n\n```yaml priority.yaml:5\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: placeholder\nvalue: -10\nglobalDefault: false\ndescription: \"Gives its place away.\"\n```\n\nThe second file uses this name. Four Pods sleep, and each one keeps one place:\n\n```yaml reserve.yaml:15,16,21\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: reserve\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: reserve\n  template:\n    metadata:\n      labels:\n        app: reserve\n    spec:\n      priorityClassName: placeholder\n      terminationGracePeriodSeconds: 1\n      containers:\n        - name: pause\n          image: registry.k8s.io/pause:3.10\n          resources:\n            requests:\n              cpu: 250m\n```\n\n| Line | Why |\n|---|---|\n| 15, the priority | The Pods get minus ten. A Pod with no name has zero, so it is stronger |\n| 16, the grace period | The longest time that the Pod can keep its place after the order to stop. The normal value is 30 seconds |\n| 19, the image | A very small program that sleeps. Each machine of the lab has it already |\n| 22, the request | The same request as the shop. The hole must be large enough for one copy |\n\nWhy not zero for the grace period? We tried it with eight crowds. In two of them, the twelve copies were not ready after 20 seconds. In an earlier run, one copy stayed `Pending` for more than five minutes, although its place was free. We do not know the reason.\n\nWith one second, all eight crowds were ready after 12 seconds or less. The documentation asks for zero or a small number, so test yours.\n\nWhy does an empty machine not do the same? The autoscaler takes it away, because nobody needs it. It sees only Pods.\n\nThe Pods of the reserve first wait too, and so they order their own machine:\n\n```text\n15:18:02  4 Pods wait for a place. I order 1 new machine.\n15:19:06  recipes-worker3 is ready.\n```\n\nWhen the scheduler stops a weaker Pod for a stronger one, this is preemption. Three things to know:\n\n- It works for all Pods, not only for a reserve. If your cluster is full, the numbers say which app loses.\n- Between equal numbers, nobody leaves.\n- A [disruption budget](#d78) does not stop it for sure. The scheduler tries to respect it, but it goes on without it.",
    "try": {
     "title": "Build the reserve",
     "minutes": 5,
     "steps": [
-     "Run the first line of the box. It waits until the third machine is gone again.",
+     "Run the first line of the box. It waits until only two machines are on again.",
      "Run the next two lines. They send the two files.",
      "Run the next line. The Pods of the reserve wait at first, like copies of the shop.",
      "Run the next line. It ends when the reserve has its machine.",
@@ -204,7 +204,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl wait --for=delete node/recipes-worker3 --timeout=180s\nkubectl apply -f priority.yaml\nkubectl apply -f reserve.yaml\nkubectl get pods -l app=reserve\nkubectl rollout status deployment/reserve --timeout=180s\nkubectl get pods -l app=reserve -o wide"
+     "src": "python3 until.py 2\nkubectl apply -f priority.yaml\nkubectl apply -f reserve.yaml\nkubectl get pods -l app=reserve\nkubectl rollout status deployment/reserve --timeout=180s\nkubectl get pods -l app=reserve -o wide"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The two files are code with a table.",
@@ -230,13 +230,13 @@
     25
    ],
    "still": "21.96",
-   "body": "Play the same crowd again, and compare the seconds.\n\n```text\n$ python3 crowd.py 12\n  1 s  ready:  8  without a place: 4\n  4 s  ready:  8  without a place: 0\n 11 s  ready: 12  without a place: 0\n```\n\nIn four runs, all twelve copies were ready after 5 to 11 seconds. The figure compares this with the runs before.\n\nThe placeholders come again, and now they wait. This orders the next machine, while the customers read already:\n\n```text\n15:19:19  4 Pods wait for a place. I order 1 new machine.\n15:20:25  recipes-worker4 is ready.\n```\n\n**The number must not be too low.** An example in the Kubernetes documentation uses the priority `-1000`. The Cluster Autoscaler ignores each Pod below `-10`: it orders no machine for it. Then your reserve works only while there is a free place by chance. We tried `-1000` with the stand-in, which has the same border. The four Pods stayed `Pending`, and no machine came.\n\n**The size is a multiplication:** new copies in each minute, times the minutes until a machine works.\n\n| Shop | Calculation | Machines with 4 places |\n|---|---|---|\n| Our example | 2 copies x 4 minutes = 8 places | 2 |\n| A quick cloud | 2 copies x 1 minute = 2 places | 1 |\n| A steep crowd | 10 copies x 4 minutes = 40 places | 10 |\n\nThe last row is too expensive for a reserve. If you know the hour, order the copies before it. This is one command for the autoscaler of the Pods, as before the sale in [Health, limits and more copies](#d43):\n\n```bash\n$ kubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":40}}'\n```\n\nDo it half an hour early. After the crowd, set the old number back, or you pay for all the machines each night.",
+   "body": "Play the same crowd again, and compare the seconds.\n\n```text\n$ python3 crowd.py 12\n  1 s  ready:  8  without a place: 4\n  4 s  ready:  8  without a place: 0\n 11 s  ready: 12  without a place: 0\n```\n\nIn seven runs, all twelve copies were ready after 5 to 11 seconds. The figure compares this with the runs before.\n\nThe placeholders come again, and now they wait. This orders the next machine, while the customers read already:\n\n```text\n15:19:19  4 Pods wait for a place. I order 1 new machine.\n15:20:25  recipes-worker4 is ready.\n```\n\n**The number must not be too low.** An example in the Kubernetes documentation uses the priority `-1000`. The Cluster Autoscaler ignores each Pod below `-10`: it orders no machine for it. Then your reserve works only while there is a free place by chance. We tried `-1000` with the stand-in, which has the same border. The four Pods stayed `Pending`, and no machine came.\n\n**The size is a multiplication:** new copies in each minute, times the minutes until a machine works.\n\n| Shop | Calculation | Machines with 4 places |\n|---|---|---|\n| Our example | 2 copies x 4 minutes = 8 places | 2 |\n| A quick cloud | 2 copies x 1 minute = 2 places | 1 |\n| A steep crowd | 10 copies x 4 minutes = 40 places | 10 |\n\nThe last row is too expensive for a reserve. If you know the hour, order the copies before it. This is one command for the autoscaler of the Pods, as before the sale in [Health, limits and more copies](#d43):\n\n```bash\n$ kubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":40}}'\n```\n\nDo it half an hour early. After the crowd, set the old number back, or you pay for all the machines every night.",
    "figure": {
     "title": "With a reserve, the crowd waits only for the app",
     "lead": "The time until four new copies work. In the test, the stand-in waits one minute for a machine. The first row is only the time for the machine.",
     "svg": "<svg viewBox=\"0 0 700 122\" role=\"img\" aria-label=\"Seconds until the new copies have a machine and work.\"><line class=\"axis\" x1=\"343.75\" y1=\"12\" x2=\"343.75\" y2=\"114\"/><text class=\"lbl\" x=\"10\" y=\"33\">Real cloud, no reserve (documentation)</text><rect class=\"bar stone\" x=\"343.75\" y=\"17\" width=\"248\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">3 to 4 min</text><text class=\"lbl\" x=\"10\" y=\"67\">Test, no reserve</text><rect class=\"bar stone\" x=\"343.75\" y=\"51\" width=\"81.6333\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">79 s</text><text class=\"lbl\" x=\"10\" y=\"101\">Test, with a reserve</text><rect class=\"bar acc\" x=\"343.75\" y=\"85\" width=\"11.3667\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">11 s</text></svg>",
     "phone": "<svg viewBox=\"0 0 340 148\" role=\"img\" aria-label=\"Seconds until the new copies have a machine and work.\"><text class=\"lbl\" x=\"10\" y=\"21\">Real cloud, no reserve</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"221.75\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">3 to 4 min</text><text class=\"lbl\" x=\"10\" y=\"67\">Test, no reserve</text><rect class=\"bar stone\" x=\"10\" y=\"72\" width=\"72.9927\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">79 s</text><text class=\"lbl\" x=\"10\" y=\"113\">Test, with a reserve</text><rect class=\"bar acc\" x=\"10\" y=\"118\" width=\"10.1635\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">11 s</text></svg>",
-    "caption": "Test: the slowest of four runs in a kind cluster on a Mac with 12 cores. Real cloud: the documentation of the Cluster Autoscaler, for Google Cloud."
+    "caption": "Test: the slowest of seven runs in a kind cluster on a Mac with 12 cores. Real cloud: the documentation of the Cluster Autoscaler, for Google Cloud."
    },
    "try": {
     "title": "The same crowd, with a reserve",
@@ -247,7 +247,7 @@
      "Run the next line. It ends when the next machine is there.",
      "Run the last two lines. Read what the stand-in did, and count the machines."
     ],
-    "expect": "Twelve ready copies after some seconds. One minute later, four Pods of the reserve run on `recipes-worker4`.",
+    "expect": "Twelve ready copies after about 5 to 15 seconds. One minute later, four Pods of the reserve run on `recipes-worker4`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -271,7 +271,7 @@
     29
    ],
    "still": "29.96",
-   "body": "Find out why a machine stays, before you complain about the bill.\n\nOne machine with two processors costs 0.12075 dollars an hour (Amazon `m7i.large` in Frankfurt, list price of 28 December 2026). Calculate with 0.12:\n\n| | Calculation | Dollars |\n|---|---|---|\n| One day | 0.12 x 24 | 2.88 |\n| One month | 2.88 x 30 | 86 |\n| 4 machines, 8 hours each night, one month | 4 x 8 x 0.12 x 30 | 115 |\n\nThe disk, the traffic and the control plane cost extra.\n\nThe Cluster Autoscaler takes a machine away when all of this is true for ten minutes:\n\n1. The Pods on it reserve less than half of the machine.\n2. Each of them fits on another machine.\n3. No rule keeps a Pod there.\n\nKarpenter does not have the rule with the half. It compares prices, and it can also replace a machine with a cheaper one. The stand-in has only the rules 2 and 3, and it waits one minute.\n\nIn the evening, twelve copies become eight. Kubernetes removes the newest copies first, and they stood on one machine. One minute later, it goes:\n\n```text\n15:21:46  recipes-worker3 is empty. I take it away.\n15:21:47  recipes-worker3 is switched off.\n```\n\nAt night, Sam sets the reserve to zero, and the shop has four copies. One machine is enough. But two stay on:\n\n```text\n15:23:24  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.\n```\n\nThe reason is the budget of the shop. It says that eight must stay, and only four run:\n\n```text\n$ kubectl get pdb\nNAME       ...   ALLOWED DISRUPTIONS\nbookshop   ...   0\n```\n\nA better rule does not name the number of copies:\n\n```yaml budget-one-away.yaml:6\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: bookshop\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: bookshop\n```\n\n`maxUnavailable: 1` means that one copy may be away. This is right for four, eight and forty copies. After this change, the stand-in empties the machine, with the same [drain](#d78) as before an update:\n\n```text\n15:26:23  The Pods of recipes-worker2 fit on the other machines. I empty it.\n```\n\nOther things that keep a machine:\n\n| What stands on the machine | Why it stays |\n|---|---|\n| A Pod with no Deployment behind it | Nobody starts it again |\n| A Pod with an `emptyDir`, a folder on the machine | The folder goes with the machine |\n| The mark `cluster-autoscaler.kubernetes.io/safe-to-evict: \"false\"` | Somebody asked for it |\n| A Pod that fits on no other machine | It has no place to go |",
+   "body": "Find out why a machine stays, before you complain about the bill.\n\nOne machine with two processors costs 0.12075 dollars an hour (Amazon `m7i.large` in Frankfurt, list price of 28 December 2026). Calculate with 0.12:\n\n| | Calculation | Dollars |\n|---|---|---|\n| One day | 0.12 x 24 | 2.88 |\n| One month | 2.88 x 30 | 86 |\n| 4 machines, 8 hours every night, one month | 4 x 8 x 0.12 x 30 | 115 |\n\nThe disk, the traffic and the control plane cost extra. A machine of the lab has one processor for its copies, and this one has two. So a copy of the live shop asks for more than 250m, and we count four copies on a machine in both.\n\nThe Cluster Autoscaler takes a machine away when all of this is true for ten minutes:\n\n1. The Pods on it reserve less than half of the machine.\n2. Each of them fits on another machine.\n3. No rule keeps a Pod there.\n\nKarpenter does not have the rule with the half. It compares prices, and it can also replace a machine with a cheaper one. The stand-in has only the rules 2 and 3, and it waits one minute.\n\nIn the evening, twelve copies become eight. Kubernetes removes the newest copies first, and they stood on one machine. One minute later, it goes:\n\n```text\n15:21:46  recipes-worker3 is empty. I take it away.\n15:21:47  recipes-worker3 is switched off.\n```\n\nAt night, Sam sets the reserve to zero, and the shop has four copies. One machine is enough. But two stay on:\n\n```text\n15:23:24  The Pods of recipes-worker2 fit on the other machines,\n          but the budget bookshop lets nobody leave.\n```\n\nThe reason is the budget of the shop. It says that eight must stay, and only four run:\n\n```text\n$ kubectl get pdb\nNAME       ...   ALLOWED DISRUPTIONS\nbookshop   ...   0\n```\n\nA better rule does not name the number of copies:\n\n```yaml budget-one-away.yaml:6\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: bookshop\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: bookshop\n```\n\n`maxUnavailable: 1` means that one copy may be away. This is right for four, eight and forty copies. After this change, the stand-in empties the machine, with the same [drain](#d78) as before an update:\n\n```text\n15:26:23  The Pods of recipes-worker2 fit on the other machines. I empty it.\n```\n\nOther things that keep a machine:\n\n| What stands on the machine | Why it stays |\n|---|---|\n| A Pod with no Deployment behind it | Nobody starts it again |\n| A Pod with an `emptyDir`, a folder on the machine | The folder goes with the machine |\n| The mark `cluster-autoscaler.kubernetes.io/safe-to-evict: \"false\"` | Somebody asked for it |\n| A Pod that fits on no other machine | It has no place to go |",
    "try": {
     "title": "Let the machines go",
     "minutes": 10,
@@ -282,7 +282,7 @@
      "Run the next two lines. The better rule comes, and one more machine goes.",
      "Run the last two lines. Count the machines."
     ],
-    "expect": "With the rule for eight, the stand-in says that the budget lets nobody leave. With the better rule, one machine for copies is left. In rare cases, all four copies stand on one machine by chance. Then the other one goes at once.",
+    "expect": "With the rule for eight, the stand-in says that the budget lets nobody leave. With the better rule, one machine for copies is left. Sometimes, all four copies stand on one machine by chance (one of our five runs). Then the other one is empty, and it goes after one minute with each rule.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -317,7 +317,7 @@
     32
    ],
    "still": "32.96",
-   "body": "Look at the load of one week, and then decide.\n\n| Your load | What to do |\n|---|---|\n| Almost the same each day | A fixed number: what you need, plus two |\n| High at a known hour | Machines that come and go, and an order before the hour |\n| Jumps with no warning | The same, and a reserve |\n| Your own computers in a cellar | A fixed number. A machine that is off saves only its power |\n\nWhy plus two? One machine can break, and one is for slow growth. Then you have time to order the next one by hand.\n\nCompare the saved money with the work. In our example, it is 115 dollars a month. Somebody must also look after the numbers, the budgets and the alarms.\n\nDo this:\n\n- Write a request for each app, near to what it uses with a crowd.\n- Set a highest number of machines.\n- Set an [alarm](#d52) for a Pod that waits for more than five minutes. Then the machine is late, or it never comes.\n- Play the crowd one time in a test cluster.\n\nDo not do this:\n\n- Do not let an app run with no request. The scheduler counts it as zero.\n- Do not give a reserve a priority below the border of your autoscaler.\n- Do not write a fixed number into a budget when the number of copies changes.",
+   "body": "Look at the load of one week, and then decide.\n\n| Your load | What to do |\n|---|---|\n| Almost the same every day | A fixed number: what you need, plus two |\n| High at a known hour | Machines that come and go, and an order before the hour |\n| Jumps with no warning | The same, and a reserve |\n| Your own computers in a cellar | A fixed number. A machine that is off saves only its power |\n\nWhy plus two? One machine can break, and one is for slow growth. Then you have time to order the next one by hand.\n\nCompare the saved money with the work. In our example, it is 115 dollars a month. Somebody must also look after the numbers, the budgets and the alarms.\n\nDo this:\n\n- Write a request for each app, near to what it uses with a crowd.\n- Set a highest number of machines.\n- Set an [alarm](#d52) for a Pod that waits for more than five minutes. Then the machine is late, or it never comes.\n- Play the crowd one time in a test cluster.\n\nDo not do this:\n\n- Do not let an app run with no request. The scheduler counts it as zero.\n- Do not give a reserve a priority below the border of your autoscaler.\n- Do not write a fixed number into a budget when the number of copies changes.",
    "try": {
     "title": "Find apps with no request",
     "minutes": 3,
@@ -378,7 +378,7 @@
     "Somebody forgets the date"
    ]
   ],
-  "note": "Many shops use both: a small reserve each day, and an order before a sale."
+  "note": "Many shops use both: a small reserve every day, and an order before a sale."
  },
  "worked": {
   "title": "How large is the reserve of a ticket shop?",
@@ -387,7 +387,7 @@
     "say": "A ticket shop gets three more copies in each minute when a crowd comes. A new machine needs five minutes. Six copies fit on one machine."
    },
    {
-    "say": "First the places. The reserve must be enough until the first new machine works.",
+    "say": "First the places. The reserve must last until the first new machine works.",
     "code": "3 copies x 5 minutes = 15 places",
     "lang": "text"
    },
@@ -438,11 +438,11 @@
   "prompt": "Close this page. Write a file for a priority with the name `spare`. A Pod with this priority must leave when a normal Pod needs the place. The Cluster Autoscaler must still order a machine for it. \n\nThen say which line in a Pod uses it, and what happens with the value `-500`. Compare your text with the answer.",
   "answer": {
    "lang": "yaml",
-   "src": "# In the Pod: priorityClassName: spare\n# With -500, no new machine comes for it.\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: spare\nvalue: -10\nglobalDefault: false\ndescription: \"A reserve that gives its place away.\""
+   "src": "# In the Pod: priorityClassName: spare\n# With -500, no new machine comes for it.\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: spare\nvalue: -10\nglobalDefault: false\ndescription: \"Gives its place away.\""
   }
  },
  "recap": [
-  "A machine is full when all its parts are reserved, also when it has nothing to do.",
+  "A machine is full when all its parts are reserved, even when it has nothing to do.",
   "A new copy starts in seconds, and a new machine needs minutes. `Insufficient cpu` means: a machine is missing.",
   "A node autoscaler sees Pods that wait. It does not see the crowd.",
   "A placeholder keeps a place and gives it to a stronger Pod. Its priority is minus ten, not less.",
@@ -470,7 +470,7 @@
     "Placeholders make the app start faster"
    ],
    "answer": 1,
-   "why": "The autoscaler sees only Pods. The placeholders reserve the machine, so it stays. It costs the same as each other machine."
+   "why": "The autoscaler sees only Pods. The placeholders reserve the machine, so it stays. It costs the same as every other machine."
   },
   {
    "q": "The reserve has the priority `-1000`, and it stays `Pending`. The cluster uses the Cluster Autoscaler. What is the reason?",
@@ -514,7 +514,7 @@
   },
   {
    "term": "Request",
-   "plain": "The part of a machine that is kept for a copy, also when the copy does not use it."
+   "plain": "The part of a machine that is kept for a copy, even when the copy does not use it."
   },
   {
    "term": "Node autoscaler",
@@ -586,12 +586,12 @@
   },
   {
    "q": "When do you not use a node autoscaler?",
-   "a": "When the load is almost the same each day, or when we own the machines. A fixed number with some spare machines is simpler, and no copy waits for a new machine. I calculate the saved money first, and compare it with the work."
+   "a": "When the load is almost the same every day, or when we own the machines. A fixed number with some spare machines is simpler, and no copy waits for a new machine. I calculate the saved money first, and compare it with the work."
   }
  ],
  "deeper": {
   "minutes": 6,
-  "body": "How does an autoscaler know that a machine helps? It does not try it. It has a picture of an empty machine in its memory, and it asks the rules of the scheduler: does this Pod fit there? Size, marks on the machine and wishes of the Pod all count. If the answer is no, it orders nothing, and the Pod waits with no end. So `Pending` with a node autoscaler has two reasons: the machine is on its way, or no machine of your list ever fits.\n\nA third reason is the cloud itself. It can have no free computer of this size in this [zone](#d12). The documentation of Kubernetes names this limit too. So give the autoscaler more than one size or more than one zone.\n\nWhy does the scheduler not stop the four placeholders before the crowd comes? Because it acts only when a stronger Pod waits. And it looks for the machine where it does the least harm: weak Pods first, and as few as possible.\n\nWhat happens with the request when it is wrong? If it is too small, too many copies go on one machine, and they are slow with a crowd. If it is too large, you pay for places that sleep. So measure the use with a crowd, as in [Health, limits and more copies](#d43), and take a little more.\n\nHow do you write the alarm for a Pod that waits? Prometheus can read a number for it from a helper with the name kube-state-metrics: `kube_pod_status_unschedulable`. Leave the reserve out of this alarm, because it waits after each crowd.\n\nAnd why do real machines need so long? The cloud must find a free computer, copy a disk with the system, start Linux, start the kubelet and get the helpers for the network. In the lab, all this is there already, so `docker restart` needs only some seconds. This is why the stand-in waits one minute on purpose."
+  "body": "How does an autoscaler know that a machine helps? It does not try it. It has a picture of an empty machine in its memory, and it asks the rules of the scheduler: does this Pod fit there? Size, marks on the machine and wishes of the Pod all count. If the answer is no, it orders nothing, and the Pod waits with no end. So `Pending` with a node autoscaler has two reasons: the machine is on its way, or no machine of your list ever fits.\n\nA third reason is the cloud itself. It can have no free computer of this size in this [zone](#d12). The documentation of Kubernetes names this limit too. So give the autoscaler more than one size or more than one zone.\n\nWhy does the scheduler not stop the four placeholders before the crowd comes? Because it acts only when a stronger Pod waits. And it looks for the machine where it does the least harm: weak Pods first, and as few as possible.\n\nWhat happens with the request when it is wrong? If it is too small, too many copies go on one machine, and they are slow with a crowd. If it is too large, you pay for places that sleep. So measure the use with a crowd, as in [Health, limits and more copies](#d43), and take a little more.\n\nHow do you write the alarm for a Pod that waits? Prometheus can read a number for it from a helper with the name kube-state-metrics: `kube_pod_status_unschedulable`. Leave the reserve out of this alarm, because it waits after each crowd.\n\nAnd why do real machines need so long? The cloud must find a free computer, copy a disk with the system, start Linux, start the kubelet and get the helpers for the network. In the lab, all this is there already, so the machine is ready 3 to 10 seconds after `docker restart`. This is why the stand-in waits one minute on purpose."
  },
  "sources": [
   {
@@ -616,7 +616,7 @@
   }
  ],
  "stage": {
-  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop, and the scheduler is in the middle. A dial shows how long the crowd waits. Two machines with copies of the shop stand below, and a third machine, on or off, stands at the right. Each box on a machine is two copies.",
+  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop, and the scheduler is in the middle. A dial shows how long the crowd waits. Two machines with copies of the shop stand below, and a third machine, on or off, stands at the right. Each box on a machine is up to two copies.",
   "legend": [
    [
     "a wish",
@@ -927,7 +927,7 @@
     "links": {},
     "beats": [
      {
-      "say": "Each box here is two copies of the shop, so four copies stand on worker.",
+      "say": "Each box here is up to two copies of the shop. So worker has four copies.",
       "mark": [
        "n1"
       ],
@@ -2017,7 +2017,8 @@
       }
      },
      {
-      "say": "At night, four copies are enough, and one machine has room for them.",
+      "say": "At night, four copies are enough: three on worker and one on worker2.",
+      "voice": "At night, four copies are enough: three on worker and one on worker two.",
       "mark": [
        "n2"
       ],
@@ -2030,12 +2031,12 @@
       "notes": [
        [
         "n1",
-        "not full",
+        "3 copies, 1 place free",
         "sand"
        ],
        [
         "n2",
-        "not full",
+        "1 copy",
         "sand"
        ],
        [
@@ -2050,13 +2051,6 @@
        ]
       ],
       "set": {
-       "n1": {
-        "pods": [
-         "on"
-        ],
-        "kubelet": true,
-        "off": false
-       },
        "n2": {
         "pods": [
          "on"
@@ -2209,7 +2203,7 @@
     "links": {},
     "beats": [
      {
-      "say": "With the same load each day, a fixed number of machines is simpler.",
+      "say": "With the same load every day, a fixed number of machines is simpler.",
       "mark": [
        "n1",
        "n2"
@@ -2297,7 +2291,7 @@
        ],
        [
         "sam",
-        "each day",
+        "every day",
         "violet"
        ]
       ],

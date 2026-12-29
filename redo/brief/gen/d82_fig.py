@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 6 | With a reserve, the crowd waits only for the app | chart (question 1) | measured seconds of the same crowd, with and without a reserve, and the documented minutes of a real cloud |
 
-The values are the slowest of four runs: redo/brief/runs/d82/film.log and more.log."""
+The values are the slowest of seven runs: redo/brief/runs/d82/film.log, more.log and again.log."""
 from fig2 import bars, figure
 from d82_values import FIG
 
@@ -16,4 +16,4 @@ def draw(wide):
 
 
 F6 = figure("With a reserve, the crowd waits only for the app", "The time until four new copies work. In the test, the stand-in waits one minute for a machine. The first row is only the time for the machine.", draw(True), draw(False),
-            "Test: the slowest of four runs in a kind cluster on a Mac with 12 cores. Real cloud: the documentation of the Cluster Autoscaler, for Google Cloud.")
+            "Test: the slowest of seven runs in a kind cluster on a Mac with 12 cores. Real cloud: the documentation of the Cluster Autoscaler, for Google Cloud.")

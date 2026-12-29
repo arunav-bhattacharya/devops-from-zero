@@ -2,7 +2,7 @@
 import math, pathlib, re
 R = pathlib.Path(__file__).resolve().parents[1] / "runs/d82"
 log = lambda f: (R / f).read_text() if (R / f).exists() else ""
-FILM, MORE, BOX, GRACE, LOW = log("film.log"), log("more.log"), log("boxes.log"), log("grace.log"), log("low.log")
+FILM, MORE, BOX, GRACE, LOW, AGAIN = log("film.log"), log("more.log"), log("boxes.log"), log("grace.log"), log("low.log"), log("again.log")
 OPEN = "(open)"
 
 
@@ -31,7 +31,7 @@ def cloud(p): x = part(FILM, p); return x[x.index("--- cloud.log\n") + 14:].spli
 def new(p, before):
     """The lines of the stand-in that came in this part."""
     old = cloud(before); return "\n".join(l for l in cloud(p) if l not in old)
-runs = lambda name: [last(f"{name}, run {i}", MORE) for i in (1, 2, 3)]
+runs = lambda name: [last(f"{name}, run {i}", t) for t in (MORE, AGAIN) for i in (1, 2, 3)]
 idle = maybe(lambda: re.search(r"recipes-worker +([\d.]+)%", part(FILM, "full on paper"))[1])
 NO, WITH = maybe(lambda: runs("no reserve") + [last("a machine comes")]), maybe(lambda: runs("with a reserve") + [last("the crowd again")])
 rng = lambda x: OPEN if x == OPEN else f"{min(x)} to {max(x)}" if min(x) < max(x) else str(x[0])
@@ -39,14 +39,14 @@ pdb = lambda p: maybe(lambda: (lambda c: f"$ kubectl get pdb\nNAME       ...   A
 def grace(g): return [float(x) for x in re.findall(r"\[([\d.]+) s\]", part(GRACE, f"grace period {g}"))]
 def gracetext():
     a, b = grace(0), grace(1); slow = sorted(x for x in a if x > 15)
-    return f"We tried it with {say(len(a))} crowds. In {say(len(slow))} of them, one copy waited for more than {int(slow[0] // 10 * 10)} seconds, although its place was free. In an earlier run, it waited more than five minutes. With one second, all {say(len(b))} crowds were ready after {math.ceil(max(b))} seconds or less. The documentation asks for zero or a small number, so test yours."
+    return f"We tried it with {say(len(a))} crowds. In {say(len(slow))} of them, the twelve copies were not ready after {int(slow[0] // 10 * 10)} seconds. In an earlier run, one copy stayed `Pending` for more than five minutes, although its place was free. We do not know the reason.\n\nWith one second, all {say(len(b))} crowds were ready after {math.ceil(max(b))} seconds or less. The documentation asks for zero or a small number, so test yours."
 V = {
     "GRACETEXT": maybe(gracetext),
     "ALLOC": maybe(lambda: "$ kubectl describe node recipes-worker\n...\nAllocated resources:\n  ...\n  Resource   Requests\n  --------   --------\n  cpu        " + re.search(r"^  cpu +(1100m \(100%\))", FILM, re.M)[1] + "   ..."),
     "STATS": f"$ docker stats --no-stream recipes-worker\n...  NAME             CPU %   ...\n...  recipes-worker   {idle}%   ...",
     "IDLE": maybe(lambda: str(round(float(idle)))),
     "IDLE3": maybe(lambda: "{}, {} and {}".format(*[round(float(x)) for x in re.findall(r"recipes-worker +([\d.]+)%", part(FILM, "full on paper"))])),
-    "PENDING": maybe(lambda: pods(out(FILM, "kubectl get pods --field-selector"))),
+    "PENDING": maybe(lambda: re.sub(r" +(READY|0/1) +", "  ...  ", pods(out(FILM, "kubectl get pods --field-selector"))).replace("NAME  ...", "NAME" + " " * 22 + "...")),
     "EVENT": "... 0/3 nodes are available:\n1 node(s) had untolerated taint(s),\n2 Insufficient cpu. ...",
     "CROWD1": maybe(lambda: crowd("a machine comes")),
     "LOG1": maybe(lambda: "\n".join(cloud("a machine comes"))),
@@ -55,7 +55,7 @@ V = {
     "LOGRES": maybe(lambda: new("the reserve", "the crowd goes")),
     "LOG2": maybe(lambda: new("the crowd again", "the reserve")),
     "EVENING": maybe(lambda: new("the evening ends", "the crowd again")),
-    "NIGHT": maybe(lambda: next(l for l in cloud("the night, with a rule for eight") if "budget" in l)),
+    "NIGHT": maybe(lambda: next(l for l in cloud("the night, with a rule for eight") if "budget" in l).replace("machines, but", "machines,\n          but")),
     "GOES": maybe(lambda: new("one may be away", "the night, with a rule for eight")),
     "PDB8": pdb("the night, with a rule for eight"), "PDB1": pdb("one may be away"),
     "MOST": maybe(lambda: re.search(r"\S+  (\d+ Pods wait for a place\. But 3 .*)", MORE)[1]),

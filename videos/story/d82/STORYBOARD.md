@@ -27,44 +27,44 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The recipe does not load |  | 42 s |
+| 1 | The recipe does not load |  | 41 s |
 | 2 | Twenty copies wait |  | 38 s |
 | 3 | The bus company | A bus stop | 33 s |
 | 4 | The bus and the cluster | A bus stop | 30 s |
-| 5 | What does a copy ask for? |  | 34 s |
+| 5 | What does a copy ask for? |  | 36 s |
 | 6 | How many copies fit? |  | 33 s |
-| 7 | Full, and almost asleep |  | 42 s |
-| 8 | More copies, or more machines? |  | 33 s |
-| 9 | Who orders the machine? |  | 39 s |
+| 7 | Full, and almost asleep |  | 43 s |
+| 8 | More copies, or more machines? |  | 32 s |
+| 9 | Who orders the machine? |  | 40 s |
 | 10 | How many, and how many at most? |  | 32 s |
-| 11 | A small cluster with a stand-in |  | 44 s |
+| 11 | A small cluster with a stand-in |  | 45 s |
 | 12 | The reason stands in the event |  | 40 s |
 | 13 | A machine comes |  | 39 s |
 | 14 | Where do the minutes go? |  | 34 s |
 | 15 | A small app helps a little |  | 35 s |
 | 16 | Why not one empty machine? |  | 31 s |
 | 17 | A Pod that only keeps a place |  | 40 s |
-| 18 | Who must leave? |  | 39 s |
+| 18 | Who must leave? |  | 41 s |
 | 19 | The reserve as two files |  | 37 s |
 | 20 | The reserve orders its own machine |  | 33 s |
 | 21 | The same crowd again |  | 30 s |
 | 22 | The reserve fills itself again |  | 32 s |
 | 23 | One number switches the order off |  | 40 s |
-| 24 | How large is the reserve? |  | 36 s |
+| 24 | How large is the reserve? |  | 35 s |
 | 25 | The cook has a fixed time |  | 36 s |
-| 26 | What does an empty machine cost? |  | 38 s |
+| 26 | What does an empty machine cost? |  | 37 s |
 | 27 | When may a machine go? |  | 39 s |
 | 28 | The empty machine goes |  | 35 s |
 | 29 | The rule that keeps the machine |  | 51 s |
 | 30 | When is it enough? |  | 38 s |
-| 31 | Dos and don’ts |  | 36 s |
-| 32 | Eight o'clock again, and your turn |  | 33 s |
+| 31 | Dos and don’ts |  | 35 s |
+| 32 | Eight o'clock again, and your turn |  | 34 s |
 
-Total: about 19:29.
+Total: about 19:33.
 
 ### 1. The recipe does not load
 
-**Picture:** Sarah in a supermarket with a basket and her phone (cu3-market). A small loudspeaker at the ceiling. The large phone is the app Bookshop, the clock says 20:00: “Tonight: tomato tart”, and below it a grey page that does not come. Sign “Expected: The recipe opens” (green). At “four minutes” the clock says 20:04, and the sign “Wrong: No free machine” (red). Behind the scene, at “twenty more”: a car park from the side, straight and large, with five levels, all full, four cars on each level. Twenty cars come and wait at the barrier; at “wait” they are red. Above the fifth level stands only a frame, with a sign “ready in four minutes”. At the title the cure: the same car park with the new levels ready, the twenty cars drive in, green, and some places stay free with a green line around them.
+**Picture:** Sarah in a supermarket with a basket and her phone (cu3-market). A small loudspeaker at the ceiling. The large phone is the app Bookshop, the clock says 20:00: “Tonight: tomato tart”, and below it a gray page that does not come. Sign “Expected: The recipe opens” (green). At “four minutes” the clock says 20:04, and the sign “Wrong: No free machine” (red). Behind the scene, at “twenty more”: a car park from the side, straight and large, with five levels, all full, four cars on each level. Twenty cars come and wait at the barrier; at “wait” they are red. Above the fifth level stands only a frame, with a sign “ready in four minutes”. At the title the cure: the same car park with the new levels ready, the twenty cars drive in, green, and some places stay free with a green line around them.
 
 1. A cook on the radio says: the recipe for tonight is in the app of Bookshop.
 2. Sarah opens the app between two shelves, like thousands of others. But the recipe does not load.
@@ -72,7 +72,7 @@ Total: about 19:29.
 4. But all its machines are full. The twenty copies wait four minutes for new machines.
 5. Then the app works again. But Sarah has a different dinner in her basket, and most people left.
 6. The cure: let machines come and go with the need, and always keep some places free.
-7. In this video, you do both on a laptop, and you find out why a machine stays that nobody needs.
+7. In this video, you do both on a laptop, and you learn why an unused machine stays on.
 
 ### 2. Twenty copies wait
 
@@ -84,7 +84,7 @@ Total: about 19:29.
 4. On a normal evening, twenty copies run on five machines.
 5. At eight, the autoscaler, which sets the number of copies, saw the crowd and asked for forty.
 6. The twenty new ones got the state Pending. This means: they wait. They did so for four minutes.
-7. And no alarm came, because for Kubernetes, a copy that waits is no error.
+7. And no alarm came, because for Kubernetes, a copy that waits is not an error.
 
 ### 3. The bus company
 
@@ -114,13 +114,13 @@ Total: about 19:29.
 1. A copy needs the processor of a machine, the part that calculates.
 2. Kubernetes cuts one processor into one thousand parts, so that many copies can share it.
 3. Before a copy starts, it asks for its share. This is the request, a line in the app's file.
-4. Here it says two hundred fifty, so one quarter of a processor.
+4. Here it says two hundred fifty m, and m means one thousandth. So one quarter of a processor.
 5. The machine that takes the copy keeps this share for it, as long as the copy lives.
 6. In this video, we call such a share one place. It is the seat in the bus.
 
 ### 6. How many copies fit?
 
-**Picture:** The same shelf with the bar 0 to 1000, now with four empty frames of 250. The copies come one by one, each at its word, and the sum grows: 250, 500, 750, 1000. At “four times” the line “4 x 250 = 1000”. At “fifth” one more copy comes, “asks 250, free 0”: it stays outside, red. At “full” the word “full” at the shelf. At the last sentence a thin grey part stands beside the bar: “Linux and helpers”.
+**Picture:** The same shelf with the bar 0 to 1000, now with four empty frames of 250. The copies come one by one, each at its word, and the sum grows: 250, 500, 750, 1000. At “four times” the line “4 x 250 = 1000”. At “fifth” one more copy comes, “asks 250, free 0”: it stays outside, red. At “full” the word “full” at the shelf. At the last sentence a thin gray part stands beside the bar: “Linux and helpers”.
 
 1. Take a small machine with one processor for the copies. How many of them fit?
 2. The first copy takes one place. The second, the third and the fourth do the same.
@@ -134,9 +134,9 @@ Total: about 19:29.
 **Picture:** The full shelf with its four copies. Beside it a second bar, “used now”, almost empty. Terminal, folder bookshop-recipes: docker stats --no-stream recipes-worker, with the columns NAME and CPU % (notes: “idle”); the number gets a blue mark. At “both” the two bars stand side by side: “reserved 1000 of 1000” and “used now”, small. At “fifth copy” a “what if”: five copies on one machine, each bar only 200 long, with the promise 250 as a dashed line over it, red. At “scheduler” its name, and an eye that looks only at the papers with 250.
 
 1. Now it is a quiet moment, and nobody asks for a recipe. What does this machine do?
-2. With docker stats, Sam measures a small test machine: about three percent of one processor.
+2. With docker stats, Sam measures a test machine on his laptop: about three percent of a processor.
 3. So it is full, and it has almost nothing to do. How can both be true?
-4. A request is a promise, not a measurement. The place is kept, also when the copy sleeps.
+4. A request is a promise, not a measurement. The place is kept, even when the copy sleeps.
 5. Why not give the free time to a fifth copy? Because the crowd can come in the next minute.
 6. Then five copies share one thousand parts. Each one gets two hundred, less than its promise.
 7. So the scheduler, the part that chooses a machine for each copy, counts only the requests.
@@ -148,8 +148,8 @@ Total: about 19:29.
 1. The autoscaler of the shop did its work: it asked for more copies.
 2. But a copy is only a wish until it has a place. Two full machines, four new copies: four wait.
 3. Ask for even more copies, and nothing gets better. Only the queue gets longer.
-4. The shop needed a different growth: more machines.
-5. So there are two things that can grow. The number of copies, and the number of machines.
+4. The shop needed a different kind of growth: more machines.
+5. So two things can grow: the number of copies, and the number of machines.
 6. A new copy starts in seconds. A new machine needs minutes, because a computer must start.
 
 ### 9. Who orders the machine?
@@ -161,7 +161,7 @@ Total: about 19:29.
 3. The program looks: does a copy wait because no machine has a place?
 4. Then it calculates: does this copy fit on a new, empty machine? If yes, it orders one.
 5. This program is a node autoscaler. Node is the name of a machine in a cluster.
-6. A well-known one, the Cluster Autoscaler, looks every ten seconds.
+6. The well-known Cluster Autoscaler looks every ten seconds. Next to minutes, this is little.
 7. It is the office of the bus company: it does not count the crowd, it sees who waits.
 
 ### 10. How many, and how many at most?
@@ -173,7 +173,7 @@ Total: about 19:29.
 3. But think of a mistake in a file that asks for ten thousand copies.
 4. The program orders machine after machine, and the shop pays for each one.
 5. So Sam sets a highest number: twelve. Five for a normal evening, and five for the cook.
-6. The last two are for a reserve. You see later why it needs two.
+6. The last two are for a reserve. Later, you see why it needs two.
 
 ### 11. A small cluster with a stand-in
 
@@ -185,15 +185,15 @@ Total: about 19:29.
 4. The control plane, the part that decides, runs on a machine of its own and takes no copies.
 5. A small script plays the node autoscaler and the cloud. It is a stand-in, not a real one.
 6. It switches a machine on when copies wait. Before that, it waits one minute on purpose.
-7. Why? A real computer needs minutes to start, and a container needs only seconds.
+7. Why? A real computer needs minutes to start, a container only seconds. One minute is enough here.
 
 ### 12. The reason stands in the event
 
-**Picture:** The big picture, worker and worker2 with four copies each. Terminal: kubectl scale deployment/bookshop --replicas=12, its answer, then typed: kubectl get pods --field-selector status.phase=Pending, with four lines (notes: “pending”). Four pale containers stand below the machines. At “event” the terminal is clear: kubectl describe pod with the name of the first one, only the line of the event (notes: “event”), broken into three lines. At “control plane” the first part gets a grey mark and the control plane lights up, at “insufficient CPU” the second part gets a red mark, and worker and worker2 show “free 0”.
+**Picture:** The big picture, worker and worker2 with four copies each. Terminal: kubectl scale deployment/bookshop --replicas=12, its answer, then typed: kubectl get pods --field-selector status.phase=Pending, with four lines (notes: “pending”). Four pale containers stand below the machines. At “event” the terminal is clear: kubectl describe pod with the name of the first one, only the line of the event (notes: “event”), broken into three lines. At “control plane” the first part gets a gray mark and the control plane lights up, at “insufficient CPU” the second part gets a red mark, and worker and worker2 show “free 0”.
 
 1. First, Sam looks at the problem with no help. The stand-in is still off.
-2. Eight copies run, so both machines are full. Now he asks for twelve, as the crowd does.
-3. He asks for the Pods that wait. The option field selector shows only the state Pending.
+2. Eight copies run, so both machines are full. Now he plays a crowd and asks for twelve.
+3. He asks for the Pods that wait. The option --field-selector shows only the state Pending.
 4. Four lines, and they stay. The command kubectl describe pod shows the reason, as an event.
 5. Zero of three machines are available. One is the control plane, which takes no copies.
 6. The other two say: insufficient CPU. This means that too few parts of the processor are free.
@@ -201,7 +201,7 @@ Total: about 19:29.
 
 ### 13. A machine comes
 
-**Picture:** Two terminals side by side, and the big picture below. Left, with the title “stand-in”: python3 cloud.py and its lines (notes: “first machine”), one after the other. Right: typed: python3 crowd.py 12, and its lines (notes: “without a reserve”). At “sees” the wheel of the stand-in lights up, and four pale containers stand below. At “switches” worker3 gets its colour, still with a small ring; at “ready” the ring is green, and the four containers go in. The line with the seconds of the last copy gets a red mark.
+**Picture:** Two terminals side by side, and the big picture below. Left, with the title “stand-in”: python3 cloud.py and its lines (notes: “first machine”), one after the other. Right: typed: python3 crowd.py 12, and its lines (notes: “without a reserve”). At “sees” the wheel of the stand-in lights up, and four pale containers stand below. At “switches” worker3 gets its color, still with a small ring; at “ready” the ring is green, and the four containers go in. The line with the seconds of the last copy gets a red mark.
 
 1. He takes the four copies back, and starts the stand-in in one window.
 2. In the other window, a small script plays the crowd. It orders twelve copies and shows the time.
@@ -229,7 +229,7 @@ Total: about 19:29.
 1. Can Sam make a piece shorter? The app goes to the machine as an image, its packed files.
 2. Say the image has two thousand megabytes, and the network brings one hundred in each second.
 3. Then the load takes twenty seconds. With one hundred fifty megabytes, it takes less than two.
-4. So a small image saves about eighteen seconds each time, and this is good.
+4. So a small image saves about eighteen seconds every time, and this is good.
 5. But the machine itself still needs its minutes, and Sam cannot make a computer start faster.
 6. What else can he do? The machine must be there before the crowd comes.
 
@@ -245,7 +245,7 @@ Total: about 19:29.
 
 ### 17. A Pod that only keeps a place
 
-**Picture:** One place of a machine, large, with the frame “250”. At “program” a small sand-coloured Pod with the name “pause” goes in; its wheel stands still. At “asks” its paper says 250, the same as the paper of a copy of the shop beside it. At “uses” the bar “used now” stays at zero. At “placeholder” the name in blue. At “four” three more come, and worker3 is full: “reserved 1000”, “used 0”. The scheduler and the wheel of the stand-in look at the machine, and both say “full”.
+**Picture:** One place of a machine, large, with the frame “250”. At “program” a small sand-colored Pod with the name “pause” goes in; its wheel stands still. At “asks” its paper says 250, the same as the paper of a copy of the shop beside it. At “uses” the bar “used now” stays at zero. At “placeholder” the name in blue. At “four” three more come, and worker3 is full: “reserved 1000”, “used 0”. The scheduler and the wheel of the stand-in look at the machine, and both say “full”.
 
 1. Sam starts a Pod with a program that does nothing. Its name is pause.
 2. It sleeps, so it uses almost no processor and almost no memory.
@@ -261,8 +261,8 @@ Total: about 19:29.
 
 1. Take one place, and two Pods that want it: a copy of the shop, and a placeholder. Who gets it?
 2. Kubernetes cannot know what is important to you. So you give each Pod a number.
-3. This number is the priority, and the larger one wins. The shop has none in its file: this is zero.
-4. The placeholder gets minus ten, so it is weaker.
+3. This number is the priority, and the larger one wins. The shop names none, so it has zero.
+4. The placeholder gets minus ten, so it is weaker. Later, you see why it is ten.
 5. Now the placeholder sits there, and the shop comes and finds no free place.
 6. The scheduler stops the weaker Pod, and the shop gets its place. This is called preemption.
 7. Between equal numbers, nobody must leave. A second copy of the shop waits.
@@ -273,9 +273,9 @@ Total: about 19:29.
 
 1. Sam writes this into two files. The first one gives the number a name.
 2. Its kind is PriorityClass, the name is placeholder, and the value is minus ten.
-3. Global default false means: only Pods that name it get this number.
+3. globalDefault: false means that only Pods with this name get the number.
 4. The second file is a Deployment, the plan of an app. It wants four copies of pause.
-5. The line priority class name says which number they have. Each one asks for one place.
+5. The line priorityClassName says which number they have. Each one asks for one place.
 6. The grace period is the time to finish the work. Pause has no work, so one second is enough.
 7. So a place is free almost at once.
 
@@ -306,7 +306,7 @@ Total: about 19:29.
 **Picture:** The big picture: worker, worker2 and worker3 with four shop copies each, all green. Four sand Pods stand below. Terminal: kubectl get pods -l app=reserve, four lines Pending. The stand-in at the right with its next lines (notes: “fourth machine”): worker4 comes, and the four sand Pods go in. At “customers” small dots go to the twelve copies and back, green, all the time.
 
 1. And the four placeholders? Their Deployment still wants four, so it makes four new ones.
-2. These find no place, and they wait as Pending. This is good, because now a wait is the signal.
+2. These find no place, and they wait as Pending. This is good: it is the signal for a new machine.
 3. The stand-in sees them, and orders one more machine.
 4. While worker four starts, the customers read their recipes on the twelve copies.
 5. One minute later, the reserve is full again, ready for the next crowd.
@@ -318,9 +318,9 @@ Total: about 19:29.
 
 1. Why minus ten, and not less? An example in the Kubernetes documentation has minus one thousand.
 2. Sam tries it. The placeholders wait, and no machine comes. No error tells him the reason.
-3. The Cluster Autoscaler has a border at minus ten. It orders nothing for a Pod below it.
-4. This helps work that is not urgent, for example old numbers that somebody counts one day.
-5. Such work can wait for a free place, and nobody pays a machine for it.
+3. The Cluster Autoscaler has a border at minus ten. It orders nothing for a Pod below this border.
+4. This helps with work that is not urgent, for example a report for next month.
+5. Such work can wait for a free place, and nobody pays for a new machine.
 6. But a reserve needs its machine. So it gets minus ten, exactly at the border.
 7. The stand-in follows this rule too. For a different autoscaler, look into its documentation.
 
@@ -329,7 +329,7 @@ Total: about 19:29.
 **Picture:** A row of empty places. At “each minute” two new shop copies come per minute; four minutes on a line of time, 2, 4, 6, 8. At “eight” the sum “2 x 4 = 8 places”, and two machines with four sand places each: “2 machines”. At “too small” only four places: four copies stay outside, red. At “too large” ten machines of sand places and a bill, red. At “each month” the calendar.
 
 1. How many placeholders does the live shop need? Four were only for the small test.
-2. The reserve must be enough until the new machines are there. So Sam needs two numbers.
+2. The reserve must last until the new machines are there. So Sam needs two numbers.
 3. The graphs show it: on a very busy evening, the shop needs two more copies each minute.
 4. A new machine needs four minutes. Two times four is eight copies, so eight places.
 5. Four fit on a machine. This makes two machines, the two in his highest number of twelve.
@@ -339,10 +339,10 @@ Total: about 19:29.
 
 **Picture:** A calendar with four Fridays, each with a small radio at 20:00. At “twenty at one moment” twenty copies come at once and eight sand places: 12 stay outside, red. At “half past seven” a line of time: 19:30 “order 40 copies”, then “machines come”, about 19:35 “40 copies ready”, green, 20:00 “the cook speaks”. At “thirty minutes” the part between 19:35 and 20:00 gets the name “time for repairs”. At the last sentence 21:00 “back to 20”.
 
-1. Do eight places help on the evening of the cook? No. He sends twenty copies at one moment.
-2. But he speaks each Friday at eight, and the shop knows this now.
+1. Do eight places help when the cook speaks? No. His crowd needs twenty copies at one moment.
+2. But he speaks every Friday at eight, and the shop knows this now.
 3. So Sam does not wait. At half past seven, he sets the lowest number of copies to forty.
-4. The new copies wait for some minutes, and nobody sees it. At eight, all forty are ready.
+4. The new copies wait for a few minutes, and nobody sees it. At eight, all forty are ready.
 5. Why so early? If a machine does not come, Sam still has time to repair it.
 6. So the reserve is for the crowd that nobody knows. For a known hour, order before it.
 
@@ -351,11 +351,11 @@ Total: about 19:29.
 **Picture:** One machine with no copy and a meter as in a taxi. At “twelve cents” the meter shows 0.12 dollars after one hour. The sum grows line by line: “0.12 x 24 hours = 2.88 dollars a day”, “x 30 days = about 86 dollars a month”. At “night” the evening with seven machines and the night with three: four empty ones, sand. At “eight hours” the line “4 machines x 8 hours x 0.12 = 3.84 dollars a night”, then “about 115 dollars a month”, red. Small note “Price of one large cloud in Frankfurt, December 2026, 2 processors”.
 
 1. More machines are good at eight in the evening. But what about the night?
-2. A rented machine costs money for each hour, also when it does nothing. Calculate it.
-3. In one large cloud, a machine with two processors costs about twelve cents an hour.
+2. A rented machine costs money for every hour, even when it does nothing. Calculate it.
+3. In one large cloud, a small machine costs about twelve cents an hour.
 4. Times twenty-four hours and thirty days, this is about eighty-six dollars a month.
 5. The evening needs seven machines, with the reserve. The night needs three, so four are too many.
-6. Four machines, eight hours, twelve cents: almost four dollars each night, and 115 each month.
+6. Four machines, eight hours, twelve cents: almost four dollars a night, and 115 dollars a month.
 7. For ten such apps, this is real money. So machines must also go.
 
 ### 27. When may a machine go?
@@ -368,7 +368,7 @@ Total: about 19:29.
 4. One copy, one place: it fits. So the first machine is not needed.
 5. The Cluster Autoscaler does not act at once. It waits until this is true for ten minutes.
 6. Why wait? If the crowd comes back after five minutes, the shop needs the machine again.
-7. And why not one hour? Because each minute with no need costs money.
+7. And why not one hour? Because every minute with no need costs money.
 
 ### 28. The empty machine goes
 
@@ -391,7 +391,7 @@ Total: about 19:29.
 4. The disruption budget is the rule that says how many copies must stay ready.
 5. Somebody wrote eight, because eight copies run in the evening. At night, only four run.
 6. Four are ready, and eight must stay. So no copy may leave, and the machine stays on.
-7. Sam writes the rule in a different way: at most one copy may be away. This fits each number.
+7. Sam writes the rule differently: at most one copy may be away. This fits every number of copies.
 8. Now the stand-in closes worker two, and asks its copy to leave, as before an update.
 9. It stops, and a new one starts on worker. Then worker two is empty, and it goes.
 
@@ -400,7 +400,7 @@ Total: about 19:29.
 **Picture:** Two lines of load over one week. At “same” the first one, almost flat, and under it five machines, always the same, green. At “two more” two machines beside them with the sign “one can break, one is for growth”. At “jumps” the second line with high tops, and machines that come and go under it. At “own hardware” racks in a cellar with no cloud. At the last sentence a card: “difference per month” against “work to look after it”.
 
 1. Do you always need machines that come and go? No. Look at the load of one week first.
-2. Is it almost the same each day? Then a fixed number of machines is simpler, and nothing can wait.
+2. Is it almost the same every day? Then a fixed number of machines is simpler, and nothing can wait.
 3. Take two more than you need: one for a machine that breaks, and one for slow growth.
 4. Are the computers your own, in a cellar? They cost about the same, on or off, so let them run.
 5. Does the load jump, and do you rent? Then let the machines come and go.
@@ -412,18 +412,18 @@ Total: about 19:29.
 
 1. Do give each app a true request. The scheduler and the autoscaler see nothing else.
 2. Do set a highest number of machines, because a mistake in one file can order hundreds.
-3. Do set an alarm for a copy that is Pending for more than five minutes. Then no machine came.
-4. Do not run an app with no request. It counts as zero, so it also goes onto a full machine.
+3. Do set an alarm for a copy that is Pending for five minutes. A new machine needs only four.
+4. Do not run an app with no request. It counts as zero, so it even goes onto a full machine.
 5. Do not write a fixed number into a budget when the number of copies changes.
-6. Do not believe that a reserve works before you played a crowd one time.
+6. Do not trust a reserve before you play a crowd one time.
 
 ### 32. Eight o'clock again, and your turn
 
 **Picture:** The large phone of step 1, the clock 20:00: the page “Tonight: tomato tart” is there at once, green. The car park of step 1 behind it, green: the twenty cars drive in, and some places stay free. Then the big picture as a small map: “known hour: order before”, “unknown crowd: reserve”, “night: empty machines go”. At the last two sentences the terminal: kubectl get pods -A, and the word Pending in a sieve.
 
 1. It is Friday, eight o'clock, and the cook speaks again. Sarah opens the app.
-2. Forty copies are ready since half past seven. The recipe is there at once.
+2. Forty copies are ready, because Sam ordered them at half past seven. The recipe is there at once.
 3. If a crowd comes that nobody knows, the placeholders give it their places in seconds.
 4. And after midnight, the empty machines go, because no rule holds them.
-5. Your turn: run kubectl get pods with a large A, for all parts of your cluster.
+5. Your turn: run kubectl get pods -A, where -A means all parts of your cluster.
 6. Look for the word Pending. Then ask: does this copy wait for a machine that never comes?
