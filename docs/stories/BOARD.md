@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 82, scenes 81, check 80.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 82, scenes 81, check 81.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d41 A fixed name with a Service | ready | ready | ready |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
 | d43 Health, limits and more copies | ready | ready | ready |  |
-| d44 One door for all apps | ready | ready | in work |  |
+| d44 One door for all apps | ready | ready | ready |  |
 | d45 Helm and Kustomize | ready | ready | ready |  |
 | d46 Find the fault in Kubernetes | ready | ready | ready | 1 to run later (notes) |
 | d78 Update a cluster that is in use | ready | ready | ready |  |
