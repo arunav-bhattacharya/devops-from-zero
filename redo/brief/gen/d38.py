@@ -209,10 +209,10 @@ def step(title, minutes, steps, expect, src=None, run=None, name=None):
 T0 = step("Stop a program, two times", 4,
     ["Open Docker Desktop. Run the first two lines of the box: they start two containers, the second one with a restart policy.",
      "Run the next two lines. They stop the program in each container.",
-     "Count to three, run the fifth line, and compare the column `STATUS`.",
+     "Run the fifth line, and compare the column `STATUS`. `sleep 3` waits three seconds first, because Docker needs a moment to see the stop.",
      "Run the last line. It removes the two containers."],
     "The container `once` shows `Exited (0)`, and it stays so. The container `again` shows `Up`, with some seconds.",
-    "docker run -d --name once nginx:1.28\ndocker run -d --name again --restart always nginx:1.28\ndocker exec once nginx -s stop\ndocker exec again nginx -s stop\ndocker ps -a --filter name=once --filter name=again\ndocker rm -f once again")
+    "docker run -d --name once nginx:1.28\ndocker run -d --name again --restart always nginx:1.28\ndocker exec once nginx -s stop\ndocker exec again nginx -s stop\nsleep 3; docker ps -a --filter name=once --filter name=again\ndocker rm -f once again")
 T1 = step("Write the plan, and change it", 6,
     ["Open the folder `labs/hello-devops`, and save the file from this part as `web.yaml`.", "Run the first line of the box. It makes a cluster with three nodes.",
      "Run the next two lines. They store the plan and print the two halves of the object.",
@@ -222,11 +222,11 @@ T1 = step("Write the plan, and change it", 6,
 TI = step("Make your own image", 6,
     ["Make an empty folder `bookshop`, and save the two files of this part there. Open the folder in the terminal.",
      "Run the first two lines of the box. They make the image and count its layers.",
-     "Run the next two lines. They start a container from the image and ask it for the page.",
+     "Run the next two lines. They start a container from the image and ask it for the page. `sleep 2` waits first, because the shop does not answer directly after the start.",
      "Change the words in `index.html`, and run the first line again. Find the word `CACHED`.",
      "Run the last line. It removes the container."],
     "First `8 layers`, then `<h1>Bookshop</h1>`. In the second build, the line with `FROM` shows `CACHED`, and only the line with `COPY` runs again.",
-    "docker build -t bookshop:1.0 .\ndocker image inspect bookshop:1.0 --format '{{len .RootFS.Layers}} layers'\ndocker run -d --name shop -p 8080:80 bookshop:1.0\ncurl localhost:8080\ndocker rm -f shop")
+    "docker build -t bookshop:1.0 .\ndocker image inspect bookshop:1.0 --format '{{len .RootFS.Layers}} layers'\ndocker run -d --name shop -p 8080:80 bookshop:1.0\nsleep 2; curl localhost:8080\ndocker rm -f shop")
 T2 = step("Stop the scheduler", 4,
     ["Run the first line of the box. The kubelet runs each program that has a file in this folder. Without its file, the scheduler stops.",
      "Run the second line again and again, until the list does not show `kube-scheduler`.",

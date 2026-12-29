@@ -1,6 +1,13 @@
 {
+  // The live site. A push to main deploys it (GitHub Actions and Workers Builds), and the pages come ready from git: redo/web is the result of redo/site/build.py.
+  // The films are in a Worker of their own (redo/films/wrangler.jsonc, sent from the Mac with redo/tools/filmstore.py deploy), so a push never needs them.
   "name": "devops-from-zero",
   "compatibility_date": "2026-10-01",
-  // a static site: Cloudflare serves public/ as it is (no worker code, no sign-in)
-  "assets": { "directory": "./public", "not_found_handling": "single-page-application" }
+  "main": "./redo/site/worker.js",
+  "assets": {
+    "directory": "./redo/web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/video/*", "/vvoice/*", "/stage/*", "/audio/*", "/scores/*"]
+  },
+  "services": [{ "binding": "FILMS", "service": "devops-from-zero-films" }]
 }

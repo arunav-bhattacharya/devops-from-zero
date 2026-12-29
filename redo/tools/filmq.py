@@ -18,9 +18,13 @@ def failed(i, k): return mark(i, k + ".bad") == film(i) + words(i)
 def cv(i, k, *a):
     with open(Q / f"{i}.{k}.log", "a") as f: f.write(f"\n==== {time.strftime('%d %H:%M:%S')} {' '.join(a)}\n"); f.flush(); return subprocess.run([sys.executable, str(CV), str(S / i), *a], stdout=f, stderr=subprocess.STDOUT, env=ENV, cwd=T).returncode
 def tidy(i):
-    W = B / i; [shutil.rmtree(W / d, ignore_errors=True) for d in ("part", "stills", "voice/segs", "voice/pool")]; [p.unlink() for p in W.glob("motion*.png")]
-    web, src = T / f"redo/web/video/story/{i}-concept.mp4", W / f"{i}-concept.mp4"
-    if web.exists() and src.exists() and web.stat().st_size == src.stat().st_size: src.unlink(); subprocess.run(["cp", "-c", str(web), str(src)])      # one copy on the disk (APFS)
+    """After the publish: the chapters for the page, the film into the store (build/films), and the large work files go. The takes of the voice and the clips stay: a repair needs only its own step again."""
+    W = B / i
+    with open(Q / f"{i}.render.log", "a") as f:
+        for a in (["redo/tools/chapters.py", i, str(W)], ["redo/tools/filmstore.py", "add", i]):
+            c = subprocess.run([sys.executable, *a], stdout=f, stderr=subprocess.STDOUT, env=ENV, cwd=T).returncode
+            if c: return c
+    [shutil.rmtree(W / d, ignore_errors=True) for d in ("part", "stills", "voice/segs", "voice/pool")]; [p.unlink() for p in [*W.glob("motion*.png"), *W.glob("frames*.png")]]; return 0
 def lane(k, ids):
     (Q / f"{k}.pid").write_text(str(os.getpid()))
     while not (Q / "stop").exists():
@@ -28,8 +32,10 @@ def lane(k, ids):
         if not todo: print(k, "all done"); return
         if not now or shutil.disk_usage(T).free < 6 * 2 ** 30: time.sleep(15); continue
         t0 = time.time(); w, f = words(now), film(now); (Q / f"{k}.now").write_text(now); (B / now / "q").mkdir(parents=True, exist_ok=True)
-        c = cv(now, k, *{"voice": ["voice"], "time": ["time", "check"], "render": ["render", "listen", "publish"]}[k]); c = c if k != "time" or (B / now / "words.json").exists() and "[time]" in (Q / f"{now}.time.log").read_text() and "FAULT sentence" not in (Q / f"{now}.time.log").read_text().split("====")[-1] and c in (0, 1) and c else 0 if c == 0 else c
-        if c == 0 or k == "time" and (B / now / "events.json").exists() and "FAULT" not in (Q / f"{now}.time.log").read_text().split("====")[-1] and "Traceback" not in (Q / f"{now}.time.log").read_text().split("====")[-1]: (B / now / "q" / k).write_text(f if k == "render" else w); r = "OK"; k == "render" and tidy(now)
+        c = cv(now, k, *{"voice": ["voice"], "time": ["time", "check"], "render": ["render", "listen", "publish"]}[k]); last = (Q / f"{now}.{k}.log").read_text().split("\n==== ")[-1]
+        if k == "time": c = int("FAULT" in last or "Traceback" in last or "[err] no error" not in last or ", 0 too late" not in last)      # small hints of check are for the person who closes the film
+        if k == "render" and not c: c = tidy(now)
+        if c == 0: (B / now / "q" / k).write_text(f if k == "render" else w); r = "OK"
         else: (B / now / "q" / f"{k}.bad").write_text(f + w); r = "FAIL"
         with open(Q / "done.log", "a") as g: g.write(f"{time.strftime('%d %H:%M')} {k:6} {now} {r} {time.time() - t0:.0f} s\n")
         (Q / f"{k}.now").unlink(missing_ok=True)
