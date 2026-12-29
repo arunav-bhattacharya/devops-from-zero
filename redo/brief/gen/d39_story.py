@@ -183,10 +183,10 @@ STEPS = [
    "Left the laptop of Sam with a browser, right the cluster as a frame, in it the Pod reader with its address 10.244.0.7. A line from the laptop to the address ends at the frame with a cross. Then the terminal: kubectl port-forward pod/reader 8000:8000, and a tunnel opens from port 8000 of the laptop to port 8000 of the Pod. The browser shows: Chapter one. The rain stopped, and the bus came. Green.",
    "Is the page good now? Sam wants to see it in his own browser.",
    "But the address of a Pod works only inside the cluster.",
-   ("So he opens a way: kubectl port-forward, from port eight thousand to port eight thousand.", .4),
+   ("So he opens a connection: kubectl port-forward, from port eight thousand to port eight thousand.", .4),
    "The first number is the port on his laptop, and the second one is the port of the Pod.",
    "The browser shows chapter one.",
-   "This way is only for a test. It closes when he stops the command."),
+   "This connection is only for a test. It closes when he stops the command."),
 
  s("What is an init container?",
    "The Pod reader-helpers, large, as an open box. At the left in it the helper get-book. It works for three seconds and puts one page into a folder in the middle, the volume books. It gets a tick, and its light goes out. Only then the app reader starts at the right, and reads the page from the folder. The state of the Pod above: Init:0/2, then 2/2 Running. At the last sentence a small copy: the helper with a cross, and the app stays grey.",
@@ -194,7 +194,7 @@ STEPS = [
    "For example: before the reader starts, its first page must be there.",
    ("An init container does this job. It runs first, and it must finish without an error.", .4),
    "It writes the page into a volume, the folder that the two containers share.",
-   "Then it stops, and only now the reader starts. The page is there.",
+   "Then it stops, and only now does the reader start. The page is there.",
    "When the helper fails, the app does not start, so the app never runs with half of its files."),
 
  s("What is a sidecar?",

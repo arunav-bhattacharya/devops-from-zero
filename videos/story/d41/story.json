@@ -38,7 +38,7 @@
  "fine": [
   "working"
  ],
- "say": {
+ "say": {"prices-callers.yaml": "prices callers dot yammel", "bookshop.yaml": "bookshop dot yammel", "prices.default": "prices dot default", 
   "ClusterIP": "cluster I P",
   "DNS": "D N S",
   "CoreDNS": "core D N S",
@@ -209,7 +209,7 @@
     "2": 0.4
    },
    "lines": [
-    "So far, a service was a program that runs. In Kubernetes, a Service is an object, and no program.",
+    "So far, a service was a program that runs. In Kubernetes, a Service is an object, not a program.",
     "It gives a group of Pods two things that do not change: a name and an address.",
     "Here, the name is prices. The shop calls this name, and one of the Pods answers.",
     "Pods can come and go behind the name, and the shop does not see it.",
@@ -287,7 +287,7 @@
     "For this, the cluster has a DNS server of its own. In most clusters, CoreDNS does this job.",
     "The shop asks for prices, and the ClusterIP comes back.",
     "A namespace is a folder for objects. In the same one, the short name is enough for all Pods.",
-    "From another namespace, you also say where the Service is: prices dot default.",
+    "From another namespace, you also say where the Service is: prices.default.",
     "And the same name works in each cluster, also when all addresses are different."
    ]
   },
@@ -336,7 +336,7 @@
    "title": "The shop calls the name",
    "picture": "The editor with bookshop.yaml, the setting PRICES_URL. The value http://10.244.1.3:8000 goes out, red, and http://prices comes in, green. The setting BASKET_HOST: basket stands above it, unchanged. Then the terminal: kubectl apply -f bookshop.yaml, answer deployment.apps/bookshop configured. Three copies of the shop change one after the other, small. Then kubectl exec deployment/bookshop -- python book.py, and Cookbook: 22 euros, green.",
    "lines": [
-    "The shop still has the old address, so Sam opens its file: bookshop dot yaml.",
+    "The shop still has the old address, so Sam opens its file: bookshop.yaml.",
     "He takes the address and the port out of the setting, and he writes the name.",
     "He sends this file too. The setting stands in the template, so all copies of the shop change.",
     "Then he opens the page of the cookbook again.",
@@ -347,7 +347,7 @@
    "title": "The night again, on purpose",
    "picture": "Sam, and a small sign “yesterday: 22 euros too”. The terminal: typed: kubectl delete pod -l app=prices, with two lines pod ... deleted. Beside it the EndpointSlice as the sheet: at first 10.244.3.6 and 10.244.3.2 ready; at sentence 3 both marks go to not ready; at sentence 4, on a small clock at 2 seconds, two new rows 10.244.1.7 and 10.244.3.9 come and get ready, and the old rows go out. Then kubectl exec deployment/bookshop -- python book.py, and Cookbook: 22 euros, green. At the last sentence the sign prices over the new Pods, and the words “new Pods, new addresses, same name”.",
    "lines": [
-    "But last week, the price was there too. So Sam makes the night again, on purpose.",
+    "But last week, the price was there too. So Sam repeats that night, on purpose.",
     "He deletes both Pods of the price service, with kubectl delete pod and the label.",
     "At once, the list marks the two old addresses as not ready.",
     "After about two seconds, two new Pods are ready, and the list has their addresses.",
@@ -378,10 +378,10 @@
     "6": 0.5
    },
    "lines": [
-    "The name helps the shop. But it helps each other app in the cluster too.",
+    "The name helps the shop. But it helps all other apps in the cluster too.",
     "Sam starts a test Pod with the name stranger. It has nothing to do with the shop.",
     "The stranger asks for the price, and gets it.",
-    "With no rule, each Pod in the cluster can call each other Pod.",
+    "With no rule, each Pod in the cluster can call all other Pods.",
     "For the prices of books, this is not so bad. For payments, it is.",
     "The answer is a NetworkPolicy: a list of the allowed callers for a group of Pods."
    ]
@@ -390,7 +390,7 @@
    "title": "Only the shop may call",
    "picture": "The editor with prices-callers.yaml. At sentence 2 the lines podSelector, app: prices get large, and in the picture the door in front of the two Pods. At sentence 3 the lines from, app: bookshop, port: 8000, and the name bookshop comes onto the list of the door. The terminal: kubectl apply -f prices-callers.yaml, answer networkpolicy.networking.k8s.io/prices-callers created. Then the stranger again: no answer from prices: timed out, red; its line stops at the door. Then python book.py: Cookbook: 22 euros, green; the line of the shop goes through. At the last sentence a cluster with no guard at the door: the list hangs there, and the stranger goes in, red.",
    "lines": [
-    "Sam writes the file prices-callers dot yaml. It has two labels.",
+    "Sam writes the file prices-callers.yaml. It has two labels.",
     "The first one says whose door this is: the Pods with the label app, prices.",
     "The second one says who can come in: app, bookshop, on port eight thousand.",
     "He sends the file, and the door is closed for all others.",
@@ -429,7 +429,7 @@
    "lines": [
     "On Saturday, Sarah wants the same cookbook as a gift, and she scans it again.",
     "The app shows twenty-two euros, so now she orders it at the bookshop.",
-    "Since then, the price service got new Pods and new addresses. The shop did not see it.",
+    "In the meantime, the price service got new Pods and new addresses. The shop did not see it.",
     "Pods come and go. So call the Service, because its name stays.",
     "Now it is your turn. Search your settings for an address that begins with ten.",
     "Do you find one? Then ask if a name can stand there."

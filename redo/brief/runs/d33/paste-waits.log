@@ -1,0 +1,1339 @@
+28 December 2026, load of the computer: 88.74 93.31 83.46
+
+## the function terraform of the README: finished, 0 s
+
+
+## box 1: Make two laptops and two databases: finished, 27 s
+$ docker network create tea-net
+94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419
+$ mkdir ~/tom ~/zoe
+$ cp -r labs/teashop/orders-db ~/tom
+$ cp -r labs/teashop/orders-db ~/zoe
+$ cd ~/tom/orders-db
+$ terraform init
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding kreuzwerker/docker versions matching "~> 4.7"...
+- Finding hashicorp/random versions matching "~> 3.7"...
+- Installing kreuzwerker/docker v4.7.0...
+- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.main will be created
+  + resource "docker_container" "main" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (sensitive value)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory                                      = 256
+      + memory_reservation                          = 0
+      + memory_swap                                 = 1024
+      + must_run                                    = true
+      + name                                        = (known after apply)
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-net"
+            # (3 unchanged attributes hidden)
+        }
+
+      + volumes {
+          + container_path  = "/var/lib/postgresql"
+          + volume_name     = (known after apply)
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.postgres will be created
+  + resource "docker_image" "postgres" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "postgres:18"
+      + repo_digest  = (known after apply)
+    }
+
+  # docker_volume.data will be created
+  + resource "docker_volume" "data" {
+      + driver     = (known after apply)
+      + id         = (known after apply)
+      + mountpoint = (known after apply)
+      + name       = (known after apply)
+    }
+
+  # random_pet.name will be created
+  + resource "random_pet" "name" {
+      + id        = (known after apply)
+      + length    = 2
+      + separator = "-"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + database = (known after apply)
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+random_pet.name: Creating...
+random_pet.name: Creation complete after 0s [id=one-koi]
+docker_image.postgres: Creating...
+docker_volume.data: Creating...
+docker_volume.data: Creation complete after 0s [id=tea-data-one-koi]
+docker_image.postgres: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.main: Creating...
+docker_container.main: Creation complete after 0s [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-one-koi"
+$ cd ~/zoe/orders-db
+$ terraform init
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/random versions matching "~> 3.7"...
+- Finding kreuzwerker/docker versions matching "~> 4.7"...
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+- Installing kreuzwerker/docker v4.7.0...
+- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.main will be created
+  + resource "docker_container" "main" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (sensitive value)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory                                      = 256
+      + memory_reservation                          = 0
+      + memory_swap                                 = 1024
+      + must_run                                    = true
+      + name                                        = (known after apply)
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-net"
+            # (3 unchanged attributes hidden)
+        }
+
+      + volumes {
+          + container_path  = "/var/lib/postgresql"
+          + volume_name     = (known after apply)
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.postgres will be created
+  + resource "docker_image" "postgres" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "postgres:18"
+      + repo_digest  = (known after apply)
+    }
+
+  # docker_volume.data will be created
+  + resource "docker_volume" "data" {
+      + driver     = (known after apply)
+      + id         = (known after apply)
+      + mountpoint = (known after apply)
+      + name       = (known after apply)
+    }
+
+  # random_pet.name will be created
+  + resource "random_pet" "name" {
+      + id        = (known after apply)
+      + length    = 2
+      + separator = "-"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + database = (known after apply)
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+docker_image.postgres: Creating...
+random_pet.name: Creating...
+random_pet.name: Creation complete after 0s [id=immune-slug]
+docker_volume.data: Creating...
+docker_volume.data: Creation complete after 0s [id=tea-data-immune-slug]
+docker_image.postgres: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.main: Creating...
+docker_container.main: Creation complete after 1s [id=1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-immune-slug"
+$ docker ps --filter 'name='
+CONTAINER ID   IMAGE          COMMAND                  CREATED                  STATUS                  PORTS      NAMES
+1ae9a91ada5f   644959e2c789   "docker-entrypoint.s…"   Less than a second ago   Up Less than a second   5432/tcp   tea-db-immune-slug
+f14c70c80955   644959e2c789   "docker-entrypoint.s…"   12 seconds ago           Up 12 seconds           5432/tcp   tea-db-one-koi
+
+## box 2: Compare the two states: finished, 4 s
+$ cd ~/tom/orders-db
+$ terraform state list
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 state list
+docker_container.main
+docker_image.postgres
+docker_volume.data
+random_pet.name
+$ terraform state show random_pet.name
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 state show random_pet.name
+# random_pet.name:
+resource "random_pet" "name" {
+    id        = "one-koi"
+    length    = 2
+    separator = "-"
+}
+$ cd ~/zoe/orders-db
+$ terraform state show docker_container.main
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 state show docker_container.main
+# docker_container.main:
+resource "docker_container" "main" {
+    attach                                      = false
+    bridge                                      = null
+    command                                     = [
+        "postgres",
+    ]
+    container_read_refresh_timeout_milliseconds = 15000
+    cpu_set                                     = null
+    cpu_shares                                  = 0
+    domainname                                  = null
+    entrypoint                                  = [
+        "docker-entrypoint.sh",
+    ]
+    env                                         = (sensitive value)
+    hostname                                    = "1ae9a91ada5f"
+    id                                          = "1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f"
+    image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384"
+    init                                        = false
+    ipc_mode                                    = "private"
+    log_driver                                  = "json-file"
+    logs                                        = false
+    max_retry_count                             = 0
+    memory                                      = 256
+    memory_reservation                          = 0
+    memory_swap                                 = 1024
+    must_run                                    = true
+    name                                        = "tea-db-immune-slug"
+    network_data                                = [
+        {
+            gateway                   = "172.24.0.1"
+            global_ipv6_address       = null
+            global_ipv6_prefix_length = 0
+            ip_address                = "172.24.0.3"
+            ip_prefix_length          = 16
+            ipv6_gateway              = null
+            mac_address               = "e6:8a:a5:50:cb:97"
+            network_name              = "tea-net"
+        },
+    ]
+    network_mode                                = "bridge"
+    platform                                    = "linux"
+    privileged                                  = false
+    publish_all_ports                           = false
+    read_only                                   = false
+    remove_volumes                              = true
+    restart                                     = "unless-stopped"
+    rm                                          = false
+    runtime                                     = "runc"
+    security_opts                               = []
+    shm_size                                    = 64
+    start                                       = true
+    stdin_open                                  = false
+    stop_signal                                 = "SIGINT"
+    stop_timeout                                = 1
+    tty                                         = false
+    user                                        = null
+    userns_mode                                 = null
+    wait                                        = false
+    wait_timeout                                = 60
+    working_dir                                 = null
+
+    networks_advanced {
+        aliases        = []
+        driver_opts    = []
+        ipv4_address   = null
+        ipv6_address   = null
+        link_local_ips = []
+        mac_address    = null
+        name           = "tea-net"
+    }
+
+    volumes {
+        container_path  = "/var/lib/postgresql"
+        from_container  = null
+        host_path       = null
+        selinux_relabel = null
+        volume_name     = "tea-data-immune-slug"
+    }
+}
+$ docker ps --filter 'name=' --no-trunc --format '{{.ID}} {{.Names}}'
+1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f tea-db-immune-slug
+f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8 tea-db-one-koi
+
+## box 3: Find the password, and watch the refresh: finished, 4 s
+$ cd ~/tom/orders-db
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.main: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
+$ grep PASSWORD terraform.tfstate
+              "POSTGRES_PASSWORD=practice-only"
+
+## box 4: Lose an order, and save it: finished, 13 s
+$ tom=+zsh:31> cd ~/tom/orders-db
+$ terraform output -raw database
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 output -raw database
+$ tom=tea-db-one-koi 
+$ cd ~/zoe/orders-db
+$ zoe=+zsh:33> terraform output -raw database
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 output -raw database
+$ zoe=tea-db-immune-slug 
+$ echo 'DB_HOST=tea-db-immune-slug'
+$ ./shop.sh order 1042 Darjeeling
+$ ./shop.sh list tea-db-one-koi
+ number | tea 
+--------+-----
+(0 rows)
+
+$ echo 'DB_HOST=tea-db-one-koi'
+$ docker exec tea-db-immune-slug pg_dump -U postgres --data-only -t orders postgres
+$ docker exec -i tea-db-one-koi psql -U postgres
+SET
+SET
+SET
+SET
+SET
+SET
+ set_config 
+------------
+ 
+(1 row)
+
+SET
+SET
+SET
+SET
+COPY 1
+$ ./shop.sh list
+ number |    tea     
+--------+------------
+   1042 | Darjeeling
+(1 row)
+
+$ terraform destroy
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 destroy
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=immune-slug]
+docker_volume.data: Refreshing state... [id=tea-data-immune-slug]
+docker_container.main: Refreshing state... [id=1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.main will be destroyed
+  - resource "docker_container" "main" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "postgres",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "1ae9a91ada5f" -> null
+      - id                                          = "1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 256 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 1024 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-db-immune-slug" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "e6:8a:a5:50:cb:97"
+              - network_name              = "tea-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/postgresql" -> null
+          - read_only       = false -> null
+          - volume_name     = "tea-data-immune-slug" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.postgres will be destroyed
+  - resource "docker_image" "postgres" {
+      - id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18" -> null
+      - image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:18" -> null
+      - repo_digest  = "postgres@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc" -> null
+    }
+
+  # docker_volume.data will be destroyed
+  - resource "docker_volume" "data" {
+      - driver      = "local" -> null
+      - driver_opts = {} -> null
+      - id          = "tea-data-immune-slug" -> null
+      - mountpoint  = "/var/lib/docker/volumes/tea-data-immune-slug/_data" -> null
+      - name        = "tea-data-immune-slug" -> null
+    }
+
+  # random_pet.name will be destroyed
+  - resource "random_pet" "name" {
+      - id        = "immune-slug" -> null
+      - length    = 2 -> null
+      - separator = "-" -> null
+    }
+
+Plan: 0 to add, 0 to change, 4 to destroy.
+
+Changes to Outputs:
+  - database = "tea-db-immune-slug" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: yes
+
+docker_container.main: Destroying... [id=1ae9a91ada5fbfc9acc530b63e70dc58a542c60f9ad6fa70625a9727e43bfe2f]
+docker_container.main: Destruction complete after 0s
+docker_volume.data: Destroying... [id=tea-data-immune-slug]
+docker_image.postgres: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.postgres: Destruction complete after 0s
+docker_volume.data: Destruction complete after 2s
+random_pet.name: Destroying... [id=immune-slug]
+random_pet.name: Destruction complete after 0s
+
+Destroy complete! Resources: 4 destroyed.
+$ docker ps --filter 'name='
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS      NAMES
+f14c70c80955   644959e2c789   "docker-entrypoint.s…"   33 seconds ago   Up 32 seconds   5432/tcp   tea-db-one-koi
+
+## box 5: Give a new address, and bring in the network: finished, 28 s
+$ cd ~/tom/orders-db
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.main: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.db will be created
+  + resource "docker_container" "db" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (sensitive value)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384"
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory                                      = 256
+      + memory_reservation                          = 0
+      + memory_swap                                 = 1024
+      + must_run                                    = true
+      + name                                        = "tea-db-one-koi"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-net"
+            # (3 unchanged attributes hidden)
+        }
+
+      + volumes {
+          + container_path  = "/var/lib/postgresql"
+          + volume_name     = "tea-data-one-koi"
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_container.main will be destroyed
+  # (because docker_container.main is not in configuration)
+  - resource "docker_container" "main" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "postgres",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "f14c70c80955" -> null
+      - id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 256 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 1024 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-db-one-koi" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "ee:e9:ba:61:5d:e3"
+              - network_name              = "tea-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/postgresql" -> null
+          - read_only       = false -> null
+          - volume_name     = "tea-data-one-koi" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
+$ cp later/moved.tf .
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform will perform the following actions:
+
+  # docker_container.main has moved to docker_container.db
+    resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+        name                                        = "tea-db-one-koi"
+        # (51 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform will perform the following actions:
+
+  # docker_container.main has moved to docker_container.db
+    resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+        name                                        = "tea-db-one-koi"
+        # (51 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-one-koi"
+$ id=+zsh:51> docker network inspect -f '{{.Id}}' tea-net
+$ id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419 
+$ sed s/PUT-THE-ID-HERE/94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419/ later/network.tf
+$ cat network.tf
+import {
+  to = docker_network.tea
+  id = "94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419"
+}
+
+resource "docker_network" "tea" {
+  name = "tea-net"
+}
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+docker_network.tea: Preparing import... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform will perform the following actions:
+
+  # docker_network.tea will be imported
+    resource "docker_network" "tea" {
+        attachable   = false
+        driver       = "bridge"
+        id           = "94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419"
+        ingress      = false
+        internal     = false
+        ipam_driver  = "default"
+        ipam_options = {}
+        ipv6         = false
+        name         = "tea-net"
+        options      = {
+            "com.docker.network.enable_ipv4" = "true"
+            "com.docker.network.enable_ipv6" = "false"
+        }
+        scope        = "local"
+
+        ipam_config {
+            aux_address = {}
+            gateway     = "172.24.0.1"
+            ip_range    = null
+            subnet      = "172.24.0.0/16"
+        }
+    }
+
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+
+
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+docker_network.tea: Preparing import... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform will perform the following actions:
+
+  # docker_network.tea will be imported
+    resource "docker_network" "tea" {
+        attachable   = false
+        driver       = "bridge"
+        id           = "94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419"
+        ingress      = false
+        internal     = false
+        ipam_driver  = "default"
+        ipam_options = {}
+        ipv6         = false
+        name         = "tea-net"
+        options      = {
+            "com.docker.network.enable_ipv4" = "true"
+            "com.docker.network.enable_ipv6" = "false"
+        }
+        scope        = "local"
+
+        ipam_config {
+            aux_address = {}
+            gateway     = "172.24.0.1"
+            ip_range    = null
+            subnet      = "172.24.0.0/16"
+        }
+    }
+
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+docker_network.tea: Importing... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_network.tea: Import complete [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+
+Apply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-one-koi"
+$ terraform state list
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 state list
+docker_container.db
+docker_image.postgres
+docker_network.tea
+docker_volume.data
+random_pet.name
+
+## box 6: Change a setting by hand: finished, 15 s
+$ terraform output -raw database
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 output -raw database
+$ docker update --restart no tea-db-one-koi
+tea-db-one-koi
+$ terraform plan -refresh-only
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan -refresh-only
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the last "terraform apply" which may have affected this plan:
+
+  # docker_container.db has changed
+  ~ resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+        name                                        = "tea-db-one-koi"
+      ~ restart                                     = "unless-stopped" -> "no"
+        # (50 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+
+This is a refresh-only plan, so Terraform will not take any actions to undo these. If you were expecting these changes then you can apply this plan to record the updated values in the Terraform state without changing any remote objects.
+
+
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+random_pet.name: Refreshing state... [id=one-koi]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # docker_container.db will be updated in-place
+  ~ resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+        name                                        = "tea-db-one-koi"
+      ~ restart                                     = "no" -> "unless-stopped"
+        # (50 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # docker_container.db will be updated in-place
+  ~ resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+        name                                        = "tea-db-one-koi"
+      ~ restart                                     = "no" -> "unless-stopped"
+        # (50 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+docker_container.db: Modifying... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+docker_container.db: Modifications complete after 0s [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-one-koi"
+
+## box 7: Move the state to one place, and meet the lock: finished, 33 s
+$ docker run -d --name tea-state -p 127.0.0.1:5433:5432 -e 'POSTGRES_PASSWORD=practice-only' -e 'POSTGRES_DB=state' postgres:18
+055f1fd99fa0fa5b16b539b558a01b27dab9733054a9493bd0cff246fe6d1ced
+$ sleep 10
+$ export PG_CONN_STR='postgres://postgres:practice-only@localhost:5433/state?sslmode=disable'
+$ cd ~/tom/orders-db
+$ cp later/backend.tf .
+$ terraform init -migrate-state
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/tom/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 init -migrate-state
+Initializing the backend...
+Do you want to copy existing state to the new backend?
+  Pre-existing state was found while migrating the previous "local" backend to the
+  newly configured "pg" backend. No existing state was found in the newly
+  configured "pg" backend. Do you want to copy this state to the new "pg"
+  backend? Enter "yes" to copy and "no" to start with an empty state.
+
+  Enter a value: yes
+
+
+Successfully configured the backend "pg"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ cp backend.tf main.tf moved.tf network.tf ~/zoe/orders-db/
+$ cd ~/zoe/orders-db
+$ terraform init
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 init
+Initializing the backend...
+
+Successfully configured the backend "pg"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ terraform state list
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 state list
+docker_container.db
+docker_image.postgres
+docker_network.tea
+docker_volume.data
+random_pet.name
+$ terraform plan
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 plan
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
+
+## box 8: Make the small change, and clean up: finished, 28 s
+$ terraform apply
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 apply
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # docker_container.db will be updated in-place
+  ~ resource "docker_container" "db" {
+        id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8"
+      ~ memory                                      = 256 -> 512
+        name                                        = "tea-db-one-koi"
+        # (50 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+docker_container.db: Modifying... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+docker_container.db: Modifications complete after 0s [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+database = "tea-db-one-koi"
+$ ./shop.sh list
+ number |    tea     
+--------+------------
+   1042 | Darjeeling
+(1 row)
+
+$ terraform destroy
++terraform:0> docker run --rm -it -e PG_CONN_STR -v ~/zoe/orders-db:/work -w /work -v /var/run/docker.sock:/var/run/docker.sock hashicorp/terraform:1.17.3 destroy
+docker_network.tea: Refreshing state... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_image.postgres: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+random_pet.name: Refreshing state... [id=one-koi]
+docker_volume.data: Refreshing state... [id=tea-data-one-koi]
+docker_container.db: Refreshing state... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.db will be destroyed
+  - resource "docker_container" "db" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "postgres",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "f14c70c80955" -> null
+      - id                                          = "f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 512 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 1024 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-db-one-koi" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "ee:e9:ba:61:5d:e3"
+              - network_name              = "tea-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/postgresql" -> null
+          - read_only       = false -> null
+          - volume_name     = "tea-data-one-koi" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.postgres will be destroyed
+  - resource "docker_image" "postgres" {
+      - id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18" -> null
+      - image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:18" -> null
+      - repo_digest  = "postgres@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc" -> null
+    }
+
+  # docker_network.tea will be destroyed
+  - resource "docker_network" "tea" {
+      - attachable   = false -> null
+      - driver       = "bridge" -> null
+      - id           = "94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419" -> null
+      - ingress      = false -> null
+      - internal     = false -> null
+      - ipam_driver  = "default" -> null
+      - ipam_options = {} -> null
+      - ipv6         = false -> null
+      - name         = "tea-net" -> null
+      - options      = {
+          - "com.docker.network.enable_ipv4" = "true"
+          - "com.docker.network.enable_ipv6" = "false"
+        } -> null
+      - scope        = "local" -> null
+
+      - ipam_config {
+          - aux_address = {} -> null
+          - gateway     = "172.24.0.1" -> null
+          - subnet      = "172.24.0.0/16" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # docker_volume.data will be destroyed
+  - resource "docker_volume" "data" {
+      - driver      = "local" -> null
+      - driver_opts = {} -> null
+      - id          = "tea-data-one-koi" -> null
+      - mountpoint  = "/var/lib/docker/volumes/tea-data-one-koi/_data" -> null
+      - name        = "tea-data-one-koi" -> null
+    }
+
+  # random_pet.name will be destroyed
+  - resource "random_pet" "name" {
+      - id        = "one-koi" -> null
+      - length    = 2 -> null
+      - separator = "-" -> null
+    }
+
+Plan: 0 to add, 0 to change, 5 to destroy.
+
+Changes to Outputs:
+  - database = "tea-db-one-koi" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: yes
+
+docker_network.tea: Destroying... [id=94ed0fe1a09ce74897bb71618edd2cc702a2beb6531449b533e972866561f419]
+docker_container.db: Destroying... [id=f14c70c80955e7fe4444b159e7775c0581ffd33f12bcd5ef9dc4829c69554ee8]
+docker_container.db: Destruction complete after 1s
+docker_volume.data: Destroying... [id=tea-data-one-koi]
+docker_image.postgres: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.postgres: Destruction complete after 0s
+docker_network.tea: Destruction complete after 2s
+docker_volume.data: Destruction complete after 2s
+random_pet.name: Destroying... [id=one-koi]
+random_pet.name: Destruction complete after 0s
+
+Destroy complete! Resources: 5 destroyed.
+$ docker rm -f tea-state
+tea-state

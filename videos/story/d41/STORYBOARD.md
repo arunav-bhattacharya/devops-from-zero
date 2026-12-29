@@ -40,7 +40,7 @@
 | 13 | What are port and targetPort? |  | 32 s |
 | 14 | Name, choose, answer |  | 27 s |
 | 15 | Sam writes the Service |  | 27 s |
-| 16 | The shop calls the name |  | 25 s |
+| 16 | The shop calls the name |  | 24 s |
 | 17 | The night again, on purpose |  | 31 s |
 | 18 | One wrong letter |  | 34 s |
 | 19 | What is a NetworkPolicy? |  | 32 s |
@@ -49,7 +49,7 @@
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | Twenty-two euros, and your turn |  | 32 s |
 
-Total: about 12:08.
+Total: about 12:06.
 
 ### 1. No price for the cookbook
 
@@ -124,7 +124,7 @@ Total: about 12:08.
 
 **Picture:** The big picture of the lesson begins here: at the left the shop (container, name bookshop), at the right two Pods prices. Below, for this sentence only, two cards: “On a Linux server: a service is a program that runs” and “In Kubernetes: a Service is a fixed name, and no program”. At “object” the Service comes between them as a wide sign with the name prices, and under it an address 10.96.192.174. At sentence 3 a call goes from the shop to the name and on to one of the Pods. At sentence 4 one Pod goes and another one comes, and the sign does not move. At sentence 5 below it the same picture, small: the shop, the sign basket, the database basket, green. At the last sentence the sign prices is only a dashed empty place, red.
 
-1. So far, a service was a program that runs. In Kubernetes, a Service is an object, and no program.
+1. So far, a service was a program that runs. In Kubernetes, a Service is an object, not a program.
 2. It gives a group of Pods two things that do not change: a name and an address.
 3. Here, the name is prices. The shop calls this name, and one of the Pods answers.
 4. Pods can come and go behind the name, and the shop does not see it.
@@ -181,7 +181,7 @@ Total: about 12:08.
 2. For this, the cluster has a DNS server of its own. In most clusters, CoreDNS does this job.
 3. The shop asks for prices, and the ClusterIP comes back.
 4. A namespace is a folder for objects. In the same one, the short name is enough for all Pods.
-5. From another namespace, you also say where the Service is: prices dot default.
+5. From another namespace, you also say where the Service is: prices.default.
 6. And the same name works in each cluster, also when all addresses are different.
 
 ### 13. What are port and targetPort?
@@ -220,7 +220,7 @@ Total: about 12:08.
 
 **Picture:** The editor with bookshop.yaml, the setting PRICES_URL. The value http://10.244.1.3:8000 goes out, red, and http://prices comes in, green. The setting BASKET_HOST: basket stands above it, unchanged. Then the terminal: kubectl apply -f bookshop.yaml, answer deployment.apps/bookshop configured. Three copies of the shop change one after the other, small. Then kubectl exec deployment/bookshop -- python book.py, and Cookbook: 22 euros, green.
 
-1. The shop still has the old address, so Sam opens its file: bookshop dot yaml.
+1. The shop still has the old address, so Sam opens its file: bookshop.yaml.
 2. He takes the address and the port out of the setting, and he writes the name.
 3. He sends this file too. The setting stands in the template, so all copies of the shop change.
 4. Then he opens the page of the cookbook again.
@@ -230,7 +230,7 @@ Total: about 12:08.
 
 **Picture:** Sam, and a small sign “yesterday: 22 euros too”. The terminal: typed: kubectl delete pod -l app=prices, with two lines pod ... deleted. Beside it the EndpointSlice as the sheet: at first 10.244.3.6 and 10.244.3.2 ready; at sentence 3 both marks go to not ready; at sentence 4, on a small clock at 2 seconds, two new rows 10.244.1.7 and 10.244.3.9 come and get ready, and the old rows go out. Then kubectl exec deployment/bookshop -- python book.py, and Cookbook: 22 euros, green. At the last sentence the sign prices over the new Pods, and the words “new Pods, new addresses, same name”.
 
-1. But last week, the price was there too. So Sam makes the night again, on purpose.
+1. But last week, the price was there too. So Sam repeats that night, on purpose.
 2. He deletes both Pods of the price service, with kubectl delete pod and the label.
 3. At once, the list marks the two old addresses as not ready.
 4. After about two seconds, two new Pods are ready, and the list has their addresses.
@@ -253,10 +253,10 @@ Total: about 12:08.
 
 **Picture:** The big picture: the shop, the sign prices, two Pods. At sentence 2 a new Pod comes, grey, with the name stranger. The terminal: kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py, answer 22 euros. A line goes from the stranger to a Pod prices. At sentence 4 many lines between all Pods of the cluster. At sentence 5 the Pods have the name payments for a moment, and the line of the stranger is red. At the last sentence a door with a list stands in front of the two Pods, and the list is still empty.
 
-1. The name helps the shop. But it helps each other app in the cluster too.
+1. The name helps the shop. But it helps all other apps in the cluster too.
 2. Sam starts a test Pod with the name stranger. It has nothing to do with the shop.
 3. The stranger asks for the price, and gets it.
-4. With no rule, each Pod in the cluster can call each other Pod.
+4. With no rule, each Pod in the cluster can call all other Pods.
 5. For the prices of books, this is not so bad. For payments, it is.
 6. The answer is a NetworkPolicy: a list of the allowed callers for a group of Pods.
 
@@ -264,7 +264,7 @@ Total: about 12:08.
 
 **Picture:** The editor with prices-callers.yaml. At sentence 2 the lines podSelector, app: prices get large, and in the picture the door in front of the two Pods. At sentence 3 the lines from, app: bookshop, port: 8000, and the name bookshop comes onto the list of the door. The terminal: kubectl apply -f prices-callers.yaml, answer networkpolicy.networking.k8s.io/prices-callers created. Then the stranger again: no answer from prices: timed out, red; its line stops at the door. Then python book.py: Cookbook: 22 euros, green; the line of the shop goes through. At the last sentence a cluster with no guard at the door: the list hangs there, and the stranger goes in, red.
 
-1. Sam writes the file prices-callers dot yaml. It has two labels.
+1. Sam writes the file prices-callers.yaml. It has two labels.
 2. The first one says whose door this is: the Pods with the label app, prices.
 3. The second one says who can come in: app, bookshop, on port eight thousand.
 4. He sends the file, and the door is closed for all others.
@@ -300,7 +300,7 @@ Total: about 12:08.
 
 1. On Saturday, Sarah wants the same cookbook as a gift, and she scans it again.
 2. The app shows twenty-two euros, so now she orders it at the bookshop.
-3. Since then, the price service got new Pods and new addresses. The shop did not see it.
+3. In the meantime, the price service got new Pods and new addresses. The shop did not see it.
 4. Pods come and go. So call the Service, because its name stays.
 5. Now it is your turn. Search your settings for an address that begins with ten.
 6. Do you find one? Then ask if a name can stand there.

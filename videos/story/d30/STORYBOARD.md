@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 1 | The app stops with no word |  | 39 s |
 | 2 | Fourteen restarts and no error |  | 34 s |
-| 3 | The same stop on the laptop |  | 38 s |
+| 3 | The same stop on the laptop |  | 37 s |
 | 4 | The driver measures the load |  | 20 s |
 | 5 | The bridge stops the truck |  | 28 s |
 | 6 | What is the heap? |  | 29 s |
@@ -34,22 +34,22 @@
 | 8 | Java cleans up too late |  | 31 s |
 | 9 | What else needs memory? |  | 30 s |
 | 10 | What is a signal? |  | 38 s |
-| 11 | What is exit code 137? |  | 36 s |
+| 11 | What is exit code 137? |  | 34 s |
 | 12 | Java can read the limit |  | 30 s |
 | 13 | A part of the limit |  | 36 s |
 | 14 | Each build begins from zero |  | 32 s |
 | 15 | What is the build cache? |  | 31 s |
 | 16 | The CI machine is always new |  | 27 s |
-| 17 | What is a build with two stages? |  | 34 s |
-| 18 | The new Dockerfile |  | 38 s |
+| 17 | What is a build with two stages? |  | 33 s |
+| 18 | The new Dockerfile |  | 37 s |
 | 19 | The full way in one picture |  | 30 s |
 | 20 | The same load again |  | 34 s |
 | 21 | When the heap is really too small |  | 31 s |
 | 22 | When do you need this? |  | 29 s |
-| 23 | Dos and don’ts |  | 35 s |
+| 23 | Dos and don’ts |  | 34 s |
 | 24 | The boarding pass, and your turn |  | 29 s |
 
-Total: about 12:49.
+Total: about 12:44.
 
 ### 1. The app stops with no word
 
@@ -82,7 +82,7 @@ Total: about 12:49.
 1. Daniel starts the same image on his laptop: Cloudbird, version two point zero.
 2. The option m gives the container the same limit as on the server: five hundred twelve megabytes.
 3. The option memory swap has the same number, so the container gets no extra room on the disk.
-4. A small script, load dot s h, asks for three hundred boarding passes, eight at the same time.
+4. A small script, load.sh, asks for three hundred boarding passes, eight at the same time.
 5. Fifty-two passes arrive, and then nobody answers.
 6. Docker lists the container as exited, with the number one hundred thirty-seven.
 7. And the log ends with a normal line again. So the cause is not in the log.
@@ -92,7 +92,7 @@ Total: about 12:49.
 **Picture:** Soft 3D: a road, a small yard at the left, a low bridge at the right with a dark opening. At “truck” a truck with a flat bed stands in the yard; at “boxes” boxes come on it, one on the other. A driver with a measuring tape at “measures”: a line beside the boxes only, from the bed up to the top. The same line, at “lower”, stands beside the opening of the bridge: it is shorter, green tick. The truck itself has no line yet.
 
 1. Think of a truck that must go under a low bridge.
-2. In the yard, the driver puts boxes on it, one on the other.
+2. In the yard, the driver puts boxes on it, one on top of the other.
 3. He measures the boxes, and they are lower than the bridge.
 4. So he adds some more, up to the height of the bridge, and drives away.
 
@@ -161,7 +161,7 @@ Total: about 12:49.
 4. Number nine says: stop now. The program never sees it, because Linux removes it at once.
 5. Such a message is called a signal, and each signal has its own number.
 6. Docker now shows one hundred forty-three: one hundred twenty-eight and fifteen.
-7. Why this way? The small numbers belong to the program itself, so a signal begins above.
+7. Why this way? The small numbers belong to the program itself, so signals begin above them.
 
 ### 11. What is exit code 137?
 
@@ -171,8 +171,8 @@ Total: about 12:49.
 2. It is one hundred twenty-eight and nine. So a signal stopped the program, and its number was nine.
 3. Nine is the hard one: stop now. The program cannot answer it, and it cannot write a last line.
 4. Linux sends it when the container goes over its limit.
-5. Daniel asks docker inspect for the proof, and it says: O O M killed, true.
-6. O O M is short for out of memory.
+5. Daniel asks docker inspect for the proof, and it says: OOMKilled, true.
+6. OOM is short for out of memory.
 7. On the server, this proof was gone, because a new start sets it back to false.
 
 ### 12. Java can read the limit
@@ -190,7 +190,7 @@ Total: about 12:49.
 
 **Picture:** The same frame of 512 MB. typed: docker run --rm -m 512m cloudbird:2.0 java -XX:MaxRAMPercentage=75 … (as in commands.txt, two lines). The real line “MaxHeapSize = 402653184”, with the sign “384 MB” at “three hundred”. The blue part of the frame grows from one quarter to three quarters, green line; at “stay free” the last quarter gets the sign “128 MB for the rest of Java”, and the small blocks of step 9 go into it. At “one gigabyte” the frame grows to 1 GB and the blue part grows with it: 768 MB. At “hundred percent” the blue part fills the frame, the small blocks have no place, red cross, “137”.
 
-1. For a busy day, Daniel wants a larger heap. He gives Java a part of the limit, no fixed size.
+1. For busy days, Daniel wants a larger heap. He gives Java a part of the limit, not a fixed size.
 2. The option is max ram percentage, and he sets it to seventy-five.
 3. He asks again: now the largest heap is three hundred eighty-four megabytes.
 4. One hundred twenty-eight megabytes stay free for the rest of Java.
@@ -235,21 +235,21 @@ Total: about 12:49.
 **Picture:** Two rooms beside each other with a small window between them. Left, at “first stage”: “stage 1: build”, in it JDK, Gradle, source code; a machine makes a small file app.jar at “jar”. Right, at “second stage”: “stage 2: run”, empty, then the JRE comes in at “J R E”. At “takes” only app.jar goes through the window. Two cards under it at their words: “JDK: compiles and runs Java”, “JRE: only runs Java”. At “away” the left room goes pale; the right room closes and becomes the image. A small line: “674 MB → 341 MB” at “half”.
 
 1. Now the size. A build with two stages uses two images, one after the other.
-2. The first stage has the J D K: the compiler and all tools of Java.
+2. The first stage has the JDK: the compiler and all tools of Java.
 3. It makes the jar file of the app.
-4. The second stage begins again, with the J R E: the part that only runs Java.
+4. The second stage begins again, with the JRE: the part that only runs Java.
 5. It takes one thing out of the first stage: the jar file.
 6. Only the second stage becomes the image, and the first one stays behind.
-7. The new image has about half of the size.
+7. The new image has about half the size of the old one.
 
 ### 18. The new Dockerfile
 
 **Picture:** The editor with the new Dockerfile (labs/cloudbird-container/steps/Dockerfile), the lines come in groups at their words: 1 “FROM eclipse-temurin:21-jdk AS build”, 2 “COPY gradle/ gradle/” + “RUN ./gradlew --version” with a sign “stays” at “before the code”, 3 “RUN --mount=type=cache,target=/root/.gradle/caches …” with a small drawer beside it at “store”, 4 “FROM eclipse-temurin:21-jre” + “COPY --from=build …”, 5 the line CMD with -XX:MaxRAMPercentage=75 in green at “last line”. Leave out WORKDIR, USER and COPY . . or show them pale. Then the terminal: typed: docker build -t cloudbird:2.1 . and the real last line “naming to docker.io/library/cloudbird:2.1”. At “seven seconds” two bars: old 17 to 27 s, new 6 to 7 s, with the note “our runs, one word changed”.
 
-1. Daniel writes the new Dockerfile. It begins with the J D K stage.
+1. Daniel writes the new Dockerfile. It begins with the JDK stage.
 2. He copies Gradle before the code, so this layer stays when only the code changes.
 3. The word mount gives the build step a store that stays on this computer between two builds.
-4. Then comes the second stage, with the J R E and the jar file.
+4. Then comes the second stage, with the JRE and the jar file.
 5. And the last line has the new option: seventy-five percent.
 6. He builds the image with docker build, and gives it the version two point one.
 7. After a new word in the code, the old file needed about twenty seconds. The new one needs seven.
@@ -258,7 +258,7 @@ Total: about 12:49.
 
 **Picture:** One wide picture with three fields, and the camera goes from left to right. “Build”: Gradle, the build cache as a drawer, the CI runner. “Pack”: Dockerfile, stage build, stage run, the image cloudbird:2.1. “Run”: the container with the frame “limit 512 MB”, in it the heap 384 MB in blue and the other memory in sand. A small package goes the full way: code, jar, image, container. At “Linux” the counter of step 7 stands at the frame of the container, calm and green.
 
-1. Look at the full way one time, from the left to the right.
+1. Look at the full way one time, from left to right.
 2. Gradle builds the jar file, and its cache keeps the finished work.
 3. The Dockerfile packs the jar file, with a stage to build and a stage to run.
 4. The image goes to the server and becomes a container with a memory limit.
@@ -306,10 +306,10 @@ Total: about 12:49.
 1. Some rules help you with each Java container.
 2. Set a memory limit, because without it one app can take the memory of all.
 3. Use a percentage, because then the heap follows the limit.
-4. Read the exit code and O O M killed, because the log cannot tell you.
+4. Read the exit code and OOMKilled, because the log cannot tell you.
 5. Do not write a fixed heap above the limit. Java believes it, and cleans up too late.
 6. Do not give one hundred percent to the heap. Java itself needs memory too.
-7. And do not ship the J D K. The server only runs the app.
+7. And do not ship the JDK. The server only runs the app.
 
 ### 24. The boarding pass, and your turn
 

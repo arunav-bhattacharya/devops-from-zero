@@ -1,0 +1,207 @@
+28 December 2026, load of the computer: 228.58 232.44 199.86
+
+## box 1: Start the small cluster: finished, 192 s
+$ docker build -q -t tickets:2.0 .
+sha256:9424acf3e72b89d3056c2a1734c16bc7929ecde06133b917a36d7493048829ae
+$ kind create cluster --config kind.yaml --image kindest/node:v1.37.0 --wait 90s
+Creating cluster "train-tickets" ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ ✓ Preparing nodes 📦 📦 📦 
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+ ✓ Joining worker nodes 🚜
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 11s 💚
+Set kubectl context to "kind-train-tickets"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-train-tickets
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+$ kind load docker-image tickets:2.0 --name train-tickets
+Image: "tickets:2.0" with ID "sha256:9424acf3e72b89d3056c2a1734c16bc7929ecde06133b917a36d7493048829ae" not yet present on node "train-tickets-worker2", loading...
+Image: "tickets:2.0" with ID "sha256:9424acf3e72b89d3056c2a1734c16bc7929ecde06133b917a36d7493048829ae" not yet present on node "train-tickets-control-plane", loading...
+Image: "tickets:2.0" with ID "sha256:9424acf3e72b89d3056c2a1734c16bc7929ecde06133b917a36d7493048829ae" not yet present on node "train-tickets-worker", loading...
+$ kubectl apply -f store.yaml -f shop.yaml
+namespace/logging created
+deployment.apps/elasticsearch created
+service/elasticsearch created
+deployment.apps/tickets created
+service/tickets created
+$ kubectl -n logging rollout status deploy/elasticsearch --timeout 1200s
+Waiting for deployment "elasticsearch" rollout to finish: 0 of 1 updated replicas are available...
+deployment "elasticsearch" successfully rolled out
+$ kubectl get nodes
+NAME                                  STATUS   ROLES           AGE     VERSION
+train-tickets-control-plane   Ready    control-plane   2m53s   v1.37.0
+train-tickets-worker          Ready    <none>          2m41s   v1.37.0
+train-tickets-worker2         Ready    <none>          2m41s   v1.37.0
+$ kubectl get pods -o wide
+NAME                       READY   STATUS    RESTARTS   AGE    IP           NODE                            NOMINATED NODE   READINESS GATES
+tickets-6c4889f5bd-9msd6   1/1     Running   0          2m9s   10.244.2.2   train-tickets-worker    <none>           <none>
+tickets-6c4889f5bd-k7f8l   1/1     Running   0          2m9s   10.244.1.3   train-tickets-worker2   <none>           <none>
+$ grep store
+$ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent'
+store 0
+
+## box 2: One collector on each node: finished, 23 s
+$ docker exec train-tickets-worker ls /var/log/containers
+kindnet-lks8p_kube-system_kindnet-cni-54c3942486eef914d94437000bf63f85705ef4f7e1f4b1c6e32869d83c7e3faa.log
+kube-proxy-xbshk_kube-system_kube-proxy-db55db07af754c63bee80ad85c7bad9e8f85d1383d5826a82f18d59684162022.log
+tickets-6c4889f5bd-9msd6_default_shop-4e9de6f8be2543f265dc05484205104e39665739ab9a3ae3a2f76d62ca15931d.log
+$ helm repo add fluent https://fluent.github.io/helm-charts
+"fluent" has been added to your repositories
+$ helm upgrade --install fluent-bit fluent/fluent-bit --version 0.59.1 -n logging -f fluent-bit-values.yaml
+Release "fluent-bit" does not exist. Installing it now.
+NAME: fluent-bit
+LAST DEPLOYED: Mon Dec 28 17:51:00 2026
+NAMESPACE: logging
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Get Fluent Bit build information by running these commands:
+
+export POD_NAME=$(kubectl get pods --namespace logging -l "app.kubernetes.io/name=fluent-bit,app.kubernetes.io/instance=fluent-bit" -o jsonpath="{.items[0].metadata.name}")
+kubectl --namespace logging port-forward $POD_NAME 2020:2020
+curl http://127.0.0.1:2020
+$ kubectl -n logging rollout status daemonset/fluent-bit
+Waiting for daemon set "fluent-bit" rollout to finish: 1 out of 3 new pods have been updated...
+Waiting for daemon set "fluent-bit" rollout to finish: 0 of 3 updated pods are available...
+Waiting for daemon set "fluent-bit" rollout to finish: 1 of 3 updated pods are available...
+Waiting for daemon set "fluent-bit" rollout to finish: 2 of 3 updated pods are available...
+daemon set "fluent-bit" successfully rolled out
+$ kubectl -n logging get pods -o wide
+NAME                             READY   STATUS    RESTARTS   AGE     IP           NODE                                  NOMINATED NODE   READINESS GATES
+elasticsearch-54cf57b99d-mzgsh   1/1     Running   0          2m32s   10.244.1.2   train-tickets-worker2         <none>           <none>
+fluent-bit-6dsk4                 1/1     Running   0          17s     10.244.0.5   train-tickets-control-plane   <none>           <none>
+fluent-bit-78r9j                 1/1     Running   0          17s     10.244.1.4   train-tickets-worker2         <none>           <none>
+fluent-bit-x8rp6                 1/1     Running   0          17s     10.244.2.3   train-tickets-worker          <none>           <none>
+
+## box 3: Sell one seat two times: finished, 26 s
+$ n=4820
+$ curl -d 'seat=12A' localhost:8000/orders/4820
+order 4820: seat 12A is yours
+$ n=4821
+$ curl -d 'seat=12A' localhost:8000/orders/4821
+order 4821: seat 12A is yours
+$ n=4822
+$ curl -d 'seat=12A' localhost:8000/orders/4822
+order 4822: seat 12A is not free
+$ n=4823
+$ curl -d 'seat=12A' localhost:8000/orders/4823
+order 4823: seat 12A is not free
+$ n=4824
+$ curl -d 'seat=12A' localhost:8000/orders/4824
+order 4824: seat 12A is not free
+$ n=4825
+$ curl -d 'seat=12A' localhost:8000/orders/4825
+order 4825: seat 12A is not free
+$ n=4826
+$ curl -d 'seat=12A' localhost:8000/orders/4826
+order 4826: seat 12A is not free
+$ n=4827
+$ curl -d 'seat=12A' localhost:8000/orders/4827
+order 4827: seat 12A is not free
+$ sleep 20
+$ curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"'
+$ jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join("  ")'
+seat sold  4821  tickets-6c4889f5bd-k7f8l
+seat sold  4820  tickets-6c4889f5bd-9msd6
+
+## box 4: Read an error in one piece: finished, 23 s
+$ curl -d 'seat=99Z' localhost:8000/orders/4830
+order 4830: error
+$ sleep 20
+$ curl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError'
+$ jq .count
+1
+$ curl -s 'localhost:9200/k8s-logs-*/_search?q=log:KeyError'
+$ jq -r '.hits.hits[0]._source.log'
+Traceback (most recent call last):
+  File "/app/seats.py", line 42, in do_POST
+    code, text = sell(order, seat)
+                 ~~~~^^^^^^^^^^^^^
+  File "/app/seats.py", line 22, in sell
+    coach = COACH[int(seat[:-1])]
+            ~~~~~^^^^^^^^^^^^^^^^
+KeyError: 99
+
+## box 5: Fill the disk, and open the store again: finished, 287 s
+$ python3 fill.py
+k8s-logs-2026.12.19  disk 9 percent
+k8s-logs-2026.12.20  disk 18 percent
+k8s-logs-2026.12.21  disk 26 percent
+k8s-logs-2026.12.22  disk 35 percent
+k8s-logs-2026.12.23  disk 44 percent
+k8s-logs-2026.12.24  disk 52 percent
+k8s-logs-2026.12.25  disk 61 percent
+k8s-logs-2026.12.26  disk 69 percent
+k8s-logs-2026.12.27  disk 78 percent
+k8s-logs-2026.12.28  disk 87 percent
+k8s-logs-2026.12.29  disk 95 percent
+$ sleep 30
+$ jq '.status, .error.reason'
+$ date -u +%Y.%m.%d
+$ curl -s -H 'Content-Type: application/json' localhost:9200/k8s-logs-2026.12.29/_doc -d '{"event": "test"}'
+429
+"index [k8s-logs-2026.12.29] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more information, see https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors?version=9.5];"
+$ curl -d 'seat=10C' localhost:8000/orders/4840
+order 4840: seat 10C is yours
+$ sleep 10
+$ curl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840'
+$ jq .count
+0
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
+$ head -1
+k8s-logs-2026.12.19
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
+$ head -1
+$ curl -s -X DELETE localhost:9200/k8s-logs-2026.12.19
+{"acknowledged":true}+zsh:48> sleep 45
+$ grep store
+$ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent'
+store      86
+$ curl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840'
+$ jq .count
+1
+
+## box 6: Give each day an end: finished, 65 s
+$ curl -s -X PUT localhost:9200/_ilm/policy/seven-days -H 'Content-Type: application/json' -d @seven-days.json
+{"acknowledged":true}+zsh:56> curl -s -X PUT localhost:9200/_index_template/k8s-logs -H 'Content-Type: application/json' -d @template.json
+{"acknowledged":true}+zsh:58> curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
+k8s-logs-2026.12.20
+k8s-logs-2026.12.21
+k8s-logs-2026.12.22
+k8s-logs-2026.12.23
+k8s-logs-2026.12.24
+k8s-logs-2026.12.25
+k8s-logs-2026.12.26
+k8s-logs-2026.12.27
+k8s-logs-2026.12.28
+k8s-logs-2026.12.29
+$ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' -H 'Content-Type: application/json' -d @old-indices.json
+{"acknowledged":true}+zsh:61> sleep 60
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
+k8s-logs-2026.12.23
+k8s-logs-2026.12.24
+k8s-logs-2026.12.25
+k8s-logs-2026.12.26
+k8s-logs-2026.12.27
+k8s-logs-2026.12.28
+k8s-logs-2026.12.29
+$ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent'
+$ grep store
+store      60
+
+## box 7: Ask for the oldest and the newest line: finished, 1 s
+$ jq -r '.hits.hits[0]._source."@timestamp"'
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc'
+2026-12-23T12:00:00Z
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc'
+$ jq -r '.hits.hits[0]._source."@timestamp"'
+2026-12-29T00:57:57.960Z
+$ date -u
+Tue Dec 29 00:58:01 UTC 2026

@@ -247,19 +247,20 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 STR = "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py"
 T1 = step("Make the night", 15,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first seven lines of the box. They make a cluster with three nodes, two images and the price service, and show its addresses. The cluster gets the image of the basket itself.",
-     "Open `bookshop-address.yaml`. In the last setting, write the address of the copy on `bookshop-worker`. In our run it was 10.244.1.3, and this address is there already.",
-     "Run the next three lines, count to five, and run the line with `book.py`.",
+     "Run the first eight lines of the box. They make a cluster with three nodes, wait until all three are ready, make two images and the price service, and show its addresses. The cluster gets the image of the basket itself.",
+     "Run the next two lines. The first one keeps the address of the copy on `bookshop-worker` as `$ip`. The second one writes it into a new file, `my-address.yaml`.",
+     "Open this file: the address stands in the last setting. In our run it was 10.244.1.3.",
+     "Run the next four lines. They start the basket and the shop, wait for them, and open the page of the cookbook.",
      "Run the last four lines. They take the server away, bring it back empty, wait for the shop, and open the page again."],
     "Before the night: `Cookbook: 22 euros`. After it: `Cookbook: no price`, and `kubectl get pods` shows only healthy Pods.",
-    "kind create cluster --name bookshop --config cluster.yaml --wait 90s\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\nkind load docker-image prices:1.0 bookshop:1.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl apply -f bookshop-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py")
+    "kind create cluster --name bookshop --config cluster.yaml --wait 90s\nkubectl wait --for=condition=Ready node --all --timeout=90s\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\nkind load docker-image prices:1.0 bookshop:1.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nip=$(kubectl get pods -l app=prices --field-selector spec.nodeName=bookshop-worker -o jsonpath='{.items[0].status.podIP}')\nsed \"s/10.244.1.3/$ip/\" bookshop-address.yaml > my-address.yaml\nkubectl apply -f my-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py")
 T2 = step("Give the Pods a Service", 6,
     ["Run the first three lines of the box. Compare the addresses in the list with those of the Pods.",
      "Run the fourth line. One copy takes a break: its readiness check now says no.",
-     "Count to five, and run the next two lines. Find the difference between the two answers.",
-     "Wait for one minute. The break ends alone, and the copy is ready again."],
+     "Run the next three lines. `sleep 10` waits ten seconds, because the check must fail three times first. Find the difference between the two answers.",
+     "Run the last line. It waits until both copies are ready. The break ends alone, after about one minute."],
     "With the break, the EndpointSlice still shows two addresses. `Endpoints:` in the output of `describe` shows only one.",
-    "kubectl apply -f prices-service.yaml\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/prices -- touch /tmp/pause\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl describe service prices")
+    "kubectl apply -f prices-service.yaml\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/prices -- touch /tmp/pause\nsleep 10\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl describe service prices\nkubectl wait --for=condition=Ready pod -l app=prices --timeout=90s")
 T3 = step("Follow the name and the choice", 6,
     ["Run the first line of the box, and compare the address with the second line.",
      "Run the third line. It calls the name from the namespace `default` 20 times, with a new connection each time.",
@@ -269,25 +270,25 @@ T3 = step("Follow the name and the choice", 6,
     "kubectl exec deployment/bookshop -- python -c \"import socket; print(socket.gethostbyname('prices'))\"\nkubectl get service prices\nkubectl exec deployment/bookshop -- python calls.py 20\nkubectl exec deployment/bookshop -- python calls.py 20 one\nkubectl create namespace test\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default")
 T4 = step("Repair the shop, and delete the Pods", 6,
     ["Run the first line of the box. The address goes out, and the name comes in.",
-     "Run the next two lines. Count to five, and run the line with `book.py`.",
-     "Run the next two lines. They delete both copies and show the new ones.",
+     "Run the next four lines. They send the file, wait for the new copies, and open the page. `sleep 5` gives the old copies the time to go.",
+     "Run the next three lines. They delete both copies, wait until the new ones are ready, and show them.",
      "Run the last line."],
     "Both times `Cookbook: 22 euros`. The two new Pods have new names and new addresses, and you changed no setting between the two answers.",
-    "kubectl diff -f bookshop-prices.yaml\nkubectl apply -f bookshop-prices.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl delete pod -l app=prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/bookshop -- python book.py")
+    "kubectl diff -f bookshop-prices.yaml\nkubectl apply -f bookshop-prices.yaml\nkubectl rollout status deployment/bookshop\nsleep 5\nkubectl exec deployment/bookshop -- python book.py\nkubectl delete pod -l app=prices\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/bookshop -- python book.py")
 T5 = step("Take one letter away", 5,
-    ["Run the first two lines of the box. The page has no price again.",
-     "Run the third line, and read the reason in the log.",
+    ["Run the first three lines of the box. `sleep 2` waits until each node knows the change. The page has no price again.",
+     "Run the next line, and read the reason in the log.",
      "Run the next two lines. Compare the empty list with the labels of the Pods.",
-     "Run the last two lines. They send the correct file and show the list."],
+     "Run the last three lines. They send the correct file, wait two seconds, and show the list."],
     "The log says `Connection refused`. The list of `prices` shows `<unset>`, and after the correct file, it has two addresses.",
-    "kubectl apply -f prices-service-wrong.yaml\nkubectl exec deployment/bookshop -- python book.py\nkubectl logs -l app=bookshop --tail=2\nkubectl get endpointslices\nkubectl get pods -l app=prices --show-labels\nkubectl apply -f prices-service.yaml\nkubectl get endpointslices -l kubernetes.io/service-name=prices")
+    "kubectl apply -f prices-service-wrong.yaml\nsleep 2\nkubectl exec deployment/bookshop -- python book.py\nkubectl logs -l app=bookshop --tail=2\nkubectl get endpointslices\nkubectl get pods -l app=prices --show-labels\nkubectl apply -f prices-service.yaml\nsleep 2\nkubectl get endpointslices -l kubernetes.io/service-name=prices")
 T6 = step("Close the door", 6,
     ["Run the first line of the box. A stranger asks for the price.",
-     "Run the second line, and count to five.",
-     "Run the third line. The stranger asks again, and it waits for three seconds.",
+     "Run the next two lines. They send the policy, and `sleep 5` waits until each node works with it.",
+     "Run the next line. The stranger asks again, and it waits for three seconds.",
      "Run the last line. The shop asks."],
     "The stranger first gets `22 euros`, and then `no answer from prices: timed out`. The shop still gets `Cookbook: 22 euros`.",
-    STR + "\nkubectl apply -f prices-callers.yaml\n" + STR + "\nkubectl exec deployment/bookshop -- python book.py")
+    STR + "\nkubectl apply -f prices-callers.yaml\nsleep 5\n" + STR + "\nkubectl exec deployment/bookshop -- python book.py")
 T7 = step("Read the Services of a cluster", 3,
     ["Run the first line of the box, and read the name of the cluster.",
      "Run the second line. Look for types that are open to the outside.",
@@ -368,7 +369,7 @@ L = {
         "run": "kubectl apply -f task-search.yaml",
         "steps": ["Use the cluster of the boxes. Start the search service with the command above. Both copies run.",
                   "Ask from the shop: `kubectl exec deployment/bookshop -- python calls.py 1 search`. Write the error text into your notes.",
-                  "Find the first fault and correct it in the file. Send the file, wait for five seconds, and ask again.",
+                  "Find the first fault and correct it in the file. Send the file, wait with `sleep 5`, and ask again.",
                   "Go on until the shop gets `22 euros`. Write one line for each fault: the error text, the command that showed the cause, the change.",
                   "Remove the cluster: `kind delete cluster --name bookshop`."],
         "hints": ["Read the list of `search` first. Which two texts must be the same?",
@@ -384,7 +385,7 @@ L = {
               "The selector is a question about labels, and the EndpointSlice is the answer.",
               "kube-proxy writes the rules, and a rule takes one Pod for each new connection.",
               "Another namespace needs the longer name: `prices.default`.",
-              "With no NetworkPolicy, each Pod in the cluster can call each other Pod."],
+              "With no NetworkPolicy, each Pod in the cluster can call all other Pods."],
     "quiz": [
         {"q": "`kubectl get service orders` shows a name and a ClusterIP, but each call is refused. What do you look at next?",
          "options": ["The log of CoreDNS", "The rules on the nodes", "The EndpointSlice of `orders`", "The number of nodes"],
@@ -432,7 +433,7 @@ L = {
         {"q": "What is the difference between ClusterIP, NodePort and LoadBalancer?",
          "a": "ClusterIP is for calls in the cluster. NodePort also opens one port on each node, from 30000 to 32767. LoadBalancer also asks the cloud for an address outside. Each one has all of the type before it. For many web apps, I use ClusterIP and one common door in front of them."},
         {"q": "Are Pods in different namespaces separated from each other?",
-         "a": "Not in the network. A namespace separates names and rights, but each Pod can call each other Pod. I need a NetworkPolicy for a border. And the network of the cluster must support it, so I test it with a Pod that must get no answer."}],
+         "a": "Not in the network. A namespace separates names and rights, but each Pod can call all other Pods. I need a NetworkPolicy for a border. And the network of the cluster must support it, so I test it with a Pod that must get no answer."}],
     "deeper": {"minutes": 6, "body": """Why does Kubernetes need an address that nobody has? Why does the name not give the addresses of the Pods directly?
 
 It can do this. That is called a Service with no ClusterIP, or a headless Service: `clusterIP: None`. We made one with the name `prices-list` for the same Pods:

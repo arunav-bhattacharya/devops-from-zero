@@ -122,7 +122,7 @@ $ kubectl exec deployment/bookshop -- python delivery.py 20
 
 We made the last call three times, and all 60 answers said 6 euros. The lines `Waiting for ...` of `rollout status` are left out here.
 
-Wait for five seconds before you ask. Our app finishes its last requests for three seconds after its stop signal. In one run, we asked at once, and an old copy still answered 10 of 20 calls.
+Wait for five seconds before you ask, with `sleep 5`. Our app finishes its last requests for three seconds after its stop signal. In one run, we asked at once, and an old copy still answered 10 of 20 calls.
 
 The restart command changes one thing in the Pod template: it writes a time into a note.
 
@@ -272,11 +272,11 @@ EACH = "for p in $(kubectl get pods -l app=bookshop -o name); do kubectl exec $p
 T1 = step("Make a shop with two prices", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
      "Run the first seven lines of the box. They make a cluster with one node, and start the shop with a price of four euros. The cluster gets the image of the basket itself.",
-     "Run the next line. It sends the new price, six euros. Count to ten.",
+     "Run the next two lines. They send the new price, six euros, and wait ten seconds.",
      "Run the next two lines. They delete one copy and wait for a new one.",
-     "Count to five, and run the last line. It asks the shop 20 times."],
-    "Two prices. In our three runs, 13 to 15 of the 20 answers said 4 euros, and the others said 6 euros. Your numbers can be different.",
-    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\nkind load docker-image bookshop:1.4 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\n" + ASK)
+     "Run the last two lines. `sleep 5` waits until the new copy gets its customers. Then the last line asks the shop 20 times."],
+    "Two prices. In our four runs, 12 to 15 of the 20 answers said 4 euros, and the others said 6 euros. Your numbers can be different.",
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\nkind load docker-image bookshop:1.4 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nsleep 10\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\nsleep 5\n" + ASK)
 T2 = step("Follow a value from the list to the app", 4,
     ["Run the first line of the box. Find `DELIVERY_PRICE` below `data`.",
      "Run the second line. It shows the lines in the Deployment that name the list.",
@@ -287,37 +287,37 @@ T2 = step("Follow a value from the list to the app", 4,
 T3 = step("Compare the times", 6,
     ["Run the first line of the box. It asks each copy for its price.",
      "Run the next two lines. Compare the time of the change with the start of each copy.",
-     "Run the fourth line. It stops the app in the oldest Pod. Count to fifteen.",
+     "Run the next two lines. They stop the app in the oldest Pod, and wait 15 seconds: the kubelet starts it again in this time.",
      "Run the last two lines. Which Pod has a restart?"],
     "At first, one copy says 6. After the stop, two copies say 6, and the names of the Pods are the same as before.",
-    EACH + "\nkubectl get configmap shop-config -o jsonpath='{.metadata.managedFields[*].time}'\nkubectl get pods -l app=bookshop -o custom-columns=NAME:.metadata.name,START:.status.startTime\nkubectl exec $(kubectl get pods -l app=bookshop --sort-by=.status.startTime -o name | head -1) -- python -c \"import os; os.kill(1, 15)\"\nkubectl get pods -l app=bookshop\n" + EACH)
+    EACH + "\nkubectl get configmap shop-config -o jsonpath='{.metadata.managedFields[*].time}'\nkubectl get pods -l app=bookshop -o custom-columns=NAME:.metadata.name,START:.status.startTime\nkubectl exec $(kubectl get pods -l app=bookshop --sort-by=.status.startTime -o name | head -1) -- python -c \"import os; os.kill(1, 15)\"\nsleep 15\nkubectl get pods -l app=bookshop\n" + EACH)
 T4 = step("Repair the shop", 4,
     ["Run the first two lines of the box. They start all copies again, and wait.",
-     "Count to five, and run the third line. It asks 20 times.",
+     "Run the next two lines. `sleep 5` waits until the old copies are gone. Then you ask 20 times.",
      "Run the last line, and find the time in the template."],
     "`20 times  Delivery: 6 euros`. The template has a note with the name `restartedAt`.",
-    "kubectl rollout restart deployment/bookshop\nkubectl rollout status deployment/bookshop\n" + ASK + "\nkubectl get deployment bookshop -o jsonpath='{.spec.template.metadata}'")
+    "kubectl rollout restart deployment/bookshop\nkubectl rollout status deployment/bookshop\nsleep 5\n" + ASK + "\nkubectl get deployment bookshop -o jsonpath='{.spec.template.metadata}'")
 LOOK = "kubectl exec -n test deployment/bookshop-file -- python look.py"
 T5 = step("Watch a file change", 6,
     ["Run the first four lines of the box. They start one test copy in the namespace `test`, with a price of four euros. The last one shows the price in three places.",
      "Run the next two lines. They change the price to six, and look at once.",
-     "Wait for two minutes, and run the last two lines."],
+     "Run the last three lines. `sleep 120` waits two minutes, because the kubelet brings a new value into the file only from time to time. Then you look again."],
     "At first, 4 in all three places. After two minutes: `environment: 4`, `file: 6`, `Delivery: 6 euros`. The Pod has 0 restarts.",
-    "kubectl create namespace test\nkubectl apply -n test -f shop-config.yaml -f bookshop-file.yaml\nkubectl rollout status -n test deployment/bookshop-file\n" + LOOK + "\nkubectl apply -n test -f shop-config-six.yaml\n" + LOOK + "\n" + LOOK + "\nkubectl get pods -n test")
+    "kubectl create namespace test\nkubectl apply -n test -f shop-config.yaml -f bookshop-file.yaml\nkubectl rollout status -n test deployment/bookshop-file\n" + LOOK + "\nkubectl apply -n test -f shop-config-six.yaml\n" + LOOK + "\nsleep 120\n" + LOOK + "\nkubectl get pods -n test")
 T6 = step("Forget the list, and then undo", 7,
-    ["Run the first line of the box, and count to fifteen. The Deployment now names a list that is not there.",
+    ["Run the first two lines of the box. The Deployment now names a list that is not there, and `sleep 15` gives the new Pod the time to try its start.",
      "Run the next two lines. Read the reason in the column `MESSAGE`.",
-     "Run the next two lines. They send the list and wait. Count to five, and ask the shop with the line after them.",
-     "Run the next two lines. They bring the old template back. Count to five, and run the last line."],
+     "Run the next four lines. They send the list, wait for the new copies, and ask the shop. `sleep 5` gives the old copies the time to go.",
+     "Run the last four lines. They bring the old template back, wait in the same way, and ask again."],
     "First three old copies and one with `CreateContainerConfigError`. Then 20 times 5 euros, and after the undo 20 times 6 euros.",
-    "kubectl apply -f bookshop-config-2.yaml\nkubectl get pods -l app=bookshop\nkubectl get events --field-selector reason=Failed\nkubectl apply -f shop-config-2.yaml\nkubectl rollout status deployment/bookshop\n" + ASK + "\nkubectl rollout undo deployment/bookshop\nkubectl rollout status deployment/bookshop\n" + ASK)
+    "kubectl apply -f bookshop-config-2.yaml\nsleep 15\nkubectl get pods -l app=bookshop\nkubectl get events --field-selector reason=Failed\nkubectl apply -f shop-config-2.yaml\nkubectl rollout status deployment/bookshop\nsleep 5\n" + ASK + "\nkubectl rollout undo deployment/bookshop\nkubectl rollout status deployment/bookshop\nsleep 5\n" + ASK)
 T7 = step("Make a Secret, and open it", 7,
     ["Run the first two lines of the box. They copy the example file and make the Secret. The password is invented.",
      "Run the next two lines. The second one turns the value back into text.",
-     "Run the next two lines. The shop gets the Secret. Count to five, and read the log with the line after them.",
+     "Run the next four lines. The shop gets the Secret, and after five seconds you read the log of the new copies.",
      "Run the last three lines. They give the user `support` the role `view` and ask what this user can read."],
     "You see `blue-teapot-7`. The log of each copy says `payment password: 13 characters`. `support` gets `yes` for ConfigMaps and `no` for Secrets.",
-    "cp payment.env.example payment.env\nkubectl create secret generic shop-payment --from-env-file=payment.env\nkubectl get secret shop-payment -o yaml\nkubectl get secret shop-payment -o jsonpath='{.data.PAYMENT_PASSWORD}' | base64 --decode\nkubectl apply -f bookshop-secret.yaml\nkubectl rollout status deployment/bookshop\nkubectl logs -l app=bookshop --tail=3\nkubectl create rolebinding support --clusterrole=view --user=support\nkubectl auth can-i get configmaps --as=support\nkubectl auth can-i get secrets --as=support")
+    "cp payment.env.example payment.env\nkubectl create secret generic shop-payment --from-env-file=payment.env\nkubectl get secret shop-payment -o yaml\nkubectl get secret shop-payment -o jsonpath='{.data.PAYMENT_PASSWORD}' | base64 --decode\nkubectl apply -f bookshop-secret.yaml\nkubectl rollout status deployment/bookshop\nsleep 5\nkubectl logs -l app=bookshop --tail=3\nkubectl create rolebinding support --clusterrole=view --user=support\nkubectl auth can-i get configmaps --as=support\nkubectl auth can-i get secrets --as=support")
 T8 = step("Find the lists of a cluster", 3,
     ["Run the first line of the box, and read the name of the cluster.",
      "Run the second line. Which lists did you make, and which ones came with the cluster?",
@@ -390,15 +390,15 @@ L = {
              "code": "$ kubectl get deployment bookshop -o jsonpath='{..configMapRef.name}'\nshop-config", "lang": "text"},
             {"say": "It is the same name as before. So read the value in this list.",
              "code": "$ kubectl get configmap shop-config -o jsonpath='{.data.DELIVERY_PRICE}'\n6", "lang": "text"},
-            {"say": "The list has only its newest value. Kubernetes keeps the old templates of a Deployment, but no old values of a ConfigMap. The old value is in Git, so send the old file and restart. Count to five before you ask.",
-             "code": "$ kubectl apply -f shop-config.yaml\nconfigmap/shop-config configured\n$ kubectl rollout restart deployment/bookshop\ndeployment.apps/bookshop restarted\n$ kubectl rollout status deployment/bookshop\ndeployment \"bookshop\" successfully rolled out\n$ kubectl exec deployment/bookshop -- python delivery.py 20\n 20 times  Delivery: 4 euros", "lang": "text"},
+            {"say": "The list has only its newest value. Kubernetes keeps the old templates of a Deployment, but no old values of a ConfigMap. The old value is in Git, so send the old file and restart. `sleep 5` gives the old copies the time to go.",
+             "code": "$ kubectl apply -f shop-config.yaml\nconfigmap/shop-config configured\n$ kubectl rollout restart deployment/bookshop\ndeployment.apps/bookshop restarted\n$ kubectl rollout status deployment/bookshop\ndeployment \"bookshop\" successfully rolled out\n$ sleep 5\n$ kubectl exec deployment/bookshop -- python delivery.py 20\n 20 times  Delivery: 4 euros", "lang": "text"},
             {"say": "For the next change, take a list with a new name. Then the undo alone is enough."}]},
     "lab": {
         "title": "The gift shop does not start", "minutes": 20,
         "files": ["labs/bookshop-shop/task-gifts.yaml"],
         "run": "kubectl apply -f task-gifts.yaml",
         "steps": ["Use the cluster of the boxes. Start the gift shop with the command above. Its copy does not start.",
-                  "Find the reason in the events, and correct one word in the file. Send it again, count to ten, and read the log: `kubectl logs deployment/gifts`.",
+                  "Find the reason in the events, and correct one word in the file. Send it again, wait with `sleep 10`, and read the log: `kubectl logs deployment/gifts`.",
                   "The password stands in the ConfigMap. Move it into a Secret `gift-payment`, and give it to the gift shop with `secretRef`. Send the file.",
                   "Change the delivery price to 2 euros, so that `kubectl rollout undo` can bring 3 euros back. Try the undo.",
                   "Remove the cluster: `kind delete cluster --name bookshop`."],

@@ -102,7 +102,7 @@
     var end = ['RRR|...:1', 'RRR|...:1', 'RRR|...:1', 'RRR|S..', '...|RRR', '...|RRR', '...|RRR'];
     [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (mv) { var u, i; k.podsTo('p17', false, n < 3 ? 'U' : '.'); k.codeTo('d17', 1, false, n < 3 ? 0 : 1); if (!mv || n !== 3 && n !== 4) { k.deployTo('d17', false, end[n]); return; }
       if (n === 3) { u = L(3, '@sends', 0) + 200; k.podsTo('p17', mv, 'U', [[u, '.']]); k.codeTo('d17', 1, mv, 0, [[u + 450, 1]]); k.deployTo('d17', mv, end[2], [[u, 'RRR|...:0'], [u + 450, 'RRR|...:1'], [u + 700, 'RRR|S..']]); }
-      else { u = L(4, '@new', 0); k.deployTo('d17', mv, end[3], [[u, 'RRR|R..'], [u + 450, 'RR.|R..'], [u + 850, 'RR.|RS.'], [u + 1550, 'RR.|RR.'], [u + 1950, 'R..|RR.'], [u + 2350, 'R..|RRS'], [Math.max(u + 3050, L(4, '@then', 0)), 'R..|RRR'], [Math.max(u + 3500, L(4, '@goes', 0)), '...|RRR']]); } }; });
+      else { u = L(4, '@new', 0); k.deployTo('d17', mv, end[3], [[u, 'RRR|R..'], [u + 450, 'RR.|R..'], [u + 850, 'RR.|RS.'], [u + 1550, 'RR.|RR.'], [u + 1950, 'R..|RR.'], [u + 2350, 'R..|RRS'], [Math.max(u + 3050, L(4, '@then', 0)), 'R..|RRR'], [Math.max(u + 3500, L(4, '@go', 0)), '...|RRR']]); } }; });
     return { s: s, dy: 0, go: go };
   };
 })();

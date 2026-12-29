@@ -29,7 +29,7 @@
     s += t.typ('c3a', X + 12, y(0), W - 24, '$ docker run -d --name cloudbird \\', a({ on: 1, now: ['1@starts'], wait: 0 }), 200, 42);
     s += t.typ('c3b', X + 12, y(1), W - 24, '    -m 512m --memory-swap 512m \\', a({ on: 1, now: ['2@option', '3@option'], wait: 0 }), 1620, 42) + t.typ('c3c', X + 12, y(2), W - 24, '    -p 8080:8080 cloudbird:2.0', a({ on: 1, now: [], wait: 0 }), 2840, 42) + t.cmd(X + 12, y(3), W - 24, '9e6cce8441e9...', a({ on: 2, wait: 0, now: [] }));
     s += k.ring(X + 24 + 48, y(1) - 14, 84, 28, 5, { on: 2, off: 3, wait: '@m' }) + k.ring(X + 24 + 144, y(1) - 14, 216, 28, 5, { on: 3, off: 4, wait: '@swap' });
-    s += t.cmd(X + 12, y(4), W - 24, '$ ./load.sh 300', a({ on: 4, now: ['4@script'], wait: '@load' })) + t.cmd(X + 12, y(5), W - 24, '248 got no answer', a({ on: 5, now: ['5@nobody'], wait: '@nobody' }), 1) + t.cmd(X + 12, y(6), W - 24, '52 passes arrived', a({ on: 5, now: ['5@fifty'], wait: 0 }));
+    s += t.cmd(X + 12, y(4), W - 24, '$ ./load.sh 300', a({ on: 4, now: ['4@script'], wait: '@script' })) + t.cmd(X + 12, y(5), W - 24, '248 got no answer', a({ on: 5, now: ['5@nobody'], wait: '@nobody' }), 1) + t.cmd(X + 12, y(6), W - 24, '52 passes arrived', a({ on: 5, now: ['5@fifty'], wait: 0 }));
     s += t.cmd(X + 12, y(0), W - 24, '$ docker ps -a', { on: 6, now: ['6@lists'], wait: 0 }) + t.cmd(X + 12, y(1), W - 24, 'cloudbird   Exited (137)', { on: 6, now: ['6@exited'], wait: '@container' }, 1);
     s += t.cmd(X + 12, y(3), W - 24, '$ docker logs --tail 2 cloudbird', { on: 7, now: ['7@log'], wait: 0 }) + t.cmd(X + 12, y(4), W - 24, 'GET /pass 200', { on: 7, wait: '@log+200', now: ['7@normal'] }) + t.cmd(X + 12, y(5), W - 24, 'GET /pass 200', { on: 7, wait: '@log+200', now: ['7@normal'] });
     // below the terminal

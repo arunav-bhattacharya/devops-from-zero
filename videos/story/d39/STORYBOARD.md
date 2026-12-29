@@ -42,14 +42,14 @@
 | 16 | The log of the run that stopped |  | 33 s |
 | 17 | A Pod is replaced, not changed |  | 31 s |
 | 18 | A way from the laptop to the Pod |  | 30 s |
-| 19 | What is an init container? |  | 32 s |
+| 19 | What is an init container? |  | 33 s |
 | 20 | What is a sidecar? |  | 36 s |
 | 21 | Nobody brings this Pod back |  | 31 s |
 | 22 | When do you write a Pod by hand? |  | 29 s |
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | Chapter one, and your turn |  | 35 s |
 
-Total: about 13:07.
+Total: about 13:08.
 
 ### 1. The app that starts again and again
 
@@ -254,10 +254,10 @@ Total: about 13:07.
 
 1. Is the page good now? Sam wants to see it in his own browser.
 2. But the address of a Pod works only inside the cluster.
-3. So he opens a way: kubectl port-forward, from port eight thousand to port eight thousand.
+3. So he opens a connection: kubectl port-forward, from port eight thousand to port eight thousand.
 4. The first number is the port on his laptop, and the second one is the port of the Pod.
 5. The browser shows chapter one.
-6. This way is only for a test. It closes when he stops the command.
+6. This connection is only for a test. It closes when he stops the command.
 
 ### 19. What is an init container?
 
@@ -267,7 +267,7 @@ Total: about 13:07.
 2. For example: before the reader starts, its first page must be there.
 3. An init container does this job. It runs first, and it must finish without an error.
 4. It writes the page into a volume, the folder that the two containers share.
-5. Then it stops, and only now the reader starts. The page is there.
+5. Then it stops, and only now does the reader start. The page is there.
 6. When the helper fails, the app does not start, so the app never runs with half of its files.
 
 ### 20. What is a sidecar?

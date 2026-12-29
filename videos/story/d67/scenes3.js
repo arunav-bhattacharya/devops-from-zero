@@ -13,7 +13,7 @@
     // the good service
     s += Z.pod(96, 160, 310, 200, 'parcel-track', O(2, 0), Z.p(k.crate(120, 228, 262, 104, 'It runs already', { state: 'new', fs: 23 }), O(2, '@runs')), 'new') + Z.t(251, 398, 'A good service', O(2, '@good'), 26, 'middle', 700);
     s += Z.p(Z.ln('M416,260 H446', C.NAVY, 4) + '<path class="own" d="M460,260 l-16,-9 v18 z" fill="' + C.NAVY + '"/>', O(2, '@takes'));
-    var F = [['source', 'app.py', ['3@server']], ['test', 'test_app.py', ['3@test']], ['image', 'Dockerfile', ['3@dockerfile']], ['shell', 'check.sh', ['4@check']], ['cluster', 'chart/parcel-track/', ['5@chart', '5@fields']], ['pipeline', '.github/.../check.yml', []], ['person', 'catalog-info.yaml', []], ['document', 'README.md', []]];
+    var F = [['source', 'app.py', ['3@server']], ['test', 'test_app.py', ['3@test']], ['image', 'Dockerfile', ['3@dockerfile']], ['shell', 'check.sh', ['4@script']], ['cluster', 'chart/parcel-track/', ['5@chart', '5@fields']], ['pipeline', '.github/.../check.yml', []], ['person', 'catalog-info.yaml', []], ['document', 'README.md', []]];
     s += files(FX + 20, FY + 62, FW - 40, F.map(function (q, i) { return [q[0], q[1], O(2, '@takes+' + (100 + i * 70), { n: q[2] })]; }), 55);
     // what each one is
     var note = function (y, a, b, o, h) { return Z.sheet(904, y, 280, h || 100, tx(928, y + 42, a, 25, 0, 700) + tx(928, y + 76, b, 22, 0, 600, C.MUT), o); };

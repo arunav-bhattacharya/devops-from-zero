@@ -136,7 +136,7 @@ STEPS = [
              ["n2"], [], [("n1", "stranger: timed out", "danger")]),
         beat("The shop has the allowed label, so it gets its price.", None,
              ["n1"], [], [("n1", "shop: 22 euros", "mint")]),
-    ], ("insight", "Key idea", "With no policy, each Pod can call each other Pod."), n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
+    ], ("insight", "Key idea", "With no policy, each Pod can call all other Pods."), n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
 
     step("When you need it", [
         beat("Only apps in the cluster call prices, so ClusterIP is enough.", "Only apps in the cluster call prices, so cluster I P is enough.",

@@ -312,11 +312,12 @@ STATE = "docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird"
 T0 = step("Make the app stop", 8,
     ["Start Docker, and open the folder `labs/cloudbird-container` in the terminal.",
      "Run the first line of the box. It builds the old image. The first time, it also gets Java and Gradle from the internet.",
-     "Start the container, and open http://localhost:8080/pass in the browser. You see the pass of Frank.",
+     "Run the next two commands. They start the container, and `sleep 10` waits ten seconds, because Java does not answer directly after its start.",
+     "In these ten seconds, open http://localhost:8080/pass in the browser. You see the pass of Frank.",
      "Run the next line. It asks for 300 passes, eight at the same time.",
      "Run the last two lines. Search the log for an error."],
-    "Some passes arrive, and the others get no answer. The container says `Exited (137)`, and the last lines of its log are `GET /pass 200`.",
-    "docker build -t cloudbird:2.0 .\n" + RUN + "2.0\n./load.sh 300\ndocker ps -a --format '{{.Names}}  {{.Status}}'\ndocker logs --tail 2 cloudbird")
+    "Some passes arrive, and the others get no answer. The container says `Exited (137)`, and the last lines of its log are `GET /pass 200`. If all 300 passes arrive, the app still runs: run the last three lines again.",
+    "docker build -t cloudbird:2.0 .\n" + RUN + "2.0\nsleep 10\n./load.sh 300\ndocker ps -a --format '{{.Names}}  {{.Status}}'\ndocker logs --tail 2 cloudbird")
 T1 = step("Compare the two numbers", 4,
     ["Run the first command. It shows the limit in bytes.",
      "Run the second command. It shows the largest heap with the old start line.",
@@ -325,11 +326,11 @@ T1 = step("Compare the two numbers", 4,
     "docker run --rm -m 512m cloudbird:2.0 cat /sys/fs/cgroup/memory.max\n" + HEAP.format("-Xmx1g "))
 T2 = step("Read the end of the container, and lose it", 5,
     ["Run the first line. It reads the container that stopped in the first box.",
-     "Start the same container again with the second line, and wait for three seconds.",
+     "Run the next two lines. They start the same container again, and `sleep 3` gives it three seconds.",
      "Before you run the last line, guess: does Docker still know the reason?",
      "Run the last two lines. The last one removes the container."],
     "First `137 true`. After the new start, the answer is `0 false`: the proof is gone.",
-    STATE + "\ndocker start cloudbird\n" + STATE + "\ndocker rm -f cloudbird")
+    STATE + "\ndocker start cloudbird\nsleep 3\n" + STATE + "\ndocker rm -f cloudbird")
 T3 = step("Let Java read the limit", 4,
     ["Run the first command. It has no option for the heap.",
      "Before you run the second command, calculate 75 percent of 512 MB.",
@@ -345,17 +346,17 @@ T4 = step("Get finished work from the cache", 5,
 T5 = step("Build the small image", 7,
     ["Run the first two lines. They copy the new Dockerfile, and build version 2.1.",
      "Run the third line, and compare the two sizes.",
-     "Change the word `listens` in `app/src/main/java/cloudbird/App.java` to a different word. Then run the fourth line.",
+     "Run the last two lines. The first one changes the word `listens` in `App.java` to `waits`, so the code of the app is new. The second one builds the image again.",
      "Look for `CACHED` in the output, and for the step that runs again."],
-    "Version 2.1 has about half of the size of 2.0. After the change, the steps before `COPY . .` say `CACHED`, and Gradle does not come from the internet again.",
-    "cp steps/Dockerfile Dockerfile\ndocker build -t cloudbird:2.1 .\ndocker images cloudbird\ndocker build -t cloudbird:2.1 .")
+    "Version 2.1 has about half the size of 2.0. After the change, the steps before `COPY . .` say `CACHED`, and Gradle does not come from the internet again.",
+    "cp steps/Dockerfile Dockerfile\ndocker build -t cloudbird:2.1 .\ndocker images cloudbird\nperl -pi -e 's/listens/waits/' app/src/main/java/cloudbird/App.java\ndocker build -t cloudbird:2.1 .")
 T6 = step("Repeat the load, then make the heap too small", 6,
-    ["Run the first three commands. They start version 2.1, send the load, and show the state.",
-     "Remove the container, and start it with a heap of only 30 MB.",
+    ["Run the first four commands. They start version 2.1, give Java five seconds for its start, send the load, and show the state.",
+     "Remove the container, and start it with a heap of only 30 MB. Here too, `sleep 5` waits until Java answers.",
      "Send 60 requests, and read the log.",
      "Remove the container with the last line."],
     "First `300 passes arrived` and `Up`. With 30 MB, most requests get the error 500, and the log says `java.lang.OutOfMemoryError: Java heap space`.",
-    RUN + "2.1\n./load.sh 300\ndocker ps --format '{{.Names}}  {{.Status}}'\ndocker rm -f cloudbird\n" + RUN + "2.1 \\\n    java -Xmx30m -cp 'lib/*' cloudbird.App\n./load.sh 60\ndocker logs cloudbird 2>&1 | grep 500 | head -1\ndocker rm -f cloudbird")
+    RUN + "2.1\nsleep 5\n./load.sh 300\ndocker ps --format '{{.Names}}  {{.Status}}'\ndocker rm -f cloudbird\n" + RUN + "2.1 \\\n    java -Xmx30m -cp 'lib/*' cloudbird.App\nsleep 5\n./load.sh 60\ndocker logs cloudbird 2>&1 | grep 500 | head -1\ndocker rm -f cloudbird")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds the real output and a table."
 SECTIONS = [
@@ -435,7 +436,7 @@ L = {
     "lab": {
         "title": "Find the correct percentage for a small container", "minutes": 15,
         "files": ["labs/cloudbird-container/README.md", "labs/cloudbird-container/steps/Dockerfile", "labs/cloudbird-container/load.sh"],
-        "run": "docker run -d --name small -m 256m --memory-swap 256m \\\n    -p 8080:8080 cloudbird:2.1\n./load.sh 300\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small\ndocker rm -f small",
+        "run": "docker run -d --name small -m 256m --memory-swap 256m \\\n    -p 8080:8080 cloudbird:2.1\nsleep 5\n./load.sh 300\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small\ndocker rm -f small",
         "steps": ["Your team wants to give Cloudbird only 256 MB. Use the image 2.1 from the box \"Build the small image\", and run the commands above.",
                   "Write down the exit code and the number of passes that arrived.",
                   "Start the container again with a different percentage. Put the full Java command after the name of the image, as in the box with 30 MB.",

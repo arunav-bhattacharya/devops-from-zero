@@ -30,7 +30,7 @@
 | 2 | How full is the disk? |  | 27 s |
 | 3 | The store says no |  | 33 s |
 | 4 | A letter box in each street | Town | 24 s |
-| 5 | The town and the computers |  | 31 s |
+| 5 | The town and the computers |  | 32 s |
 | 6 | Many computers work as one |  | 29 s |
 | 7 | Where does a line go first? |  | 31 s |
 | 8 | The name of the file helps |  | 28 s |
@@ -43,7 +43,7 @@
 | 15 | The stamp on the line |  | 31 s |
 | 16 | One error, eight pieces |  | 29 s |
 | 17 | Where does an event begin? |  | 36 s |
-| 18 | One drawer for each day |  | 36 s |
+| 18 | One drawer for each day |  | 37 s |
 | 19 | When is the disk full? |  | 31 s |
 | 20 | Why it closes before the end |  | 46 s |
 | 21 | The same fault in the test |  | 24 s |
@@ -65,7 +65,7 @@ Total: about 17:52.
 
 **Picture:** Ines at the window of a train, with a phone (cu3-train). The large phone shows her ticket: “Train Tickets”, “15 May”, “Seat 12A”. At “another” a second ticket comes beside it, “Seat 12A” too, both numbers red. At “fourteenth” a small line under each one: “bought on 14 May”. Signs: Expected “Lines of May 14” (green, at “log”), Wrong “Last line: May 9” (red, at “ninth”). Behind the scene, at “disk”: a rain barrel under a pipe, straight and large. A mark at the side says “95 %”. The barrel is full to the mark, and its lid is closed. The new water runs down at the outside into the ground: red. Five small drops with the days 10, 11, 12, 13, 14 lie on the ground at “five”. At the title the same barrel: an open tap at the bottom, the oldest water goes out, the level stays under the mark, and the new water goes in. Tap and level are green.
 
-1. Ines sits in the train, and another passenger has a ticket for the same seat: twelve A.
+1. Ines sits on the train, and another passenger has a ticket for the same seat: twelve A.
 2. Both bought it yesterday, on the fourteenth of May.
 3. Your team opens the log, the lines in which the shop writes what it does, and looks for this day.
 4. But the last line is from the ninth. That day, the disk of the log store was nearly full.
@@ -112,7 +112,7 @@ Total: about 17:52.
 2. The letter box is a folder on this computer, and the letters are the log lines.
 3. The post worker is Fluent Bit, a small program that collects lines and sends them on.
 4. The sorting centre is Elasticsearch.
-5. In one thing, the picture is wrong. A post worker comes some times each day.
+5. In one thing, the picture is wrong. A post worker comes a few times each day.
 6. Fluent Bit reads all the time, and it remembers the last line that it read.
 
 ### 6. Many computers work as one
@@ -247,7 +247,7 @@ Total: about 17:52.
 
 **Picture:** The store as a cupboard with drawers, one for each day: k8s-logs-2026.05.05 up to k8s-logs-2026.05.15. The line of order 4820 goes into the drawer of the fifteenth. At the name the word “index” comes on a drawer. At “one box” a small picture at the side: one large box, single cards out of it, one after the other; the box keeps its size (red). At “one piece” the drawer of the fifth goes out as a whole (green), its place is free.
 
-1. Now the second question: why was the disk full? Look how the store keeps the lines.
+1. Now the second question: why was the disk full? Look at how the store keeps the lines.
 2. It has a drawer for each day, and the day stands in its name. Such a drawer is an index.
 3. The line of today goes into the last index. K8s means Kubernetes: K, eight letters, and s.
 4. Why not one large box for all days? Because one day the old lines must go.
@@ -271,10 +271,10 @@ Total: about 17:52.
 1. What if the store uses the disk up to the last place?
 2. Max tried it in practice. The store writes its own notes here too. With no place, it cannot work.
 3. So it must close before the end, while some space is free.
-4. So it has a mark, as a line on a glass: a watermark. This one is at ninety-five percent.
+4. So it has a mark, like a line on a glass: a watermark. This one is at ninety-five percent.
 5. Over this mark, it takes no new line. This is the four twenty-nine from the start.
-6. To search still works, and to delete a day works too. The name of this last mark is flood stage.
-7. Why not ninety-nine? The store looks at its disk only each thirty seconds, and lines come between.
+6. A search still works, and you can still delete a day. The name of this last mark is flood stage.
+7. Why not ninety-nine? The store looks at its disk every thirty seconds, and lines come in between.
 8. Why not eighty? Then one fifth of the disk stays empty for ever.
 
 ### 21. The same fault in the test
@@ -347,7 +347,7 @@ Total: about 17:52.
 **Picture:** The drawers from the sixth to the fifteenth. The stencil stands at the right and touches only the new one. At “by hand” the terminal: curl -X PUT 'localhost:9200/k8s-logs-*/_settings' ... -d @old-indices.json, {“acknowledged”:true}; the rule is printed on each old drawer, one after the other. Then the drawers of the sixth, the seventh and the eighth go away by themselves; the glass falls from 86 to 61 percent (green).
 
 1. Max looks again. The drawers from last week are there, and the disk is at eighty-six percent.
-2. Why? A stencil works only in the moment when a drawer is made. These are older.
+2. Why? A stencil works only at the moment when a drawer is made. These are older.
 3. So he gives them the rule one time by hand, with one command for all of them.
 4. Some seconds later, the sixth, the seventh and the eighth of May go away.
 5. He deleted nothing himself, and the disk is at sixty-one percent.

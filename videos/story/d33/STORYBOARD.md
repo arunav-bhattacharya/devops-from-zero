@@ -30,11 +30,11 @@
 | 4 | A library and its catalogue |  | 29 s |
 | 5 | A second clerk with an empty catalogue |  | 22 s |
 | 6 | The catalogue is the state |  | 29 s |
-| 7 | What is the state? |  | 34 s |
+| 7 | What is the state? |  | 33 s |
 | 8 | An address and a real id |  | 29 s |
 | 9 | Why did no error come? |  | 29 s |
 | 10 | A loud error is better |  | 29 s |
-| 11 | The state knows the password |  | 31 s |
+| 11 | The state knows the password |  | 30 s |
 | 12 | What is a refresh? |  | 32 s |
 | 13 | First, save the orders |  | 26 s |
 | 14 | Then, remove the second database |  | 30 s |
@@ -49,7 +49,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | One book for the team, and your turn |  | 30 s |
 
-Total: about 13:03.
+Total: about 13:02.
 
 ### 1. Where are the orders of the afternoon?
 
@@ -120,7 +120,7 @@ Total: about 13:03.
 
 **Picture:** The laptop of Tom, with his name on it, folder orders-db. At “file” the folder shows its files: main.tf, shop.env, shop.sh and terraform.tfstate, a mark on the last one. The terminal. typed: terraform state list. Output: docker_container.main, docker_image.postgres, docker_volume.data, random_pet.name. At “address” a line joins docker_container.main in the terminal with the block resource "docker_container" "main" in main.tf. At “Git” the folder on the laptop of Zoe comes beside it: the same files, and at the place of terraform.tfstate a dashed empty place, red; between them Git with the line *.tfstate of .gitignore.
 
-1. Where is the state? Terraform writes it into a file in the folder: terraform dot T F state.
+1. Where is the state? Terraform writes it into a file in the folder: terraform.tfstate.
 2. Zoe goes to Tom. He built the database some months ago, so the file is on his laptop.
 3. On this laptop, she types terraform state list. Four lines come.
 4. Each line is an address: the kind of the thing, and its name in the Terraform files.
@@ -165,7 +165,7 @@ Total: about 13:03.
 2. The database has a password. In a plan, Terraform hides it: sensitive value.
 3. But Zoe looks for the password in the state file, and it stands there in plain text.
 4. Each person who can read the state can read this password.
-5. So the file with the name git ignore keeps the state out of Git, and this is right.
+5. So the file with the name .gitignore keeps the state out of Git, and this is right.
 6. The team needs another place for it.
 
 ### 12. What is a refresh?

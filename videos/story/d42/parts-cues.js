@@ -10,7 +10,7 @@ KIT.cues = {"2": [[1, "two", "bad", "Two prices for one delivery: 4 and 6 euros"
  "11": [[4, "four", "bad", "Delivery: 4 euros", 0], [5, "store", "look", "Configured: only stored", 0], [5, "no", "bad", "No copy started again", 0]],
  "12": [[1, "not", "bad", "No new copies", 0], [4, "same", "look", "Before the change", 0]],
  "13": [[3, "thirteen", "bad", "13 times  Delivery: 4 euros", 0], [4, "visible", "look", "The new start only shows the fault", 0]],
- "14": [[2, "time", "look", "the time of now", 0], [5, "one", "good", "Twenty answers, one price", 0]],
+ "14": [[2, "time", "look", "the current time", 0], [5, "one", "good", "Twenty answers, one price", 0]],
  "15": [[4, "mounted", "look", "Mounted file", 0]],
  "16": [[2, "six", "good", "After about one minute", 0], [3, "same", "look", "The same container", 0], [4, "six", "good", "This app opens the file for each page", 0], [5, "old", "bad", "Another app read its file one time", 0]],
  "17": [[4, "without", "good", "No restart", 0], [5, "price", "good", "The old price", 0]],

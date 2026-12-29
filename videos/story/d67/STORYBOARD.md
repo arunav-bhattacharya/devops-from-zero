@@ -33,11 +33,11 @@
 | 6 | The fridge and the bill | Fridge at work | 30 s |
 | 7 | Who makes the ready boxes? |  | 40 s |
 | 8 | The easy way must be the good way |  | 43 s |
-| 9 | One good service to copy |  | 40 s |
+| 9 | One good service to copy |  | 39 s |
 | 10 | An empty field that nobody can forget |  | 38 s |
 | 11 | A new team takes the path |  | 35 s |
 | 12 | One check finds a folder |  | 35 s |
-| 13 | She repairs the template too |  | 37 s |
+| 13 | She repairs the template too |  | 36 s |
 | 14 | Fifty services, and one page |  | 39 s |
 | 15 | The name goes into the cluster |  | 41 s |
 | 16 | The right place for the label |  | 38 s |
@@ -54,7 +54,7 @@
 | 27 | Dos and don’ts |  | 39 s |
 | 28 | The bill again, and your turn |  | 38 s |
 
-Total: about 17:59.
+Total: about 17:57.
 
 ### 1. A bill with no names
 
@@ -62,7 +62,7 @@ Total: about 17:59.
 
 1. Thirty-one thousand dollars: Henry, the head of finance, reads the cloud bill of this month.
 2. It is one large number with no names. So he asks the twelve teams of his company who spends it.
-3. Each team makes a list of what it uses. But nine thousand dollars are missing in the lists.
+3. Each team makes a list of what it uses. But nine thousand dollars are missing from the lists.
 4. After nine days, they find it: a test system for a project that ended in spring.
 5. The bill was correct, and a forgotten system makes no error. It had no name on it.
 6. So nobody missed it, and nobody switched it off.
@@ -159,7 +159,7 @@ Total: about 17:59.
 1. Where does the path begin? A new service needs its first files.
 2. Olivia does not invent them. She takes a good service that runs already: parcel-track.
 3. It has a small web server with a test, and a Dockerfile, the list of steps for the image.
-4. It has one script, check dot S H. One command, and all checks run.
+4. It has one script, check.sh. One command, and all checks run.
 5. And it has a Helm chart: the files for the cluster, with fields that you can fill.
 6. She puts all this into one project that each new service copies. It is called a template.
 7. Its home is GitHub, the site for shared code. One setting there says: this is a template.
@@ -204,7 +204,7 @@ Total: about 17:59.
 
 1. Her new service is good now. But the template still has the old instructions.
 2. So the next team meets the same fault, and the team after it too.
-3. Olivia repairs the template. She adds a script with the name start dot S H to it.
+3. Olivia repairs the template. She adds a script with the name start.sh to it.
 4. It needs two words, the service and the team, and it changes the files and the folder.
 5. She tests it with one more service: parcel-photo of the team delivery.
 6. One command, and all five checks pass.
@@ -380,7 +380,7 @@ Total: about 17:59.
 
 **Picture:** Henry on his bench with the phone. Sentence 2: the restaurant bill of the opening, each row with the name of a team in green, twelve names. Sentence 3: the row test system 9,000 has a line through it, the sum is 22,000. Sentence 4: the small row print, parcel-print is marked. Sentence 5 and 6: the claim, large, in two lines. Sentence 7 and 8: the terminal: kubectl get pods -A -L team, and one empty field gets a name.
 
-1. Henry reads the next bill on his bench at the river.
+1. Henry reads the next bill on his bench by the river.
 2. Now each row has the name of a team, and each team knows its part.
 3. The test system is off, so the bill is nine thousand dollars smaller.
 4. The small service parcel-print is in the list too, from its first day.

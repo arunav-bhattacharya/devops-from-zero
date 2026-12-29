@@ -249,10 +249,10 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 T1 = step("Make the cluster and start the reader", 8,
     ["Open Docker Desktop, and open the folder `labs/bookshop-reader` in the terminal.",
      "Run the first three lines of the box. They make the cluster `bookshop`, wait until its node is ready, build the image, and copy it into the node.",
-     "Run the fourth line. It starts the Pod with the correct file.",
-     "Count to ten, and run the last line."],
-    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. If you see `Pending` or `ContainerCreating`, wait some seconds and run the last line again. The first line needs some minutes when Docker must get the image of the node.",
-    "kind create cluster --name bookshop --wait 90s\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl get pods -o wide")
+     "Run the next two lines. The first one starts the Pod with the correct file. The second one waits until the Pod is ready, for 60 seconds at most.",
+     "Run the last line. It shows the Pod with its address and its node."],
+    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. If the line with `kubectl wait` ends with `timed out`, run it one more time. The first line needs some minutes when Docker must get the image of the node.",
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl wait --for=condition=Ready pod/reader --timeout=60s\nkubectl get pods -o wide")
 T2 = step("Write a file with kubectl", 5,
     ["Run the first line of the box. It writes a draft into `draft.yaml`. Open this file, and find the four parts.",
      "Run the second line. It prints the text for the field `env`.",
@@ -275,33 +275,34 @@ T4 = step("One error that is refused, one that is not", 5,
     "The third line prints `unknown field \"spec.containers[0].imgae\"`. The last line prints `pod/reader created (server dry run)`, so the API server finds no fault.",
     "kubectl delete pod reader\nsed 's/image:/imgae:/' reader.yaml > typo.yaml\nkubectl apply -f typo.yaml\nkubectl apply --dry-run=server -f reader-wrong.yaml")
 T5 = step("Watch the pauses grow", 4,
-    ["Run the first two lines of the box. The second one shows each change.",
-     "Wait until you see `CrashLoopBackOff` two times. This takes about one minute.",
-     "Stop the command with Ctrl+C, and run the last line."],
+    ["Run the first two lines of the box. The second one shows each change. The option `--request-timeout=80s` ends it after 80 seconds.",
+     "In this time, look for `CrashLoopBackOff`. It comes two times in about one minute.",
+     "Run the last line, when the prompt is back."],
     "`Running` and `Error` change places, and the number of restarts grows. The last line prints the phase: `Running`.",
-    "kubectl apply -f reader-wrong.yaml\nkubectl get pods -w\nkubectl get pod reader -o jsonpath='{.status.phase}'")
+    "kubectl apply -f reader-wrong.yaml\nkubectl get pods -w --request-timeout=80s\nkubectl get pod reader -o jsonpath='{.status.phase}'")
 T6 = step("Find the cause and replace the Pod", 8,
-    ["Run the first two lines of the box. Read the events, and then the last line of the log. If kubectl cannot retrieve the log, leave out `--previous`.",
-     "Run the third line. It sends the correct file, and Kubernetes refuses the change.",
-     "Run the fourth line. It replaces the Pod.",
-     "Count to ten, and run the fifth line. The state must be good now.",
+    ["Run the first three lines of the box. Read the events, and then the two logs: the run before, and the newest run.",
+     "Which log has the reason? The table above shows that this changes with the state of the Pod.",
+     "Run the next line. It sends the correct file, and Kubernetes refuses the change.",
+     "Run the line with `kubectl replace`. It replaces the Pod.",
+     "Run the next two lines. `sleep 10` waits ten seconds, because an app with a wrong setting stops only after five. The state must still be good now.",
      "Run the last line, and open `localhost:8000` in the browser. Stop the command with Ctrl+C."],
-    "The log ends with `reader stops: LIBRARY_HOST is not set`. The third line prints `Forbidden`. After the replacement you see `Running` and `0` restarts, and the browser shows \"Chapter one\".",
-    "kubectl describe pod reader\nkubectl logs reader --previous\nkubectl apply -f reader.yaml\nkubectl replace --force -f reader.yaml\nkubectl get pods\nkubectl port-forward pod/reader 8000:8000")
+    "One of the two logs ends with `reader stops: LIBRARY_HOST is not set`. The line with `kubectl apply` prints `Forbidden`. After the replacement you see `Running` and `0` restarts, and the browser shows \"Chapter one\".",
+    "kubectl describe pod reader\nkubectl logs reader --previous\nkubectl logs reader\nkubectl apply -f reader.yaml\nkubectl replace --force -f reader.yaml\nsleep 10\nkubectl get pods\nkubectl port-forward pod/reader 8000:8000")
 T7 = step("Two helpers in one Pod", 7,
-    ["Run the first two lines of the box. Watch until you see `2/2`, and stop with Ctrl+C.",
-     "Run the third line in a second terminal, and leave it open.",
-     "Run the fourth line. It asks for the page.",
-     "Run the fifth line. It shows what the sidecar prints.",
-     "Run the last line, and stop the command in the second terminal."],
+    ["Run the first two lines of the box. The second one shows each change for 20 seconds. At the end you see `2/2`.",
+     "Run the next two lines. The sign `&` starts the way to the Pod behind the other commands, and `sleep 2` gives it two seconds.",
+     "Run the line with `curl`. It asks for the page.",
+     "Run the next two lines. After two seconds, they show what the sidecar prints.",
+     "Run the last two lines. `kill %%` ends the command behind the others, and then the Pod goes away."],
     "The state goes from `Init:0/2` to `Init:1/2`, `PodInitializing` and `Running`. The page is `Chapter one, second print`, the text from the init container. The log of the sidecar has one line for each visit: `visit /`.",
-    "kubectl apply -f reader-helpers.yaml\nkubectl get pods -w\nkubectl port-forward pod/reader-helpers 8001:8000\ncurl localhost:8001\nkubectl logs reader-helpers -c visits\nkubectl delete pod reader-helpers")
+    "kubectl apply -f reader-helpers.yaml\nkubectl get pods -w --request-timeout=20s\nkubectl port-forward pod/reader-helpers 8001:8000 > /dev/null &\nsleep 2\ncurl localhost:8001\nsleep 2\nkubectl logs reader-helpers -c visits\nkill %%\nkubectl delete pod reader-helpers")
 T8 = step("Delete a Pod that stands alone", 2,
     ["Run the first line of the box. Read the name of the cluster before you continue.",
      "Run the next two lines.",
-     "Wait one minute, and run the last line again."],
+     "Run the last two lines. `sleep 60` waits one minute, and then you see the list again."],
     "First `kind-bookshop`. After the delete, the list stays empty: `No resources found in default namespace.`",
-    "kubectl config current-context\nkubectl delete pod reader\nkubectl get pods")
+    "kubectl config current-context\nkubectl delete pod reader\nkubectl get pods\nsleep 60\nkubectl get pods")
 
 FILM = "The film and the lesson diagram show this picture already. "
 SECTIONS = [
@@ -348,7 +349,7 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 1,
     "analogy": "The film compares a Pod with a tent on a camping site: one place number and one lamp for all people in it. This picture stops at one place. People see all things in their tent, but a container sees the files of a different container only in a shared volume.",
-    "in_your_world": "You meet `CrashLoopBackOff` most often directly after a deploy. The pipeline is green, because `kubectl apply` was correct, and the app stops because a setting is not there. So a good pipeline waits until the app is ready, and only then it is green. The lesson [New versions with a Deployment](#d40) shows the command for it.",
+    "in_your_world": "You meet `CrashLoopBackOff` most often directly after a deploy. The pipeline is green, because `kubectl apply` was correct, and the app stops because a setting is not there. So a good pipeline waits until the app is ready, and only then is it green. The lesson [New versions with a Deployment](#d40) shows the command for it.",
     "mistake": "The usual mistake is to delete the Pod at once, in the hope that a new start helps. The log with the reason goes with the Pod. First read `kubectl logs reader --previous`, and then change the file.",
     "compare": {
         "title": "docker run, a Pod or a Deployment?",

@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 1 | Success, and nobody can pay |  | 45 s |
 | 2 | The report says success |  | 34 s |
-| 3 | A bridge gets a new surface |  | 27 s |
+| 3 | A bridge gets a new surface |  | 28 s |
 | 4 | The bridge and the Deployment |  | 26 s |
 | 5 | What is a Deployment? |  | 30 s |
 | 6 | What is the Pod template? |  | 34 s |
@@ -46,7 +46,7 @@
 | 19 | The other way: Recreate |  | 28 s |
 | 20 | When is this too much? |  | 27 s |
 | 21 | Dos and don’ts |  | 36 s |
-| 22 | Travel guide paid, and your turn |  | 40 s |
+| 22 | Travel guide paid, and your turn |  | 39 s |
 
 Total: about 11:45.
 
@@ -82,7 +82,7 @@ Total: about 11:45.
 1. Think of a bridge with three lanes. Its surface is old, and each lane must get a new one.
 2. The manager does not close the full bridge. He closes one lane, and the cars use the others.
 3. The workers repair this lane. Then comes a test drive.
-4. Only after a good test, the lane opens, and the next one closes.
+4. Only after a good test does the lane open, and the next one closes.
 5. With no test drive, all three lanes can get the same bad surface.
 
 ### 4. The bridge and the Deployment
@@ -234,7 +234,7 @@ Total: about 11:45.
 1. The new Pod is still there, so Sam can read its log.
 2. It says: no basket at basket-test. This is the name from the test cluster.
 3. Sam corrects this one line in the file, and he sends the file again.
-4. Now each new copy gets an answer from the basket, and only then an old copy goes.
+4. Now each new copy gets an answer from the basket, and only then does an old copy go.
 5. The report says success, and this time, a test payment is good too.
 6. Version one point two is there, and the shop was open all the time.
 
@@ -254,7 +254,7 @@ Total: about 11:45.
 
 1. Sometimes two versions must never work at the same time.
 2. For this case, a Deployment has a second way, with the name Recreate.
-3. It stops all old copies first, and only then it starts the new ones.
+3. It stops all old copies first, and only then does it start the new ones.
 4. This is correct for an app that locks its file, or for a disk that only one Pod can use.
 5. The price is a gap. In our tests, nobody got an answer for up to seven seconds.
 
@@ -285,7 +285,7 @@ Total: about 11:45.
 **Picture:** Robert in his hotel room, the clock says 9:20. On his phone: Travel guide paid, green. Then the chain of three lamps from the opening: the new lamp is dark and waits, the three old lamps are on. Beside it the two mornings as two rows: “ready = started”, red, and “ready = the basket answers”, green. Under it for the viewer: a file, and the word readinessProbe.
 
 1. At twenty past nine, after the undo, Robert tries again. He pays, and he is on time for his train.
-2. The same wrong name went out two times on this morning.
+2. The same wrong name went out two times this morning.
 3. The first time, ready meant started, and the shop was broken.
 4. The second time, ready meant that the basket answers. The rollout waited, and the shop was open.
 5. A Deployment waits until a copy is ready. But only you can tell it what ready means.

@@ -30,14 +30,14 @@
 | 4 | The menu and the chalk board |  | 24 s |
 | 5 | The restaurant and the settings |  | 32 s |
 | 6 | Why not in the image? |  | 29 s |
-| 7 | What is a ConfigMap? |  | 27 s |
+| 7 | What is a ConfigMap? |  | 28 s |
 | 8 | What is an environment variable? |  | 22 s |
 | 9 | What does envFrom do? |  | 28 s |
-| 10 | The way of a setting |  | 28 s |
+| 10 | The way of a setting |  | 29 s |
 | 11 | Two days ago: configured |  | 24 s |
 | 12 | Why does no copy start again? |  | 25 s |
 | 13 | One copy goes, one comes |  | 25 s |
-| 14 | The repair: rollout restart |  | 31 s |
+| 14 | The repair: rollout restart |  | 30 s |
 | 15 | What is a mounted file? |  | 29 s |
 | 16 | The file changes alone |  | 29 s |
 | 17 | A new name for each change |  | 32 s |
@@ -49,7 +49,7 @@
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | One price, and your turn |  | 32 s |
 
-Total: about 11:37.
+Total: about 11:38.
 
 ### 1. Four euros, then six
 
@@ -121,7 +121,7 @@ Total: about 11:37.
 **Picture:** The big picture of the lesson begins here: at the left a sheet with the title shop-config. At “list” its three rows come one after the other: DELIVERY_PRICE "4", BASKET_HOST basket, PRICES_URL http://prices. At sentence 3 the editor with shop-config.yaml, lines 1 to 8, and kind: ConfigMap large. At sentence 4 the quotes around "4" get a mark. At the last sentence a magnifying glass on the sheet: each person in the team can read it, and a small password on it gets a red cross.
 
 1. A ConfigMap is an object in the cluster. It is a small list of names and values.
-2. The one of the shop has the name shop-config, and three settings.
+2. The ConfigMap of the shop has the name shop-config, and it has three settings.
 3. One of them is the price of a delivery. Its name is DELIVERY_PRICE, and its value is four.
 4. The four stands in quotes, because each value in a ConfigMap is a text.
 5. The list is not secret. So a password does not belong here.
@@ -155,13 +155,13 @@ Total: about 11:37.
 3. Fetch: the kubelet, the helper on each server, reads the list before it makes a container.
 4. Start: the container gets its variables, and the app reads them.
 5. This way is open only at the start of a container.
-6. A change in the store does not go through it alone.
+6. A change in the store does not go this way by itself.
 
 ### 11. Two days ago: configured
 
 **Picture:** A small sign “two days ago”. The editor with shop-config.yaml: at “four” the "4" goes out, red, and "6" comes in, green. Then the terminal: typed: kubectl apply -f shop-config.yaml, answer configmap/shop-config configured. At “configured” the word gets a blue mark. Then kubectl exec deployment/bookshop -- python delivery.py, answer Delivery: 4 euros. Beside it the sheet with 6 and the three containers with 4. At the last sentence between them the word “configured” stands only at the sheet.
 
-1. Two days ago, Sam opened the file of the settings, and he made a six from the four.
+1. Two days ago, Sam opened the file of the settings, and he changed the four to a six.
 2. Then he sent it, with kubectl apply.
 3. Kubernetes answered: configured. Sam read this as: done.
 4. But the page of the shop still said four euros, and Sam did not look.
@@ -192,7 +192,7 @@ Total: about 11:37.
 **Picture:** The terminal: typed: kubectl rollout restart deployment/bookshop, answer deployment.apps/bookshop restarted. At sentence 3 the Pod template gets a small line: restartedAt, with a time. At sentence 4 the three copies change one after the other: a new one with the tag 6 comes, gets ready, and an old one with 4 goes. A counter below: 4 4 6, then 4 6 6, then 6 6 6. Then kubectl exec deployment/bookshop -- python delivery.py 20, answer 20 times Delivery: 6 euros, green. At the last sentence the two commands apply and rollout restart as a pair with a link between them.
 
 1. All copies need a new start. Sam uses one command: kubectl rollout restart.
-2. It does not stop the shop. It writes the time of now into the Pod template.
+2. It does not stop the shop. It writes the current time into the Pod template.
 3. So the template is different, and the Deployment makes new copies, one after the other.
 4. Each new copy fetches the settings, and each one gets six euros.
 5. Sam asks twenty times again. Twenty answers, and one price.
@@ -202,7 +202,7 @@ Total: about 11:37.
 
 **Picture:** The big picture with a small sign “namespace test”, and one test copy. The sheet shop-config at the left. At “folder” a folder /settings opens in the container, and the three rows become three files: DELIVERY_PRICE, BASKET_HOST, PRICES_URL. At sentence 3 the file DELIVERY_PRICE opens: 4. At sentence 4 the editor with bookshop-file.yaml, lines 24 to 30, with volumeMounts, mountPath: /settings and volumes, configMap. At the last sentence the container has both: the tag DELIVERY_PRICE=4 and the file with 4.
 
-1. Must it be a new start? Sam tests a second way with one copy, in a namespace for tests.
+1. Is a new start necessary? Sam tests a second way with one copy, in a namespace for tests.
 2. This time, the ConfigMap comes as a folder. Each name is a file, and each value is its text.
 3. The file DELIVERY_PRICE has one character in it: a four.
 4. This is a mounted file: it is in the container, but it comes from outside.
@@ -237,7 +237,7 @@ Total: about 11:37.
 2. One new copy waits, and its status is CreateContainerConfigError.
 3. The three old copies still work, so no customer sees it.
 4. Which list is it? The command kubectl describe pod gives the reason: shop-config-2, not found.
-5. Sam sends the list, and the copy starts alone. The delivery costs five euros.
+5. Sam sends the list, and the copy starts by itself. The delivery costs five euros.
 6. The offer starts only next week. So Sam uses undo, and the price is six again.
 
 ### 19. What is a Secret?
@@ -258,7 +258,7 @@ Total: about 11:37.
 2. This form has the name base64. It writes each text with simple letters, numbers and three signs.
 3. But one command turns it back: base64, with the option decode. And there stands the password.
 4. You need no key for this. So base64 is a way to write, and not a lock.
-5. Who can read the Secret can read the password.
+5. A person who can read the Secret can read the password.
 
 ### 21. What protects the password?
 
@@ -289,7 +289,7 @@ Total: about 11:37.
 3. Ask more than one copy for the value, because two copies can have two values.
 4. Give each important change a new name, because then an undo brings the old value back.
 5. Do not read configured as done. It says only that the list is stored.
-6. Do not put a password into a ConfigMap, because all people of the team can read it.
+6. Do not put a password into a ConfigMap, because all people in the team can read it.
 7. Do not put a Secret file into Git, because base64 hides nothing.
 
 ### 24. One price, and your turn

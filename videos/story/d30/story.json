@@ -42,7 +42,10 @@
   "JRE": "J R E",
   "JDK": "J D K",
   "gradlew": "gradle W",
-  "CI": "C I"
+  "CI": "C I",
+  "load.sh": "load dot S H",
+  "OOMKilled": "O O M killed",
+  "OOM": "O O M"
  },
  "view": {
   "open": [
@@ -146,7 +149,7 @@
     "Daniel starts the same image on his laptop: Cloudbird, version two point zero.",
     "The option m gives the container the same limit as on the server: five hundred twelve megabytes.",
     "The option memory swap has the same number, so the container gets no extra room on the disk.",
-    "A small script, load dot s h, asks for three hundred boarding passes, eight at the same time.",
+    "A small script, load.sh, asks for three hundred boarding passes, eight at the same time.",
     "Fifty-two passes arrive, and then nobody answers.",
     "Docker lists the container as exited, with the number one hundred thirty-seven.",
     "And the log ends with a normal line again. So the cause is not in the log."
@@ -162,7 +165,7 @@
    "picture": "Soft 3D: a road, a small yard at the left, a low bridge at the right with a dark opening. At “truck” a truck with a flat bed stands in the yard; at “boxes” boxes come on it, one on the other. A driver with a measuring tape at “measures”: a line beside the boxes only, from the bed up to the top. The same line, at “lower”, stands beside the opening of the bridge: it is shorter, green tick. The truck itself has no line yet.",
    "lines": [
     "Think of a truck that must go under a low bridge.",
-    "In the yard, the driver puts boxes on it, one on the other.",
+    "In the yard, the driver puts boxes on it, one on top of the other.",
     "He measures the boxes, and they are lower than the bridge.",
     "So he adds some more, up to the height of the bridge, and drives away."
    ],
@@ -259,7 +262,7 @@
     "Number nine says: stop now. The program never sees it, because Linux removes it at once.",
     "Such a message is called a signal, and each signal has its own number.",
     "Docker now shows one hundred forty-three: one hundred twenty-eight and fifteen.",
-    "Why this way? The small numbers belong to the program itself, so a signal begins above."
+    "Why this way? The small numbers belong to the program itself, so signals begin above them."
    ],
    "more": {
     "1": 0.4,
@@ -275,8 +278,8 @@
     "It is one hundred twenty-eight and nine. So a signal stopped the program, and its number was nine.",
     "Nine is the hard one: stop now. The program cannot answer it, and it cannot write a last line.",
     "Linux sends it when the container goes over its limit.",
-    "Daniel asks docker inspect for the proof, and it says: O O M killed, true.",
-    "O O M is short for out of memory.",
+    "Daniel asks docker inspect for the proof, and it says: OOMKilled, true.",
+    "OOM is short for out of memory.",
     "On the server, this proof was gone, because a new start sets it back to false."
    ],
    "more": {
@@ -304,7 +307,7 @@
    "title": "A part of the limit",
    "picture": "The same frame of 512 MB. typed: docker run --rm -m 512m cloudbird:2.0 java -XX:MaxRAMPercentage=75 … (as in commands.txt, two lines). The real line “MaxHeapSize = 402653184”, with the sign “384 MB” at “three hundred”. The blue part of the frame grows from one quarter to three quarters, green line; at “stay free” the last quarter gets the sign “128 MB for the rest of Java”, and the small blocks of step 9 go into it. At “one gigabyte” the frame grows to 1 GB and the blue part grows with it: 768 MB. At “hundred percent” the blue part fills the frame, the small blocks have no place, red cross, “137”.",
    "lines": [
-    "For a busy day, Daniel wants a larger heap. He gives Java a part of the limit, no fixed size.",
+    "For busy days, Daniel wants a larger heap. He gives Java a part of the limit, not a fixed size.",
     "The option is max ram percentage, and he sets it to seventy-five.",
     "He asks again: now the largest heap is three hundred eighty-four megabytes.",
     "One hundred twenty-eight megabytes stay free for the rest of Java.",
@@ -370,12 +373,12 @@
    "picture": "Two rooms beside each other with a small window between them. Left, at “first stage”: “stage 1: build”, in it JDK, Gradle, source code; a machine makes a small file app.jar at “jar”. Right, at “second stage”: “stage 2: run”, empty, then the JRE comes in at “J R E”. At “takes” only app.jar goes through the window. Two cards under it at their words: “JDK: compiles and runs Java”, “JRE: only runs Java”. At “away” the left room goes pale; the right room closes and becomes the image. A small line: “674 MB → 341 MB” at “half”.",
    "lines": [
     "Now the size. A build with two stages uses two images, one after the other.",
-    "The first stage has the J D K: the compiler and all tools of Java.",
+    "The first stage has the JDK: the compiler and all tools of Java.",
     "It makes the jar file of the app.",
-    "The second stage begins again, with the J R E: the part that only runs Java.",
+    "The second stage begins again, with the JRE: the part that only runs Java.",
     "It takes one thing out of the first stage: the jar file.",
     "Only the second stage becomes the image, and the first one stays behind.",
-    "The new image has about half of the size."
+    "The new image has about half the size of the old one."
    ],
    "more": {
     "3": 0.5,
@@ -387,10 +390,10 @@
    "title": "The new Dockerfile",
    "picture": "The editor with the new Dockerfile (labs/cloudbird-container/steps/Dockerfile), the lines come in groups at their words: 1 “FROM eclipse-temurin:21-jdk AS build”, 2 “COPY gradle/ gradle/” + “RUN ./gradlew --version” with a sign “stays” at “before the code”, 3 “RUN --mount=type=cache,target=/root/.gradle/caches …” with a small drawer beside it at “store”, 4 “FROM eclipse-temurin:21-jre” + “COPY --from=build …”, 5 the line CMD with -XX:MaxRAMPercentage=75 in green at “last line”. Leave out WORKDIR, USER and COPY . . or show them pale. Then the terminal: typed: docker build -t cloudbird:2.1 . and the real last line “naming to docker.io/library/cloudbird:2.1”. At “seven seconds” two bars: old 17 to 27 s, new 6 to 7 s, with the note “our runs, one word changed”.",
    "lines": [
-    "Daniel writes the new Dockerfile. It begins with the J D K stage.",
+    "Daniel writes the new Dockerfile. It begins with the JDK stage.",
     "He copies Gradle before the code, so this layer stays when only the code changes.",
     "The word mount gives the build step a store that stays on this computer between two builds.",
-    "Then comes the second stage, with the J R E and the jar file.",
+    "Then comes the second stage, with the JRE and the jar file.",
     "And the last line has the new option: seventy-five percent.",
     "He builds the image with docker build, and gives it the version two point one.",
     "After a new word in the code, the old file needed about twenty seconds. The new one needs seven."
@@ -405,7 +408,7 @@
    "title": "The full way in one picture",
    "picture": "One wide picture with three fields, and the camera goes from left to right. “Build”: Gradle, the build cache as a drawer, the CI runner. “Pack”: Dockerfile, stage build, stage run, the image cloudbird:2.1. “Run”: the container with the frame “limit 512 MB”, in it the heap 384 MB in blue and the other memory in sand. A small package goes the full way: code, jar, image, container. At “Linux” the counter of step 7 stands at the frame of the container, calm and green.",
    "lines": [
-    "Look at the full way one time, from the left to the right.",
+    "Look at the full way one time, from left to right.",
     "Gradle builds the jar file, and its cache keeps the finished work.",
     "The Dockerfile packs the jar file, with a stage to build and a stage to run.",
     "The image goes to the server and becomes a container with a memory limit.",
@@ -468,10 +471,10 @@
     "Some rules help you with each Java container.",
     "Set a memory limit, because without it one app can take the memory of all.",
     "Use a percentage, because then the heap follows the limit.",
-    "Read the exit code and O O M killed, because the log cannot tell you.",
+    "Read the exit code and OOMKilled, because the log cannot tell you.",
     "Do not write a fixed heap above the limit. Java believes it, and cleans up too late.",
     "Do not give one hundred percent to the heap. Java itself needs memory too.",
-    "And do not ship the J D K. The server only runs the app."
+    "And do not ship the JDK. The server only runs the app."
    ]
   },
   {

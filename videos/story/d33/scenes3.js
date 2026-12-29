@@ -7,7 +7,7 @@
   S[7] = function () {
     k.dir = 'orders-db'; var s = '', Y = 352, FH = 294, F = ['main.tf', 'shop.env', 'shop.sh'];
     var folder = function (x, who, op, op2) { return k.folder(x, Y, 480, FH, 'orders-db', op) + part(H.face(x + 268, Y + 40, .42, who) + text(x + 294, Y + 31, 'Laptop of ' + who, { s: 'font-size:22px;font-weight:650' }), KP(op2)) + F.map(function (q, i) { return k.file(x + 12, Y + 60 + i * 74, q, Object.assign({}, op, { now: who === 'Zoe' ? ['6@files'] : [] }), { w: 169 }).s; }).join(''); };
-    s += folder(96, 'Tom', { on: 0, now: ['1@folder'] }, o(2, '@goes', ['2@tom'])) + k.file(284, Y + 134, 'terraform.tfstate', o(1, '@file', ['1@file', '1@terraform#2', '2@file']), { icon: 'document' }).s;
+    s += folder(96, 'Tom', { on: 0, now: ['1@folder'] }, o(2, '@goes', ['2@tom'])) + k.file(284, Y + 134, 'terraform.tfstate', o(1, '@file', ['1@file', '1@folder', '2@file']), { icon: 'document' }).s;
     // at the top: what it is, and who has it
     s += H.box(96, 92, 480, 236, text(124, 144, 'The state', { s: 'font-size:34px;font-weight:700' }) + text(124, 186, 'Terraform writes it into a file', { c: 'k' }) + mono(124, 268, 'terraform.tfstate', 32, { b: 700, c: '#1D4FA3' }), o(1, '@state', ['1@state'], 3));
     s = '<g id="c7">' + s + '</g>';

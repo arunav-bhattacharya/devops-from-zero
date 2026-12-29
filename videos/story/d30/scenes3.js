@@ -108,7 +108,7 @@
     // 143 = 128 + 15, and why 128
     var bx = function (n, x, w, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="402" width="' + (w + 12) + '" height="90" rx="20"/><g class="own"><rect x="' + x + '" y="408" width="' + w + '" height="78" rx="15" fill="' + k.twoTone(c) + '"/><text x="' + (x + w / 2) + '" y="461" text-anchor="middle" style="font-size:42px;font-weight:700;fill:#fff">' + n + '</text></g>', KP(o)); }, sg = function (q, x, o) { return t.txt(x, 460, q, o, { a: 'middle', s: 'font-size:38px;font-weight:700' }); };
     s += bx('143', 788, 106, '#2C86B8', { on: 6, now: ['6@forty'], wait: '@forty' }) + sg('=', 913, { on: 6, wait: '@twenty' }) + bx('128', 932, 106, '#46536C', { on: 6, now: ['7@why'], wait: '@twenty' }) + sg('+', 1062, { on: 6, wait: '@fifteen' }) + bx('15', 1086, 98, '#2F6FD8', { on: 6, now: ['6@fifteen'], wait: '@fifteen' });
-    s += k.duo(788, 516, 396, '0 to 127: the program itself', 'Above 128: a signal ended it', { on: 7, now: ['7@small', '7@above'], wait: '@small' }, '#46536C', {}, { on: 7, wait: '@signal' });
+    s += k.duo(788, 516, 396, '0 to 127: the program itself', 'Above 128: a signal ended it', { on: 7, now: ['7@small', '7@above'], wait: '@small' }, '#46536C', {}, { on: 7, wait: '@signals' });
     return { s: s, dy: 0, go: each(7, function (n, mv) { [[2, '@fifteen', 0], [4, '@nine', 1]].forEach(function (q) { var m = Y[q[2]] + H / 2, id = 'g10' + q[2]; if (mv && n === q[0]) { var u = L(n, q[1], 0); k.fly(id, mv, [[0, [330, m], 1], [u, [330, m], 1, E], [u + 800, [398, m], 1]]); } else k.fly(id, false, [[0, [398, m], 1]]); }); }) };
   };
 })();

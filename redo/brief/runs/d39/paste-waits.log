@@ -1,0 +1,248 @@
+28 December 2026, load of the computer: 243.39 226.90 177.51
+
+## box 1: Make the cluster and start the reader: finished, 121 s
+$ kind create cluster --name bookshop --wait 90s
+Creating cluster "bookshop" ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ ✓ Preparing nodes 📦 
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+$ docker build -t reader:1.0 .
+
+
+
+
+
+
+
+$ kind load docker-image reader:1.0 --name bookshop
+Image: "reader:1.0" with ID "sha256:7a723d4c97a791210efdff48c8e9e524d310292d6f221572558a3e4fba75a06a" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f reader.yaml
+pod/reader created
+$ kubectl wait '--for=condition=Ready' pod/reader '--timeout=60s'
+pod/reader condition met
+$ kubectl get pods -o wide
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                             NOMINATED NODE   READINESS GATES
+reader   1/1     Running   0          3s    10.244.0.5   bookshop-control-plane   <none>           <none>
+
+## box 2: Write a file with kubectl: finished, 2 s
+$ kubectl run reader '--image=reader:1.0' '--labels=app=reader' '--dry-run=client' -o yaml
+$ kubectl explain pod.spec.containers.env
+KIND:       Pod
+VERSION:    v1
+
+FIELD: env <[]EnvVar>
+
+
+DESCRIPTION:
+    List of environment variables to set in the container. Cannot be updated.
+    EnvVar represents an environment variable present in a Container.
+    
+FIELDS:
+  name	<string> -required-
+    Name of the environment variable. May consist of any printable ASCII
+    characters except '='.
+
+  value	<string>
+    Variable references $(VAR_NAME) are expanded using the previously defined
+    environment variables in the container and any service environment
+    variables. If a variable cannot be resolved, the reference in the input
+    string will be unchanged. Double $$ are reduced to a single $, which allows
+    for escaping the $(VAR_NAME) syntax: i.e. "$$(VAR_NAME)" will produce the
+    string literal "$(VAR_NAME)". Escaped references will never be expanded,
+    regardless of whether the variable exists or not. Defaults to "".
+
+  valueFrom	<EnvVarSource>
+    Source for the environment variable's value. Cannot be used if value is not
+    empty.
+
+
+$ kubectl get pod reader -o yaml
+$ wc -l
+     130
+$ kubectl get pod reader -o 'jsonpath={.status.phase} {.status.podIP}'
+Running 10.244.0.5
+
+## box 3: The same name two times: finished, 12 s
+$ kubectl create namespace test
+namespace/test created
+$ kubectl apply -n test -f reader.yaml
+pod/reader created
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          6s
+$ kubectl get pods -A -l 'app=reader'
+NAMESPACE   NAME     READY   STATUS              RESTARTS   AGE
+default     reader   1/1     Running             0          6s
+test        reader   0/1     ContainerCreating   0          0s
+$ kubectl delete namespace test
+namespace "test" deleted
+
+## box 4: One error that is refused, one that is not: finished, 2 s
+$ kubectl delete pod reader
+pod "reader" deleted from default namespace
+$ sed s/image:/imgae:/ reader.yaml
+$ kubectl apply -f typo.yaml
+Error from server (BadRequest): error when creating "typo.yaml": Pod in version "v1" cannot be handled as a Pod: strict decoding error: unknown field "spec.containers[0].imgae"
+$ kubectl apply '--dry-run=server' -f reader-wrong.yaml
+pod/reader created (server dry run)
+
+## box 5: Watch the pauses grow: finished, 81 s
+$ kubectl apply -f reader-wrong.yaml
+pod/reader created
+$ kubectl get pods -w '--request-timeout=80s'
+NAME     READY   STATUS              RESTARTS   AGE
+reader   0/1     ContainerCreating   0          0s
+reader   0/1     ContainerCreating   0          0s
+reader   1/1     Running             0          1s
+reader   0/1     Error               0          6s
+reader   1/1     Running             1 (0s ago)   6s
+reader   0/1     Error               1 (6s ago)   12s
+reader   0/1     CrashLoopBackOff    1 (13s ago)   25s
+reader   1/1     Running             2 (14s ago)   26s
+reader   0/1     Error               2 (19s ago)   31s
+reader   0/1     CrashLoopBackOff    2 (30s ago)   61s
+reader   1/1     Running             3 (31s ago)   62s
+reader   0/1     Error               3 (37s ago)   68s
+$ kubectl get pod reader -o 'jsonpath={.status.phase}'
+Running
+(the browser) <h1>Chapter one</h1>
+<p>The rain stopped, and the bus came.</p>
+
+
+## box 6: Find the cause and replace the Pod: finished, 17 s
+$ kubectl describe pod reader
+Name:             reader
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.3
+Start Time:       Mon, 28 Dec 2026 17:44:21 -0700
+Labels:           app=reader
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:  10.244.0.7
+Containers:
+  reader:
+    Container ID:   containerd://55ca112115fb837256ab162fcb7d4173367640af3b749f108aebf19658c5da2d
+    Image:          reader:1.0
+    Image ID:       docker.io/library/import-2026-12-29@sha256:f4453e228cb495cc0de8735b163496eaccef0c3ff847bbaa63f11325634ecc20
+    Port:           <none>
+    Host Port:      <none>
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 17:45:23 -0700
+      Finished:     Mon, 28 Dec 2026 17:45:28 -0700
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 17:44:47 -0700
+      Finished:     Mon, 28 Dec 2026 17:44:52 -0700
+    Ready:          False
+    Restart Count:  3
+    Environment:
+      LIBRARY_HOTS:  library.bookshop.example
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-j7vmt (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-j7vmt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  81s                default-scheduler  Successfully assigned default/reader to bookshop-control-plane
+  Normal   Pulled     20s (x4 over 81s)  kubelet            Container image "reader:1.0" already present on machine and can be accessed by the pod
+  Normal   Created    19s (x4 over 80s)  kubelet            Container created
+  Normal   Started    19s (x4 over 80s)  kubelet            Container started
+  Warning  BackOff    13s (x3 over 69s)  kubelet            Back-off restarting failed container reader in pod reader_default(3111f9b1-3855-45c7-a01a-b2c9ff5ee3f9)
+$ kubectl logs reader --previous
+unable to retrieve container logs for containerd://e71ff46ca90c492ff86b99611f2194e54a8b05e458a69f9e0fa77869df68b903+zsh:36> kubectl logs reader
+reader 1.0 starts
+reader stops: LIBRARY_HOST is not set
+$ kubectl apply -f reader.yaml
+The Pod "reader" is invalid: spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)
+@@ -104,7 +104,7 @@
+    "EnvFrom": null,
+    "Env": [
+     {
+-     "Name": "LIBRARY_HOTS",
++     "Name": "LIBRARY_HOST",
+      "Value": "library.bookshop.example",
+      "ValueFrom": null
+     }
+
+$ kubectl replace --force -f reader.yaml
+pod "reader" deleted from default namespace
+pod/reader replaced
+$ sleep 10
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          11s
+$ kubectl port-forward pod/reader 8000:8000
+Forwarding from 127.0.0.1:8000 -> 8000
+Forwarding from [::1]:8000 -> 8000
+^C
+
+## box 7: Two helpers in one Pod: finished, 34 s
+$ kubectl apply -f reader-helpers.yaml
+pod/reader-helpers created
+$ kubectl get pods -w '--request-timeout=20s'
+NAME             READY   STATUS     RESTARTS   AGE
+reader           1/1     Running    0          15s
+reader-helpers   0/2     Init:0/2   0          0s
+reader-helpers   0/2     Init:0/2   0          1s
+reader-helpers   0/2     Init:0/2   0          1s
+reader-helpers   0/2     Init:1/2   0          5s
+reader-helpers   1/2     PodInitializing   0          5s
+reader-helpers   2/2     Running           0          5s
+[1] 53898
+$ kubectl port-forward pod/reader-helpers 8001:8000
+$ sleep 2
+$ curl localhost:8001
+<h1>Chapter one, second print</h1>
+$ sleep 2
+$ kubectl logs reader-helpers -c visits
+visit /
+$ kill %%
+$ kubectl delete pod reader-helpers
+[1]  + terminated  kubectl port-forward pod/reader-helpers 8001:8000 > /dev/null
+pod "reader-helpers" deleted from default namespace
+
+## box 8: Delete a Pod that stands alone: finished, 65 s
+$ kubectl config current-context
+kind-bookshop
+$ kubectl delete pod reader
+pod "reader" deleted from default namespace
+$ kubectl get pods
+No resources found in default namespace.
+$ sleep 60
+$ kubectl get pods
+No resources found in default namespace.

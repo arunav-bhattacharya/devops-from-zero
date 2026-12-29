@@ -1,0 +1,193 @@
+28 December 2026, load of the computer: 368.26 272.36 200.24
+
+## box 1: Make the app stop: finished, 44 s
+$ docker build -t cloudbird:2.0 .
+
+
+
+
+
+
+
+
+
+
+$ docker run -d --name cloudbird -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.0
+24989bf57f8ab94bafe316628c460031d1e4c62feecd3e3f69526bece7b4059f
+$ sleep 10
+$ ./load.sh 300
+138 got no answer
+162 passes arrived
+$ docker ps -a --format '{{.Names}}  {{.Status}}'
+cloudbird  Exited (137) 10 seconds ago
+$ docker logs --tail 2 cloudbird
+GET /pass 200
+GET /pass 200
+
+What's next:
+    View and search logs for all containers in one place
+    with Docker Desktop's Logs view. ]8;;docker-desktop://dashboard/logs\docker-desktop://dashboard/logs]8;;\
+(the browser is not used)
+
+## box 2: Compare the two numbers: finished, 1 s
+$ docker run --rm -m 512m cloudbird:2.0 cat /sys/fs/cgroup/memory.max
+536870912
+$ docker run --rm -m 512m cloudbird:2.0 java -Xmx1g -XX:+PrintFlagsFinal -version
+$ grep ' MaxHeapSize'
+   size_t MaxHeapSize                              = 1073741824                                {product} {command line}
+
+## box 3: Read the end of the container, and lose it: finished, 4 s
+$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird
+137 true
+$ docker start cloudbird
+cloudbird
+$ sleep 3
+$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird
+0 false
+$ docker rm -f cloudbird
+cloudbird
+
+## box 4: Let Java read the limit: finished, 1 s
+$ docker run --rm -m 512m cloudbird:2.0 java -XX:+PrintFlagsFinal -version
+$ grep ' MaxHeapSize'
+   size_t MaxHeapSize                              = 134217728                                 {product} {ergonomic}
+$ docker run --rm -m 512m cloudbird:2.0 java '-XX:MaxRAMPercentage=75' -XX:+PrintFlagsFinal -version
+$ grep ' MaxHeapSize'
+   size_t MaxHeapSize                              = 402653184                                 {product} {ergonomic}
+
+## box 5: Get finished work from the cache: finished, 54 s
+$ cp steps/gradle.properties .
+$ ./gradlew clean build '--console=plain'
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:clean UP-TO-DATE
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 51s
+8 actionable tasks: 7 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew clean build '--console=plain'
+> Task :app:clean
+> Task :app:compileJava FROM-CACHE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava FROM-CACHE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test FROM-CACHE
+> Task :app:check UP-TO-DATE
+> Task :app:build
+
+BUILD SUCCESSFUL in 1s
+8 actionable tasks: 5 executed, 3 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 6: Build the small image: finished, 4 s
+$ cp steps/Dockerfile Dockerfile
+$ docker build -t cloudbird:2.1 .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$ docker images cloudbird
+IMAGE               
+cloudbird:2.0
+                    
+cloudbird:2.1
+                    
+$ perl -pi -e s/listens/waits/ app/src/main/java/cloudbird/App.java
+$ docker build -t cloudbird:2.1 .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## box 7: Repeat the load, then make the heap too small: finished, 21 s
+$ docker run -d --name cloudbird -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.1
+cfaa3d9009d59594bf69b9dad3496e3637633dbc27b6f437cb4ebcd2a3e6b733
+$ sleep 5
+$ ./load.sh 300
+300 passes arrived
+$ docker ps --format '{{.Names}}  {{.Status}}'
+cloudbird  Up 12 seconds
+$ docker rm -f cloudbird
+cloudbird
+$ docker run -d --name cloudbird -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.1 java -Xmx30m -cp 'lib/*' cloudbird.App
+250133a9b6a2524bb9d130cf59ab2e089dc13b695b62f2c30495ce6b46bd3968
+$ sleep 5
+$ ./load.sh 60
+8 passes arrived
+52 got the error 500
+$ docker logs cloudbird
+$ grep 500
+$ head -1
+GET /pass 500 java.lang.OutOfMemoryError: Java heap space
+$ docker rm -f cloudbird
+cloudbird
+
+## the command of the task: finished, 27 s
+$ docker run -d --name small -m 256m --memory-swap 256m -p 8080:8080 cloudbird:2.1
+0bb1d0c211fb15e595ec58f9930f3ecab47068596b3187622c7b756d5a87f2c0
+$ sleep 5
+$ ./load.sh 300
+83 got no answer
+217 passes arrived
+$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small
+137 true
+$ docker rm -f small
+small

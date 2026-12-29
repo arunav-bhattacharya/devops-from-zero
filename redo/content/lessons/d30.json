@@ -50,15 +50,16 @@
     "steps": [
      "Start Docker, and open the folder `labs/cloudbird-container` in the terminal.",
      "Run the first line of the box. It builds the old image. The first time, it also gets Java and Gradle from the internet.",
-     "Start the container, and open http://localhost:8080/pass in the browser. You see the pass of Frank.",
+     "Run the next two commands. They start the container, and `sleep 10` waits ten seconds, because Java does not answer directly after its start.",
+     "In these ten seconds, open http://localhost:8080/pass in the browser. You see the pass of Frank.",
      "Run the next line. It asks for 300 passes, eight at the same time.",
      "Run the last two lines. Search the log for an error."
     ],
-    "expect": "Some passes arrive, and the others get no answer. The container says `Exited (137)`, and the last lines of its log are `GET /pass 200`.",
+    "expect": "Some passes arrive, and the others get no answer. The container says `Exited (137)`, and the last lines of its log are `GET /pass 200`. If all 300 passes arrive, the app still runs: run the last three lines again.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build -t cloudbird:2.0 .\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.0\n./load.sh 300\ndocker ps -a --format '{{.Names}}  {{.Status}}'\ndocker logs --tail 2 cloudbird"
+     "src": "docker build -t cloudbird:2.0 .\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.0\nsleep 10\n./load.sh 300\ndocker ps -a --format '{{.Names}}  {{.Status}}'\ndocker logs --tail 2 cloudbird"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the real output and a table.",
@@ -125,7 +126,7 @@
     "minutes": 5,
     "steps": [
      "Run the first line. It reads the container that stopped in the first box.",
-     "Start the same container again with the second line, and wait for three seconds.",
+     "Run the next two lines. They start the same container again, and `sleep 3` gives it three seconds.",
      "Before you run the last line, guess: does Docker still know the reason?",
      "Run the last two lines. The last one removes the container."
     ],
@@ -133,7 +134,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker start cloudbird\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker rm -f cloudbird"
+     "src": "docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker start cloudbird\nsleep 3\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird\ndocker rm -f cloudbird"
     }
    },
    "no_figure": "Four codes with one meaning each are a table.",
@@ -234,14 +235,14 @@
     "steps": [
      "Run the first two lines. They copy the new Dockerfile, and build version 2.1.",
      "Run the third line, and compare the two sizes.",
-     "Change the word `listens` in `app/src/main/java/cloudbird/App.java` to a different word. Then run the fourth line.",
+     "Run the last two lines. The first one changes the word `listens` in `App.java` to `waits`, so the code of the app is new. The second one builds the image again.",
      "Look for `CACHED` in the output, and for the step that runs again."
     ],
-    "expect": "Version 2.1 has about half of the size of 2.0. After the change, the steps before `COPY . .` say `CACHED`, and Gradle does not come from the internet again.",
+    "expect": "Version 2.1 has about half the size of 2.0. After the change, the steps before `COPY . .` say `CACHED`, and Gradle does not come from the internet again.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/Dockerfile Dockerfile\ndocker build -t cloudbird:2.1 .\ndocker images cloudbird\ndocker build -t cloudbird:2.1 ."
+     "src": "cp steps/Dockerfile Dockerfile\ndocker build -t cloudbird:2.1 .\ndocker images cloudbird\nperl -pi -e 's/listens/waits/' app/src/main/java/cloudbird/App.java\ndocker build -t cloudbird:2.1 ."
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the real output and a table.",
@@ -277,8 +278,8 @@
     "title": "Repeat the load, then make the heap too small",
     "minutes": 6,
     "steps": [
-     "Run the first three commands. They start version 2.1, send the load, and show the state.",
-     "Remove the container, and start it with a heap of only 30 MB.",
+     "Run the first four commands. They start version 2.1, give Java five seconds for its start, send the load, and show the state.",
+     "Remove the container, and start it with a heap of only 30 MB. Here too, `sleep 5` waits until Java answers.",
      "Send 60 requests, and read the log.",
      "Remove the container with the last line."
     ],
@@ -286,7 +287,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1\n./load.sh 300\ndocker ps --format '{{.Names}}  {{.Status}}'\ndocker rm -f cloudbird\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1 \\\n    java -Xmx30m -cp 'lib/*' cloudbird.App\n./load.sh 60\ndocker logs cloudbird 2>&1 | grep 500 | head -1\ndocker rm -f cloudbird"
+     "src": "docker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1\nsleep 5\n./load.sh 300\ndocker ps --format '{{.Names}}  {{.Status}}'\ndocker rm -f cloudbird\ndocker run -d --name cloudbird -m 512m --memory-swap 512m \\\n    -p 8080:8080 cloudbird:2.1 \\\n    java -Xmx30m -cp 'lib/*' cloudbird.App\nsleep 5\n./load.sh 60\ndocker logs cloudbird 2>&1 | grep 500 | head -1\ndocker rm -f cloudbird"
     }
    },
    "no_figure": "Two faults with the same four properties are a table.",
@@ -380,7 +381,7 @@
    "labs/cloudbird-container/steps/Dockerfile",
    "labs/cloudbird-container/load.sh"
   ],
-  "run": "docker run -d --name small -m 256m --memory-swap 256m \\\n    -p 8080:8080 cloudbird:2.1\n./load.sh 300\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small\ndocker rm -f small",
+  "run": "docker run -d --name small -m 256m --memory-swap 256m \\\n    -p 8080:8080 cloudbird:2.1\nsleep 5\n./load.sh 300\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' small\ndocker rm -f small",
   "steps": [
    "Your team wants to give Cloudbird only 256 MB. Use the image 2.1 from the box \"Build the small image\", and run the commands above.",
    "Write down the exit code and the number of passes that arrived.",

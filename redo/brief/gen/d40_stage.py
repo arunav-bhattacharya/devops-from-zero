@@ -144,7 +144,7 @@ STEPS = [
              ["basket"], [], []),
         beat("Recreate is the other way: it stops all old copies first.", None,
              ["n1", "n2"], [("n1", "kill"), ("n2", "kill")], [("n1", "empty", "danger"), ("n2", "empty", "danger")], n1=node(), n2=node(), dep=sets(0, 0)),
-        beat("Only then the new copies start, and before that, nobody gets an answer.", None,
+        beat("Only then do the new copies start, and before that, nobody gets an answer.", None,
              ["n1", "n2"], [("n1", "msg"), ("n2", "msg")], [("n1", "a gap of some seconds", "sand"), ("n2", "a gap of some seconds", "sand")], n1=node("nn"), n2=node("n"), dep=sets(0, 3)),
     ], ("insight", "Key idea", "You choose: two versions for some seconds, or no version for some seconds."), more=["basket"], n1=node("oo"), n2=node("o"), dep=sets(3)),
 
