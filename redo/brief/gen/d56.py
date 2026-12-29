@@ -316,13 +316,13 @@ T0 = step("Start the small cluster", 10,
      "Run the first three commands. They build the shop, make a cluster with three nodes, and load the shop into it.",
      "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal says `Waiting for deployment`: 41 seconds in one run, and six minutes on a busy computer.",
      "If the command ends with \"timed out\", run it one more time. Go on only when it says `successfully rolled out`.",
-     "Ask the store how full its disk is."],
+     "Run the next two commands. They show the nodes and the Pods. Then ask the store with the last command how full its disk is."],
     "Three nodes, two Pods of the shop, and one store. The disk of the store is at 0 or 1 percent.",
     "docker build -q -t tickets:2.0 .\nkind create cluster --config kind.yaml \\\n    --image kindest/node:v1.37.0 --wait 90s\nkind load docker-image tickets:2.0 --name train-tickets\nkubectl apply -f store.yaml -f shop.yaml\nkubectl -n logging rollout status deploy/elasticsearch --timeout 1200s\nkubectl get nodes\nkubectl get pods -o wide\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
 T1 = step("One collector on each node", 5,
     ["Look into the log folder of one node, and find the file of the shop.",
      "Tell Helm where the chart is, and install Fluent Bit.",
-     "Run the line with `rollout status`. It waits until the DaemonSet is complete. Then read the column NODE."],
+     "Run the line with `rollout status`. It waits until the DaemonSet is complete. Then run the last command, and read the column NODE."],
     "Three Pods with the name `fluent-bit-...`, and three different nodes: the control plane, `worker` and `worker2`.",
     "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide")
 T2 = step("Sell one seat two times", 4,
@@ -342,7 +342,7 @@ T4 = step("Fill the disk, and open the store again", 8,
      "The line `sleep 30` waits, because the store must look at its disk first. Then send one line to the index of today: the answer is 429. If it is `null`, the store still took the line, so run `sleep 30` and the command one more time.",
      "Buy the seat 10C, and look for the order. It is not in the store.",
      "Read the name of the oldest index. It must be ten days old. Then run the next command, which deletes it.",
-     "The line `sleep 45` waits until the store is open again. Then look for the order one more time."],
+     "The line `sleep 45` waits until the store is open again. Then look at the disk, and look for the order one more time."],
     "First 95 percent and 429, and the count of the order is 0. After the deletion, about 87 percent, and the count is 1: the line waited in Fluent Bit.",
     "python3 fill.py\nsleep 30\ncurl -s " + J + " \\\n    localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \\\n    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'\ncurl -d seat=10C localhost:8000/orders/4840\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' \\\n    | head -1\ncurl -s -X DELETE localhost:9200/$(curl -s \\\n    'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' | head -1)\nsleep 45\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count")
 T5 = step("Give each day an end", 5,
@@ -354,7 +354,7 @@ T5 = step("Give each day an end", 5,
     "curl -s -X PUT localhost:9200/_ilm/policy/seven-days \\\n    " + J + " -d @seven-days.json\ncurl -s -X PUT localhost:9200/_index_template/k8s-logs \\\n    " + J + " -d @template.json\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'\ncurl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \\\n    " + J + " -d @old-indices.json\nsleep 60\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
 T6 = step("Ask for the oldest and the newest line", 2,
     ["Run the two commands. The first one sorts from old to new, and the second one from new to old.",
-     "Compare the two times with your clock. The store writes world time (UTC)."],
+     "Run the last command. It shows the time now in world time (UTC), which the store also writes. Compare the two times with it."],
     "The oldest line is six days old. The newest one is less than one minute old.",
     "curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\ncurl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\ndate -u")
 

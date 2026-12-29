@@ -238,7 +238,7 @@ T0 = step("Lose a log", 4,
      "Read the log. Then stop the container, and read the log again.",
      "Delete the container, and ask one more time."],
     "The first two times, you see three lines: `app started`, `order received` and `payment taken`. The last answer is `No such container: tickets-old`.",
-    "docker build -q -t tickets:1.4 .\ndocker run -d --name tickets-old \\\n    -p 8000:8000 tickets:1.4\ncurl -d amount=48 localhost:8000/orders/4709\ndocker logs tickets-old\ndocker stop tickets-old\ndocker logs tickets-old\ndocker rm tickets-old\ndocker logs tickets-old")
+    "docker build -q -t tickets:1.4 .\ndocker run -d --name tickets-old \\\n    -p 8000:8000 tickets:1.4\nsleep 2; curl -d amount=48 localhost:8000/orders/4709\ndocker logs tickets-old\ndocker stop tickets-old\ndocker logs tickets-old\ndocker rm tickets-old\ndocker logs tickets-old")
 T1 = step("Ask one line for its fields", 3,
     ["Run the first two commands of the box. They start the shop again and buy a ticket.",
      "Run the command with `jq`. It takes three fields out of each line: the event, the order and the version.",
@@ -252,7 +252,7 @@ T2 = step("Start the store and send one line", 10,
      "Run the next two commands: the list of the containers, and one ticket.",
      "Wait 25 seconds, because the shop needs 20 seconds to make a ticket. Then run the last two commands. They show the index of today, and the first document."],
     "Four containers are up. The index has the name `tickets-logs-` and the date of today in world time. The document has the event `order received` and a long `container_id`.",
-    "docker compose up -d --build\ndocker compose ps --format 'table {{.Service}}\\t{{.Status}}'\ncurl -d amount=48 localhost:8000/orders/4710\nsleep 25\ncurl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'\ncurl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \\\n    | jq '.hits.hits[0]._source'")
+    "docker compose up -d --build\ndocker compose ps --format 'table {{.Service}}\\t{{.Status}}'\nsleep 2; curl -d amount=48 localhost:8000/orders/4710\nsleep 25\ncurl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'\ncurl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \\\n    | jq '.hits.hits[0]._source'")
 T3 = step("Guess the number, then search", 4,
     ["Before each command, guess its number: 0 or 1.",
      "Run the four searches of the box.",

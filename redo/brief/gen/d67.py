@@ -501,7 +501,7 @@ L = {
         "steps": ["Keep the cluster of the boxes. The policy says `Deny`, and the template has the script `start.sh`.",
                   "Start the service `parcel-photo` of the team `delivery` from the template, and run its checks.",
                   "Each of its two Pods needs only 50m. Change this in the right file.",
-                  "Build the image `parcel-photo:1.0`, copy it into the cluster, and install the chart.",
+                  "Go back to the folder `labs/cargobird` with `cd ..`. Build the image `parcel-photo:1.0`, copy it into the cluster, and install the chart.",
                   "Calculate the row of the team `delivery` on paper. Then make the list, and compare."],
         "hints": ["The request stands in `chart/parcel-photo/values.yaml`.",
                   "The commands are the same as in the box \"Bring the name into the cluster\", with the other name.",

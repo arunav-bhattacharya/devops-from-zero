@@ -275,7 +275,7 @@ T4 = step("Stop Postgres in the middle", 5,
      "Look at the disk with `./look.sh`. Do this in the next minute, before the next checkpoint.",
      "Stop the container at once, and start it again.",
      "Read the lines with `redo` in the log, and look at the disk again.",
-     "Remove the test row with the last line."],
+     "Remove the test row with the last command."],
     "Before the stop, the word is `0` times in the file of the table. After the start, it is there one time. The log has a line `redo starts` and a line `redo done`. The box waits three seconds before it reads the log, because the start needs a second or two.",
     '''docker exec desk-live psql -c "INSERT INTO medicine (patient, name)
 VALUES ('Test Person', 'Magnesium');"
@@ -337,7 +337,7 @@ docker compose rm -sfv second
 docker volume rm desk-restore''')
 T8 = step("Green, red, green", 8,
     ["Run the test, and print its exit code. It needs about one minute, because it waits for the archive.",
-     "The next two commands save one more row, and take the newest piece out of the archive.",
+     "The next four commands save one more row, close its piece, wait three seconds, and take this piece out of the archive.",
      "Run the test again. Read the reason.",
      "Put the piece back, and run the test one more time."],
     "`GREEN` with the code `0`, then `RED` with the code `1` and `a piece is missing`, then `GREEN`. The number of seconds is different on your computer.",

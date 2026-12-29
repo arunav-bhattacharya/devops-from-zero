@@ -58,7 +58,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name packages -p 8063:8063 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.3.0 .\necho 3.2.0 >> packages/published.txt\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.4.0 .\ndocker run --rm greenleaf:1.4.0 python -m unittest\ndocker run -d --name shop -p 8000:8000 greenleaf:1.4.0\ncurl \"localhost:8000/label?name=simon++stone&street=12+mill++road\"\ndocker exec shop cat /tmp/copy.txt\ndocker rm -f shop"
+     "src": "docker run -d --name packages -p 8063:8063 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.3.0 .\necho 3.2.0 >> packages/published.txt\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.4.0 .\ndocker run --rm greenleaf:1.4.0 python -m unittest\ndocker run -d --name shop -p 8000:8000 greenleaf:1.4.0\nsleep 2; curl \"localhost:8000/label?name=simon++stone&street=12+mill++road\"\ndocker exec shop cat /tmp/copy.txt\ndocker rm -f shop"
     }
    },
    "no_figure": "The part is an order of four actions and one small file. A list and the file show it.",
@@ -127,7 +127,7 @@
     "steps": [
      "Install syft, for example with `brew install syft`.",
      "Build the two other apps of the company.",
-     "Run the loop. It writes one list for each image.",
+     "Make the folder `sbom`, and run the loop. It writes one list for each image.",
      "Search all lists for the poisoned version."
     ],
     "expect": "Two files come back: `sbom/greenleaf-1.4.0.json` and `sbom/labels-2.0.json`.",
@@ -207,7 +207,7 @@
     "minutes": 10,
     "steps": [
      "Install cosign, for example with `brew install cosign`.",
-     "Start the registry. Build the good shop, and push it.",
+     "Start the registry. Build the good shop, and push it. The command with `IMAGE=` keeps the digest for the next steps.",
      "Make the two keys. Cosign asks for a new password. The keys go into a folder outside of the project.",
      "Sign the image, and give the password again.",
      "Check the signature with the public key."
@@ -290,8 +290,8 @@
     "steps": [
      "Do the task below now, if you want to do it. It needs the cluster and the registry.",
      "Run the first two lines. They remove the cluster and the containers.",
-     "Run the third line. It removes the images.",
-     "Remove the keys of this lab, and put the files back with `git restore .`."
+     "Run the next command. It removes the images.",
+     "Run the last three lines. They remove the keys and the new files of this lab, and show the clusters. Then put the changed files back with `git restore .`."
     ],
     "expect": "`kind get clusters` does not show `greenleaf` any more.",
     "code": {

@@ -405,7 +405,7 @@ L = {
         "title": "Let the report read, and no more", "minutes": 20,
         "files": ["labs/wheelhouse-mesh/authorizationpolicy.yaml", "labs/wheelhouse-mesh/office.yaml"],
         "run": "kubectl apply -f shop.yaml -f office.yaml\nkubectl apply -f peerauthentication.yaml -f authorizationpolicy.yaml",
-        "steps": ["The office needs its report again. It may read `/version` of the payments, and it may not take money. Write down which of the two files must change, and which name the report has.",
+        "steps": ["Use the cluster of the boxes, and run the two commands above. The office needs its report again: it may read `/version` of the payments, and it may not take money. Write down which of the two files must change, and which name the report has.",
                   "Give the report a proxy: label the namespace `office`, and start its Deployment again. Then run the call of the report, and write down the status.",
                   "Add a second rule to `authorizationpolicy.yaml`. It has the name of the report, the method `GET` and the path `/version`. Apply the file, and wait one minute.",
                   "Test four calls. The report reads `/version`. Then the report, the newsletter and the checkout each send a payment.",

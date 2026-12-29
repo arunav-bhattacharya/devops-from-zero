@@ -270,7 +270,7 @@ T1 = step("See the part with two jobs", 8,
      "Look at the copy, and remove the container."],
     "The test says `OK`, and the label is `Simon Stone, 12 Mill Road`. The file `/tmp/copy.txt` has the name and the street as the customer typed them.",
     STORE + "\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.3.0 .\necho 3.2.0 >> packages/published.txt\ndocker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.4.0 .\n"
-    "docker run --rm greenleaf:1.4.0 python -m unittest\ndocker run -d --name shop -p 8000:8000 greenleaf:1.4.0\ncurl \"localhost:8000/label?name=simon++stone&street=12+mill++road\"\ndocker exec shop cat /tmp/copy.txt\ndocker rm -f shop")
+    "docker run --rm greenleaf:1.4.0 python -m unittest\ndocker run -d --name shop -p 8000:8000 greenleaf:1.4.0\nsleep 2; curl \"localhost:8000/label?name=simon++stone&street=12+mill++road\"\ndocker exec shop cat /tmp/copy.txt\ndocker rm -f shop")
 T2 = step("Fix each version, and change a package", 7,
     ["Run the first command. It writes the good version into `requirements.in`.",
      "Run the second command, and count the packages in the new file.",
@@ -283,7 +283,7 @@ T2 = step("Fix each version, and change a package", 7,
 T3 = step("Search all images", 6,
     ["Install syft, for example with `brew install syft`.",
      "Build the two other apps of the company.",
-     "Run the loop. It writes one list for each image.",
+     "Make the folder `sbom`, and run the loop. It writes one list for each image.",
      "Search all lists for the poisoned version."],
     "Two files come back: `sbom/greenleaf-1.4.0.json` and `sbom/labels-2.0.json`.",
     "docker build -q -f Dockerfile.other -t labels:2.0 \\\n    --build-arg PARTS=\"jinja2==3.1.6 textfix==3.*\" .\ndocker build -q -f Dockerfile.other -t stock:1.1 \\\n    --build-arg PARTS=\"flask==3.1.3\" .\nmkdir -p sbom\n"
@@ -297,7 +297,7 @@ T4 = step("Scan the list, then the image", 7,
     "trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.0.json\ntrivy image -q --ignore-unfixed greenleaf:1.4.0 | grep Total\nsed -i.bak 's/flask==3.1.2/flask==3.1.3/' requirements.in\n" + COMPILE + "\ngrep flask== requirements.txt")
 T5 = step("Sign the good image", 10,
     ["Install cosign, for example with `brew install cosign`.",
-     "Start the registry. Build the good shop, and push it.",
+     "Start the registry. Build the good shop, and push it. The command with `IMAGE=` keeps the digest for the next steps.",
      "Make the two keys. Cosign asks for a new password. The keys go into a folder outside of the project.",
      "Sign the image, and give the password again.",
      "Check the signature with the public key."],
@@ -317,8 +317,8 @@ T6 = step("Let the cluster check it", 12,
 T7 = step("Clean up", 3,
     ["Do the task below now, if you want to do it. It needs the cluster and the registry.",
      "Run the first two lines. They remove the cluster and the containers.",
-     "Run the third line. It removes the images.",
-     "Remove the keys of this lab, and put the files back with `git restore .`."],
+     "Run the next command. It removes the images.",
+     "Run the last three lines. They remove the keys and the new files of this lab, and show the clusters. Then put the changed files back with `git restore .`."],
     "`kind get clusters` does not show `greenleaf` any more.",
     "kind delete cluster --name greenleaf\ndocker rm -f -v packages registry\ndocker images --format '{{.Repository}}:{{.Tag}}' \\\n  | grep -E '^(registry.localhost:5001/|greenleaf:|labels:|stock:)' \\\n  | xargs docker image rm -f\nrm ~/keys/cosign.key ~/keys/cosign.pub\nrm -r sbom policy.yaml *.bak\nkind get clusters")
 

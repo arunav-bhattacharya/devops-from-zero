@@ -306,7 +306,7 @@ T4 = step("Lose a fault, and find it again", 6,
     "The upper graph is flat at 0%. The lower one has a peak three days ago. On 30 days, the peak is lower, about 12%, because the window is longer.",
     "python3 make_week.py > prometheus/week.txt\ndocker compose exec prometheus promtool \\\n  tsdb create-blocks-from openmetrics --quiet \\\n  /etc/prometheus/week.txt /prometheus\ndocker compose restart prometheus")
 T5 = step("Find the place of the fault", 6,
-    ["Run the first command. The store stops again, and the second one waits for the errors.",
+    ["Run the first two commands. The store stops again, and the second one waits for the errors.",
      "On `localhost:3000/d/campus`, click the row `Where?`. Read which pages fail.",
      "At the top, choose `library`, and then `homework`. Look at `Errors` each time.",
      "Run the last command. It asks Prometheus for the names in the list."],

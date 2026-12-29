@@ -231,7 +231,7 @@ T0 = step("Make the line fall", 6,
     FILES + "\ndocker compose up -d --wait\nsleep 120\n" + a("shop_orders_total") + "\ndocker compose restart shop\nsleep 25\n" + a("shop_orders_total"))
 T1 = step("Choose rows with labels", 6,
     ["Run the first two lines of the box. They open two pages of the shop, so more rows come.",
-     "Run the next line after 20 seconds, and count the rows.",
+     "Run the next two lines. The first one waits 20 seconds. Count the rows of the second one.",
      "Before you run each of the last four lines, say which rows come back.",
      "Open `localhost:9090/query` in the browser. Type `shop_orders_total`, press Execute, and look at the tab Graph."],
     "Three rows at first: `/`, `/orders` and `/pay`. Then one row, two rows, one row, and `no rows`. The graph in the browser has the fall of the restart.",

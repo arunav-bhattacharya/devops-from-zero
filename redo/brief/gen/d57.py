@@ -259,7 +259,7 @@ T4 = step("Repair the wait, and prove it", 6,
     "WORKERS=1 docker compose up -d ticket\nsleep 6\ndocker compose exec ticket python fill.py 40000\ncurl -X POST localhost:8000/clean-up\nsleep 1; curl -X POST localhost:8000/orders/4902")
 T5 = step("Break the trace, then keep only some", 8,
     ["Run the first three commands. The ticket service does not send the header now. In Jaeger, open the newest trace of `ticket`, and then the newest one of `payment`.",
-     "Run the next three commands. They repair the header, start the Collector with the rules, and wait.",
+     "Run the next two commands. They repair the header, start the Collector with the rules, and wait.",
      "Run the loop. It buys 100 normal tickets.",
      "Wait one minute. Then find all traces of `ticket` for the last 5 minutes, and count them."],
     "The order 4904 has one trace with 2 spans in `ticket`, and one more trace in each of the three other services. After the loop, about 10 of the 100 orders are in Jaeger.",

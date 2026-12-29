@@ -285,7 +285,7 @@ def MANY(p): return f"for i in $(seq 100); do curl -K door.txt {U}{p}; done | so
 T1 = step("Inside and outside", 10,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. You also need `kind`, `kubectl` and `helm`: `brew install kind kubectl helm`. If you have a cluster `bookshop` from before, delete it.",
      "Run the first eight lines of the box. They make a cluster and three images, and start the shop and the invoice app.",
-     "Run the next three lines. They write an invoice, ask for it from a Pod of the shop, and show the address of the Service.",
+     "Run the next three commands. They write an invoice, ask for it from a Pod of the shop, and show the address of the Service.",
      "Run the next line. It asks the same address from your laptop.",
      "Run the last two lines. They order a public door, and show what kind can give you."],
     "From inside: `Invoice 1042: 40 euros`. From your laptop: no answer after five seconds. The new Service says `<pending>` at `EXTERNAL-IP`, and it stays so.",
@@ -300,10 +300,10 @@ T2 = step("Read a request", 5,
 TUNNEL = "kubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &"
 T3 = step("Open the door", 10,
     ["Run the first line of the box. The cluster refuses the file, because it does not know the kind.",
-     "Run the next two lines. They install Envoy Gateway and wait for it.",
+     "Run the next two commands. They install Envoy Gateway and wait for it.",
      "Run the next two lines. They make a practice certificate, and put it into a Secret.",
      "Run the next three lines. They open the door, wait for it, and show it.",
-     "Run the next two lines. They make a tunnel to the door, in the background. Keep this window open for the next boxes.",
+     "Run the next two commands. They make a tunnel to the door, in the background, and wait four seconds. Keep this window open for the next boxes.",
      "Run the last line. If a later call does not connect, the tunnel stopped. Then type `kill %%`, and start it again with the command `kubectl port-forward`."],
     "First `no matches for kind \"Gateway\"`. At the end `PROGRAMMED` is `True`, and the call gets `HTTP/2 404`. The door is open, but it has no route.",
     "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\n" + TUNNEL + "\nsleep 4\ncurl -K door.txt -i " + U + "/1042")
@@ -337,11 +337,11 @@ T7 = step("A disk for the invoices", 8,
     "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nsleep 10\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt " + NAME + ":/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\n" + MANY("/1042"))
 VOLUME = "$(kubectl get pvc invoice-files -o jsonpath='{.spec.volumeName}')"
 T8 = step("Check the last day and the rule", 5,
-    ["Run the first line of the box. It reads the certificate at the open door, not in the file.",
-     "Run the next two lines. They show the rule of the disk, and change it to `Retain`.",
+    ["Run the first command of the box. It reads the certificate at the open door, not in the file.",
+     "Run the next two commands. They show the rule of the disk, and change it to `Retain`.",
      "Run the next line. It stops your tunnel, because a tunnel goes to only one of the two proxies.",
-     "Run the next two lines. They delete one of the two proxies.",
-     "Run the last three lines. They make a new tunnel, and call the shop."],
+     "Run the next two commands. They delete one of the two proxies, and wait five seconds.",
+     "Run the last three commands. They make a new tunnel, and call the shop."],
     "A line `notAfter=` with a day in 90 days. `Delete`, then `patched`. The door still answers with `Bookshop 1.5`.",
     "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv " + VOLUME + " \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkill %%\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\nsleep 5\n" + TUNNEL + "\nsleep 4\ncurl -K door.txt https://shop.bookshop.example/")
 

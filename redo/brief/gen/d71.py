@@ -276,8 +276,8 @@ T6 = step("Three times silent", 6,
     "python3 normal.py --show \"2026-09-23 Wed 03:00\"\nhead -n 504 orders.csv > new.csv\npython3 normal.py new.csv\npython3 normal.py slow.csv --twice\nawk -F, '{s += $2} NR % 168 == 0 {print NR / 168, s; s = 0}' slow.csv")
 T7 = step("Test the rule for Prometheus", 5,
     ["Docker must run for this box. Open `one-week-test.yml`. Its numbers are invented: 24 orders in each hour for eight days, and then 3 in each hour.",
-     "Run the first line of the box. It checks the form of the rule.",
-     "Run the second line. The test wants no alarm one hour before the fault, and one alarm three hours after its start.",
+     "Run the first command of the box. It checks the form of the rule.",
+     "Run the second command. The test wants no alarm one hour before the fault, and one alarm three hours after its start.",
      "Run the last line. It removes the file that you made in the box before."],
     "`SUCCESS: 1 rules found` and then `SUCCESS`. The test needs no running Prometheus.",
     "docker run --rm -v \"$PWD\":/w -w /w --entrypoint promtool \\\n  prom/prometheus:v3.16.0 check rules one-week.yml\ndocker run --rm -v \"$PWD\":/w -w /w --entrypoint promtool \\\n  prom/prometheus:v3.16.0 test rules one-week-test.yml\nrm -f new.csv")
