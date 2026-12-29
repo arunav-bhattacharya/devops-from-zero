@@ -110,7 +110,7 @@ We left out four lines. Your numbers can be different, but systemd always has th
 
 nginx has two processes, and the reason is security. Only root may open port 80 on a normal server. The first process does this, and the second one answers the visitors with few rights.
 
-To stop a process, you send it a **signal**: a short message from Linux to a process. The name of the command is `kill`, also when the message is polite.
+To stop a process, you send it a **signal**: a short message from Linux to a process. The name of the command is `kill`, even when the message is polite.
 
 | Signal | You send it with | What happens | Exit code |
 |---|---|---|---|
@@ -423,7 +423,7 @@ L = {
 $ sales > new.csv && mv new.csv sales-2026-12.csv
 ```
 
-`mv` does not write into the old file. It changes a name in the folder, so the rights of the folder count. In our lab, the folder belongs to `report`, and so this move works also when the old file belongs to root. We tried it with `sort`, and the new file belonged to `report`.
+`mv` does not write into the old file. It changes a name in the folder, so the rights of the folder count. In our lab, the folder belongs to `report`, and so this move works even when the old file belongs to root. We tried it with `sort`, and the new file belonged to `report`.
 
 This way has a second good point: a reader never sees a half file. Many programs save their files so.
 

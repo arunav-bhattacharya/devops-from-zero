@@ -246,7 +246,7 @@ www.wikipedia.org.   86400   IN   CNAME   dyna.wikimedia.org.
 
 The answer from the name server always has the full number. Your resolver shows the seconds that are left. On the test Mac, it showed 12891 for this name, and four seconds later 12887.
 
-Not each resolver shows the true rest. For `example.com`, the network of the test Mac gave 30 two times, again with four seconds between the questions. So take the full number from the name server."""
+Not every resolver shows the true rest. For `example.com`, the network of the test Mac gave 30 two times, again with four seconds between the questions. So take the full number from the name server."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -349,7 +349,7 @@ L = {
     "goal": "By the end, you can find the address of a name and see how old the answer is. You can also say which part of a connection fails, and move an app with no lost data.",
     "before": [
         {"id": "d05", "idea": "A pipe, the sign `|`, gives the output of one program to the next one."},
-        {"id": "d06", "idea": "A service runs a program on a server, also when nobody is logged in."}],
+        {"id": "d06", "idea": "A service runs a program on a server, even when nobody is logged in."}],
     "warmup": {
         "q": "The record of a shop can stay in a cache for one day. At 19:00, you change it to a new address. When does the last customer get the new address?",
         "options": ["At once, because the record is new", "At midnight, when the day ends", "At 19:00 on the next day, at the latest", "After the customer starts the phone again"],
@@ -451,7 +451,7 @@ L = {
 - A program that asks only one time. Many programs look up a name at their start. Then they keep the address until they stop. nginx does this with a name in `proxy_pass` that has no variable.
 - A program with its own cache. Java keeps an address for 30 seconds, says its documentation. The setting is `networkaddress.cache.ttl`. A value of -1 keeps it for all time.
 - An open connection. An app with a pool of connections to a database asks DNS only for a new connection. The old connections stay at the old server until somebody closes them.
-- A resolver with its own rules. Unbound can give an old answer when the name server does not answer (`serve-expired`). This is off at the start. It also keeps no answer for longer than one day (`cache-max-ttl`), also when the record says one week.
+- A resolver with its own rules. Unbound can give an old answer when the name server does not answer (`serve-expired`). This is off at the start. It also keeps no answer for longer than one day (`cache-max-ttl`), even when the record says one week.
 
 So the log of the old server is the only proof that nobody uses the old address.
 

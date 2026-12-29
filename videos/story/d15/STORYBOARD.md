@@ -30,9 +30,9 @@
 | 5 | A form, a paper and a stamp | Office | 27 s |
 | 6 | The wrong stamp | Office | 24 s |
 | 7 | What is an exit code? |  | 37 s |
-| 8 | What is an exception? |  | 37 s |
+| 8 | What is an exception? |  | 36 s |
 | 9 | Zero, one or two |  | 31 s |
-| 10 | Catch one error by its name |  | 31 s |
+| 10 | Catch one error by its name |  | 30 s |
 | 11 | Two ways out |  | 33 s |
 | 12 | What is an argument? |  | 42 s |
 | 13 | The true number |  | 32 s |
@@ -46,7 +46,7 @@
 | 21 | Dos and don’ts |  | 41 s |
 | 22 | That Monday again, and your turn |  | 40 s |
 
-Total: about 12:45.
+Total: about 12:43.
 
 ### 1. The report that said zero
 
@@ -110,7 +110,7 @@ Total: about 12:45.
 
 **Picture:** The same office. The drawer of the cabinet is empty (red). The clerk writes 0 on the paper and stamps it “done”. The next office sees the green stamp and lets the paper through; a red cross comes on the stamp. Then the clerk with a question mark; at “script” the question mark goes away, and the file logsum.py stands in its place.
 
-1. One day, the drawer in the cabinet is empty, and the clerk does not say it.
+1. One day, the drawer in the cabinet is empty, and the clerk does not say so.
 2. The clerk writes a zero on the paper, and stamps it: done.
 3. The next office sees the stamp, and nobody asks a question.
 4. A good clerk asks you when something is not clear. A script never asks.
@@ -135,7 +135,7 @@ Total: about 12:45.
 1. What does Python do when nobody hides the error? Helen takes try, except and pass away.
 2. She starts the script again, and Python stops at the line with open.
 3. It writes an exception: the name of the error, and its place in the code.
-4. The name of this one is file not found error.
+4. The name of this one is FileNotFoundError.
 5. The exit code is now one, so the pipeline shows a red step.
 6. This is better than a wrong zero. A script that stops does not lie.
 7. But this text is for a programmer. A person who waits for the report needs one clear line.
@@ -155,7 +155,7 @@ Total: about 12:45.
 
 **Picture:** The editor with steps/3-named.py. The line “except FileNotFoundError as err:” gets a mark at “name”. A small gate beside it: the card FileNotFoundError goes in, another card, PermissionError, does not go in and stops the script (red step). Then the marks on the print line and on sys.exit(2). The terminal: uv run logsum.py, output “logsum: no such file: logs/access.log”, echo $?, output 2.
 
-1. Now Helen writes the except line again, but with a name: file not found error.
+1. Now Helen writes the except line again, but with a name: FileNotFoundError.
 2. So this line catches only this one error. Each other error still stops the script.
 3. Under it stand two lines. The first one writes a message: no such file, with its name.
 4. The second one ends the script with the exit code two.
@@ -169,7 +169,7 @@ Total: about 12:45.
 1. A script has two ways out for its text. Usually, both of them end on your screen.
 2. The first one is standard output. It is for the result: the report.
 3. The second one is standard error. It is for messages, such as a warning or a failure.
-4. Helen tries it: the sign greater than sends the standard output into a file, report.
+4. Helen tries it: the sign greater than sends the standard output into a file, report.txt.
 5. The message still comes to her screen, and the file is empty.
 6. With only one way, the message goes into the file too, and nobody reads it there.
 
@@ -181,7 +181,7 @@ Total: about 12:45.
 2. An argument is a word that you write after the name of the script, like the form for the clerk.
 3. So Helen takes the path out of the code. Now the script gets its file as an argument.
 4. An option is an argument with a name. You can leave it out, because it has a normal value.
-5. Her option is a limit: how many percent of the requests can fail.
+5. Her option is a limit: what percentage of the requests can fail.
 6. A part of Python, argparse, reads all these words from the command.
 7. Helen leaves the file out one time. argparse says what is missing, and ends with two.
 

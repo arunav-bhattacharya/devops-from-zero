@@ -35,7 +35,7 @@
     s += A.tag('Clerk', 'clerk', { on: 0, now: ['1@clerk'] }) + A.tag('You', 'you', { on: 2, wait: 0 }) + A.tag('Worker', 'worker', { on: 5, wait: '@worker' }) ;
     // the slip, large
     s += k.slipCard(X, 112, W, 168, { on: 2, now: ['2@slip'], wait: '@slip' });
-    s += k.slipPart(X + 24, 176, 'old', { on: 2, wait: '@says', now: ['3@one'] }) + k.slipGap(X + 24 + 64, 176, 44, { on: 3, wait: '@gap', now: [] }, '#5C8FDD', 'A gap') + k.slipPart(X + 24 + 130, 176, '...', { on: 3, off: '4@words', wait: '@next', now: ['3@next'] }) + k.slipPart(X + 24 + 130, 176, 'all in this room', { on: 4, wait: '@words', now: ['4@words'] });
+    s += k.slipPart(X + 24, 176, 'old', { on: 2, wait: '@says', now: ['3@one'] }) + k.slipGap(X + 24 + 64, 176, 44, { on: 3, wait: '@gap', now: [] }, '#5C8FDD', 'A gap') + k.slipPart(X + 24 + 130, 176, '...', { on: 3, off: '4@all', wait: '@next', now: ['3@next'] }) + k.slipPart(X + 24 + 130, 176, 'all in this room', { on: 4, wait: '@all', now: ['4@all'] });
     // the list of the clerk
     s += t.paper(X, 306, W, 300, 'The list of the clerk', '#8DA3C4', { on: 4, now: ['4@writes', '5@list'], wait: '@writes' });
     A.NAMES.forEach(function (q, i) { s += k.listRow(X, 400 + i * 52, W, q, { on: 4, wait: L(4, '@writes', 0) + 500 + i * 330, now: [] }, ''); });

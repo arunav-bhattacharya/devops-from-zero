@@ -95,7 +95,7 @@ STEPS = [
         beat("The script asks for the report, and the bucket sends it back.", None, ["bucket"], [("ask", "req"), ("store", "req", 800), ("store", "back", 1700, "back"), ("ask", "back", 2500, "back")], [("bucket", "1520 appointments", "mint")], ("kate",), off=["steal"], iam=OPEN),
         beat("A stranger copies the script, but the name opens no door.", None, ["thief"], [("steal", "req")], [("back", "a name, no key", "mint")], ("kate",), ("thief",), iam=SHUT),
         beat("At the end, Kate deletes each old version, and then the bucket.", None, ["kate"], [], [("bucket", "deleted", "mint"), ("kate", "all versions first", "sand")], (), (), ("bucket", "thief"), off=["steal", "store"]),
-    ], ("warn", "The trap", "A bucket with old versions is not empty, also when its list is empty.")),
+    ], ("warn", "The trap", "A bucket with old versions is not empty, even when its list is empty.")),
 
     step("Who needs a way in?", ["iam", "kate", "script"], ["sign", "ask", "old"], [
         beat("A person signs in, and gets keys that end.", None, ["kate"], [("sign", "req")], [("kate", "sign in", "mint")], ("script",), off=["old"], iam=OPEN),

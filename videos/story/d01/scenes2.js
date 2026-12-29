@@ -24,7 +24,7 @@
   S[6] = function () {
     var s = '', G = 60, H = 46, X = 104, Y = 226, WX = 690, HY = 262, HH = 150, P = 21, i, xy = function (j) { return [X + (j % 8) * (G + 5), Y + Math.floor(j / 8) * (H + 6)]; }, W8 = 8 * (G + 5) - 5, H5 = 5 * (H + 6) - 6, SX = 824;
     s += part(D.wall(WX, 98, 54, 470, HY, HH) + D.shut('sh6', WX, 54, HY, HH), KP({ on: 1, wait: 0, now: [] }));
-    s += k.duoI('schedule', SX, 98, 360, 'The release', 'One time in a month', { on: 2, wait: '@month', now: ['2@month'], off: '4@imagine' }, { c: 'k' });
+    s += k.duoI('schedule', SX, 98, 360, 'The release', 'One time a month', { on: 2, wait: '@month', now: ['2@month'], off: '4@imagine' }, { c: 'k' });
     s += D.page(SX, 212, 360, 218, { on: 1, wait: '@customers', now: ['1@customers'] }) + D.crowd(SX + 74, 500, 3, 104, 1, { on: 1, wait: '@customers', now: [] });
     // the boxes: they come one after the other, then they go through, and pale places stay
     s += '<defs><clipPath id="c6"><rect x="0" y="90" width="' + (WX + 27) + '" height="520"/></clipPath></defs>';

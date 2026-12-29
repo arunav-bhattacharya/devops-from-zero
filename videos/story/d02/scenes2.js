@@ -35,7 +35,7 @@
     s += k.card(596, 292, 588, 104, '<g class="own"><circle cx="652" cy="344" r="30" fill="none" stroke="#5F6F8C" stroke-width="6"/></g><g transform="translate(684 326) scale(.72)">' + k.keyD(0, 0, k.KEYS[0][1]) + '</g><g transform="translate(688 350) scale(.72)">' + k.keyD(0, 0, k.KEYS[1][1]) + '</g><g transform="translate(678 374) scale(.72)">' + k.keyD(0, 0, k.KEYS[2][1]) + '</g>' + text(766, 336, 'Like your key ring', B) + text(766, 370, 'The shell looks nowhere else', { c: 'k' }), { on: 5, now: ['5@key'], wait: '@key' });
     // the sixth folder
     s += k.gap(X + 18, 510, W - 36, 50, { on: 6, wait: '@missing' }, RED) + t.txt(X + 48, 543, 'Missing: one folder', { on: 6, wait: '@missing' }, badS);
-    s += k.folder(596, 424, 588, 212, BREW, { on: 6, now: ['6@folder'], wait: '@opt' }, 'bad') + k.toolC(626, 500, 250, 'gh', { on: 6, now: ['6@tools'], wait: '@new' }) + k.toolC(904, 500, 250, 'kind', { on: 6, now: ['6@tools'], wait: '@new+150' }) + t.txt(626, 612, 'Not on the list', { on: 6, wait: '@tools' }, badS);
+    s += k.folder(596, 424, 588, 212, BREW, { on: 6, now: ['6@folder'], wait: '@missing' }, 'bad') + k.toolC(626, 500, 250, 'gh', { on: 6, now: ['6@tools'], wait: '@new' }) + k.toolC(904, 500, 250, 'kind', { on: 6, now: ['6@tools'], wait: '@new+150' }) + t.txt(626, 612, 'Not on the list', { on: 6, wait: '@tools' }, badS);
     return { s: s, dy: 6, go: k.each(6, function (n, mv) { if (n === 1 && mv) { var u = L(1, '@files', 0), K = [[0, [0, 0], 1], [u + 200, [0, 0], 1]], j; for (j = 1; j < 6; j++) K.push([u + 200 + j * 330, [0, 22 * j], 1]); k.fly('c6', mv, K); } else k.fly('c6', false, [[0, [0, 110], 1]]); }) };
   };
   var T6 = S[6]; S[6] = function () { return k.typed(T6(), 6); };

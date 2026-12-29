@@ -34,11 +34,11 @@
 | 9 | What is a group? |  | 29 s |
 | 10 | Nine letters |  | 30 s |
 | 11 | Linux goes down the list |  | 28 s |
-| 12 | Who makes a file is its owner |  | 35 s |
+| 12 | Who makes a file is its owner |  | 36 s |
 | 13 | The repair: chown |  | 29 s |
 | 14 | Why not chmod 777? |  | 39 s |
 | 15 | What is a process? |  | 30 s |
-| 16 | What is a service? |  | 28 s |
+| 16 | What is a service? |  | 27 s |
 | 17 | What is systemd? |  | 29 s |
 | 18 | What is a timer? |  | 39 s |
 | 19 | Start it by hand, with the correct user |  | 27 s |
@@ -48,7 +48,7 @@
 | 23 | Dos and don’ts |  | 37 s |
 | 24 | The first of the next month, and your turn |  | 35 s |
 
-Total: about 12:48.
+Total: about 12:47.
 
 ### 1. The report that stands still
 
@@ -57,7 +57,7 @@ Total: about 12:48.
 1. The sales report of a bookshop shows the same numbers for nine days, and nobody gets an error.
 2. It says three copies of The Winter Harbour, so the shop does not order more.
 3. But customers bought four hundred and eleven, and now the book is sold out.
-4. On the first of the month, Victor started the report by hand, and he had not enough rights.
+4. On the first of the month, Victor started the report by hand, but he did not have enough rights.
 5. So he put one word in front: sudo. It worked, but the new file now belongs to root.
 6. Root is the user with all rights. The nightly job is a different user, and it cannot write.
 7. Users and permissions decide this: who you are, and what you may do with a file.
@@ -92,7 +92,7 @@ Total: about 12:48.
 1. Also, somebody must open the show each evening. This is the stage manager.
 2. The stage manager has a plan: what happens, when, and who does it.
 3. At the right minute, the sign comes, and the right person goes on the stage.
-4. Then the stage manager writes the evening into a book, also when it was a bad one.
+4. Then the stage manager writes the evening into a book, even when it was a bad one.
 5. This picture stops at one point: a guard can make an exception for a friend.
 6. Linux makes no exception for a friend, only for root.
 
@@ -103,7 +103,7 @@ Total: about 12:48.
 1. The first word is the user: a name and a number that Linux knows.
 2. The command whoami shows the name, and the command id also shows the number.
 3. With each action, Linux asks one question: which user wants to do this?
-4. Not each user is a person. Victor signs in, but nobody signs in as report.
+4. Not every user is a person. Victor signs in, but nobody signs in as report.
 5. The user report is only for the job, so the job gets only the rights that it needs.
 6. Each file has a user, and each program that runs has a user too.
 
@@ -179,7 +179,7 @@ Total: about 12:48.
 1. But why does the file belong to root? The rule is short.
 2. The user who makes a file is its owner.
 3. On most nights, the file is there already. The job writes new numbers, and the owner stays.
-4. On the first of the month, the file is not there. Who comes first makes it.
+4. On the first of the month, the file is not there. The user who comes first makes it.
 5. In December, Victor came first, at three in the afternoon, and he came as root.
 6. On a later day, the same mistake changes nothing, because the file has its owner already.
 7. So this fault can hide for many months.
@@ -225,9 +225,9 @@ Total: about 12:48.
 
 1. Victor does not want to think of the correct user each time. So he writes it into a file.
 2. The file describes a service: a program that the server starts, and not a person.
-3. Exec start says which program runs.
+3. ExecStart says which program runs.
 4. User says who runs it: always report.
-5. Type one shot means: the program does its work one time and then stops.
+5. Type=oneshot means: the program does its work one time and then stops.
 6. The web server is a service too, but it runs all day.
 
 ### 17. What is systemd?
@@ -237,7 +237,7 @@ Total: about 12:48.
 1. Who reads this file? systemd, the first process on most Linux servers.
 2. It starts the services, and it knows if one of them fails.
 3. Victor copies his files into the folder of systemd.
-4. The command daemon reload tells systemd to read its files again.
+4. The command daemon-reload tells systemd to read its files again.
 5. systemd runs as root. But it changes the user to report before the job starts.
 6. So it is the stage manager of the server: it knows what runs, when, and who does it.
 

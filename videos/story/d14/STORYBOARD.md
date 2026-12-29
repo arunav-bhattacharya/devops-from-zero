@@ -38,7 +38,7 @@
 | 11 | What is user data? |  | 39 s |
 | 12 | Ask before you start |  | 32 s |
 | 13 | The server starts |  | 31 s |
-| 14 | Get in with no open port |  | 38 s |
+| 14 | Get in with no open port |  | 37 s |
 | 15 | Did the first start work? |  | 38 s |
 | 16 | It starts again alone |  | 26 s |
 | 17 | The app on her laptop |  | 40 s |
@@ -48,9 +48,9 @@
 | 21 | Stop is not delete |  | 38 s |
 | 22 | When do you need no server? |  | 34 s |
 | 23 | Dos and don’ts |  | 38 s |
-| 24 | Your turn |  | 27 s |
+| 24 | Your turn |  | 26 s |
 
-Total: about 14:30.
+Total: about 14:28.
 
 ### 1. Five minutes in spring
 
@@ -182,13 +182,13 @@ Total: about 14:30.
 4. Then it makes a normal user for the app, with the name desk.
 5. It gets the app files from the bucket, with the role of the server. No key is in this script.
 6. At the end, systemd starts the app as a service.
-7. Near the top is the line set, e. With it, the script stops at the first error.
+7. Near the top is the line set -e. With it, the script stops at the first error.
 
 ### 12. Ask before you start
 
 **Picture:** The terminal, folder practice-desk-server: ./server-up.sh test. Its four real lines come one after the other: 1. app files ... / 2. role: practice-desk-server / 3. security group: sg-... / 4. dry run: the start is allowed. Beside it, at "files", "role" and "group", the three things get their place on an empty floor. At "dry run" line 4 is marked, and a paper with a question goes to AWS: "May I?". At "starts nothing" the place of the server stays empty, with a dashed edge. At "right" a small red example of a refusal, at "pays" a green card: no server, no cost.
 
-1. All parts are clear now. One script puts them together: server up.
+1. All parts are clear now. The script server-up.sh puts them together.
 2. Emma starts it with the word test. So it makes the small parts, but no server.
 3. The app files go into the bucket. The role and the security group are there too.
 4. The last line is the dry run. The script asks AWS: may I start this server?
@@ -199,7 +199,7 @@ Total: about 14:30.
 
 **Picture:** The terminal: typed: ./server-up.sh. The four lines of the step before come fast, then line 5: "5. server: i-8469058dcb4841d0b is running", and below it the line export INSTANCE_ID=i-8469058dcb4841d0b. At "number" the ID is marked. At "copies" the command export INSTANCE_ID=... comes at the prompt. Beside it the rack gets its light at "runs". At "running" a small sign: "running = the computer is on". At "note" the script paper in the rack, its lines get ticks one after the other. At "some minutes" a clock.
 
-1. Now for real. Emma types: dot, slash, server up.
+1. Now for real. Emma types server-up.sh with no other word.
 2. The first four lines are the same. Then the fifth line comes: the server runs.
 3. It has a number, the instance ID. Emma copies the last line, and keeps it in a variable.
 4. Be careful with this word. Running means only that the computer is on.
@@ -211,10 +211,10 @@ Total: about 14:30.
 **Picture:** At the left the terminal of the laptop: typed: aws ssm start-session --target $INSTANCE_ID. Then the line: Starting session with SessionId: emma-..., and the prompt changes to a plain $. At "who am I" the command whoami with the answer ssm-user. At the right the picture of step 9: laptop, Session Manager, server, and the line gets green at "open". At "no port" the empty list for the way in. At "stranger" a grey person in front of the plain wall. At "log" the name emma and a time in a small list at Session Manager.
 
 1. The server has no open port, and Emma wants to get in.
-2. She types: aws, S S M, start session, and the target is the number of her server.
+2. She types: aws ssm start-session, and the target is the number of her server.
 3. For this, her laptop needs one small addition, the Session Manager plugin.
 4. The session starts, and the prompt changes. From now on, she works on the server.
-5. She asks: who am I? The answer is S S M user. This user comes with the agent.
+5. She asks: who am I? The answer is ssm-user. This user comes with the agent.
 6. The list for the way in is still empty. A stranger finds no port, and no place for a password.
 7. And AWS writes down who opened a session, and when.
 
@@ -260,8 +260,8 @@ Total: about 14:30.
 1. Nobody saw the strange program until the pages were slow. So the server needs an alarm.
 2. AWS measures the processor of each server, and writes down one number for each five minutes.
 3. The alarm has one rule: more than seventy percent, two times one after the other.
-4. So a short peak sends no email, and ten minutes of heavy work do.
-5. Emma starts the script alarm, with her email address.
+4. So a short peak sends no email, but ten minutes of heavy work send one.
+5. Emma starts the script alarm.sh, with her email address.
 6. AWS first sends a message with a link. She must confirm it, or no alarm gets to her.
 7. With this rule, the email comes ten to fifteen minutes after such a program starts.
 
@@ -294,7 +294,7 @@ Total: about 14:30.
 1. The test is over. Emma can stop the server, but stop is not delete.
 2. A stopped server still has its disk, and the disk still costs money.
 3. Terminate is the word for delete. The server goes, and its disk goes with it.
-4. Emma starts the script cleanup. It removes the server first, because the group is still around it.
+4. Emma starts cleanup.sh. It removes the server first, because the group is still around it.
 5. Then the group, the role and the bucket go.
 6. At the end, the script counts what is left.
 7. Servers, disks, fixed addresses, buckets: four times zero.
@@ -317,7 +317,7 @@ Total: about 14:30.
 
 1. Some rules keep your servers safe.
 2. Give a server a role, because a key on its disk is there for each stranger who gets in.
-3. Read the log of the first start, because the server is on, also when no app is there.
+3. Read the log of the first start, because the server is on, even when no app is there.
 4. Test the alarm one time, because an email that nobody confirmed never comes.
 5. Do not open a port for five minutes, because a rule has no end date.
 6. Do not clean a server after a stranger was on it, because nobody knows what is different.
@@ -329,6 +329,6 @@ Total: about 14:30.
 
 1. Look at Practice Desk one last time. The pages are fast, and no stranger stands at a door.
 2. The new server has no open door. It calls out, and AWS checks who wants to come in.
-3. Now look at your own account. The script open rules lists each rule for the full internet.
+3. Now look at your own account. The script open-rules.sh lists each rule for the full internet.
 4. Is port twenty-two there? Possibly it was only for five minutes.
 5. If nobody needs it, close it now.

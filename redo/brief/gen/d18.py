@@ -329,7 +329,7 @@ L = {
     "analogy_part": 1,
     "analogy": "The film compares a tag with the sign on an office door: the sign stays, and the person behind it can change. A digest is the fingerprint of one person. This picture stops at one place. You see at once that a new person sits there, but two images with the same tag look equal.",
     "in_your_world": "In a pipeline, each build gets a version, and the pipeline writes the digest into the deploy file. In Kubernetes, this line stands in the plan of each app. A person who looks for a fault asks first for the digest of what runs, because the same tag can mean two builds.",
-    "mistake": "The usual mistake is to push a correction with the version that exists already. Some servers get the new image, and some keep the old one, and all of them say the same version. Give the correction a new number, also when it is only one letter. Numbers cost nothing.",
+    "mistake": "The usual mistake is to push a correction with the version that exists already. Some servers get the new image, and some keep the old one, and all of them say the same version. Give the correction a new number, even when it is only one letter. Numbers cost nothing.",
     "compare": {
         "title": "Tag or digest?",
         "head": ["Question", "Tag", "Digest"],
@@ -390,7 +390,7 @@ L = {
     "terms": [
         {"term": "Layer", "plain": "The files that one step of the build added, changed or deleted. It does not change after the build."},
         {"term": "Base image", "plain": "The finished image in the line FROM. Your own layers lie on top of it."},
-        {"term": "Tag", "plain": "A label at an image, for example 1.1. It can move to other content."},
+        {"term": "Tag", "plain": "A label on an image, for example 1.1. It can move to other content."},
         {"term": "latest", "plain": "The tag that Docker uses when you give no tag. It does not mean the newest image."},
         {"term": "Registry", "plain": "A store for images. It keeps the layers, the lists of layers, and the tags."},
         {"term": "Manifest", "plain": "The list of the layers and settings of one image."},
@@ -403,7 +403,7 @@ L = {
         {"cmd": "docker inspect --format '{{.Image}}' nailbox", "what": "Show from which image a container started."},
         {"cmd": DIG + "1.1", "what": "Ask the registry which digest a tag has now."},
         {"cmd": "docker run -d --name nailbox localhost:5001/nailbox@sha256:<digest>", "what": "Start exactly this content."},
-        {"cmd": "docker run --pull always nginx:1.28", "what": "Ask the registry before the start, also when the name is there."},
+        {"cmd": "docker run --pull always nginx:1.28", "what": "Ask the registry before the start, even when the name is there."},
         {"cmd": REG, "what": "Start a small registry that only your computer can reach."}],
     "explain_back": {
         "prompt": "A teammate says: \"Both servers run shop:latest, so they are equal.\" Explain in three or four sentences why this is not correct, and what to compare.",

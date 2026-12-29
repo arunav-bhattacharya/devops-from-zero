@@ -38,7 +38,7 @@
     // the right side: what a region is, the law, the list
     s += part(k.known('cloud', 812, 150, 52) + text(850, 159, 'Where does the server stand?', B), KP({ on: 1, off: '5@website', wait: '@stand' }));
     s += k.duo(784, 204, 400, 'Region', 'A part of the world, data centres', { on: 2, off: '5@website', now: ['2@region'], wait: '@region' }, C.BLUE[1]);
-    s += k.duo(784, 328, 400, 'Near is fast', 'Doctors in Germany: Frankfurt', { on: 3, off: '5@website', now: ['3@near'], wait: '@germany' }, OK);
+    s += k.duo(784, 328, 400, 'Near is fast', 'Doctors in Germany: Frankfurt', { on: 3, off: '5@website', now: ['3@nearby'], wait: '@germany' }, OK);
     s += part('<rect class="hl" x="778" y="446" width="412" height="126" rx="18"/><rect class="sheet" x="784" y="452" width="400" height="114" rx="12"/>' + k.known('document', 832, 509, 58) + text(880, 500, 'The law', B) + text(880, 534, 'Which countries are allowed', { c: 'k', s: 'font-size:22px' }), KP({ on: 4, off: '5@website', now: ['4@laws'], wait: '@laws' }));
     s += t.win(768, 112, 428, 300, 'Servers', 'cloud', { on: 5, now: ['5@website'], wait: '@website' }) + part('<rect class="own" x="1016" y="176" width="156" height="38" rx="19" fill="#DCE8FC" stroke="#326CE5" stroke-width="1.600"/>' + text(1094, 202, 'Frankfurt', { a: 'middle', s: T22 }) + text(792, 202, 'Region', { c: 'k' }), KP({ on: 5, now: [], wait: '@one' }));
     ['Practice Desk, copy 1', 'Practice Desk, copy 2', 'Database'].forEach(function (q, i) { s += part(k.known(i > 1 ? 'database' : 'node', 814, 252 + i * 54, 36) + text(846, 260 + i * 54, q), KP({ on: 5, wait: '@servers' })); });

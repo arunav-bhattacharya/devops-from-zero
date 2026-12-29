@@ -11,7 +11,7 @@
     var d = T.d, x = b.x, w = b.w, y = b.y + 56, h = 356, rw = 372, wx = x + rw, ww = 52, fl = y + h - 26, hy = fl - 142, hh = 142, rx = wx + ww, rr = x + w - rx, s = '', by = y + h + 34, bx = x + 112, bw = w - 112;
     s += T.svg(d.box(x, y, rw, h, 8, '#F4F7FC', 1.6) + d.box(rx, y, rr, h, 8, '#F4F7FC', 1.6) + d.box(x, fl, rw, 26, 4, '#DAD3C6', 1.2) + d.box(rx, fl, rr, 26, 4, '#DAD3C6', 1.2)) + sign(T, x + 14, y + 14, 'Build') + sign(T, rx + 22, y + 14, 'Run');
     s += T.svg(wall(T, wx, y - 6, ww, h + 12, hy, hh) + shut(T, wx, ww, hy, hh));
-    s += T.g('mo', T.svg(T.box(wx + 26 - 160, y - 56, 320, 42, 9, '#F6D5CB', 1.4) + d.shape('M' + (wx + 18) + ' ' + (y - 15) + 'h16l-8 10z', '#F6D5CB', 0)) + T.row(wx + 26 - 160, y - 56, 42, 'Opens one time in a month', 22.5, { b: 2, c: T.CLAY, w: 320, al: 'center' }));
+    s += T.g('mo', T.svg(T.box(wx + 26 - 160, y - 56, 320, 42, 9, '#F6D5CB', 1.4) + d.shape('M' + (wx + 18) + ' ' + (y - 15) + 'h16l-8 10z', '#F6D5CB', 0)) + T.row(wx + 26 - 160, y - 56, 42, 'Opens one time a month', 22.5, { b: 2, c: T.CLAY, w: 320, al: 'center' }));
     // the others, and her own box
     s += [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var c = i % 3, r = Math.floor(i / 3); return T.g('p' + i, box(T, x + 178 + c * 62, fl - (r + 1) * 50, 58, 46, '', '#D6C8B2')); }).join('');
     s += T.g('fx', box(T, x + 22, fl - 78, 136, 76, 'Price fix', d.c.deep));

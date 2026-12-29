@@ -33,7 +33,7 @@
     s += CP.big(X, 296, WD, 252, 'Identity card', { on: 4, now: ['4@identity'], wait: '@identity' }, { face: 'bank', nr: 2, pw: 92, ph: 156 }) + rows(296, 5, 'old');
     s += CP.chip(X, 572, WD, 'ok', 'All three are right', { on: 6, now: ['6@all'], wait: '@three' });
     var w3 = 'M' + hand + ' Q' + (hand[0] + 50) + ',' + (hand[1] - 40) + ' ' + desk, w4 = 'M' + desk + ' Q' + (desk[0] + 60) + ',' + (desk[1] - 90) + ' ' + work;
-    return { s: s, dy: 0, go: G(6, function (n, mv) { if (!mv || n < 6) k.fly('r3l', false, [[0, n > 5 ? work : hand, 1]]); else { var u = L(6, '@give', 0), v = Math.max(u + 900, L(6, '@clerk', 0)); k.fly('r3l', mv, [[0, hand, 1], [u, hand, 1, E], [u + 700, desk, 1], [v, desk, 1, E], [v + 800, work, 1]]); } }) };
+    return { s: s, dy: 0, go: G(6, function (n, mv) { if (!mv || n < 6) k.fly('r3l', false, [[0, n > 5 ? work : hand, 1]]); else { var u = L(6, '@hand', 0), v = Math.max(u + 900, L(6, '@clerk', 0)); k.fly('r3l', mv, [[0, hand, 1], [u, hand, 1, E], [u + 700, desk, 1], [v, desk, 1, E], [v + 800, work, 1]]); } }) };
   };
 
   // step 4: the card is over, the new one lies in the drawer

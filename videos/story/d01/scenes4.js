@@ -13,7 +13,7 @@
     s += k.duoI('pipeline', PX, 104, PW, 'The pipeline', 'One line for each deployment', { on: 2, off: 4, wait: '@pipeline', now: ['2@pipeline'] }, { c: 'k' });
     s += D.card(PX, 104, PW, 270, text(PX + 24, 144, 'Live on this day', B) + DAY.map(function (q, i) { return text(PX + 62 + i * 93, 350, q[0], MID()); }).join(''), { on: 4, wait: '@ten', now: ['4@ten'] });
     var no = 0; DAY.forEach(function (q, i) { for (var j = 0; j < q[1]; j++) { s += part('<g class="own"><circle cx="' + (PX + 62 + i * 93) + '" cy="' + (298 - j * 48) + '" r="20" fill="' + (i === 4 ? '#3F74C4' : '#8FB0DF') + '"/></g>' + '<text class="own" x="' + (PX + 62 + i * 93) + '" y="' + (305.500 - j * 48) + '" text-anchor="middle" style="font-size:20px;font-weight:650;fill:' + (i === 4 ? '#fff' : '#1F2A44') + '">' + (no + 1) + '</text>', KP({ on: 4, wait: L(4, '@monday', 0) + no * 110, now: [] })); no++; } });
-    s += D.pill(PX, 396, 'Deployment frequency', BLUE, { on: 5, wait: '@deployment', now: ['5@frequency'] }, { z: 27 }) + part(D.big(PX, 510, '2 a day', 50, '#1F4FA8'), KP({ on: 6, wait: '@two', now: [] })) + t.txt(PX + PW, 494, 'Before:', { on: 6, wait: '@old' }, { a: 'end', c: 'k', s: 'font-size:22px' }) + t.txt(PX + PW, 524, '1 in a month', { on: 6, wait: '@one' }, { a: 'end', s: 'font-size:24px;font-weight:650;fill:#7C879C' });
+    s += D.pill(PX, 396, 'Deployment frequency', BLUE, { on: 5, wait: '@deployment', now: ['5@frequency'] }, { z: 27 }) + part(D.big(PX, 510, '2 a day', 50, '#1F4FA8'), KP({ on: 6, wait: '@two', now: [] })) + t.txt(PX + PW, 494, 'Before:', { on: 6, wait: '@old' }, { a: 'end', c: 'k', s: 'font-size:22px' }) + t.txt(PX + PW, 524, '1 a month', { on: 6, wait: '@one' }, { a: 'end', s: 'font-size:24px;font-weight:650;fill:#7C879C' });
     s += D.cards({ on: 5, wait: '@first' }, [{ on: 6, wait: '@each', now: ['6@each'] }]) + t.txt(PX + PW, 426, 'Example numbers', { on: 5, wait: '@deployment' }, { a: 'end', c: 'k', s: 'font-size:20px' });
     return { s: s };
   };
@@ -79,7 +79,7 @@
     // the two sets
     s += part('<g class="own"><path d="M430,150 l320,72 m0,-72 l-320,72" stroke="' + D.BAD + '" stroke-width="7" stroke-linecap="round" stroke-opacity=".9"/></g>', KP({ on: 6, off: '6@compare#2', wait: '@bank', now: [] }));
     s = s + k.duoI('bookshop', 96, 138, 400, 'A small shop', 'Bookshop', { on: 6, off: '6@compare#2', wait: '@small', now: [] }, { c: 'k' }) + k.duoI('cost', 784, 138, 400, 'A bank', 'Another kind of app', { on: 6, off: '6@compare#2', wait: '@bank', now: [] }, { c: 'k' });
-    [['Bookshop, some months ago', 118, ['1 in a month', '19 days', '?', '?', '?'], '@ago', D.WAIT], ['Bookshop, now', 372, null, '@itself', D.GOOD]].forEach(function (q, j) { s += t.txt(96, q[1] + 24, q[0], { on: 6, wait: q[3] }, { s: 'font-size:26px;font-weight:700;fill:' + (j ? '#2F7D55' : '#8E3A26') }); D.FIVE.forEach(function (c, i) { s += D.num(X(i), q[1] + 44, w, 130, i, { on: 6, wait: L(6, q[3], 0) + i * 60, now: [] }, 0, { t: q[2] ? q[2][i] : 0, z: 32 }); }); });
+    [['Bookshop, some months ago', 118, ['1 a month', '19 days', '?', '?', '?'], '@ago', D.WAIT], ['Bookshop, now', 372, null, '@itself', D.GOOD]].forEach(function (q, j) { s += t.txt(96, q[1] + 24, q[0], { on: 6, wait: q[3] }, { s: 'font-size:26px;font-weight:700;fill:' + (j ? '#2F7D55' : '#8E3A26') }); D.FIVE.forEach(function (c, i) { s += D.num(X(i), q[1] + 44, w, 130, i, { on: 6, wait: L(6, q[3], 0) + i * 60, now: [] }, 0, { t: q[2] ? q[2][i] : 0, z: 32 }); }); });
     return { s: s };
   };
 

@@ -65,7 +65,7 @@ STEPS = [
              ["log"], [], [("top", "1,900 errors", "sand")]),
         beat("Alice copies them, and counts each address by hand on her list.", None,
              ["alice"], [("say", "mine")], [("alice", "a full morning", "sand")]),
-        beat("The attacker stands in two places of the list, each time with 206.", "The attacker stands in two places of the list, each time with two hundred and six.",
+        beat("The attacker stands in two places in the list, each time with 206.", "The attacker stands in two places in the list, each time with two hundred and six.",
              ["paper"], [], [("mid", "206 and 206", "danger")], paper={"rows": [{"mark": "bad"}, {}, {"mark": "bad"}]}),
         beat("So the school is at the top with 238, and she blocks the wrong address.", "So the school is at the top with two hundred and thirty-eight, and she blocks the wrong address.",
              ["school"], [], [("mid", "school: 238", "danger"), ("right", "cannot order", "danger")]),

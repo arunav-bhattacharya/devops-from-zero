@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[2, "nobody", "bad", "No answer", 0], [3, "always", "good", "A computer that is always on", 0], [6, "python", "look", "The Python of the server", 0]],
  "3": [[1, "starts#2", "good", "Nailbox 0.9 on port 8000", 0], [3, "error", "bad", "An error, and the end", 0], [4, "last", "bad", "ImportError: cannot import name 'UTC' from 'datetime'", 0], [5, "none", "look", "She finds no fault", 0]],
- "4": [[2, "ten", "bad", "Not the same version", 0], [4, "there", "look", "New in Python 3.11", 0], [5, "works", "good", "The line works", 0], [5, "fault", "bad", "The line fails", 0], [6, "change", "bad", "Do not change this Python", 0], [7, "different", "bad", "It has a different Python again", 0]],
+ "4": [[2, "ten", "bad", "Not the same version", 0], [4, "new", "look", "New in Python 3.11", 0], [5, "works", "good", "The line works", 0], [5, "fault", "bad", "The line fails", 0], [6, "change", "bad", "Do not change this Python", 0], [7, "different", "bad", "It has a different Python again", 0]],
  "5": [[3, "good", "good", "A good stove", 0], [3, "old", "bad", "An old stove, small pots", 0], [4, "fails", "bad", "The soup fails", 0], [5, "kitchen", "good", "Its own kitchen in it", 0]],
  "6": [[1, "town", "good", "The same soup", 0], [1, "town", "good", "The same soup##2", 0], [3, "use", "good", "The cook does not use it", 0], [4, "window", "look", "One window for all guests", 0]],
  "7": [[1, "nothing", "look", "It does nothing yet", 0], [2, "process", "look", "A program that runs", 0], [5, "share", "look", "All share one Python", 0], [6, "trouble", "bad", "It saw Python 3.10", 0]],

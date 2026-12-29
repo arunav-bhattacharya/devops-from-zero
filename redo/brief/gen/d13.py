@@ -425,7 +425,7 @@ $ aws iam delete-access-key --user-name kate \\
     --access-key-id THE-KEY-ID
 ```
 
-After a leak, the order is different: inactive first, at once, also when a program stops. A stopped report is cheaper than forty servers.
+After a leak, the order is different: inactive first, at once, even when a program stops. A stopped report is cheaper than forty servers.
 
 What can the practice AWS not teach you? It is good for the commands and for the policies. These things are different in the real AWS:
 

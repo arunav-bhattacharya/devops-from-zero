@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 45 s |
 | 24 | The list again, and your turn |  | 40 s |
 
-Total: about 13:39.
+Total: about 13:37.
 
 ### 1. The list that stopped at thirty
 
@@ -73,8 +73,8 @@ Total: about 13:39.
 2. A library is ready code that other people wrote. The repair is a newer version of it.
 3. The code of each service is in its own repository, so each repository needs the new version.
 4. Zoe starts her script with uv, and gives it the name of the company on GitHub: fjord-shop.
-5. The names go into a file, repos. One line stays on the screen: thirty repositories.
-6. After the attack, she looks for the old service, photo import, in this file. No line comes back.
+5. The names go into a file, repos.txt. One line stays on the screen: thirty repositories.
+6. After the attack, she looks for the old service, photo-import, in this file. No line comes back.
 7. So it was never on the list of the team.
 
 ### 3. The order on the telephone
@@ -85,7 +85,7 @@ Total: about 13:39.
 2. The supplier has a long list, and reads the first lines. Then the supplier stops.
 3. The shopkeeper asks: are there more? And the supplier reads the next lines.
 4. So it goes on, until the supplier says: that is all.
-5. Only now the paper of the shopkeeper is complete.
+5. Only now is the paper of the shopkeeper complete.
 
 ### 4. Nobody speaks, or the line is busy
 
@@ -128,16 +128,16 @@ Total: about 13:39.
 2. GitHub puts thirty entries on one page, if you ask for no other number.
 3. So the list of Zoe has four pages: thirty, thirty, thirty and twenty-two.
 4. Each page needs a request of its own. The script sent one request, so it read one page.
-5. The newest repositories come first, and photo import is old: it is number one hundred and four.
+5. The newest repositories come first, and photo-import is old: it is number one hundred and four.
 6. So it stands on the last page, with a red mark now.
-7. Eighty-two names were missing, and no error said it.
+7. Eighty-two names were missing, and no error said so.
 
 ### 8. The code that asks one time
 
 **Picture:** The editor with the real function all_repos of gh_repos.py (steps/1-one-page.py): “def all_repos(org):”, “repos, link = ask(f"{API}/orgs/{org}/repos?sort=created")”, “return repos”. A mark goes with the voice: the name, then the line with ask, then the word repos, then the word link, then return. At “nobody uses” the word link gets a red ring.
 
 1. Now Zoe opens the code of her script.
-2. The function has a good name, all repos. But it does not do what its name says.
+2. The function has a good name, all_repos. But it does not do what its name says.
 3. Its first line sends one request, and takes two things out of the answer: the entries, and a link.
 4. The next line gives the entries back, and the function ends.
 5. Nobody uses the link. This is the small place beside the list, where the script did not look.
@@ -203,8 +203,8 @@ Total: about 13:39.
 1. Zoe starts the new script, with the same command as before.
 2. This time, the line says: one hundred and twelve repositories.
 3. Then she looks for the old service again. The option n shows the number of the line.
-4. And grep finds photo import, on line one hundred and four.
-5. The company, the key and the API are the same. Only the script read on.
+4. And grep finds photo-import, on line one hundred and four.
+5. The company, the key and the API are the same. Only the script is different: it read on.
 
 ### 15. What is a time limit?
 
@@ -227,7 +227,7 @@ Total: about 13:39.
 4. If this fails too, it waits two seconds, and then four.
 5. Each wait is longer, so a server with too much work gets time.
 6. Zoe tries it. The first line shows the failure, and the second one shows the full list.
-7. After four tries, the script stops and says it. A retry has an end too.
+7. After four tries, the script stops and says so. A retry has an end too.
 
 ### 17. When a second call does not help
 
@@ -247,7 +247,7 @@ Total: about 13:39.
 1. How does Zoe know that the script is still right after its next change? She writes a test.
 2. But a test with the real GitHub needs the network, a key, and a company with many pages.
 3. And GitHub does not send a five hundred and two when you want one.
-4. So a stand-in comes to its place: a small piece of code with answers that Zoe wrote before.
+4. So a stand-in takes its place: a small piece of code with answers that Zoe wrote before.
 5. Programmers also call it a mock.
 6. Her first answer has two names and a next address. Her second answer has one name, and no address.
 7. The script asks as always, and does not see a difference.
@@ -259,7 +259,7 @@ Total: about 13:39.
 1. First Zoe tries the test with her old script. A good test must find the old fault.
 2. The tool uvx gets pytest and starts it. The option k takes only the test for the next page.
 3. The test expects three names, but the old script gives two.
-4. And pytest says which one is missing: photo import, the name on the second page.
+4. And pytest says which one is missing: photo-import, the name on the second page.
 5. A red test is good news here. It finds in one second what nobody saw for three weeks.
 
 ### 20. Three green tests
@@ -280,7 +280,7 @@ Total: about 13:39.
 1. Other doors have the same trap. The Fjord Shop keeps its photos at AWS, in a bucket.
 2. In this test, the bucket has one thousand two hundred photos.
 3. One call for the list gives one thousand of them, and the code is two hundred again.
-4. Here the hint is a field in the body: is truncated. It means that the list is cut.
+4. Here the hint is a field in the body: IsTruncated. It means that the list is cut.
 5. The Python library for AWS, boto3, has a ready loop for this: a paginator.
 6. It asks for page after page, and now all one thousand two hundred photos are there.
 
@@ -315,7 +315,7 @@ Total: about 13:39.
 1. Look at the job of Zoe one more time, now with the new script.
 2. The script reads to the last page, and the list has one hundred and twelve names.
 3. Zoe compares this number with the website. The two are the same.
-4. Line one hundred and four is photo import, so the old service gets the new version too.
+4. Line one hundred and four is photo-import, so the old service gets the new version too.
 5. An API gives one page, not the full list. Ask for the next page until no next page comes.
 6. Now search your own scripts for a request that gets a list.
 7. Then look for the line that asks for page two. No such line? Then you know what to do.

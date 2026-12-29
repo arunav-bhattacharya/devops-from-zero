@@ -43,7 +43,7 @@
 | 15 | What is a reload? |  | 37 s |
 | 16 | One more line in the renewal |  | 42 s |
 | 17 | A check at the open door |  | 36 s |
-| 18 | What is a reverse proxy? |  | 40 s |
+| 18 | What is a reverse proxy? |  | 39 s |
 | 19 | One copy is not enough |  | 31 s |
 | 20 | What is a load balancer? |  | 39 s |
 | 21 | The full way in one picture |  | 34 s |
@@ -58,7 +58,7 @@ Total: about 15:48.
 
 **Picture:** Edith in her armchair at the window with her phone (cu5-window). The large phone shows the page of City Power: “Bill for November”, “64.20”, a button “Pay”. At “red page” the page of Chrome comes, with its real words: a red warning sign, “Your connection is not private”, “Attackers might be trying to steal your information from pay.citypower.example”, and the button “Back to safety”. Signs: Expected “Bill paid” (green), Wrong “Connection not private” (red), at “not pay”. Behind the scene, at “certificate”: an identity card of a server, straight and large, with a server in the place of the photo, the name “pay.citypower.example” and the line “valid until 30 November” in red, with a stamp over it: “ended last night”. At “new certificate” a second card with “valid until 29 January” lies in a drawer under it, and the drawer is closed. At the title the new card stands in the place of the old one, in the hand of the web server, its date in green with a tick, and the file stays in the drawer, because nginx took only a copy.
 
-1. Edith wants to pay her electricity bill on her phone, as in each month.
+1. Edith wants to pay her electricity bill on her phone, as she does each month.
 2. Today a red page comes: your connection is not private.
 3. She is careful, so she stops and does not pay.
 4. The certificate of the payment page ended last night, so each customer sees this red page.
@@ -88,7 +88,7 @@ Total: about 15:48.
 3. At the entrance stands a receptionist. But is this person from the company?
 4. The receptionist first shows you an identity card.
 5. It has a name, a last date, and the stamp of an office that you trust.
-6. All three are right, so you give the letter, and a clerk behind the door does the work.
+6. All three are right, so you hand over the letter, and a clerk behind the door does the work.
 
 ### 4. The new card is in the drawer
 
@@ -110,7 +110,7 @@ Total: about 15:48.
 4. The question says: get the page bill, from the host with this name.
 5. The answer begins with a number, the status code. Two hundred means that all is good.
 6. A code that begins with four means a wrong question. With five, the server has a problem.
-7. But each machine on the way can read plain text, also the network of a café.
+7. But each machine on the way can read plain text, even the network of a café.
 
 ### 6. How do you hide a text?
 
@@ -213,7 +213,7 @@ Total: about 15:48.
 **Picture:** At “disk” the disk gets its light: “keeps files, also when the server is off”. At “memory” the box of nginx gets its light: “fast, and empty after a stop”. The server rack, large, in two halves: at the left the disk with the file pay.crt, at the right the memory of nginx. A line of time under it: 2 September, 31 October, 30 November. At “starts” the old card goes from the disk into the memory. At “each connection” copies of it go out of the door. At “new file” the card on the disk changes to 29 January (green), and the card in the memory stays at 30 November. The line of time runs to 30 November, and at “last minute” the card in the memory turns red.
 
 1. So one server has two dates. How is this possible?
-2. The disk keeps a file for years, also when the server is off. But it is slow.
+2. The disk keeps a file for years, even when the server is off. But it is slow.
 3. So a program works with a copy in the memory. This is fast, and a stop empties it.
 4. When nginx starts, it reads the certificate from the disk into its memory.
 5. After that, it shows the copy in its memory at each connection.
@@ -267,7 +267,7 @@ Total: about 15:48.
 3. nginx opens the envelope, and gives the request to the app.
 4. The app writes the answer, and nginx sends it back to Edith.
 5. A server that stands in front of your apps like this is called a reverse proxy.
-6. One line in the settings of nginx does it: proxy pass, with the address of the app.
+6. One line in the settings of nginx does it: proxy_pass, with the address of the app.
 7. So the app needs no certificate. It listens only inside the server: nobody can reach it directly.
 
 ### 19. One copy is not enough

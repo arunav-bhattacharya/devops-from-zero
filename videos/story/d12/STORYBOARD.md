@@ -33,12 +33,12 @@
 | 6 | What is a region? |  | 34 s |
 | 7 | What is a zone? |  | 36 s |
 | 8 | What is a private network? |  | 31 s |
-| 9 | What is a block of addresses? |  | 42 s |
+| 9 | What is a block of addresses? |  | 38 s |
 | 10 | What does the slash mean? |  | 50 s |
 | 11 | What is a subnet? |  | 38 s |
-| 12 | The plan is a file |  | 36 s |
+| 12 | The plan is a file |  | 30 s |
 | 13 | The same block two times |  | 30 s |
-| 14 | What is a private address? |  | 45 s |
+| 14 | What is a private address? |  | 43 s |
 | 15 | What is a route? |  | 39 s |
 | 16 | What is a NAT gateway? |  | 46 s |
 | 17 | One way out for each zone |  | 24 s |
@@ -46,7 +46,7 @@
 | 19 | The database needs a second copy too |  | 35 s |
 | 20 | What is a security group? |  | 38 s |
 | 21 | What is a policy? |  | 48 s |
-| 22 | What costs money when nobody uses it? |  | 33 s |
+| 22 | What costs money when nobody uses it? |  | 32 s |
 | 23 | What is a budget? |  | 36 s |
 | 24 | The full network in one picture |  | 36 s |
 | 25 | Zone a loses its power again |  | 37 s |
@@ -54,7 +54,7 @@
 | 27 | Dos and don’ts |  | 36 s |
 | 28 | Your turn |  | 33 s |
 
-Total: about 17:11.
+Total: about 16:59.
 
 ### 1. Two copies, one building
 
@@ -98,7 +98,7 @@ Total: about 17:11.
 1. The owner looks after the houses: the roof, the walls and the power.
 2. The company looks after its flats, and it decides who gets a key.
 3. The cleaner gets a key that opens one door only.
-4. And the rent runs each month, also when a flat is empty.
+4. And the rent runs each month, even when a flat is empty.
 5. Two houses, small keys, and an eye on the rent: Kate needs the same three things.
 
 ### 5. What is a cloud?
@@ -118,7 +118,7 @@ Total: about 17:11.
 
 1. Where does this server stand? For this, Kate first chooses a region.
 2. A region is a part of the world where the provider has data centres, for example Frankfurt.
-3. The doctors of Practice Desk work in Germany, so she takes Frankfurt. A near server answers fast.
+3. The doctors of Practice Desk work in Germany, so she takes Frankfurt. A server nearby is fast.
 4. And some laws say in which countries the data of a patient can be.
 5. The website of AWS shows the servers of one region at a time.
 6. So a server that you forget in a different region is hard to see, and you still pay for it.
@@ -155,8 +155,8 @@ Total: about 17:11.
 3. Now Kate fixes the first three: ten, zero and one. Only the last number is free.
 4. The first address ends with zero, the next one ends with one, and so on, until two fifty-five.
 5. So there are two hundred and fifty-six addresses. Such a group is called a block.
-6. Is ten dot zero dot one dot seven in this block? Yes, its first three numbers are the same.
-7. Is ten dot zero dot two dot seven in it? No, because the third number is different.
+6. Is 10.0.1.7 in this block? Yes, its first three numbers are the same.
+7. Is 10.0.2.7 in it? No, because the third number is different.
 
 ### 10. What does the slash mean?
 
@@ -169,8 +169,8 @@ Total: about 17:11.
 5. The third number has two hundred and fifty-six values. Each value is a block like the one before.
 6. So there are two hundred and fifty-six such blocks: more than sixty-five thousand addresses.
 7. A smaller number after the slash makes a larger block.
-8. And slash zero fixes nothing. Four zeros and slash zero mean all addresses of the world.
-9. For the full network, Kate takes the block ten dot zero, slash sixteen.
+8. And slash zero fixes nothing. Four zeros and slash zero mean all addresses in the world.
+9. For the full network, Kate takes the block 10.0, slash sixteen.
 
 ### 11. What is a subnet?
 
@@ -188,10 +188,10 @@ Total: about 17:11.
 
 **Picture:** At the left the editor with plan.json: the four lines of the subnets come one after the other at their names. At "script" the terminal at the right, folder practice-desk-network. typed: python3 subnet_plan.py. Then the real output, six lines (the first one is the network). At "free" the column 251 free is marked, at "plan OK" the last line in green. At "no way out" these words are marked in the four lines.
 
-1. Kate writes the four subnets into a file, plan dot json.
+1. Kate writes the four subnets into a file, plan.json.
 2. Each line has a name, a block and a zone.
-3. Public-a gets the block ten dot zero dot one, and public-b gets ten dot zero dot two.
-4. Private-a gets ten dot zero dot eleven, and private-b gets ten dot zero dot twelve.
+3. Public-a gets the block 10.0.1, and public-b gets 10.0.2.
+4. Private-a gets 10.0.11, and private-b gets 10.0.12.
 5. A small script checks this plan before she builds it. She starts it with Python.
 6. For each subnet it shows the zone and the free addresses, and at the end: plan OK.
 7. It also says: no way out. Kate adds this later.
@@ -211,7 +211,7 @@ Total: about 17:11.
 
 **Picture:** Two networks side by side, each with its own frame: the network of Kate and the network of a different company. In each one a server with the same address 10.0.1.5. At “fault” a green tick: they never meet. At “message” an envelope “to: 10.0.1.5” comes from the internet above, and stands between the two with a question mark. At “throw” it goes away, red. At “private” the two labels get the name “private address”. At “one time” the server of Kate gets a second label, 198.51.100.20, and at “public” its name: “public address”. A new envelope finds it (green).
 
-1. A server of Kate has the address ten dot zero dot one dot five. A different company has it too.
+1. A server of Kate has the address 10.0.1.5. A different company has it too.
 2. In one network, this is a fault. In two separate networks it is fine, because they never meet.
 3. But now a message on the internet is for this address. Which of the two servers does it mean?
 4. Nobody can say. So the routers of the internet throw such a message away.
@@ -310,11 +310,11 @@ Total: about 17:11.
 
 **Picture:** The big picture of the network, small, at the left. No request comes: the way from the internet is empty. At each name in sentences 2 to 4 the part gets a small coin that counts: the load balancer, the two NAT gateways, the four public addresses, a disk beside a server that is off. At "script" the terminal: python3 idle_cost.py with its four lines. At "ninety-five" the last line is marked: together 95.40 dollars. The note "Example prices, US East, no servers, disks or database" stands there from "example" on. At the last sentence the same picture with an empty desk of Kate, and the amount still grows.
 
-1. Now the rent. Some parts cost money each hour, also when no request comes.
+1. Now the rent. Some parts cost money each hour, even when no request comes.
 2. The load balancer is one of them, and the two NAT gateways are too.
 3. Each public address costs money.
 4. A disk also costs money, even when its server is off.
-5. A second script of Kate, idle cost, counts the first three for thirty days.
+5. A second script of Kate, idle_cost.py, counts the first three for thirty days.
 6. With example prices of AWS, these alone cost about ninety-five dollars, and nobody used the app.
 7. So a test network that you forget costs money each month.
 

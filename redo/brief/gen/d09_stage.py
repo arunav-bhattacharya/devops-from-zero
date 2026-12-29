@@ -127,7 +127,7 @@ STEPS = [
         beat("Nina pushes a test to the branch of Tom, and he does not know it.", None,
              ["own"], [("nina", "mine"), ("own", "mine", 1200)], [("own", "a new test", "mint")], own=rows("text", "wip", "typo", "ok:test")),
         beat("His push with a lease stops, because the branch is not as he saw it.", None,
-             ["tom"], [("tom", "req"), ("tom", "back", 1300, "back")], [("tom", "stale info", "danger"), ("own", "no commit is away", "mint")]),
+             ["tom"], [("tom", "req"), ("tom", "back", 1300, "back")], [("tom", "stale info", "danger"), ("own", "no commit is lost", "mint")]),
         beat("So Tom fetches, reads the new commit, and copies the test onto his branch.", None,
              ["tom"], [("tom", "back", 0, "back")], [("tom", "4 tests, all good", "mint")]),
         beat("The next push with a lease replaces his old commits, and the test stays.", None,

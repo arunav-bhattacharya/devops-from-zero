@@ -8,7 +8,7 @@
     var s = '', RX = 470, RW = 726, Y = [240, 368, 496];
     s += t.who('Kate', 156, 208, 1.15, { on: 0, now: ['1@kate'] }) + k.duo(222, 146, 236, 'Engineer', 'of Practice Desk', { on: 1, now: ['1@engineer'], wait: '@engineer' }, C.BLUE[1]);
     s += part('<rect class="sheet" x="' + RX + '" y="104" width="' + RW + '" height="532" rx="14"/>' + text(RX + 28, 142, 'Part', { c: 'k' }) + text(RX + 430, 142, 'Place', { c: 'k' }) + '<path d="M' + (RX + 24) + ',160 H' + (RX + RW - 24) + '" stroke="#C3D1E8" stroke-width="1.800"/>', KP({ on: 1, now: [], wait: '@plan' }));
-    [['practice-desk', 'App, copy 1', 2, '@first', '@private'], ['practice-desk', 'App, copy 2', 3, '@second', '@private'], ['database', 'Database', 4, '@database', '@there']].forEach(function (q, i) { var y = Y[i];
+    [['practice-desk', 'App, copy 1', 2, '@first', '@name'], ['practice-desk', 'App, copy 2', 3, '@second', '@place'], ['database', 'Database', 4, '@database', '@there']].forEach(function (q, i) { var y = Y[i];
       s += part('<rect class="hl" x="' + (RX + 14) + '" y="' + (y - 46) + '" width="' + (RW - 28) + '" height="92" rx="12"/>' + k.known(q[0], RX + 58, y, 48) + text(RX + 98, y + 9, q[1], { s: 'font-size:26px;font-weight:650' }), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] }));
       s += part('<text class="mono" x="' + (RX + 430) + '" y="' + (y + 9) + '" style="font-size:28px">private-a</text>', KP({ on: q[2], wait: q[4] })); });
     // the zone is the letter a

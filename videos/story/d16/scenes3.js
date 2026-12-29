@@ -97,7 +97,7 @@
     s += t.txt(RX + 28, 312, 'n: the number of the line', { on: 3, off: 5, wait: '@number' }, { s: W65 }) + t.txt(RX + 28, 312, 'Only the script read on', { on: 5, wait: '@only' }, { s: OKT });
     s += A.frame('q14', 'one', 0, '', { on: 2, now: ['2@one'], wait: '@one' }) + part(k.known('document', b.x + 32, 407, 32) + '<text class="mono" x="' + (b.x + 58) + '" y="414" style="font-size:22px">repos.txt</text>', KP({ on: 2, wait: '@one' })) + A.count('q14', 'one', 0, '112 lines', { on: 2, wait: '@one' });
     s += A.squares('q14', [[A.span(0, 30), A.BLUE, { on: 2, now: [], wait: '@one' }], [A.span(30, 112), A.BLUE, { on: 2, now: [], wait: '@twelve' }], [[103], A.GOOD, { on: 4, now: [], wait: '@finds' }, '#1F5B3E']]);
-    s += part(label(1072, P[1], '104: photo-import', [P[0] + 16, P[1]]), KP({ on: 4, now: ['4@photo'], wait: '@photo' }));
+    s += part(label(1072, P[1], '104: photo-import', [P[0] + 16, P[1]]), KP({ on: 4, now: ['4@finds'], wait: '@finds' }));
     return k.typed({ s: s, dy: 0, go: each(5, function () { A.lay('q14', 'one'); }) }, 5);
   };
 })();

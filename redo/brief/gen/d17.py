@@ -192,7 +192,7 @@ S6 = """`docker stop` ends the program, and `docker rm` deletes the container. B
 | `docker stop web` | `Exited (0)` | They stay |
 | `docker start web` | It runs again, and it is the same one | They stay |
 | `docker rm web` | It is gone | They are gone |
-| `docker rm -f web` | It is gone, also when it ran before | They are gone |
+| `docker rm -f web` | It is gone, even when it ran before | They are gone |
 
 `docker rm` refuses a container that runs: `container is running: stop the container before removing or force remove`. The option `-f` ends it by force, so the program cannot finish its work.
 

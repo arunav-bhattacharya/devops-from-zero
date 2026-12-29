@@ -39,7 +39,7 @@
 | 13 | A database for one test |  | 41 s |
 | 14 | What is a container? |  | 37 s |
 | 15 | Why does Docker need an engine? |  | 35 s |
-| 16 | A version says too little |  | 36 s |
+| 16 | A version says too little |  | 35 s |
 | 17 | The first project |  | 32 s |
 | 18 | What is a virtual environment? |  | 36 s |
 | 19 | The tests answer |  | 29 s |
@@ -50,7 +50,7 @@
 | 24 | Dos and don’ts |  | 38 s |
 | 25 | The first morning again, and your turn |  | 37 s |
 
-Total: about 14:39.
+Total: about 14:38.
 
 ### 1. Done, but not found
 
@@ -75,7 +75,7 @@ Total: about 14:39.
 4. She asks for its version in the terminal, a window for commands. It says: command not found.
 5. So she looks into the folder where the script puts its tools, and the file is there.
 6. She types the folder and the name, the full path of the file, and gh answers.
-7. The tool is good. The terminal only does not know where it is.
+7. The tool is good. But the terminal does not know where it is.
 
 ### 3. A new flat and its keys
 
@@ -118,7 +118,7 @@ Total: about 14:39.
 3. Mia shows it with the command echo.
 4. The list has five folders, with a colon between them.
 5. For the shell, this list is like your key ring: it looks nowhere else.
-6. One folder is missing: opt homebrew bin. In this folder are her new tools.
+6. One folder is missing: /opt/homebrew/bin. In this folder are her new tools.
 
 ### 7. The shell looks for a tool
 
@@ -160,7 +160,7 @@ Total: about 14:39.
 
 1. The order of the list is important too.
 2. Mia has two tools with the name git now: one from Apple, and one from Homebrew.
-3. The command which shows her both of them, in the order of the list.
+3. With the command which, she sees both of them, in the order of the list.
 4. The shell takes the first one, and it does not look at the second one.
 5. So when a tool answers with a strange version, look at the list.
 6. Often an older tool with the same name stands in front of it.
@@ -218,7 +218,7 @@ Total: about 14:39.
 
 **Picture:** First two computers side by side: the laptop of Mia with macOS, and a server with Linux; a program stands in each one and asks the system below it. At “asks” an arrow goes from the program down to the system, at “macos” and “linux” the names come. At “containers” the container stands on the server, with a tick. At “understand” the same container stands on macOS, with a red cross. Then the laptop alone, large: at “small” the small Linux computer comes in it, at “run” the container stands in it. At “engine” its name comes. At “command” the command docker comes at the left, outside of the Linux computer, and at “orders” an order goes to the engine.
 
-1. A program does not open a file or show a window alone. It asks the system of the computer.
+1. A program does not open a file or show a window by itself. It asks the system of the computer.
 2. On the laptop of Mia, this system is macOS. On most servers, it is Linux.
 3. Containers are mostly made for servers, so the program in the box asks Linux.
 4. macOS does not understand these questions.
@@ -230,7 +230,7 @@ Total: about 14:39.
 
 **Picture:** The two parts from the last step: the command docker at the left, the engine at the right, dark. The terminal: docker --version, output “Docker version 29.5.3, build d1c06ef”; only the command lights up. Then docker run --rm redis:8.10.3 \ redis-server --version, output “failed to connect to the docker API”, red; the line to the engine breaks. At “opens” the window of Docker Desktop, and the engine gets light. The same command again, output “Starting Redis Server” and “Redis server v=8.10.3”; a container comes in the engine, answers, and goes away. The last row of the check list, Docker, gets its green tick.
 
-1. So Docker has two parts, and the version check asks only the first one.
+1. So Docker has two parts, and the version check asks only the command.
 2. Mia asks for the version, and she gets a number. It looks good.
 3. But the engine is off. When she starts a container, the command cannot connect to it.
 4. She opens the app Docker Desktop, and the engine starts.
@@ -242,7 +242,7 @@ Total: about 14:39.
 
 **Picture:** The five green ticks of the check list go small to the corner. The terminal: mkdir hello-devops, cd hello-devops (the prompt changes to hello-devops). A folder opens at the right. At “gives” five files go into it, and each one comes forward at its sentence: app.py; test_app.py with three small checks; requirements.txt and requirements-dev.txt with the line “flask==3.1.*”; .gitignore with the line “.venv/”. At the end ls -A shows the five names.
 
-1. All five tools work, so Mia starts her first project: hello devops, a small web app.
+1. All five tools work, so Mia starts her first project: hello-devops, a small web app.
 2. A project is a folder. She makes it, and goes into it.
 3. A colleague gives her five files. The first one is the app itself, in Python.
 4. The second one has three tests. A test is code that checks other code.
@@ -257,7 +257,7 @@ Total: about 14:39.
 2. Think of one shelf for all projects. It has a place for only one version of Flask.
 3. When two projects need different versions, one of them breaks.
 4. So each project gets a shelf of its own. It is called a virtual environment.
-5. One command makes it: a folder in the project, with the name dot venv.
+5. One command makes it: a folder in the project, with the name .venv.
 6. Then source switches it on. It puts this folder at the start of the PATH.
 7. So the word python now means the Python of this project.
 
@@ -278,7 +278,7 @@ Total: about 14:39.
 
 1. The tests are green. Now Mia wants to see the app itself, so she starts it.
 2. Many programs can wait on one computer. So each one waits at its own door.
-3. The number of the door is the port. This app waits at the port eight thousand.
+3. The number of the door is the port. This app waits at port eight thousand.
 4. Localhost is the name for this same computer. The terminal writes it as a number: 127.0.0.1.
 5. She opens localhost with this port in her browser, and the app says: Hello, DevOps!
 6. The app also counts its visits. She loads the page again, and one becomes two.

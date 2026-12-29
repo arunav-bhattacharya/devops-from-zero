@@ -419,7 +419,7 @@ Three ways help:
 
 A list that is empty is also a sign. If the token is not there, GitHub shows only the public repositories. For a company with only private ones, this is the code 200 and an empty list. So our complete script does not write "0 repositories" and end with 0. It says that the list is empty, asks for the token, and ends with 2.
 
-One more limit is worth a line. A job on a machine of GitHub can run for 6 hours. Set `timeout-minutes` in the workflow to a small number, for example 10. Then the full job has an end too, also when each piece of the answer comes in time."""},
+One more limit is worth a line. A job on a machine of GitHub can run for 6 hours. Set `timeout-minutes` in the workflow to a small number, for example 10. Then the full job has an end too, even when each piece of the answer comes in time."""},
     "sources": [
         {"title": "GitHub REST API: pagination", "url": PAGES},
         {"title": "GitHub REST API: list organization repositories", "url": REPOS},

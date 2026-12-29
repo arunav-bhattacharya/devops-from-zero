@@ -272,7 +272,7 @@ T6 = step("Undo one commit, revert another one", 6,
      "Open `cart.py` in your editor. In the last line, write `del cart[book]` in place of `cart.clear()`, and save the file.",
      "Run the lines from `git add` to `git commit`.",
      "Take the free delivery from 20 euros back, and look at the last line of the file."],
-    "After the soft reset, the cart has the letter `M` in the first place. After the revert, the log has one commit more, and the last line of `delivery.py` is `FREE_FROM = 30`.",
+    "After the soft reset, the cart has the letter `M` in the first place. After the revert, the log has one more commit, and the last line of `delivery.py` is `FREE_FROM = 30`.",
     'git reset --soft HEAD~1\ngit status --short\ngit add cart.py\ngit commit -m "Remove one book from the cart"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py')
 T7 = step("Test the ignore file", 3,
     ["Make a log file, and look at the status. Git shows only the ideas.",
@@ -338,7 +338,7 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 1,
     "analogy": "The film compares Git with the photo album of a building site. A commit is one photo of the full house. The branch is the bookmark at the newest photo, and the reflog is the list of its places. This picture stops at one place: from a photo you cannot build the house again. From a commit, Git brings back each file exactly.",
-    "in_your_world": "You meet the three places each day, also when you do not use the terminal. The view \"Source Control\" of VS Code has a list \"Changes\" and a list \"Staged Changes\". On GitHub, each pull request is a list of commits, and the button \"Revert\" makes a new commit that takes one back. In a chat about a fault, people name a commit by the first 7 characters of its id.",
+    "in_your_world": "You meet the three places each day, even when you do not use the terminal. The view \"Source Control\" of VS Code has a list \"Changes\" and a list \"Staged Changes\". On GitHub, each pull request is a list of commits, and the button \"Revert\" makes a new commit that takes one back. In a chat about a fault, people name a commit by the first 7 characters of its id.",
     "mistake": "The usual mistake comes after the loss: you write the work again in a hurry, or you delete the folder and clone it again. The new clone has no old reflog, so then the lost commit is gone for you. Stop, change nothing, and run `git reflog` first. If you see your message in the list, give this commit a name with `git branch`.",
     "compare": {
         "title": "Three Git commands that undo something",

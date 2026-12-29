@@ -27,26 +27,26 @@
 | 3 | The shirt at the bottom | Suitcase | 27 s |
 | 4 | The shirt on top | Suitcase | 22 s |
 | 5 | What is a Dockerfile? |  | 39 s |
-| 6 | FROM and WORKDIR |  | 23 s |
+| 6 | FROM and WORKDIR |  | 22 s |
 | 7 | COPY brings files in |  | 24 s |
 | 8 | RUN starts a command |  | 31 s |
-| 9 | CMD waits for the start |  | 24 s |
+| 9 | CMD waits for the start |  | 23 s |
 | 10 | What is the build context? |  | 29 s |
 | 11 | The first build |  | 22 s |
 | 12 | What is the build cache? |  | 34 s |
 | 13 | Why do the later steps run again? |  | 52 s |
-| 14 | One word, and all libraries again |  | 35 s |
+| 14 | One word, and all libraries again |  | 34 s |
 | 15 | She turns the order |  | 25 s |
 | 16 | The first build stays slow |  | 21 s |
 | 17 | The same change, in seconds |  | 29 s |
 | 18 | When the install must run |  | 26 s |
-| 19 | What must stay out |  | 38 s |
+| 19 | What must stay out |  | 37 s |
 | 20 | The correct word is on the page |  | 18 s |
 | 21 | Do you need a Dockerfile? |  | 29 s |
 | 22 | Dos and don’ts |  | 38 s |
 | 23 | Twenty changes, and your turn |  | 32 s |
 
-Total: about 11:43.
+Total: about 11:39.
 
 ### 1. One word, eleven minutes
 
@@ -112,7 +112,7 @@ Total: about 11:43.
 1. Ines writes her first Dockerfile. The first line is FROM.
 2. FROM takes a finished image as the base, so she does not start from zero.
 3. Her base has a small Linux system, and Python three thirteen.
-4. The second line is WORKDIR. It makes a folder in the image: slash app.
+4. The second line is WORKDIR. It makes a folder in the image: /app.
 5. All lines after it use this folder.
 
 ### 7. COPY brings files in
@@ -122,7 +122,7 @@ Total: about 11:43.
 1. The base knows nothing about Nailbox. Her files must go into the image.
 2. The line COPY brings files from her folder into the image.
 3. It says two things: what to take, and where to put it.
-4. The first dot means her full folder. The second dot means the folder slash app.
+4. The first dot means her full folder. The second dot means the folder /app.
 5. Without this line, the image has Python, but it has no shop.
 
 ### 8. RUN starts a command
@@ -141,7 +141,7 @@ Total: about 11:43.
 **Picture:** The same picture. The last line comes: CMD ["python", "app.py"]. In the stack no new layer comes: only a small label on the stack with the words python app.py. In sentence 4 a shipping container starts from the stack, and the label goes into it and gets bright: python app.py. At the end two columns: RUN = at the build, CMD = at the start.
 
 1. The last line is CMD. At the build, it starts nothing.
-2. It only writes down a command for later: python app dot p y.
+2. It only writes down the command python app.py for later.
 3. This command runs when a container starts.
 4. A container is one running copy of the image, so each container starts the shop in the same way.
 5. In short: RUN is for the build, and CMD is for the start.
@@ -196,7 +196,7 @@ Total: about 11:43.
 
 **Picture:** The editor with page.html: yuor becomes your. Then the terminal: docker build (the same command), and the four lines. In sentence 2 WORKDIR gets CACHED in green. In sentence 3 the line COPY . . is red. In sentence 4 the line RUN pip install is red, with its time. At the right the stack: the layer of the files is red, and the layer of the libraries above it turns red. In sentence 6 a small picture of the suitcase is not there: only the stack.
 
-1. Now Ines corrects the word in the file page dot h t m l, and builds again.
+1. Now Ines corrects the word in the file page.html, and builds again.
 2. Docker compares. The base and the folder are not new.
 3. COPY takes all her files, and one of them is new. So this step runs again.
 4. The install comes after it, so pip gets all three libraries again, for more than ten seconds.
@@ -243,7 +243,7 @@ Total: about 11:43.
 2. Ines wants a new library, qrcode. It draws square codes that a phone can read.
 3. She writes it into the list, and builds.
 4. The list is new, so the install runs again, and the new library goes in.
-5. This wait is correct. And it comes a few times in a month, not twenty times each day.
+5. This wait is correct. And it comes a few times a month, not twenty times each day.
 
 ### 19. What must stay out
 
@@ -251,9 +251,9 @@ Total: about 11:43.
 
 1. One line can still do harm. The last COPY takes her full folder.
 2. Ines lists the files in the image, and three of them do not belong there.
-3. Dot git is the history of her code, and dot venv has the libraries of her laptop.
-4. But dot env has the password of her database. Each person who gets the image can read it.
-5. So she writes a file with these three names: dot dockerignore.
+3. The folder .git is the history of her code, and .venv has the libraries of her laptop.
+4. But .env has the password of her database. Each person who gets the image can read it.
+5. So she writes a file with these three names: .dockerignore.
 6. Docker keeps them out of the build context, so COPY cannot take them.
 7. She builds version one dot one, and the three are gone. The build is faster too.
 
@@ -284,7 +284,7 @@ Total: about 11:43.
 1. Some rules keep each build fast and safe.
 2. Copy the list of libraries first and the code last, because the code changes each day.
 3. Write exact versions into the list, because a cached install does not look for new ones.
-4. Write dot dockerignore on the first day, because COPY takes all that it finds.
+4. Write .dockerignore on the first day, because COPY takes all that it finds.
 5. Do not put a password into an image, because each person with the image can read it.
 6. Do not turn the cache off for a slow build, because then each step runs each time.
 7. And do not just accept a slow build. Read the output, and find the slow line.

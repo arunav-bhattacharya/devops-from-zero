@@ -257,7 +257,7 @@
     21
    ],
    "still": "18.96",
-   "body": "Type `git push --force-with-lease` when you replace your own commits. Before it, fetch and read, because the lease knows only your last fetch.\n\nThe lease protected the test of Nina:\n\n```text\n$ git push --force-with-lease\nTo ../origin.git\n ! [rejected]        card-message -> card-message (stale info)\nerror: failed to push some refs to '../origin.git'\n```\n\nNow the limit. We did the same again, but with a `git fetch` before it that nobody read. The lease let the push through, and the test was away:\n\n```text\n$ git fetch --quiet\n$ git push --force-with-lease\nTo ../origin.git\n + 09afce4...86cd074 card-message -> card-message (forced update)\n```\n\nThis occurs when a program fetches for you. VS Code, for example, has the setting `git.autofetch`. The documentation of Git gives the same warning.\n\nTwo options make the lease stronger:\n\n| Command | What it also checks |\n|---|---|\n| `git push --force-with-lease --force-if-includes` | Was the last fetched commit one time a part of your branch? |\n| `git push --force-with-lease=card-message:09afce4` | Is the branch at origin at exactly this commit, that you name? |\n\nIn our run, the first one stopped the blind push: `(remote ref updated since checkout)`. But it also stops Tom after the `cherry-pick`, because a copy is a different commit. Then the second one is right: you read `09afce4`, so you name it.\n\nIf the push went through and a commit is away, your note has a memory. `git reflog origin/card-message` lists each place where it was.",
+   "body": "Type `git push --force-with-lease` when you replace your own commits. Before it, fetch and read, because the lease knows only your last fetch.\n\nThe lease protected the test of Nina:\n\n```text\n$ git push --force-with-lease\nTo ../origin.git\n ! [rejected]        card-message -> card-message (stale info)\nerror: failed to push some refs to '../origin.git'\n```\n\nNow the limit. We did the same again, but with a `git fetch` before it that nobody read. The lease let the push through, and the test was away:\n\n```text\n$ git fetch --quiet\n$ git push --force-with-lease\nTo ../origin.git\n + 09afce4...86cd074 card-message -> card-message (forced update)\n```\n\nThis occurs when a program fetches for you. VS Code, for example, has the setting `git.autofetch`. The documentation of Git gives the same warning.\n\nTwo options make the lease stronger:\n\n| Command | What it also checks |\n|---|---|\n| `git push --force-with-lease --force-if-includes` | Was the last fetched commit one time a part of your branch? |\n| `git push --force-with-lease=card-message:09afce4` | Is the branch at origin at exactly this commit, that you name? |\n\nIn our run, the first one stopped the blind push: `(remote ref updated since checkout)`. But it also stops Tom after the `cherry-pick`, because a copy is a different commit. Then the second one is right: you read `09afce4`, so you name it.\n\nIf the push went through and a commit is gone, your note has a memory. `git reflog origin/card-message` lists each place where it was.",
    "try": {
     "title": "Let the lease stop you",
     "minutes": 5,
@@ -416,7 +416,7 @@
   ],
   "hints": [
    "`git reflog origin/card-message` lists each place where your note was. The line with `fetch` has the number that you need.",
-   "`git cherry-pick` copies a commit onto your branch. After it, your line has the last commit of origin and one commit more, so a normal `git push` is enough."
+   "`git cherry-pick` copies a commit onto your branch. After it, your line has the last commit of origin and one more commit, so a normal `git push` is enough."
   ],
   "done_when": "The tests say `Ran 4 tests` and `OK`, a normal push worked, and `git ls-tree --name-only origin/card-message` lists `test_message.py`."
  },
@@ -492,7 +492,7 @@
     "Make the rebase again"
    ],
    "answer": 0,
-   "why": "Another person pushed to your branch. With `--force`, this commit is away. A fetch that you do not read has the same result, because the lease is then satisfied."
+   "why": "Another person pushed to your branch. With `--force`, this commit is gone. A fetch that you do not read has the same result, because the lease is then satisfied."
   }
  ],
  "terms": [
@@ -565,7 +565,7 @@
  ],
  "explain_back": {
   "prompt": "A colleague says: \"Git did not accept my push, so I used force, and now it works.\" Explain what the refusal said, and what you check now.",
-  "answer": "The refusal said that the branch at origin has a commit that is not in your line. The force moved the branch to your state, so this commit is away from it. I look at the line of the push: the number at the left is the old last commit. If you do not have it, I ask the person who pushed it. This person makes a new branch from the commits, and we merge it."
+  "answer": "The refusal said that the branch at origin has a commit that is not in your line. The force moved the branch to your state, so this commit is gone from it. I look at the line of the push: the number at the left is the old last commit. If you do not have it, I ask the person who pushed it. This person makes a new branch from the commits, and we merge it."
  },
  "interview": [
   {

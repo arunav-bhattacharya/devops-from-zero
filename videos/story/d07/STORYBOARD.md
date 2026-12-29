@@ -28,32 +28,32 @@
 | 1 | Eleven times done |  | 41 s |
 | 2 | One file, and a lost order |  | 35 s |
 | 3 | One program keeps the list |  | 39 s |
-| 4 | By hand, it works |  | 48 s |
-| 5 | What is a script? |  | 33 s |
+| 4 | By hand, it works |  | 47 s |
+| 5 | What is a script? |  | 32 s |
 | 6 | A recipe for a substitute |  | 27 s |
 | 7 | Stop, and taste |  | 27 s |
 | 8 | What is cron? |  | 34 s |
-| 9 | What is an environment variable? |  | 34 s |
+| 9 | What is an environment variable? |  | 33 s |
 | 10 | The folders of the day |  | 31 s |
-| 11 | The folders of the night |  | 30 s |
+| 11 | The folders of the night |  | 31 s |
 | 12 | Zoe makes the night |  | 32 s |
 | 13 | What is an exit code? |  | 31 s |
 | 14 | Why the script said done |  | 31 s |
 | 15 | What is strict mode? |  | 32 s |
 | 16 | The other two parts |  | 35 s |
 | 17 | The script brings its own PATH |  | 32 s |
-| 18 | First the new file, then the old one |  | 40 s |
+| 18 | First the new file, then the old one |  | 39 s |
 | 19 | The error must stay in the log |  | 45 s |
 | 20 | What is an SSH key? |  | 44 s |
 | 21 | How do you prove a name? |  | 51 s |
-| 22 | The archive learns the key |  | 29 s |
-| 23 | A key for one job only |  | 38 s |
+| 22 | The archive learns the key |  | 28 s |
+| 23 | A key for one job only |  | 37 s |
 | 24 | Only a restore is a proof |  | 35 s |
 | 25 | When is something simpler enough? |  | 30 s |
 | 26 | Dos and don’ts |  | 34 s |
 | 27 | The twelfth night, and your turn |  | 37 s |
 
-Total: about 15:52.
+Total: about 15:46.
 
 ### 1. Eleven times done
 
@@ -64,7 +64,7 @@ Total: about 15:52.
 3. But the log of the backup script says backup done, eleven nights in a row.
 4. The last good copy is on an old disk. It is eleven days old, so all newer orders are gone.
 5. Each night, the script did not find its export tool. But it went on, and it wrote done.
-6. A script is a file of commands that a computer runs alone, also when you sleep.
+6. A script is a file of commands that a computer runs alone, even when you sleep.
 7. In this video, you write a script that stops at an error, runs at night, and copies its backup.
 
 ### 2. One file, and a lost order
@@ -98,8 +98,8 @@ Total: about 15:52.
 2. She loads the old copy, and the shop is open again. Now she looks for the reason.
 3. With cat, she reads the log. Eleven lines, and each one says backup done.
 4. But the folder for the backups has no file.
-5. By hand, she starts the script backup dot S H in her folder.
-6. It works. Now the file shop dump is there, with more than two hundred thousand bytes.
+5. By hand, she starts the script backup.sh in her folder.
+6. It works. Now the file shop.dump is there, with more than two hundred thousand bytes.
 7. A byte is the space for one letter, so this is as long as a book of one hundred pages.
 8. One million bytes are a megabyte, and one thousand megabytes are a gigabyte.
 9. So the script works when Zoe starts it, and it fails when the night starts it.
@@ -112,7 +112,7 @@ Total: about 15:52.
 2. The first line says which program reads the file. Here it is bash, the shell.
 3. Then the script goes into the folder for the backups.
 4. It deletes the old backup.
-5. The tool shop export takes all orders from the database, and writes a new file, shop dump.
+5. The tool shop-export takes all orders from the database, and writes a new file, shop.dump.
 6. And the last line writes backup done.
 7. This line does not look at the file. It only comes last.
 
@@ -155,7 +155,7 @@ Total: about 15:52.
 1. Now the question of the drawers. What does a program know when it starts?
 2. It gets a list of settings from the program that starts it.
 3. Each setting has a name and a value. This is an environment variable, and env shows them all.
-4. HOME, for example, is the folder of the user: slash home, slash zoe.
+4. HOME, for example, is the folder of the user: /home/zoe.
 5. Each program gets its own copy of the list, so two starts can have two different lists.
 6. By hand, the script gets the list of Zoe. At night, it gets the list of cron.
 
@@ -165,9 +165,9 @@ Total: about 15:52.
 
 1. One of these variables is PATH: the folders in which the shell looks for a program.
 2. Echo, a dollar sign and the name: this shows the value.
-3. Zoe has ten folders, with a colon between two of them.
+3. Zoe has ten folders, with a colon between them.
 4. The first one belongs to the company. Bookshop keeps its own tools there.
-5. The command which shows it: the export tool is in this folder.
+5. With the command which, she sees it: the export tool is in this folder.
 6. When Zoe signs in, a file of the company adds this folder. cron does not read that file.
 
 ### 11. The folders of the night
@@ -175,11 +175,11 @@ Total: about 15:52.
 **Picture:** The editor with the crontab: below the old line a new one, “* * * * * env > /home/zoe/night.txt”. A clock goes on by one minute. Then the terminal: cat night.txt with six lines (see the notes); the line PATH is large. At “nine folders” the key cabinet again, label “night shift”: nine keys, and the hook /opt/bookshop/bin is empty, red. At “Debian” a second, small cabinet with only two keys: /usr/bin and /bin. At “deletes” the test line goes out of the crontab.
 
 1. Which folders does cron give? Zoe does not guess. She asks cron.
-2. For one minute, she adds a test line: five stars, and env goes into the file night.
+2. For one minute, she adds a test line: five stars, and env goes into the file night.txt.
 3. Then she reads the file. It has only six settings.
 4. PATH has nine folders here. The folder of the company is not one of them.
 5. A different system can give less. On Debian, cron gives only two folders.
-6. Zoe deletes the test line. Now she knows the empty hook.
+6. Zoe deletes the test line. Now she knows which folder is missing at night.
 
 ### 12. Zoe makes the night
 
@@ -188,7 +188,7 @@ Total: about 15:52.
 1. Now she can make the night at her desk, and she does not wait until two in the morning.
 2. Env minus I starts a program with an empty list of settings.
 3. Then she gives it one setting, a PATH with only two folders, and the name of the script.
-4. And now the error is on her screen: shop export, command not found.
+4. And now the error is on her screen: shop-export, command not found.
 5. One line below it, the script says backup done.
 6. The folder is empty again. The script deleted the old file, and no new one came.
 
@@ -253,7 +253,7 @@ Total: about 15:52.
 
 1. One line is still dangerous. The script deletes the old backup before it has a new one.
 2. If the export fails, the script stops, and then you have no backup at all.
-3. So Zoe changes the order. The tool now writes into a file with a new name, shop new.
+3. So Zoe changes the order. The tool now writes into a file with a new name, shop.new.
 4. Then comes the proof. Test minus S asks: is the file there, and is it not empty?
 5. If not, the script stops at this point, and the old backup stays.
 6. Only after the test, mv gives the new file the name of the old one, and replaces it.
@@ -265,7 +265,7 @@ Total: about 15:52.
 
 1. But why did nobody see the error for eleven nights?
 2. A program has two ways out: the output and the error output.
-3. The crontab sends only the output into the log, so only the word done came there.
+3. The crontab sends only the output into the log, so only the word done arrived there.
 4. cron sends the rest by mail. This server has no mail program, so cron throws it away.
 5. The output has the number one, and the error output has the number two.
 6. So Zoe adds: two, greater than, and, one. This sends number two to the same place as number one.
@@ -280,8 +280,8 @@ Total: about 15:52.
 2. So a copy must go to a second server, with the name archive.
 3. The way is SSH: a shell on a different server, through a line that nobody else can read.
 4. SSH can ask for a password. But at two in the morning, nobody is there to type it.
-5. So Zoe makes a key with ssh keygen. A key has two parts, in two files.
-6. The private part stays here. The public part has the ending pub, and it may go to other servers.
+5. So Zoe makes a key with ssh-keygen. A key has two parts, in two files.
+6. The private part stays here. The public part has the ending .pub, and it may go to other servers.
 7. A passphrase is a password for the key file itself.
 8. This key gets none, because cron cannot type one.
 
@@ -303,7 +303,7 @@ Total: about 15:52.
 **Picture:** Two racks again. At “list” the archive has a paper “authorized_keys”, empty. The terminal: ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive, then “copies@archive's password:” and “Number of key(s) added: 1”. The public card goes over the line and lies on the list. At “signs” the private card stays at the left and puts a signature on a new text; the text goes to the right; at “checks” the public card at the right gives it a green tick. Cleared. ssh -i ~/.ssh/backup_key copies@archive hostname with the output “archive”.
 
 1. How does the archive know this key? It has a list of permitted keys.
-2. ssh copy I D puts the public part on this list. For this, Zoe types a password one last time.
+2. ssh-copy-id puts the public part on this list. For this, Zoe types a password one last time.
 3. At each login, the private part signs a new text.
 4. The archive checks the signature with the public part.
 5. The private part itself never goes over the line.
@@ -316,8 +316,8 @@ Total: about 15:52.
 1. A key with no passphrase is a risk. A person who copies this file can use it.
 2. So the key gets a limit. On the archive, Zoe writes it into the list, in front of the key.
 3. The word restrict takes the extra rights away. The command permits only the transfer of files.
-4. The same test now gets a refusal: only S F T P is permitted. This is how SSH transfers files.
-5. The script gets its last step, S C P. It copies the file to the archive with this key.
+4. The same test now gets a refusal: only SFTP is permitted. This is how SSH transfers files.
+5. The script gets its last step, scp. It copies the file to the archive with this key.
 6. She makes the night one more time, and now the file is on two servers.
 
 ### 24. Only a restore is a proof
@@ -327,7 +327,7 @@ Total: about 15:52.
 1. Is this file a backup? It is one only if you can read it.
 2. So Zoe takes the copy back from the archive.
 3. She makes a new test database from it, beside the real one.
-4. She asks it a question in S Q L, the language for databases: how many rows has the table orders?
+4. She asks it a question in SQL, the language for databases: how many rows has the table orders?
 5. Four thousand one hundred and twenty. The shop has the same number.
 6. So this copy can bring the shop back.
 7. A file can have a size, and still have no orders in it. Only a restore shows you this.

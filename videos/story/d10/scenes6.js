@@ -18,7 +18,7 @@
   // step 22
   S[24] = function () {
     var s = k.dos([
-      ['Make the time short before the move', 'Old answers must end first', 2, '@make', '@old#2'],
+      ['Make the time short before the move', 'Old answers must end first', 2, '@make', '@old'],
       ['Let the old server send all on', 'Some programs keep an address longer', 3, '@let', '@some'],
       ['Ask from a different network too', 'Your cache is not the one of a customer', 4, '@ask', '@cache']], [
       ['Let two servers write orders', 'Then you have two lists', 5, '@do', '@then'],
@@ -41,7 +41,7 @@
     s += part('<rect x="96" y="104" width="1088" height="534" rx="16" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.4"/>' + text(130, 158, 'Your turn', { s: 'font-size:32px;font-weight:700' }), KP({ on: 6, now: [], wait: 0 })) + k.num(146, 208, 1, { on: 6, wait: '@ask' }) + t.txt(176, 217, 'Ask dig for the name of your own app, two times', { on: 6, now: [], wait: '@ask' }, { s: 'font-size:27px;font-weight:650' });
     var T = NA.tt(130, 244, 1020, 222, 'your laptop', { on: 6, now: [], wait: '@ask' }); k.dir = '~'; s += T.s + T.l(0, U, { on: 6, now: ['6@dig', '6@name'], wait: '@name' }) + T.l(1, 'your-app.example. <tspan fill="#8CB8FF" font-weight="700">3412</tspan> IN A 203.0.113.80', { on: 6, now: ['7@seconds'], wait: '@app' }) + T.l(2, U, { on: 6, now: ['6@two'], wait: '@two' }) + T.l(3, 'your-app.example. <tspan fill="#8CB8FF" font-weight="700">3405</tspan> IN A 203.0.113.80', { on: 6, now: ['7@seconds'], wait: '@times' });
     s += t.txt(1140, 217, 'Example output', { on: 6, wait: '@app' }, { a: 'end', c: 'k', s: 'font-size:21px' });
-    s += k.num(146, 512, 2, { on: 7, wait: '@look' }) + t.txt(176, 521, 'Look at the seconds', { on: 7, now: [], wait: '@look' }, { s: 'font-size:27px;font-weight:650' }) + SH(176, 546, 974, 70, k.known('clock10', 220, 581, 44) + text(256, 590, 'So long can your network keep an old address', { s: 'font-size:26px;font-weight:700;fill:#2E5FB4' }), { on: 7, now: ['7@old'], wait: '@so' });
+    s += k.num(146, 512, 2, { on: 7, wait: '@look' }) + t.txt(176, 521, 'Look at the seconds', { on: 7, now: [], wait: '@look' }, { s: 'font-size:27px;font-weight:650' }) + SH(176, 546, 974, 70, k.known('clock10', 220, 581, 44) + text(256, 590, 'So long can your network keep an old address', { s: 'font-size:26px;font-weight:700;fill:#2E5FB4' }), { on: 7, now: ['7@old'], wait: '@long' });
     s += NA.thing('o23', NA.slip(1)) + NA.thing('q23', NA.ask(.9)) + NA.thing('a23', NA.slip(.75, GREEN));
     var w = NA.way(M, 'ask'), v = NA.way(M, 'new');
     return { s: s, dy: 0, go: G(7, function (n, mv) { NA.go('q23', mv && n === 2, [[n === 2 ? L(2, '@answer', 0) - 300 : 0, w.go, 500]]); NA.go('a23', mv && n === 2, [[n === 2 ? L(2, '@gets', 0) - 300 : 0, w.back, 600]]); NA.go('o23', mv && n === 3, [[n === 3 ? L(3, '@takes', 0) - 900 : 0, v.go, 1300]]); NA.run('m23', false, 0, 0, .6, .6, M.RS[2], .6); }) };

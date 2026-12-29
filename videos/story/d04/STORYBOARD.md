@@ -30,7 +30,7 @@
 | 4 | No sound, but a ring | Beach | 26 s |
 | 5 | What is a log? |  | 45 s |
 | 6 | What is a log level? |  | 29 s |
-| 7 | Which file? Ask find |  | 36 s |
+| 7 | Which file? Ask find |  | 35 s |
 | 8 | How large is it? Ask wc |  | 26 s |
 | 9 | What is less? |  | 30 s |
 | 10 | What is grep? |  | 26 s |
@@ -70,7 +70,7 @@ Total: about 12:55.
 
 1. This was the night of Max, an engineer who looks after the online shop Bookshop.
 2. He was on call. This means: this night, his phone rings when the shop has a problem.
-3. At ten past ten, it rang. A customer cannot pay the order fifty-five twenty-one.
+3. At ten past ten, it rang. A customer cannot pay for order fifty-five twenty-one.
 4. Nobody knew when it began, so he opened the log at its first line, and read.
 5. One screen shows fifty lines. This log has nine hundred and sixty screens.
 6. With seven or eight seconds for each one, this takes two hours, and tired eyes miss a line.
@@ -127,7 +127,7 @@ Total: about 12:55.
 1. So Max starts again, now with questions. The first one: which file?
 2. A server has many logs, and most of them are old.
 3. The tool find looks through a folder and all folders in it, and shows the files that fit.
-4. Max asks for names that end with dot log. The star stands for all other letters.
+4. Max asks for names that end with .log. The star stands for all other letters.
 5. He also asks for a change in the last three hours: one hundred and eighty minutes.
 6. Two files fit: the log of the payments, and the log of the shop pages.
 7. With cd, he goes into their folder.

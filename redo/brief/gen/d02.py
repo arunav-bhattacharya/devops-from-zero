@@ -71,7 +71,7 @@ Three places write this list when a new window opens:
 | 2 | `~/.zprofile` | Your own lines. The line of Homebrew puts its folder at the start |
 | 3 | `source .venv/bin/activate` | Only for this window: the folder of one project goes to the start |
 
-The installer of Homebrew uses the first two. On Apple Silicon, it writes the file `/etc/paths.d/homebrew` when it has administrator rights. So a new window finds `brew`, also when you forget the rest. The window that was open does not.
+The installer of Homebrew uses the first two. On Apple Silicon, it writes the file `/etc/paths.d/homebrew` when it has administrator rights. So a new window finds `brew`, even when you forget the rest. The window that was open does not.
 
 Then the installer prints "Next steps": two lines for `~/.zprofile`, and one line for the open window. Run them too. Without them, Homebrew stands at the end of the list, and the tools of Apple win:
 
@@ -548,7 +548,7 @@ $ .venv/bin/pytest -q
 
 A path in the command goes past the list. Scripts and timed jobs use this form, because nobody runs `activate` for them.
 
-One small surprise of the test: `python3.14 -m venv` writes its own `.gitignore` into the folder `.venv`. So Git ignores the folder also when your own file has no line for it. Older versions of Python, before 3.13, do not do this. Keep the line in your file."""},
+One small surprise of the test: `python3.14 -m venv` writes its own `.gitignore` into the folder `.venv`. So Git ignores the folder even when your own file has no line for it. Older versions of Python, before 3.13, do not do this. Keep the line in your file."""},
     "sources": [
         {"title": "Homebrew: installation", "url": BREW + "Installation"},
         {"title": "The install script of Homebrew", "url": "https://github.com/Homebrew/install/blob/HEAD/install.sh"},

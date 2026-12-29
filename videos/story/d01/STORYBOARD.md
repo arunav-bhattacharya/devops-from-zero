@@ -23,7 +23,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The price fix that waits nineteen days |  | 40 s |
+| 1 | The price fix that waits nineteen days |  | 39 s |
 | 2 | Olivia draws the way of her fix |  | 45 s |
 | 3 | A relay race | Relay race | 24 s |
 | 4 | The time of the full race | Relay race | 33 s |
@@ -39,7 +39,7 @@
 | 14 | Is a release the same as a deployment? |  | 43 s |
 | 15 | Does it work in production? |  | 38 s |
 | 16 | The full way in one picture |  | 33 s |
-| 17 | How often does the team deploy? |  | 33 s |
+| 17 | How often does the team deploy? |  | 32 s |
 | 18 | How long is a change on its way? |  | 35 s |
 | 19 | How often does a change hurt? |  | 31 s |
 | 20 | What are the DORA numbers? |  | 48 s |
@@ -57,7 +57,7 @@ Total: about 15:03.
 
 1. On Monday, you repair a wrong price in your shop: one book costs five euros too much.
 2. Your code is complete, so the board of your team says: done.
-3. But another team brings the changes to the customers, and only one time in a month.
+3. But another team brings the changes to the customers, and only one time a month.
 4. So your fix waits nineteen days, and nine hundred customers pay too much.
 5. The work took three hours. All the rest was a queue, and no list showed it.
 6. DevOps takes this queue away: one team builds the software, and the same team runs it.
@@ -113,7 +113,7 @@ Total: about 15:03.
 **Picture:** The wall with the closed hatch, flat and large. Boxes come one after the other and make a pile of 40; the box “price fix” is blue in the middle of them. At “release” one frame closes around the full pile, with the word “release”. The hatch opens, all 40 go through, and the shop at the right gets a red cross. At “which” a question mark goes over the boxes. At “larger” the next pile is higher. At the end, one box alone goes through, and it has the mark “one possible cause”. Note: Example numbers.
 
 1. A release is a set of changes that goes to the customers together.
-2. The Bookshop has one release in a month, so all changes of the month wait in one pile.
+2. The Bookshop has one release a month, so all changes of the month wait in one pile.
 3. The price fix is one of forty changes.
 4. Now imagine that the shop fails after this release. Which of the forty changes did it?
 5. The search is long, so the team is afraid of the next release, and makes it later.
@@ -137,7 +137,7 @@ Total: about 15:03.
 **Picture:** The board again, with the new way. At the top the date: Friday, 9:00. The page of the shop shows a book for 25 euros in place of 20, and a small gift box with “+ 5” hangs on it, red. Olivia sits at her laptop and sends the fix. At “pipeline” a belt of four stations comes, one after the other: build, test, package, deploy. A machine arm stands at each one, no person. The blue box “price fix” goes onto the belt. At “person” a person points at the box, at “machine” the four stations light up. At the last sentence the station “test” is empty, and a box goes past it (red).
 
 1. Some months later, the Bookshop works in this way, and a price is five euros too high again.
-2. This time, a new page adds the gift wrap to each book, also when nobody asked for it.
+2. This time, a new page adds the gift wrap to each book, even when nobody asked for it.
 3. On Friday at nine, Olivia sends her fix. No person carries it from here.
 4. It goes into a pipeline: fixed steps that a machine does in the same order for each change.
 5. The machine builds the shop from the code, tests it, packs it, and brings it to the customers.
@@ -161,7 +161,7 @@ Total: about 15:03.
 
 **Picture:** In the middle the shared code of the team, one stack of files with the name “shared code”. Three developers around it. First each one has a long line of own changes, and the lines do not fit when they come together (red). Then small boxes go into the shared code each day (green). At “pull request” a page of a pull request comes, large: title “Remove the gift wrap from the price”, the red line “- return book + GIFT_WRAP”, the green line “+ return book”, and below it one line “Tests” with a yellow point that turns. At “without” the page has no line “Tests”, and a grey question mark stands there.
 
-1. All developers of the shop work on one shared code.
+1. All developers of the shop work on the same shared code.
 2. When a person keeps changes away for a month, they do not fit into the shared code any more.
 3. Continuous integration means: each person adds small changes to the shared code, each day.
 4. And for each change, a machine builds the shop and tests it.
@@ -189,7 +189,7 @@ Total: about 15:03.
 2. The pipeline makes a package: the full shop in one file, with a number, version forty-two.
 3. Continuous delivery means: each change that passes is ready for the customers at any time.
 4. So version forty-two waits for one click. It does not wait for the fourth Saturday.
-5. Some teams take the click away too, so each good change goes to the customers alone.
+5. Some teams take the click away too, so each good change goes to the customers by itself.
 6. This has almost the same name: continuous deployment. The Bookshop keeps the click.
 
 ### 13. What is a deployment?
@@ -249,7 +249,7 @@ Total: about 15:03.
 3. Each line has three facts: when the change was sent, when it was live, and the result.
 4. This list has ten deployments, from Monday to Friday. The price fix is the last line.
 5. The first number is the deployment frequency: how often the team deploys.
-6. Ten deployments in five days are two for each day. In the old way, it was one in a month.
+6. Ten deployments in five days are two for each day. In the old way, it was one a month.
 
 ### 18. How long is a change on its way?
 

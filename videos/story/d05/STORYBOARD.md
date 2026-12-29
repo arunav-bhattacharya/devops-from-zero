@@ -43,12 +43,12 @@
 | 18 | What is JSON? |  | 32 s |
 | 19 | What is jq? |  | 27 s |
 | 20 | Who is behind the address? |  | 37 s |
-| 21 | The correct address, and a small script |  | 34 s |
+| 21 | The correct address, and a small script |  | 33 s |
 | 22 | When is a table enough? |  | 23 s |
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | The same morning, and your turn |  | 34 s |
 
-Total: about 12:59.
+Total: about 12:58.
 
 ### 1. The wrong address
 
@@ -59,7 +59,7 @@ Total: about 12:59.
 3. It takes the full morning, and then she blocks the address at the top of her list.
 4. But it is the address of a school, and two hundred readers cannot order their books.
 5. The real sender is an attacker. This program tries many passwords, and each wrong one is an error.
-6. It came two times in the night, so it stands in two places of her list.
+6. It came two times in the night, so her list has it in two places.
 7. Each place has only half of its errors, and a wrong total looks like a right total.
 8. A pipe joins small tools: each one does one job, and gives its lines to the next one.
 9. In this video, you join small tools with a pipe, keep errors in a file, and read JSON.
@@ -94,7 +94,7 @@ Total: about 12:59.
 
 1. Bad fruit must not come into the juice. It goes out on a second belt, to the side.
 2. A worker looks at this belt, and the juice stays clean.
-3. But a line of tools is different from this factory at one point.
+3. But a line of tools is different from this factory in one way.
 4. A machine can take one apple after the other.
 5. A tool that sorts must wait for the last line, because it can be the first one in the order.
 
@@ -216,7 +216,7 @@ Total: about 12:59.
 
 1. Alice wants to send the ten lines to her team, but they are only on her screen.
 2. The sign greater than sends the output into a file. This is redirection.
-3. She writes the sign at the end of the line, and then a file name: top ten.
+3. She writes the sign at the end of the line, and then a file name: top10.txt.
 4. Now nothing comes on the screen. The lines are in the file, and cat shows them.
 5. Be careful with a name that exists. The sign empties this file first, and it asks nothing.
 
@@ -238,7 +238,7 @@ Total: about 12:59.
 1. This message is important. The count has only one of the two days in it.
 2. But between many lines on a screen, a message gets lost.
 3. The error output has the number two. So Alice writes a two and the sign greater than.
-4. Now the screen shows only the number, and the message is in the file problems.
+4. Now the screen shows only the number, and the message is in the file problems.txt.
 5. She reads this file after each run. If it is empty, all the logs were there.
 6. Today it has one line, so she asks for the right to read the old log.
 
@@ -269,7 +269,7 @@ Total: about 12:59.
 
 1. Now the question about the school. With select, jq keeps only the events of one address.
 2. From each of these events, it takes the customer number.
-3. One customer can have more events, so sort and uniq come again. Then wc counts.
+3. One customer can have many events, so sort and uniq come again. Then wc counts.
 4. Behind the address of the school are two hundred customers.
 5. The computers of a school go to the internet through one small box, so they share one address.
 6. Then Alice asks the same about the address of the attacker. The answer is zero.
@@ -284,7 +284,7 @@ Total: about 12:59.
 3. The word deny in front of it means: the server refuses this address.
 4. With reload, nginx reads its list again.
 5. The school orders its books, and the attacker gets no page.
-6. Then she saves her long line in a file, top errors, for the full team.
+6. Then she saves her long line in a file, top-errors.sh, for the full team.
 7. The program bash runs this file, and the same ten lines come.
 
 ### 22. When is a table enough?

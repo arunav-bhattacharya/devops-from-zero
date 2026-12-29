@@ -504,7 +504,7 @@ A load balancer on layer 4 does not open the envelope. It sees addresses and por
 Two exceptions to the rule "nginx reads the certificate one time":
 
 - `ssl_certificate` can have a variable in the file name, for example `certs/$ssl_server_name.crt`. Then nginx reads the file when a connection comes. The documentation of nginx says this. We did not test it.
-- Some web servers get and load their certificates alone, for example Caddy and Traefik. Then the renewal and the reload are one thing.
+- Some web servers get and load their certificates by themselves, for example Caddy and Traefik. Then the renewal and the reload are one thing.
 
 Why do certificates have a short life? A stolen private key works only until the end date. The rules of the browsers go down to 47 days for each public certificate from 15 March 2029. With such a life, a renewal by hand is not possible for a team with many names.
 

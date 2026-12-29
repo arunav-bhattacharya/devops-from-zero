@@ -36,7 +36,7 @@
 | 10 | A small registry on her laptop |  | 35 s |
 | 11 | The label moves |  | 34 s |
 | 12 | Why did server one not change? |  | 37 s |
-| 13 | What is a digest? |  | 36 s |
+| 13 | What is a digest? |  | 37 s |
 | 14 | One name, two digests |  | 31 s |
 | 15 | The new build gets a version |  | 32 s |
 | 16 | The digest is in the last line |  | 35 s |
@@ -48,7 +48,7 @@
 | 22 | One price for Alice |  | 31 s |
 | 23 | Your turn |  | 34 s |
 
-Total: about 13:16.
+Total: about 13:17.
 
 ### 1. 79 euros, then 89
 
@@ -59,7 +59,7 @@ Total: about 13:16.
 3. Her friend pays seventy-nine, Alice pays eighty-nine, and forty other customers are angry too.
 4. The shop has two servers, and both say that they run the same image: nailbox, latest.
 5. But latest is only a label. Between two starts, it moved to a new build with a new price.
-6. So the servers have the same name and different content, and no error tells anybody.
+6. So the servers have the same name and different content, and no error says so.
 7. A digest is a number that names exactly one content, on each server.
 8. In this video, you look into an image, give it a version, and start the same content everywhere.
 
@@ -96,7 +96,7 @@ Total: about 13:16.
 3. With images, it is the same. The tag latest is the sign on the door.
 4. The image is the person behind the door. A push with the same tag puts a new person there.
 5. And the digest is the fingerprint.
-6. But one thing is different. You see a new face at once, and two images look equal from outside.
+6. But one thing is different. You see a new face at once. Two images look equal from the outside.
 
 ### 5. What is a layer?
 
@@ -141,7 +141,7 @@ Total: about 13:16.
 1. But layers also save time. Compare the image of Monday with the image of Thursday.
 2. Each one has seven layers: four from the base, and three from Nina.
 3. Six of them are the same. Only the layer with the price rule is different.
-4. Docker keeps a layer only one time, also when two images use it.
+4. Docker keeps a layer only one time, even when two images use it.
 5. And when an image goes to a server, only the missing layers travel.
 6. On its way, each layer is compressed, so the full image has almost forty-five megabytes.
 7. The layer with the new price rule has only two hundred and nineteen bytes.
@@ -151,7 +151,7 @@ Total: about 13:16.
 **Picture:** Large in the middle: nailbox:latest. The name, the colon and the tag light up at their words. Below, the image of Monday as a package, with a paper label on a string: latest. At "two labels" a second label comes to the same package. At "move" the package of Thursday stands beside it, and the label latest goes over to it. At "no tag" a small terminal shows docker build -t nailbox . and Docker adds :latest in blue.
 
 1. Now to the name. In nailbox, latest, the part after the colon is the tag.
-2. A tag is a label at an image. It is not a part of the content.
+2. A tag is a label on an image. It is not a part of the content.
 3. One image can have two labels at the same time.
 4. And a label can move. A new build with the same name takes it from the old image.
 5. The word latest sounds like the newest version, but Docker does not check this.
@@ -202,7 +202,7 @@ Total: about 13:16.
 3. The same file gives the same number, on each computer.
 4. Now she changes one digit in the file, from twenty to ten. The full number is different.
 5. Docker calculates such a number for each layer, and the image has a list of these numbers.
-6. The number of this list is the digest of the image.
+6. From this list, Docker calculates one more number: the digest of the image.
 7. So one changed byte in one layer gives a different digest.
 
 ### 14. One name, two digests
@@ -225,7 +225,7 @@ Total: about 13:16.
 2. First it gets a name that helps people: version one dot one.
 3. She writes this name with docker tag, and then she pushes it with docker push.
 4. All seven layers are in the registry already, so no layer travels.
-5. The registry only puts a second label at the same image.
+5. The registry only puts a second label on the same image.
 6. But one dot one is still a tag, and a tag can move. A careful team never moves a version.
 
 ### 16. The digest is in the last line
@@ -269,7 +269,7 @@ Total: about 13:16.
 1. Now all parts in one picture.
 2. Each step that changes files makes a layer, and the stack of layers is the image.
 3. The image has one digest. It comes from the content, so it never moves.
-4. A tag is a label at the image. Today it leads to this image, and tomorrow to a different one.
+4. A tag is a label on the image. Today it leads to this image, and tomorrow to a different one.
 5. The registry stores the images, and each server gets the layers that it does not have.
 6. A server that asks for a tag gets the image that has the label at this moment.
 7. A server that asks for a digest gets this one content, or an error.

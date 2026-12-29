@@ -50,8 +50,8 @@
 | 21 | Two orders move by hand |  | 39 s |
 | 22 | A move with no lost order |  | 39 s |
 | 23 | Do you need this plan? |  | 35 s |
-| 24 | Dos and don’ts |  | 40 s |
-| 25 | The order arrives, and your turn |  | 38 s |
+| 24 | Dos and don’ts |  | 39 s |
+| 25 | The order arrives, and your turn |  | 39 s |
 
 Total: about 15:28.
 
@@ -281,7 +281,7 @@ Total: about 15:28.
 
 1. Sam cannot empty the cache of the mobile network. But the old server belongs to him.
 2. Its web server, nginx, gives each request to the shop on the same machine.
-3. He changes this line. Proxy pass gets the address of the new server, and the port.
+3. He changes this line. The setting proxy_pass gets the address of the new server, and the port.
 4. He tests the settings, and nginx reads them again.
 5. In the mobile network, dig still gives the old address.
 6. But now the page comes from the new server. The line at the end says: served by new.
@@ -327,7 +327,7 @@ Total: about 15:28.
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason, each at its sentence.
 
 1. Some rules help you with each name and each move.
-2. Before a move, make the time to live short and wait the old time, because old answers must end.
+2. Before a move, make the time to live short and wait, because the old answers must end first.
 3. Let the old server send all on, because some programs keep an address for longer.
 4. Ask from a different network too, because the cache of your office is not the cache of a customer.
 5. Do not let two servers write orders, because then you have two lists.
@@ -344,4 +344,4 @@ Total: about 15:28.
 4. A name leads to an address, and a resolver keeps this address for a time.
 5. After a move, the old server must send all orders on, until this time is over.
 6. Now ask dig for the name of your own app, two times.
-7. Look at the seconds in the answer. So long can your network keep an old address.
+7. Look at the seconds in the answer. This is how long your network can keep an old address.

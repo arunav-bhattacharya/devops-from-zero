@@ -229,7 +229,7 @@ Two options make the lease stronger:
 
 In our run, the first one stopped the blind push: `(remote ref updated since checkout)`. But it also stops Tom after the `cherry-pick`, because a copy is a different commit. Then the second one is right: you read `09afce4`, so you name it.
 
-If the push went through and a commit is away, your note has a memory. `git reflog origin/card-message` lists each place where it was."""
+If the push went through and a commit is gone, your note has a memory. `git reflog origin/card-message` lists each place where it was."""
 
 S6 = """Protect the shared branch, and use a branch of your own for each piece of work. Then a push with force can damage only your own branch.
 
@@ -396,7 +396,7 @@ L = {
                   "Run `git ls-tree --name-only origin/card-message`. Write the name of the missing file, and get its commit back. Do not use the folder of Nina: your own laptop knows the number.",
                   "Run the tests, and push. Decide first: do you need force for this push?"],
         "hints": ["`git reflog origin/card-message` lists each place where your note was. The line with `fetch` has the number that you need.",
-                  "`git cherry-pick` copies a commit onto your branch. After it, your line has the last commit of origin and one commit more, so a normal `git push` is enough."],
+                  "`git cherry-pick` copies a commit onto your branch. After it, your line has the last commit of origin and one more commit, so a normal `git push` is enough."],
         "done_when": "The tests say `Ran 4 tests` and `OK`, a normal push worked, and `git ls-tree --name-only origin/card-message` lists `test_message.py`."},
     "drill": {
         "title": "Write the safe way from memory", "minutes": 4,
@@ -423,7 +423,7 @@ L = {
          "answer": 2, "why": "The reflog lists each place where your branch was. The commit is still on the disk, and the reflog has its number."},
         {"q": "You made a rebase on your own branch. The lease stops the push with `(stale info)`. What is the correct next step?",
          "options": ["Fetch, and read the new commits", "Push with `--force`, because the branch is yours", "Fetch, and push with the lease directly after it", "Make the rebase again"],
-         "answer": 0, "why": "Another person pushed to your branch. With `--force`, this commit is away. A fetch that you do not read has the same result, because the lease is then satisfied."}],
+         "answer": 0, "why": "Another person pushed to your branch. With `--force`, this commit is gone. A fetch that you do not read has the same result, because the lease is then satisfied."}],
     "terms": [
         {"term": "Branch", "plain": "A line of work. In Git, it is a name that points at one commit."},
         {"term": "Remote", "plain": "A copy of the repository in another place. The usual name of the shared one is origin."},
@@ -444,7 +444,7 @@ L = {
         {"cmd": "git push --force-with-lease", "what": "Replace your old commits, only if the branch is as you saw it last."}],
     "explain_back": {
         "prompt": "A colleague says: \"Git did not accept my push, so I used force, and now it works.\" Explain what the refusal said, and what you check now.",
-        "answer": "The refusal said that the branch at origin has a commit that is not in your line. The force moved the branch to your state, so this commit is away from it. I look at the line of the push: the number at the left is the old last commit. If you do not have it, I ask the person who pushed it. This person makes a new branch from the commits, and we merge it."},
+        "answer": "The refusal said that the branch at origin has a commit that is not in your line. The force moved the branch to your state, so this commit is gone from it. I look at the line of the push: the number at the left is the old last commit. If you do not have it, I ask the person who pushed it. This person makes a new branch from the commits, and we merge it."},
     "interview": [
         {"q": "What is the difference between a merge and a rebase?",
          "a": "Both bring two lines of work together. A merge keeps all commits and adds one with two parents. A rebase writes my commits again on top of the other branch, so they get new numbers and the history is one line. I use a rebase only for commits that nobody else uses, because the others still have the old ones."},

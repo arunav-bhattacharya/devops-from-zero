@@ -225,7 +225,7 @@ S6 = """For one person with one small app, a test and one script that deploys ar
 | Some people change one app that customers use | One team, and one pipeline for all changes |
 | Many teams build the same pipeline again | A platform: shared tools that a small team makes for the others |
 
-Some apps cannot go to the customers many times in a day. For example, an app store looks at each new version of a phone app before the customers get it. Such a team can still keep each change ready, and that is continuous delivery.
+Some apps cannot go to the customers many times a day. For example, an app store looks at each new version of a phone app before the customers get it. Such a team can still keep each change ready, and that is continuous delivery.
 
 Do this:
 
@@ -329,7 +329,7 @@ SECTIONS = [
 
 L = {
     "id": "d01", "format": 2, "title": "What DevOps is", "minutes": 75, "film": "d01-concept", "terminal": {"dir": "delivery", "branch": ""},
-    "lead": "A price fix is complete on Monday. A different team makes one release in a month, so the customers get the fix nineteen days later. Until then, nine hundred of them pay too much. The work took three hours.",
+    "lead": "A price fix is complete on Monday. A different team makes one release a month, so the customers get the fix nineteen days later. Until then, nine hundred of them pay too much. The work took three hours.",
     "goal": "By the end, you can draw the way of one change and find its longest wait. You can also calculate five numbers that show how a team delivers software.",
     "before": [],
     "warmup": {
@@ -387,7 +387,7 @@ L = {
         {"q": "A team is proud: its code is always complete after one day. But customers wait three months for new functions. What do you look at first?",
          "options": ["The speed of the computers of the developers", "The number of developers in the team", "The time after the code is complete", "The quality of the code"],
          "answer": 2, "why": "One day of work in three months means that the change waits for almost the full time. Write down each step after the code is complete, with its start and its end."},
-        {"q": "A company hires one DevOps engineer. The developers still give their changes to an operations team one time in a month. What changed for the customers?",
+        {"q": "A company hires one DevOps engineer. The developers still give their changes to an operations team one time a month. What changed for the customers?",
          "options": ["Nothing, because the queue is still there", "The lead time is now some hours", "Each change is tested by a machine now", "Failures are repaired in minutes"],
          "answer": 0, "why": "One person cannot take away a queue between two teams. The change starts when the same people build the software and run it."},
         {"q": "A team made 40 deployments. Six of them failed and needed a repair at once. What is the change fail rate?",

@@ -93,7 +93,7 @@ Total: about 13:52.
 1. Then Nina asks the two computers for the version of their Python.
 2. The laptop says three fourteen, and the server says three ten.
 3. One line of the shop takes the name UTC from the date library of Python.
-4. This name is there only since Python three eleven.
+4. This name is new in Python three eleven.
 5. So the line works on the laptop, and no test on the laptop can find the fault.
 6. Can she change the Python of the server? Programs of Ubuntu itself use it.
 7. And the next server has a different Python again.
@@ -266,7 +266,7 @@ Total: about 13:52.
 1. Her test is over, so she stops the container with docker stop.
 2. Docker does not pull a plug. It asks the program to end, and nginx finishes its work.
 3. If a program does not end, Docker ends it by force after ten seconds.
-4. Now docker ps shows nothing. But with minus a, it shows all containers, also the stopped ones.
+4. Now docker ps shows nothing. But with minus a, it shows all containers, even the stopped ones.
 5. Web is still there, with the status exited, zero.
 6. This is the exit code: the number that a program gives back at its end. Zero means good.
 7. The Python with the error gave back a one.

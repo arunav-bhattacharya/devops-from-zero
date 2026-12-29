@@ -28,9 +28,9 @@
   one('a0', 0, C3); one('a1', [1, '@refuses'], C3); one('a2', [1, '@refuses', -200], C3); one('b0', [1, '@force'], C3); one('b1', [1, '@takes'], C3); one('c0', [2, '@tests'], C3); one('c1', [2, '@tests', -250], C3); one('c2', [2, '@green'], C3); one('live', [2, '@noon'], C3);
   one('w0', 0, C3); one('w1', [3, '@customer', -60], [4, '@nina', 160]); one('w2', [4, '@nina', -60]);
   var N4 = [4, '@nina', 160]; one('sh', [3, '@customer', -60], N4); one('p1', [3, '@pays'], N4); one('p2', [3, '@two'], N4); one('ls', [3, '@loses'], N4);
-  one('rh', [4, '@nina', -60]); one('r1', [4, '@rule']); one('r2', [5, '@away']); one('r3', [6, '@test']); one('r4', [6, '@nothing']); one('r5', [6, '@free']);
+  one('rh', [4, '@nina', -60]); one('r1', [4, '@rule']); one('r2', [5, '@away']); one('r3', [6, '@test']); one('r4', [6, '@nothing']); one('r5', [6, '@work']);
   // the railway
-  one('h0', 0, [5, '@took']); one('h1', [5, '@took', -200], [6, '@free']); one('h2', [7, '@looks', -200]);
+  one('h0', 0, [5, '@took']); one('h1', [5, '@took', -200], [6, '@work']); one('h2', [7, '@looks', -200]);
   sc.play('nn', {}, [[5, '@took', { x: 116 }, 620], [7, '@removes', { x: 0 }, 760]]); sc.play('nr', { o: 0 }, [[5, '@took', { o: 1 }, 300, -200], [7, '@removes', { o: 0 }, 260]]); sc.play('ng', { o: 0 }, [[7, '@removes', { o: 1 }, 260]]);
   sc.play('tt', { x: 0, y: 0 }, [[5, '@push', { x: 0, y: -70 }, 420], [5, '@push', { x: 116, y: -200 }, 520, -430], [5, '@took', { x: 116, y: -334 }, 520, -120], [7, '@never', { x: 116, y: -216 }, 620]]); sc.play('tg', { o: 0 }, [[7, '@never', { o: 1 }, 260]]);
   sc.play('tf', {}, [[7, '@never', { o: 0 }, 160]]); sc.play('tp', { o: 0 }, [[7, '@never', { o: 1 }, 200, -170]]);

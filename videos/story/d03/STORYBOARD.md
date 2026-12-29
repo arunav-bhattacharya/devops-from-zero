@@ -24,7 +24,7 @@
 |---|---|---|---|
 | 1 | One space too much |  | 51 s |
 | 2 | The line that Jack typed |  | 44 s |
-| 3 | A clerk who does what you write | Archive | 29 s |
+| 3 | A clerk who does what you write | Archive | 28 s |
 | 4 | One gap on the slip | Archive | 32 s |
 | 5 | What is a server? |  | 46 s |
 | 6 | What is a terminal? |  | 40 s |
@@ -48,7 +48,7 @@
 | 24 | Dos and don’ts |  | 40 s |
 | 25 | The same server, and your turn |  | 31 s |
 
-Total: about 14:47.
+Total: about 14:48.
 
 ### 1. One space too much
 
@@ -60,7 +60,7 @@ Total: about 14:47.
 4. But one space too much stands before the star.
 5. The command asks nothing and prints nothing, so nothing looks wrong.
 6. One second later, the app, its settings and all photos of the books are gone.
-7. The backup, a second copy of all files, is from the night. So the photos of today are lost.
+7. The backup, a second copy of all files, is from last night. So the photos of today are lost.
 8. The shell is the program that reads your line, and it makes a list of names from the star.
 9. In this video, you see how it reads a line, find your way on a server, and delete safely.
 
@@ -84,7 +84,7 @@ Total: about 14:47.
 1. Think of an archive: a room with many boxes, and a clerk at the door.
 2. You do not go in. You write a slip, and the clerk does what the slip says.
 3. A gap on the slip ends one part, and then the next part begins.
-4. When you write the words all in this room, the clerk writes down each box of the room.
+4. When you write “all in this room”, the clerk writes down each box of the room.
 5. Then a worker gets this list of names, and shreds each box on it.
 
 ### 4. One gap on the slip
@@ -139,7 +139,7 @@ Total: about 14:47.
 
 1. The first word of your line is the command: the name of the thing that must happen.
 2. Most commands are small programs, and each program is a file on the disk.
-3. The command type tells Jack where the program rm is: in a folder with the name bin.
+3. With the command type, Jack sees where the program rm is: in a folder with the name bin.
 4. The name rm is short for remove. It deletes files, and it has no other job.
 5. What happens with a wrong name? Jack types remove. The shell does not find it, and stops.
 6. So a wrong name costs nothing. The dangerous line is one that the shell understands.
@@ -261,11 +261,11 @@ Total: about 14:47.
 **Picture:** Two racks: left the server of the shop, right another computer. Below them one line of time. At “rm” the server is empty, red. At “copy” the second copy comes at the right. At “another” the name of the right computer comes, at “broken” the left one is dark, and the right one has a tick. At “night” the line of time comes with 2:00, and at “copy” the arrow goes from the left to the right. At “nine”, “eleven” and “one” three photos come on the line and into the server, not into the copy. At “line” the mark rm comes in the afternoon, at “gone” the server is empty. At “backup” the name comes on the copy, and at “back” the arrow goes from the right to the left, and the shop is there again, with no new photos. At “lost” the three photos have red crosses. At the last sentence: the last copy, not the last minute.
 
 1. After a wrong rm, only one thing helps: a second copy of the files.
-2. It is on another computer, so one broken computer does not take the two copies.
+2. It is on another computer, so one broken computer does not take both copies.
 3. At the Bookshop, a machine makes this copy each night, at two o’clock.
 4. On the day of the mistake, three new photos came: at nine, at eleven and at one.
 5. In the afternoon, Jack typed his line, and the files on the server were gone.
-6. The second copy is a backup. It brings back the shop of the night.
+6. The second copy is a backup. It brings back the shop as it was in the night.
 7. The three photos are younger than the backup, so they are lost.
 8. So a backup gives you the last copy, not the last minute.
 
@@ -307,7 +307,7 @@ Total: about 14:47.
 
 1. Do you always need a star? Ask three questions.
 2. Is it only one file? Then write its full name. The Tab key completes it for you.
-3. Are they many files with the same start? Then use the star, and look with echo first.
+3. Are there many files with the same start? Then use the star, and look with echo first.
 4. Does the same job come back each month? Then do not type it by hand.
 5. On Linux, a tool with the name logrotate deletes old logs by a rule that you write one time.
 

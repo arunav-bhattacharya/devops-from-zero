@@ -67,7 +67,7 @@ The state of the server decides which parts you pay:
 | stopped | No | No, it gets a new one at the next start | Yes |
 | terminated | No | No | No, by default it goes too |
 
-A fixed address (Elastic IP) is different. It costs money until you give it back, also when no server uses it.
+A fixed address (Elastic IP) is different. It costs money until you give it back, even when no server uses it.
 
 **The image must fit the processor.** `t4g` has an ARM processor, so the image is `arm64`. For `t3` you need `amd64`. The script asks for the image by its name, and EC2 finds the newest number:
 
@@ -154,7 +154,7 @@ $ export INSTANCE_ID=i-0123456789abcdef0
 $ aws ssm start-session --target $INSTANCE_ID
 ```
 
-The prompt is a simple `$`, and you are `ssm-user`. This user has `sudo`. So the right to open a session is the right to do all things on the server. Give it only to people who need it. `exit` ends the session, and after 20 minutes with no input it ends alone.
+The prompt is a simple `$`, and you are `ssm-user`. This user has `sudo`. So the right to open a session is the right to do all things on the server. Give it only to people who need it. `exit` ends the session, and after 20 minutes with no input it ends by itself.
 
 This is the second session of Emma. It brings port 8000 of the server to her laptop:
 

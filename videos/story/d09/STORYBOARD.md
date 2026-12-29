@@ -60,7 +60,7 @@ Total: about 14:20.
 3. Then a customer pays two times with the same card, and the shop loses the money.
 4. Your colleague Nina wrote a rule against this: one card, one payment.
 5. But your push took two days of her work away from the shared branch.
-6. Her test left together with her rule, so nothing was red. And Nina is free on Monday.
+6. Her test left together with her rule, so nothing was red. And Nina does not work on Monday.
 7. A safe push looks first: it never removes a commit that you did not see.
 8. In this video, you join two branches, solve a conflict, and push with no damage to others.
 
@@ -129,7 +129,7 @@ Total: about 14:20.
 
 1. On Monday afternoon, the team takes the gift cards off the shop. On Tuesday, Nina is back.
 2. She looks at her branch with git log, and her two commits are still there.
-3. Does she push with force too? No, because then the commit of Tom is away.
+3. Does she push with force too? No, because then the commit of Tom is gone.
 4. She gives her work a branch of its own. The command is git switch, with the option c for create.
 5. The new name, one-payment, points at her last commit.
 6. Then she pushes this branch to origin. The option u connects the two names for later.
@@ -165,7 +165,7 @@ Total: about 14:20.
 
 1. But this time, Git stops with the word conflict.
 2. Tom and Nina changed the same line, each in a different way. It calculates the rest to pay.
-3. Tom wrote: the rest is never below zero, also when a book costs less than the card.
+3. Tom wrote: the rest is never below zero, even when a book costs less than the card.
 4. Nina wrote: take the card out of the list, so it pays only one time.
 5. Git does not know which line is right. So it writes both into the file, with marks.
 6. Above the equal signs is the line of Tom. Below them is the line of Nina.
@@ -213,7 +213,7 @@ Total: about 14:20.
 3. Then it writes his commits again on top of it, one after the other.
 4. He types git rebase, and the name origin/gift-cards.
 5. Now the history is one straight line: the new card of Nina, then his three commits.
-6. With a merge, the history has two lines, and one commit more that joins them.
+6. With a merge, the history has two lines, and one more commit that joins them.
 7. Why is a straight line better? Each commit changes only the state directly before it.
 8. So if a fault comes, you go back one by one, and you find the commit that brought it.
 
@@ -261,7 +261,7 @@ Total: about 14:20.
 3. On his laptop, the note from the last fetch says: the last commit is, fix a typo.
 4. Git compares this note with the branch at origin. There, the last commit is the test of Nina.
 5. The two are not the same, so the push stops. Git says stale info: your note is old.
-6. No commit is away, and Tom knows now that something new is there.
+6. No commit is lost, and Tom knows now that something new is there.
 
 ### 19. Look, take, push
 
