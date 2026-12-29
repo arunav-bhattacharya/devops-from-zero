@@ -209,7 +209,7 @@ def step(title, minutes, steps, expect, src=None, run=None, name=None):
 T0 = step("Stop a program, two times", 4,
     ["Open Docker Desktop. Run the first two lines of the box: they start two containers, the second one with a restart policy.",
      "Run the next two lines. They stop the program in each container.",
-     "Run the fifth line, and compare the column `STATUS`. `sleep 3` waits three seconds first, because Docker needs a moment to see the stop.",
+     "Run the fifth line, and compare the column `STATUS`. `sleep 3` waits three seconds first, because Docker does not show the stop at once.",
      "Run the last line. It removes the two containers."],
     "The container `once` shows `Exited (0)`, and it stays so. The container `again` shows `Up`, with some seconds.",
     "docker run -d --name once nginx:1.28\ndocker run -d --name again --restart always nginx:1.28\ndocker exec once nginx -s stop\ndocker exec again nginx -s stop\nsleep 3; docker ps -a --filter name=once --filter name=again\ndocker rm -f once again")

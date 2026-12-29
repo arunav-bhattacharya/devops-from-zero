@@ -32,4 +32,4 @@ elif k == "list":
         if sum(z) != J.get("bytes"): print("WRONG", f)
     print(len(L), "films,", n // 2 ** 20, "MiB")
 elif k == "deploy":
-    listing(); r = subprocess.run(["npx", "--yes", "wrangler", "deploy"], cwd=T / "redo/films", capture_output=True, text=True); print(re.sub(r"[\w.+-]+@[\w.-]+", "<mail>", "\n".join((r.stdout + r.stderr).strip().split("\n")[-8:]))); sys.exit(r.returncode)
+    listing(); r = subprocess.run(["npx", "--yes", "wrangler", "deploy"], cwd=T / "redo/films", capture_output=True, text=True, env={**os.environ, "WRANGLER_HIDE_BANNER": "true"}); print(re.sub(r"[\w.+-]+@[\w.-]+", "<mail>", "\n".join((r.stdout + r.stderr).strip().split("\n")[-8:]))); sys.exit(r.returncode)
