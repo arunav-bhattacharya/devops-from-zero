@@ -1,0 +1,13 @@
+# A cluster with one server. The ports are for the laptop: they answer only on this computer.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - {listenAddress: 127.0.0.1, hostPort: 9068, containerPort: 30090}    # Prometheus
+      - {listenAddress: 127.0.0.1, hostPort: 9069, containerPort: 30093}    # Alertmanager
+      - {listenAddress: 127.0.0.1, hostPort: 3168, containerPort: 30310}    # Loki
+      - {listenAddress: 127.0.0.1, hostPort: 16068, containerPort: 30160}   # Jaeger
+    extraMounts:
+      - hostPath: ./hosts.toml      # where the server finds the registry
+        containerPath: /etc/containerd/certs.d/registry.localhost_5068_/hosts.toml

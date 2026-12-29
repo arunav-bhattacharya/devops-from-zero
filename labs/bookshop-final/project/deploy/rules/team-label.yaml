@@ -1,0 +1,19 @@
+# Each part of the shop names its team. A part with no name is refused.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: team-label
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels: {kubernetes.io/metadata.name: shop}
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        resources: [deployments]
+        operations: [CREATE, UPDATE]
+  validations:
+    - message: Write the label "team" into the part that makes the Pods.
+      expression: >-
+        object.spec.template.metadata.?labels.?team.orValue('') != ''

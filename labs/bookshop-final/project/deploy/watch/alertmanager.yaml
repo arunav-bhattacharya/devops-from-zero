@@ -1,0 +1,64 @@
+# Alertmanager sends each alarm to the phone. The phone is a small program that prints it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager
+data:
+  alertmanager.yml: |
+    route:
+      receiver: phone
+      group_wait: 5s
+      group_interval: 10s
+    receivers:
+      - name: phone
+        webhook_configs: [{url: "http://phone:8000"}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager
+spec:
+  selector:
+    matchLabels: {app: alertmanager}
+  template:
+    metadata:
+      labels: {app: alertmanager, team: felix}
+    spec:
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.35.1
+          resources: {limits: {memory: 100Mi}}
+          volumeMounts: [{name: config, mountPath: /etc/alertmanager}]
+      volumes:
+        - {name: config, configMap: {name: alertmanager}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager
+spec:
+  type: NodePort
+  selector: {app: alertmanager}
+  ports: [{port: 9093, nodePort: 30093}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phone
+spec:
+  selector:
+    matchLabels: {app: phone}
+  template:
+    metadata:
+      labels: {app: phone, team: felix}
+    spec:
+      containers:
+        - {name: phone, image: "final-tools:1", command: [python, /phone.py]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: phone
+spec:
+  selector: {app: phone}
+  ports: [{port: 8000}]

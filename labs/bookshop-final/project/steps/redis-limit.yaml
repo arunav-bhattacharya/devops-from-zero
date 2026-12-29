@@ -1,0 +1,45 @@
+# The store of the orders. The disk stays when the Pod goes away.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: orders
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 100Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      containers:
+        - name: redis
+          image: redis:8.10.3
+          args: ["--save", "60 1"]
+          readinessProbe:
+            exec: {command: [redis-cli, ping]}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 20m, memory: 30Mi}
+            limits: {memory: 100Mi}
+          volumeMounts:
+            - {name: orders, mountPath: /data}
+      volumes:
+        - name: orders
+          persistentVolumeClaim: {claimName: orders}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379}]
