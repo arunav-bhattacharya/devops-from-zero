@@ -12,3 +12,8 @@ For each film, in this order:
 5. **The record** `videos/story/checks/<id>.txt`: seven lines, each begins with its word: `story:`, `analogy:`, `cues:`, `faults:`, `signs:`, `list:`, `open:` (models: d38.txt, d39.txt). Write only what you really looked at. Then `... record`. After it, change no file of this film: the render lane takes it at once.
 
 This Mac makes voice, checks and films at the same time: one picture command of yours at a time. No git, no deploy, no pkill. Report at the end in at most 200 words: closed films, what you repaired, films with new words, faults in shared files, films that stay open and why.
+
+## Found in the first groups, so look for it
+- **Two cursors in one terminal:** two typed lines of one sentence that both have `wait: 0`. The second one must begin after the first one has ended. Places where the code has this form: d10 22.3, d30 3.1 and 13.2, d45 18.4 and 22.3, d46 18.5, d57 20.2, d58 12.2 and 17.3, d62 20.2, d69 12.1, d77 18.1, 22.2 and 27.1.
+- A deleted thing stays for one more sentence; a label comes one sentence early; a cross stands on a question; two crosses for one fault; an empty terminal at the start of a step; a card that touches the progress line; a clock that contradicts the time of a file.
+- The time of a word can be up to 0.7 seconds away from the spoken word. A sign that comes 0.3 seconds late is good.

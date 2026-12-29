@@ -9,7 +9,7 @@ KIT.cues = {"2": [[4, "not", "bad", "zsh: command not found: gh", 0], [5, "there
  "10": [[4, "first", "good", "The first one answers", 0], [5, "strange", "bad", "git version 2.54.0", 0]],
  "11": [[1, "hand", "bad", "Five pages, and five updates each time", 0], [5, "version", "look", "Cellar/gh/2.105.0", 0], [7, "link", "look", "A link", 0]],
  "12": [[4, "servers", "look", "Servers", 0], [7, "old#2", "bad", "Too old", 0]],
- "13": [[3, "database", "look", "A database", 0], [5, "stay", "bad", "Still there", 0], [6, "disturb", "bad", "They disturb each other", 0]],
+ "13": [[3, "database", "look", "A database", 0], [5, "stay", "bad", "Still there", 0]],
  "14": [[5, "files", "good", "Nothing stays", 0], [6, "container", "look", "A container", 0]],
  "15": [[4, "understand", "bad", "macOS does not understand the container", 0], [6, "engine", "look", "Engine", 0]],
  "16": [[3, "cannot", "bad", "failed to connect to the docker API", 0], [4, "starts", "good", "Engine running", 0], [6, "version", "good", "Redis server v=8.10.3", 0]],

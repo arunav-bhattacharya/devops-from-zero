@@ -5,7 +5,7 @@
   // step 4
   S[4] = function () {
     k.shell = 'bash'; k.dir = '~'; var s = '', TX = 460, TW = 724, tx = TX + 12, w = TW - 24, y = function (i) { return 160 + i * 36; }, T = {}, C4 = { off: 4 }, OFF = { off: '9@works' };
-    s += t.who('Zoe', 152, 196, 1.15, { on: 0, now: ['1@zoe'] }, {}, 0) + D.night(330, 160, 52, o(0, 0), [22, 0]) + part(D.mono(330, 246, '22:00', 24, 0, 'middle', 700), KP(o(0, 0)));
+    s += t.who('Zoe', 152, 196, 1.15, { on: 0, now: ['1@zoe'] }, {}, 0) + [['0', 0, [22, 0], '22:00', { off: '5@starts' }], ['5', '@starts', [22, 10], '22:10', {}]].map(function (q) { return D.night(330, 160, 52, o(+q[0], q[1], q[4]), q[2]) + part(D.mono(330, 246, q[3], 24, 0, 'middle', 700), KP(o(+q[0], q[1], Object.assign({ now: [] }, q[4])))); }).join('');
     // the shop, closed and then open with the old copy
     s += D.card(X, 268, 340, 246, k.known('bookshop', X + 54, 322, 64) + text(X + 100, 316, 'Bookshop', { s: 'font-size:27px;font-weight:700' }) + text(X + 100, 346, 'An online shop', { c: 'k', s: 'font-size:22px' }), o(1, '@bookshop', { now: ['1@bookshop'] }));
     s += part(D.box(X + 20, 376, 300, 46, '#FBEAE4', '#C98F80', 10) + text(X + 170, 407, 'Closed', D.mid(23, D.CLAY)), KP(o(1, '@shop', { off: '2@open' }))) + part(D.box(X + 20, 376, 300, 46, '#E3F1EA', '#7FB59B', 10) + text(X + 170, 407, 'Open again', D.mid(23, D.OK)), KP(o(2, '@open')));

@@ -14,7 +14,7 @@ KIT.cues = {"2": [[3, "cannot", "bad", "cannot pay.", 0], [6, "tired", "bad", "0
  "14": [[7, "good", "good", "4,497", 0]],
  "15": [[4, "empty", "bad", "Empty", 0], [5, "forgot", "bad", "Here, -E is missing", 0], [6, "itself", "bad", "no line has it", 0], [7, "check", "good", "First check the pattern", 0]],
  "16": [[4, "expired", "good", "bank login refused: key expired", 0], [5, "line", "good", "Line 44612", 0], [6, "end", "bad", "Ends at 22:00", 0]],
- "17": [[1, "warning", "look", "Not an error", 0], [3, "again", "good", "Stops asking", 0], [6, "not", "bad", "Can the customers pay?", 0], [7, "nobody", "bad", "But nobody asked", 0]],
+ "17": [[1, "warning", "look", "Not an error", 0], [3, "again", "good", "Stops asking", 0], [6, "not", "bad", "It does not ask", 0], [7, "nobody", "bad", "But nobody asked", 0]],
  "18": [[1, "reason", "look", "The reason", 0], [4, "good", "good", "Order 5508", 0], [5, "stopped", "bad", "All payments stop", 0], [6, "not", "bad", "Did not start", 0]],
  "19": [[5, "ok", "good", "bank login ok", 0], [6, "paid", "good", "order=5521 paid: 24.90 EUR", 0]],
  "20": [[2, "thousand", "look", "48,000 lines", 0], [4, "reason", "good", "The key expired", 0], [5, "ten", "good", "At 22:00:03", 0]],

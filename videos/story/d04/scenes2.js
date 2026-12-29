@@ -4,9 +4,9 @@
 
   // step 5: one line for each event; the parts of one line
   S[5] = function () {
-    var s = '', X = 96, PX = 560, PW = 624, EV = [['d4card', 'A card payment', '22:00:01 order=5508 paid: 19.95 EUR', '@program'], ['d4event', 'A health check', '22:00:04 health check ok', '@health'], ['disk', 'The disk', '22:00:30 disk 41 percent used', '@run']], OFF = 4, N = [1, 2, 2];
+    var s = '', X = 96, PX = 560, PW = 624, EV = [['d4card', 'A card payment', '22:00:01 order=5508 paid: 19.95 EUR', '@program'], ['d4event', 'A health check', '22:00:04 health check ok', '@health'], ['disk', 'The disk', '22:00:30 disk 41 percent used', '@new']], OFF = 4, N = [1, 2, 3];
     s += t.paper(PX, 112, PW, 346, 'payments.log', '#8DA3C4', { on: 0, off: OFF, now: ['1@log', '1@file'] });
-    EV.forEach(function (q, i) { var y = 112 + i * 126, u = L(N[i], q[3], 0) + (i === 2 ? 300 : 0), ly = 216 + i * 62;
+    EV.forEach(function (q, i) { var y = 112 + i * 126, u = L(N[i], q[3], 0), ly = 216 + i * 62;
       s += k.duoI(q[0], X, y, 320, q[1], i === 1 ? 'Do you still run?' : 'An event', { on: N[i], off: OFF, now: [['2@payment'], ['2@health'], []][i], wait: u }, {}, i === 1 ? { on: 2, off: OFF, wait: '@question' } : undefined) + t.ar('M428,' + (y + 47) + ' H' + (PX - 26), [PX - 14, y + 47], { on: N[i], off: OFF, wait: u + 160 }, NAVY, { w: 3, k: 1.2 });
       s += part('<rect class="hl" x="' + (PX + 14) + '" y="' + (ly - 22) + '" width="' + (PW - 28) + '" height="44" rx="8"/>' + k.mono4(PX + 28, ly + 7, q[2], 21), KP({ on: N[i], off: OFF, now: i === 2 ? ['3@newest'] : [], wait: u + 380 })); });
     s += t.ar('M' + (PX + 20) + ',440 H' + (PX + 40), 0, { on: 99 }) + k.duo(X, 506, 520, 'A new line comes at the end', 'So the last line is the newest one', { on: 3, off: OFF, now: ['3@end'], wait: '@new' }, C.BLUE[1], {}, { on: 3, off: OFF, wait: '@last' }) + t.tag('The newest line', PX + 440, 553, { on: 3, off: OFF, now: ['3@newest'], wait: '@newest' }) + t.ar('M' + (PX + 440) + ',528 V482', [PX + 440, 470], { on: 3, off: OFF, wait: '@newest' }, BLUE, { a: -90, w: 3.4, k: 1.3 });
