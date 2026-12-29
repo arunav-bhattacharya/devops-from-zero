@@ -14,6 +14,8 @@ const RANGE = /^bytes=(\d*)-(\d*)$/;
 
 export default {
   async fetch(request, env, ctx) {
+    // the films are in a Worker of their own (films/wrangler.jsonc), so a new version of the pages never needs them
+    if (env.FILMS && /^\/video\/story\/.*\.(mp4|m4a)$/.test(new URL(request.url).pathname)) return env.FILMS.fetch(request);
     const whole = await film(request, env);
     if (whole) return whole;
     const res = await env.ASSETS.fetch(request);

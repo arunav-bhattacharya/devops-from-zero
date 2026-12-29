@@ -421,24 +421,25 @@ def with_v(path):
 def film_of(v):
     """The film of a lesson as the page needs it, or None when a file is missing."""
     d, slug = WEB / "video/story", v["slug"]
-    lost = [x for x in ("mp4", "jpg", "vtt", "json") if not (d / f"{slug}.{x}").exists()]
+    st = json.loads((d / f"{slug}.json").read_text()) if (d / f"{slug}.json").exists() else {}      # a film in the store (tools/filmstore.py) has its size and its version here, and no file
+    lost = [x for x in ("mp4", "jpg", "vtt", "json") if not (d / f"{slug}.{x}").exists() and not (x == "mp4" and st.get("v"))]
     if lost:
         print(f"film {slug}: no {', '.join(lost)} yet, so the page has no film", file=sys.stderr)
         return None
     M = json.loads((d / f"{slug}.json").read_text())
     f = {"lesson": v["lesson"], "slug": slug, "title": inline(v["title"]), "claim": inline(v.get("claim") or M.get("claim", "")), "secs": v.get("secs") or M["secs"],
-         "src": with_v(f"video/story/{slug}.mp4"), "poster": with_v(f"video/story/{slug}.jpg"), "vtt": with_v(f"video/story/{slug}.vtt")}
+         "src": f"video/story/{slug}.mp4?v={st['v']}" if st.get("v") else with_v(f"video/story/{slug}.mp4"), "poster": with_v(f"video/story/{slug}.jpg"), "vtt": with_v(f"video/story/{slug}.vtt")}
     # the score that is mixed into the film (web/scores/scores.json has its name), and the film with the voice alone for the note button.
     # That one is no file: site/filmjoin.js (and tools/serve.py) joins it from the film, .voice.bin and .voice.json
     if M.get("score"):
         f["mix"] = M["score"]
     plan = d / f"{slug}.voice.json"
-    if plan.exists() and (d / f"{slug}.voice.bin").exists():
-        if json.loads(plan.read_text())["film"] == (d / f"{slug}.mp4").stat().st_size:
-            f["voice"] = f"video/story/{slug}.voice.mp4?v={hashlib.sha1((d / f'{slug}.voice.bin').read_bytes()).hexdigest()[:8]}"
+    if plan.exists() and (st.get("vv") or (d / f"{slug}.voice.bin").exists()):
+        if json.loads(plan.read_text())["film"] == (st.get("bytes") or (d / f"{slug}.mp4").stat().st_size):
+            f["voice"] = f"video/story/{slug}.voice.mp4?v={st.get('vv') or hashlib.sha1((d / f'{slug}.voice.bin').read_bytes()).hexdigest()[:8]}"
         else:
             print(f"film {slug}: .voice.json belongs to another film, so the player has no note button", file=sys.stderr)
-    f["listen"] = with_v(f"video/story/{slug}.voice.m4a") if f.get("voice") and (d / f"{slug}.voice.m4a").exists() else f["src"]
+    f["listen"] = f"video/story/{slug}.voice.m4a?v={st['lv']}" if f.get("voice") and st.get("lv") else with_v(f"video/story/{slug}.voice.m4a") if f.get("voice") and (d / f"{slug}.voice.m4a").exists() else f["src"]
     P = v.get("parts") or []
     if P and all((d / p["still"]).exists() for p in P):
         f["parts"] = [{"t": p["t"], "end": p["end"], "still": with_v(f"video/story/{p['still']}")} for p in P]
