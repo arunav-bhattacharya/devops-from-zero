@@ -31,5 +31,5 @@ It left the network at about 12:20 on 28 December, in the middle of labs. Remove
 
 ## The voice: what is prepared
 - One table of sounds: `say` in videos/story/cv.json, 134 words for all films (docs/stories/reading/part-6.md has the list). A word of one lesson stands in the story of this lesson. The approved d38 gets the same text for the voice as before (its own `kubectl` = `kubectl`). Listen to d38 step 17, sentence 6: if its "kubectl" sounds different from "cube control" in the other films, record this one sentence again.
-- All 84 scripts had their language reading (docs/stories/reading/part-1.md to part-6.md; d68 and d82 with their fresh check), and all captions show names and options as a person types them.
+- All 83 new scripts had their language reading (docs/stories/reading/part-1.md to part-6.md; d68 and d82 with their fresh check), and all captions show names and options as a person types them.
 - The order: `redo/tools/cuecheck.sh` (0 faults), then `cv.py videos/story/<id> voice time`, then the movements that the notes of each lesson name in `## Film`, then `slides` and the record, then the render.
