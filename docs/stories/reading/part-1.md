@@ -153,7 +153,7 @@
 
 ## Changed beside the sentences
 
-- **Cues:** where a word went away, its cue in `scenes*.js` or `signs.txt` got the new word (d01, d02, d03, d06, d07, d08, d09, d10, d11, d12, d13, d14, d15, d16, d17). The pictures and their order are the same.
+- **Cues:** where a word went away, its cue in `scenes*.js` or `signs.txt` got a normal word of the same sentence. No cue of d01 to d19 uses a word inside a name of the list `say` now, also not the old ones (`gift-cards`, `private-a`, `www-data`, `practice-desk-web`). Names of one word (`pytest`, `reflog`, `certbot`) keep their cue.
 - **Words on the screen with the same fault:** d01 "one time in a month", "1 in a month" (three places); d09 "No commit is away", "her test is away"; d18 "A label at an image".
 - **Sounds:** `.env` is "dot env" in d03 and d08 (before: "dot E N V"); `report.yaml` in d15 is "dot yammel"; `ARN` in d13 is "A R N".
 - **Pages and diagrams with the same faults** (repaired in the generators, then made again): "also when" in d02, d06, d08, d10, d13, d14, d16, d17, d18, d19; "in a month", "in a day" in d01; "two places of" in d05; "one commit more" in d08, d09; "is away" in d09; "not each" and "wait the old time" in d10; "alone" for "by itself" in d11, d14; "a label at" in d18.

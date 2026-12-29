@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1336 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1373 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -346,7 +346,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d17, page only | Known from, or new |
 | Layer | d18, 5 | The files that one step of the build added, changed or deleted. It does not change after the build. |
 | A deleted file stays in a layer below | d18, 7 | The files that one step of the build added, changed or deleted. It does not change after the build. |
-| Tag, latest | d18, 9 | A label at an image, for example 1.1. It can move to other content. |
+| Tag, latest | d18, 9 | A label on an image, for example 1.1. It can move to other content. |
 | Registry, push | d18, 10 | store for images, layers travel |
 | docker run does not ask for a newer image | d18, 12 | built up from the ground |
 | Digest: a number from the content | d18, 13 | d13 had a number from a request and a secret |
@@ -666,6 +666,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Memory leak | d43, page only | page only |
 | A Service gives no way in from outside | d44, 2 | built up from the ground |
 | Price for an hour and a month | d44, 4 | built up from the ground |
+| GET | d44, 8 | in the voice |
 | List: one line for each app | d44, 9 | built up from the ground |
 | New kind (CRD) | d44, 11 | built up from the ground |
 | Envoy Gateway | d44, 12 | The public door of a cluster as an object: its port, its names and its certificate. |
@@ -1266,6 +1267,28 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Receipt of a try | d80, page only | built up from the ground |
 | Transactional outbox | d80, page only | built up from the ground |
 | FIFO queue | d80, page only | A service that keeps pieces of work until a program has done them. |
+| Place (word of this lesson) | d82, 5 | The word of this lesson for the part of a machine that one copy reserves, here 250m of processor time. |
+| A machine is full: 4 x 250 = 1000 | d82, 6 | d43 has it with memory |
+| Reserved against used, a promise | d82, 7 | built up from the ground |
+| Two growths: copies and machines | d82, 8 | built up from the ground |
+| Node autoscaler, Cluster Autoscaler | d82, 9 | A program that orders a machine when Pods wait, and takes one away when its Pods fit on the others. |
+| How many machines: a division | d82, 10 | built up from the ground |
+| Highest number of machines | d82, 10 | built up from the ground |
+| Option `--field-selector` | d82, 12 | built up from the ground |
+| Insufficient cpu | d82, 12 | d43 has memory; new for the processor |
+| Taint | d82, 12 | page only (the film says: takes no copies |
+| A machine joins the cluster | d82, 13 | built up from the ground |
+| Pieces of the wait | d82, 14 | built up from the ground |
+| An empty machine does not stay | d82, 16 | built up from the ground |
+| Program pause, placeholder | d82, 17 | A Pod that sleeps and only keeps a place for a more important one. |
+| Priority | d82, 18 | A number for each Pod. When a place is missing, the larger number wins. |
+| Preemption | d82, 18 | The scheduler stops a weaker Pod, so that a stronger one gets its place. |
+| PriorityClass, globalDefault, priorityClassName | d82, 19 | built up from the ground |
+| Border at minus ten | d82, 23 | built up from the ground |
+| Size of the reserve: a multiplication | d82, 24 | built up from the ground |
+| When a machine may go: fits on the others, ten minutes | d82, 27 | built up from the ground |
+| Concept | d82, page only | Known from, or new |
+| Allocatable, Karpenter, kube-state-metrics | d82, page only | What a machine has for all its Pods, without the part for Linux and the kubelet. |
 | Database service of the cloud, DynamoDB | d83, 2 | cloud d12; the service is new |
 | Why the test table has the same name | d83, 2 | built up from the ground |
 | Size of a table: reads in a second (capacity) | d83, 3 | built up from the ground |
@@ -1407,7 +1430,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Rack | d69, 2 | A tall cupboard for servers in a data centre. One network box connects its servers with all others. |
 | Network box (switch) | d69, 2 | built up from the ground |
 | Missed answer, three misses | d69, 3 | built up from the ground |
-| Alarm storm | d69, 4 | Hundreds of alarms in some minutes, usually from one or a few faults. |
+| Alarm storm | d69, 4 | Hundreds of alarms in a few minutes, usually from one or a few faults. |
 | Incident | d69, 7 | d61 says "problem"; new here |
 | The repair as a test for the cause | d69, 7 | built up from the ground |
 | Alarm as one line: time and text | d69, 9 | built up from the ground |
@@ -1486,3 +1509,17 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Off, wait, delete | d67, 25 | built up from the ground |
 | Concept | d67, page only | Known from, or new |
 | Unit cost | d67, page only | only on the page |
+| Final project | d68, 1 | One system that uses many parts together, so that one change goes from you to the users. |
+| Joint (two good parts that fail together) | d68, 3 | The place where one part gives something to the next one. A word of this lesson. In books you find integration. |
+| Greeting | d68, 6 | word, explained as the first line of the page |
+| Result that goes from one part to the next | d68, 7 | built up from the ground |
+| Stage | d68, 7 | One piece of the way, with a result that you can look at. |
+| Acceptance check | d68, 8 | A command that says pass or fail for one stage. With a pass, you accept the stage as ready. |
+| A check that cannot say fail | d68, 9 | built up from the ground |
+| The four groups: build, run, watch, protect | d68, 10 | built up from the ground |
+| Game day | d68, 21 | A planned time in which you break one part of your own system on purpose, and compare with what you expected. |
+| Expectation, written before | d68, 21 | built up from the ground |
+| Runbook | d68, 27 | no lesson before has the word |
+| Decision record, price | d68, 28 | A short page for one choice: what, why, its price, and when to look at it again. Also called ADR, architecture decision record. |
+| Concept | d68, page only | Known from, or new |
+| Chaos engineering, walking skeleton, integration test | d68, page only | only as words for a search |

@@ -129,7 +129,7 @@
 
 115 sentences in 20 lessons: d20 9, d21 11, d22 7, d23 5, d24 3, d25 2, d26 2, d27 4, d28 1, d29 7, d30 14, d31 7, d32 8, d33 2, d34 11, d35 7, d36 4, d37 4, d39 3, d40 4.
 
-New sounds for the names of files, commands and paths stand in `say` of each story. The cues in `scenes*.js` and `signs.txt` have the new words.
+New sounds for the names of files, commands and paths stand in `say` of each story. A cue (`@word`) in these sentences uses a normal word beside the name, and never the name.
 
 ## The same faults on the page and in the diagram (repaired in the generators)
 
@@ -151,3 +151,4 @@ d21 (every two seconds; only now does), d23 (the old name is gone), d26 (path in
 - Names that were spelled out: `main.tf`, `pip.conf`, `var.cities`, `/data`.
 - `.py` had the sound "pie" and `.yml` the sound "yammel". Now they are P Y and Y M L. `.yaml` stays "yammel".
 - The last step names a place that only the picture had: the park (d32), the shop window (d35).
+- **Old cues on a name with a sound of several words.** I moved the cues of each sentence that I changed, and the four on file names in d27. About 70 older ones stay in d20 to d40, for example `@gradlew` (d28 to d30), `@pytest` and `@gh` (d24, d25), `@ubuntu` (d24 9.2), `@xmx` (d30), `@replicaset`, `@maxsurge` (d40), `@crashloopbackoff` (d39 2.7). The main session decides if they must move too.
