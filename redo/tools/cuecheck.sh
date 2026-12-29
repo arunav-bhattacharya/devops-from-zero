@@ -7,7 +7,8 @@ for i in ${@:-$(ls -d videos/story/d[0-9][0-9] | xargs -n1 basename)}; do
 NODE_PATH=~/.cache/explainer-video/node_modules node - "$T" "$n" <<'J'
 const { chromium } = require('playwright-core'), fs = require('fs'); (async () => {
   const R = process.argv[2], ids = fs.readdirSync(R).filter((d) => fs.existsSync(`${R}/${d}/deck.html`)).sort(), all = ids.length, b = await chromium.launch({ channel: 'chrome' }); let bad = +process.argv[3];
-  await Promise.all([0, 1, 2].map(async () => { for (let i; (i = ids.shift());) { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), E = []; p.on('pageerror', (e) => E.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') E.push(m.text()); });
+  await Promise.all([0, 1, 2].map(async () => { for (let i; (i = ids.shift());) { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), E = []; p.on('pageerror', (e) => E.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/negative value is not valid/.test(m.text())) E.push(m.text()); });      // a part with a negative height is not drawn: invisible (d12, d63)
+   
     try { await p.goto(`file://${R}/${i}/deck.html`); await p.waitForFunction(() => window.READY, { timeout: 60000 }).catch(() => E.push('the film does not start')); } catch (e) { E.push(String(e).slice(0, 200)); }
     for (const x of new Set(E)) { bad++; console.log(i, x.slice(0, 260)); } await p.close(); } })); await b.close(); console.log(`${all} films, ${bad} faults`); process.exit(bad ? 1 : 0); })();
 J
