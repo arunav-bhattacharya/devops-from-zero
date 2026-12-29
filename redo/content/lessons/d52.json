@@ -67,7 +67,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml\ndocker compose up -d --wait\nsleep 30\npython3 ask.py 'node_filesystem_avail{mountpoint=\"/orders\"}'\ncurl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'\npython3 ask.py 'node_filesystem_avail_bytes{mountpoint=\"/orders\"}'"
+     "src": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml\ndocker compose up -d --wait\nsleep 30\npython3 ask.py 'node_filesystem_avail{mountpoint=\"/orders\"}'\ncurl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'\npython3 ask.py 'node_filesystem_avail_bytes{mountpoint=\"/orders\"}'",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "The old and the new names are a table."
@@ -102,7 +103,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"}'\npython3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"} < 0.10'\npython3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"} < 1.10'\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'"
+     "src": "python3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"}'\npython3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"} < 0.10'\npython3 ask.py '\n  node_filesystem_avail_bytes{mountpoint=\"/orders\"}\n  / node_filesystem_size_bytes{mountpoint=\"/orders\"} < 1.10'\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words."
@@ -137,7 +139,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose exec prometheus \\\n  promtool test rules /etc/prometheus/tests/bookshop_test.yml\ndocker compose exec prometheus \\\n  promtool test rules /etc/prometheus/tests/bookshop_test.yml\ndocker compose restart prometheus"
+     "src": "docker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose exec prometheus \\\n  promtool test rules /etc/prometheus/tests/bookshop_test.yml\ndocker compose exec prometheus \\\n  promtool test rules /etc/prometheus/tests/bookshop_test.yml\ndocker compose restart prometheus",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words."
@@ -173,7 +176,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec alertmanager amtool \\\n  config routes test severity=page\nSTART=$(date +%s)\ndocker compose exec redis fallocate -l 95M /data/big-file\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskAlmostFull\"; do sleep 5; done\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'\ndocker compose logs --since $START receiver\ndocker compose exec redis rm /data/big-file"
+     "src": "docker compose exec alertmanager amtool \\\n  config routes test severity=page\nSTART=$(date +%s)\ndocker compose exec redis fallocate -l 95M /data/big-file\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskAlmostFull\"; do sleep 5; done\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'\ndocker compose logs --since $START receiver\ndocker compose exec redis rm /data/big-file",
+     "in": "bookshop-watch"
     }
    },
    "figure": {
@@ -220,7 +224,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "START=$(date +%s)\ndocker compose stop shop2 shop3\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS CopyDown\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose exec alertmanager \\\n  amtool silence add alertname=CopyDown \\\n  --duration=30m --comment=\"new version of the shop\"\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3"
+     "src": "START=$(date +%s)\ndocker compose stop shop2 shop3\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS CopyDown\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose exec alertmanager \\\n  amtool silence add alertname=CopyDown \\\n  --duration=30m --comment=\"new version of the shop\"\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words."
@@ -256,7 +261,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 ask.py 'absent(node_filesystem_avail{mountpoint=\"/orders\"})'\ndocker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose restart prometheus\nsleep 30\nSTART=$(date +%s)\ndocker compose stop node-exporter\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskNumberMissing\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose start node-exporter"
+     "src": "python3 ask.py 'absent(node_filesystem_avail{mountpoint=\"/orders\"})'\ndocker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose restart prometheus\nsleep 30\nSTART=$(date +%s)\ndocker compose stop node-exporter\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskNumberMissing\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose start node-exporter",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "Three rules with the same question are a table."
@@ -310,7 +316,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec redis dd if=/dev/zero of=/data/big-file bs=1M\nsleep 20\ncurl -X POST localhost:8000/pay\ncurl localhost:8000/\ndocker compose exec redis rm /data/big-file\nsleep 5\ncurl -X POST localhost:8000/pay\ndocker compose down -v"
+     "src": "docker compose exec redis dd if=/dev/zero of=/data/big-file bs=1M\nsleep 20\ncurl -X POST localhost:8000/pay\ncurl localhost:8000/\ndocker compose exec redis rm /data/big-file\nsleep 5\ncurl -X POST localhost:8000/pay\ndocker compose down -v",
+     "in": "bookshop-watch"
     }
    },
    "no_figure": "Four questions with one answer each are a table."

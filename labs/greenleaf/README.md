@@ -33,6 +33,6 @@ git restore packages/published.txt
 
 The registry of this lab has the name `registry.localhost:5001`. If `docker push` says `server gave HTTP response to HTTPS client`, add this name to `insecure-registries` in the settings of Docker. Docker Desktop does not need this.
 
-The keys belong into a folder outside of this one, for example `~/keys`. `.gitignore` also names them.
+The keys belong into a folder outside of this one, for example `~/leaf-keys`. `.gitignore` also names them.
 
 On Linux without Docker Desktop, a build does not know the name `host.docker.internal`. Add `--add-host host.docker.internal:host-gateway` to each `docker build`.

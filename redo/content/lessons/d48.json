@@ -62,7 +62,8 @@
      "terminal": {
       "dir": "bookshop-promote",
       "branch": ""
-     }
+     },
+     "in": "bookshop-promote"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the list of the image IDs.",
@@ -98,11 +99,12 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "mkdir -p ~/names/monday ~/names/wednesday\ncd ~/names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/names",
+     "src": "mkdir -p ~/bookshop-names/monday ~/bookshop-names/wednesday\ncd ~/bookshop-names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/bookshop-names",
      "terminal": {
       "dir": "bookshop-places",
       "branch": ""
-     }
+     },
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The three contents and their numbers are a table.",
@@ -116,7 +118,7 @@
     }
    ],
    "terminal": {
-    "dir": "names",
+    "dir": "bookshop-names",
     "branch": ""
    }
   },
@@ -141,7 +143,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/one-more-change/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\nkubectl exec -n prod deployment/bookshop -- python smoke.py\n./ids.sh"
+     "src": "cp steps/one-more-change/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\nkubectl exec -n prod deployment/bookshop -- python smoke.py\n./ids.sh",
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The rules for a new pull are a table.",
@@ -182,7 +185,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\nkubectl rollout status -n test deployment/bookshop\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py\ngit commit -am \"Both places run the tested 1.4.2\""
+     "src": "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\nkubectl rollout status -n test deployment/bookshop\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py\ngit commit -am \"Both places run the tested 1.4.2\"",
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The change is one line of a file, and the three builds are a table.",
@@ -218,8 +222,8 @@
     "title": "One file for two places",
     "minutes": 10,
     "steps": [
-     "You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it (60 seconds in our run).",
-     "Run the next two lines. They connect the tool with your cluster.",
+     "You need the tool `argocd` (`brew install argocd`). Run the first four commands of the box. They install Argo CD and wait for it (60 seconds in our run).",
+     "Run the next two commands. They connect the tool with your cluster. `--context` names the practice cluster, so an Argo CD in a different one stays as it is.",
      "Run the next two lines. They push your repository to the small Git server.",
      "Run the next line. It gives Argo CD the ApplicationSet.",
      "Run the next two lines. The script `follow.sh` asks Argo CD to read Git now, and waits until the place runs your last commit.",
@@ -229,7 +233,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl create namespace argocd\nkubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=900s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl config set-context --current --namespace=argocd\nargocd login --core\ngit remote add origin http://localhost:8048/bookshop-places.git\ngit push -u origin main\nkubectl apply -n argocd -f applicationset.yaml\n./follow.sh test\n./follow.sh prod\nkubectl get -n argocd applications"
+     "src": "kubectl create namespace argocd\nkubectl apply --context kind-bookshop-places \\\n  -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=900s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl config set-context kind-bookshop-places \\\n  --namespace=argocd\nargocd login --core\ngit remote add origin http://localhost:8048/bookshop-places.git\ngit push -u origin main\nkubectl apply -n argocd -f applicationset.yaml\n./follow.sh test\n./follow.sh prod\nkubectl get -n argocd applications",
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The template and its list are one file, and the film shows how two Applications come out of it.",
@@ -265,7 +270,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/new-version/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit --no-pager diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\nkubectl exec -n test deployment/bookshop -- python smoke.py\n./ids.sh"
+     "src": "cp steps/new-version/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit --no-pager diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\nkubectl exec -n test deployment/bookshop -- python smoke.py\n./ids.sh",
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact lines of the files.",
@@ -301,7 +307,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git switch -c production-1.4.3\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ngit --no-pager diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+     "src": "git switch -c production-1.4.3\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ngit --no-pager diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py",
+     "in": "bookshop-places"
     }
    },
    "no_figure": "The four questions of the reader are a table, and the film shows the page.",
@@ -342,7 +349,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git revert --no-edit HEAD\ngit --no-pager show HEAD\ngit push\n./follow.sh prod\nkubectl exec -n prod deployment/bookshop -- python smoke.py\npython3 compare.py\ngit switch -c production-1.4.3-again\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+     "src": "git revert --no-edit HEAD\ngit --no-pager show HEAD\ngit push\n./follow.sh prod\nkubectl exec -n prod deployment/bookshop -- python smoke.py\npython3 compare.py\ngit switch -c production-1.4.3-again\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py",
+     "in": "bookshop-places"
     }
    },
    "figure": {

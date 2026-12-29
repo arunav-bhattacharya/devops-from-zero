@@ -402,15 +402,15 @@ L = {
     "lab": {
         "title": "Three places for one time limit", "minutes": 15,
         "files": ["labs/parcelpost/emails/host_vars/web3.yml", "labs/parcelpost/emails/roles/mail/defaults/main.yml"],
-        "run": "ansible-playbook site.yml\nansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'",
+        "run": "cd ~/code/devops-from-zero/labs/parcelpost/emails\nansible-playbook site.yml\nansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'",
         "steps": ["Make a table with three columns: `web1`, `web2` and `web3`. Write your guess before each run, and the result after it.",
-                  "Add `mail_timeout: 10` at the end of `group_vars/web.yml`. Run the two commands above.",
-                  "Add a block `vars:` with `mail_timeout: 15` to `site.yml`, above `roles:`. Run the two commands again.",
-                  "Take the block out of `site.yml`. Run the two commands one more time.",
+                  "Add `mail_timeout: 10` at the end of `group_vars/web.yml`. Run the commands above.",
+                  "Add a block `vars:` with `mail_timeout: 15` to `site.yml`, above `roles:`. Run them again.",
+                  "Take the block out of `site.yml`. Run them one more time.",
                   "Run `grep -rn mail_timeout .`, and say for each line which servers use it."],
         "hints": ["The order from weak to strong: defaults, group, one server, playbook, vars of the role, `-e`.",
                   "The block in `site.yml` has the same indent as `roles:`. Its value has two spaces more."],
-        "done_when": "Your three results are 10, 10, 20, then 15, 15, 15, then 10, 10, 20, and you can give the reason for each one. At the end, `./setup.sh down` removes all servers and keys, and `git checkout .` puts the files back."},
+        "done_when": "Your three results are 10, 10, 20, then 15, 15, 15, then 10, 10, 20, and you can give the reason for each one. At the end, `./setup.sh down` removes all servers and keys, and `git checkout .` in the folder `labs/parcelpost/emails` puts the files back."},
     "drill": {
         "title": "Write a safe task from memory", "minutes": 5,
         "prompt": "Close this page. Write a task for a role: the template `mail.env.j2` goes to `/etc/parcelpost/mail.env`. Only the owner can read the file, no line of it comes onto the screen, and the handler `Restart the mail service` runs after a change. Then compare your lines with the answer.",
@@ -498,5 +498,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d37.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "emails"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

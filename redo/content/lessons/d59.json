@@ -57,7 +57,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name wheelhouse --wait 90s\nkubectl apply -f shop.yaml\nkubectl config set-context --current --namespace shop\nkubectl wait --for=condition=Available deployment --all --timeout=300s\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl logs deploy/payments\ndocker pull -q python:3.13-slim\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt"
+     "src": "kind create cluster --name wheelhouse --wait 90s\nkubectl apply -f shop.yaml\nkubectl config set-context --current --namespace shop\nkubectl wait --for=condition=Available deployment --all --timeout=300s\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl logs deploy/payments\ndocker pull -q python:3.13-slim\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt",
+     "in": "wheelhouse-mesh"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
@@ -84,7 +85,7 @@
     "minutes": 5,
     "steps": [
      "You need the tool `istioctl`. On a Mac, `brew install istioctl` gets it. Istiod asks for 2 GB of memory, so give Docker more than that.",
-     "Run the first command of the box. It installs Istio with only istiod.",
+     "Run the first command of the box. It installs Istio with only istiod. `--context` names your practice cluster, so this never changes an Istio in a different one.",
      "Run the next two commands. Look at the column READY.",
      "Run the next two commands. They start all apps again, and they wait for the new Pods.",
      "Run the last command, and compare the column READY."
@@ -93,7 +94,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "istioctl install --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s\nkubectl get pods"
+     "src": "istioctl install --context kind-wheelhouse \\\n  --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment --context kind-wheelhouse\nkubectl rollout status deployment --timeout=180s\nkubectl get pods"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
@@ -137,7 +138,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "istioctl proxy-config secret deploy/newsletter\nistioctl proxy-config secret deploy/newsletter -o json \\\n  | jq -r '[.. | .inlineBytes? // empty][0]' \\\n  | base64 -d | openssl x509 -noout -ext subjectAltName\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt"
+     "src": "istioctl proxy-config secret deploy/newsletter\nistioctl proxy-config secret deploy/newsletter -o json \\\n  | jq -r '[.. | .inlineBytes? // empty][0]' \\\n  | base64 -d | openssl x509 -noout -ext subjectAltName\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt",
+     "in": "wheelhouse-mesh"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
@@ -274,7 +276,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f canary.yaml\nkubectl apply -f payments-v2.yaml\nkubectl rollout status deployment/payments-v2\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nsed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml\nkubectl apply -f ten.yaml\nsleep 10\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nkubectl apply -f canary.yaml\nsleep 10\nkubectl delete -f payments-v2.yaml"
+     "src": "kubectl apply -f canary.yaml\nkubectl apply -f payments-v2.yaml\nkubectl rollout status deployment/payments-v2\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nsed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml\nkubectl apply -f ten.yaml\nsleep 10\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nkubectl apply -f canary.yaml\nsleep 10\nkubectl delete -f payments-v2.yaml",
+     "in": "wheelhouse-mesh"
     }
    },
    "q": "The proxies see each call. What else can they do for you?",

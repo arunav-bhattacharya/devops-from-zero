@@ -5,8 +5,8 @@ Terraform builds a private bucket for the invoices of the Teashop. You need no A
 You need uv, Docker, curl and version 2 of the AWS command line. The first start loads moto and the provider for AWS (about 1 GB on the disk).
 
 ```bash
-cp -r labs/teashop/invoices ~/invoices
-cd ~/invoices
+cp -r labs/teashop/invoices ~/teashop-invoices
+cd ~/teashop-invoices
 ./practice.sh
 source practice/env
 cd bucket

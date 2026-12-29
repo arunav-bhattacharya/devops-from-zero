@@ -97,7 +97,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl run reader --image=reader:1.0 --labels=app=reader --dry-run=client -o yaml > draft.yaml\nkubectl explain pod.spec.containers.env\nkubectl get pod reader -o yaml | wc -l\nkubectl get pod reader -o jsonpath='{.status.phase} {.status.podIP}'"
+     "src": "kubectl run reader --image=reader:1.0 --labels=app=reader --dry-run=client -o yaml > draft.yaml\nkubectl explain pod.spec.containers.env\nkubectl get pod reader -o yaml | wc -l\nkubectl get pod reader -o jsonpath='{.status.phase} {.status.podIP}'",
+     "in": "bookshop-reader"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. Here is the complete file.",
@@ -126,13 +127,13 @@
      "Run the first two lines of the box. They make the namespace `test` and a second Pod `reader` in it.",
      "Run the third line, and count the Pods in the list.",
      "Run the fourth line, and count again.",
-     "Run the last line. It removes the namespace with its Pod."
+     "Run the last line. It removes the namespace with its Pod. `--context` names your practice cluster, so this line can never delete a namespace `test` in a different one."
     ],
     "expect": "The third line shows one Pod. The fourth line shows two Pods with the name `reader`: one in `default`, one in `test`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl create namespace test\nkubectl apply -n test -f reader.yaml\nkubectl get pods\nkubectl get pods -A -l app=reader\nkubectl delete namespace test"
+     "src": "kubectl create namespace test\nkubectl apply -n test -f reader.yaml\nkubectl get pods\nkubectl get pods -A -l app=reader\nkubectl delete namespace test --context kind-bookshop"
     }
    },
    "no_figure": "Questions and their answers are a table.",
@@ -172,7 +173,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl delete pod reader\nsed 's/image:/imgae:/' reader.yaml > typo.yaml\nkubectl apply -f typo.yaml\nkubectl apply --dry-run=server -f reader-wrong.yaml"
+     "src": "kubectl delete pod reader\nsed 's/image:/imgae:/' reader.yaml > typo.yaml\nkubectl apply -f typo.yaml\nkubectl apply --dry-run=server -f reader-wrong.yaml",
+     "in": "bookshop-reader"
     }
    },
    "no_figure": "Four errors with the same properties are a table.",

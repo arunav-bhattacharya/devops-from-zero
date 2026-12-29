@@ -259,11 +259,11 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("Wait for the old pipeline", 6,
-    ["Open the folder `labs/ci-pipeline` in the terminal, and start Docker. Run the first five lines: they make your copy of the shop, with the old pipeline on `main`.",
+    ["Open the folder `labs/ci-pipeline` in the terminal, and start Docker. Run the first six lines: they make your copy of the shop, with the old pipeline on `main`.",
      "Run the next three lines. They bring the change of Zoe onto a branch.",
      "Run the last line. The practice runner does the workflow of your last commit on your computer. It needs no account."],
     "Five green steps, and then `X Check the style` with ``F401 [*] `json` imported but unused``. The quickest check is the last one. Stay in this terminal for the next boxes.",
-    "mkdir ~/pipeline && cp -R . ~/pipeline && cd ~/pipeline/bookshop\nmkdir -p .github/workflows && cp ../ci-old.yml .github/workflows/ci.yml\ngit init -b main\ngit add .\ngit commit -m \"The shop with the old pipeline\"\ngit switch -c free-delivery\ncp ../change/*.py .\ngit commit -am \"Free delivery from 30 dollars\"\nuv run ../practice_runner.py .")
+    "mkdir ~/pipeline && cp -R . ~/pipeline\ncd ~/pipeline/bookshop\nmkdir -p .github/workflows && cp ../ci-old.yml .github/workflows/ci.yml\ngit init -b main\ngit add .\ngit commit -m \"The shop with the old pipeline\"\ngit switch -c free-delivery\ncp ../change/*.py .\ngit commit -am \"Free delivery from 30 dollars\"\nuv run ../practice_runner.py .")
 T1 = step("Split the job, and let the build wait", 6,
     ["Open `../ci.yml` in your editor. Find the three jobs and the line `needs: [lint, test]`.",
      "Run the first two lines of the box. They put the new file into the repository, and `actionlint` looks for faults in it. No output means: no fault.",
@@ -386,7 +386,7 @@ L = {
     "lab": {
         "title": "Find four faults in a pipeline", "minutes": 20,
         "files": ["labs/ci-pipeline/task/ci.yml", "labs/ci-pipeline/task/main-rule.json", "labs/ci-pipeline/practice_runner.py"],
-        "run": "cp ../task/ci.yml .github/workflows/ci.yml\ngit commit -am \"The pipeline of another team\"\nuv run ../practice_runner.py . --rule ../task/main-rule.json",
+        "run": "cd ~/pipeline/bookshop\ncp ../task/ci.yml .github/workflows/ci.yml\ngit commit -am \"The pipeline of another team\"\nuv run ../practice_runner.py . --rule ../task/main-rule.json",
         "steps": ["Run the commands above in the folder `bookshop`, on the branch `free-delivery`. The code is good, but one test job is red. Write down why.",
                   "Repair this fault, make a commit, and run the last command again.",
                   "Set `PERCENT = 20` in `discount.py`, make a commit, and run it again. Three things are wrong now: a report is missing, `build` did too much, and the merge is open.",
@@ -501,5 +501,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d25.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n, d in {1: "ci-pipeline", 2: "bookshop", 3: "bookshop", 4: "bookshop", 5: "bookshop", 6: "bookshop", 7: "bookshop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

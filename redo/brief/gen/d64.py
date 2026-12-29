@@ -271,6 +271,7 @@ T1 = step("Find the deleted password", 5,
     "./make-history.sh\ngit --no-pager -C shop-code grep -n DB_PASSWORD settings.py\ngit --no-pager -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py\ngit clone -q shop-code shop-copy\ngit -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive")
 T2 = step("End the old password", 10,
     ["Install kind and kubectl. Docker must run.",
+     "Do you have a container of your own with the name `db`? Give it a different name first, for example `docker rename db my-db`, because this lesson deletes it later.",
      "Run `./start.sh`. It makes a cluster, a database, and the shop with the old password, and the first time takes longest, because Docker gets the images. Then ask for a price.",
      "Play the stranger: change all prices to one euro with the old password. Ask for the price again.",
      "Rotate the password. Then try the old one and the new one.",
@@ -299,7 +300,7 @@ T5 = step("Go around the role", 6,
     "The log of the first Pod has the new password. The second Pod shows `CreateContainerConfigError`, because the namespace `practice` has no Secret.",
     "kubectl create -f look.yaml --as=helper\nsleep 10\nkubectl logs look -n shop --as=helper\nkubectl delete pod look -n shop --as=helper\nkubectl create namespace practice\nsed 's/namespace: shop/namespace: practice/' helper.yaml \\\n    | kubectl apply -f -\nsed 's/namespace: shop/namespace: practice/' look.yaml \\\n    | kubectl create --as=helper -f -\nsleep 10\nkubectl get pod look -n practice --as=helper")
 T6 = step("Report first, then refuse", 15,
-    ["Install helm. Then install Kyverno. Each line `sleep` waits 20 or 30 seconds for the cluster.",
+    ["Install helm, and then install Kyverno. `--kube-context` names your practice cluster, so Helm never changes a different one. Each line `sleep` waits 20 or 30 seconds for the cluster.",
      "Does an answer say `timeout` or `failed calling webhook`? Then the cluster has too much work at this moment. Wait one minute, and repeat the commands from this one on.",
      "Send the policy with `Audit`. Start the Pod, read the report, and remove the Pod.",
      "Change `Audit` to `Deny`, and send the policy again.",
@@ -307,7 +308,7 @@ T6 = step("Report first, then refuse", 15,
      "Now read the disk of the server, as the helper. This Pod uses no Secret, so the policy lets it in. Switch on Pod Security for both namespaces, and try it again.",
      "Both ways are closed. So rotate the password one last time. The script `rotate.sh` has the commands of the parts 2 and 3 in one file."],
     "The report has the line `look` with `1` in the column `FAIL`. After the change, the answer is `denied the request`, and `pod/hello created` for the good Pod. The log of `look-node` has the first six signs of the passwords, `DB_PASSWORD: ...`. After the label, the answer is `violates PodSecurity`. The shop shows its price at the end.",
-    "helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nsleep 30\nkubectl get policyreports -n shop\nkubectl delete pod look -n shop --as=helper\n\n"
+    "helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --kube-context kind-greenleaf \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nsleep 30\nkubectl get policyreports -n shop\nkubectl delete pod look -n shop --as=helper\n\n"
     "sed -i.bak 's/\\[Audit\\]/[Deny]/' policy/no-secret-in-own-pod.yaml\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nkubectl run hello -n shop --image=greenleaf:1.5.0 \\\n    --restart=Never --as=helper -- echo hello\n\nkubectl create -f look-node.yaml --as=helper\nsleep 10\nkubectl logs look-node -n shop --as=helper\nkubectl delete pod look-node -n shop --as=helper\nkubectl label namespace shop practice \\\n    pod-security.kubernetes.io/enforce=baseline\nkubectl create -f look-node.yaml --as=helper\n\n./rotate.sh\nsleep 5\ncurl localhost:8000/price/olive-tree")
 T7 = step("Clean up", 3,
     ["Do the task below now, if you want to do it. It needs the cluster.",
@@ -419,7 +420,7 @@ L = {
         "steps": ["Keep the cluster of the boxes. A backup program must read the Secret `shop-db`, and nothing else. Make a service account `backup` for it.",
                   "Make a role `read-shop-db` with the verb `get`, only for the Secret with this name. Bind it to `backup`.",
                   "Ask the cluster: can `backup` get `secret/shop-db`? Can it list Secrets? Can it create Pods?",
-                  "Send the second policy, `policy/no-latest.yaml`, and count to 20. Then try to start `python:latest` and `python`, and read both answers.",
+                  "Send the second policy, `policy/no-latest.yaml`, and wait 20 seconds. Then try to start `python:latest` and `python`, and read both answers.",
                   "Think: who can start a Pod with the account `backup`? The helper can, and this Pod can read the Secret. So in real work, the backup gets a namespace of its own."],
         "hints": ["`kubectl create role` has the option `--resource-name`.",
                   "`kubectl create rolebinding` takes `--serviceaccount=shop:backup`.",
@@ -489,5 +490,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d64.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "access"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

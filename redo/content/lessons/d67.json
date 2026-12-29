@@ -122,7 +122,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp -R service-template parcel-print\ncd parcel-print\nperl -pi -e 's/parcel-track/parcel-print/g;' \\\n    -e 's/my-team/print/g' \\\n    $(grep -rl --exclude-dir=.git parcel-track .)\n./check.sh\nmv chart/parcel-track chart/parcel-print\n./check.sh\n\ncd ..\ncp repaired/* service-template/\nls service-template"
+     "src": "cp -R service-template parcel-print\ncd parcel-print\nperl -pi -e 's/parcel-track/parcel-print/g;' \\\n    -e 's/my-team/print/g' \\\n    $(grep -rl --exclude-dir=.git parcel-track .)\n./check.sh\nmv chart/parcel-track chart/parcel-print\n./check.sh\n\ncd ..\ncp repaired/* service-template/\nls service-template",
+     "in": "cargobird"
     }
    },
    "no_figure": "The part is a list of files and one command, taken apart in words.",
@@ -183,7 +184,7 @@
     "title": "Report first, then refuse",
     "minutes": 12,
     "steps": [
-     "Install Kyverno. The line `sleep 20` waits 20 seconds, because Kyverno does not take a policy at once.",
+     "Install Kyverno. `--kube-context` names your practice cluster, so Helm never changes a different one. The line `sleep 20` waits 20 seconds, because Kyverno does not take a policy at once.",
      "Send the policy, wait, and read the report.",
      "Give the four apps their names. `kubectl rollout status` waits until all old Pods are replaced. Then read the report again.",
      "Change `Audit` to `Deny`, and send the policy again. If you see `connection refused`, Kyverno is not ready: wait one minute, and repeat the command.",
@@ -193,7 +194,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm install kyverno kyverno --version 3.10.0 \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\nkubectl get policyreports -n cargo\nkubectl apply -f apps-named.yaml\nkubectl rollout status deployment -n cargo\nsleep 30\nkubectl get policyreports -n cargo\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10"
+     "src": "helm install kyverno kyverno --version 3.10.0 \\\n    --kube-context kind-cargobird \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\nkubectl get policyreports -n cargo\nkubectl apply -f apps-named.yaml\nkubectl rollout status deployment -n cargo\nsleep 30\nkubectl get policyreports -n cargo\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10",
+     "in": "cargobird"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -308,7 +310,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind delete cluster --name cargobird\ndocker rmi -f parcel-print:1.0 parcel-photo:1.0\nrm -rf parcel-print parcel-photo team-label.yaml.bak \\\n    service-template/start.sh\ngit restore .\nkind get clusters"
+     "src": "kind delete cluster --name cargobird\ndocker rmi -f parcel-print:1.0 parcel-photo:1.0\nrm -rf parcel-print parcel-photo team-label.yaml.bak \\\n    service-template/start.sh\ngit restore service-template team-label.yaml\nkind get clusters",
+     "in": "cargobird"
     }
    },
    "no_figure": "Three cases with the same properties are a table.",

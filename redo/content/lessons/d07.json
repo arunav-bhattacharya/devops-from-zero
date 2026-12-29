@@ -48,14 +48,15 @@
      "Start Docker. Open the folder `labs/shop-backup` in the terminal.",
      "Run the first line of the box. It builds and starts the servers `bookshop` and `archive`.",
      "Run the second line. The prompt changes to `zoe@bookshop`: now you are on the server.",
-     "Run the next two lines. Compare the log with the folder.",
-     "Run the last two lines. The script works by hand."
+     "After this prompt, type `cat backup.log`, and then `ls -l /srv/backup`. Compare the log with the folder.",
+     "Type `./backup.sh`, and then `ls -l /srv/backup` again. The script works by hand."
     ],
     "expect": "Eleven lines `backup done`, and then `total 0`. After the start by hand, the folder has the file `shop.dump` with 212434 bytes.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose up -d --build\ndocker compose exec bookshop su - zoe\ncat backup.log\nls -l /srv/backup\n./backup.sh\nls -l /srv/backup"
+     "src": "docker compose up -d --build\ndocker compose exec bookshop su - zoe",
+     "in": "shop-backup"
     }
    },
    "no_figure": "The film shows the lost order and the table. The part has short files and tables.",
@@ -80,7 +81,7 @@
     "title": "Ask cron for its settings",
     "minutes": 5,
     "steps": [
-     "Run the first line of the box. You see the job of the night.",
+     "Stay on `bookshop`: the boxes from here on work only there. Run the first line of the box. You see the job of the night.",
      "Run the second line. It adds a test job that starts each minute.",
      "Run the next two lines. They wait for cron and show what it gives to a job.",
      "Run the last two lines. They remove the test job and show the timetable again."
@@ -89,7 +90,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "crontab -l\n(crontab -l; echo '* * * * * env > /home/zoe/night.txt') | crontab -\nsleep 65\ncat night.txt\ncrontab -l | grep -v night.txt | crontab -\ncrontab -l"
+     "src": "crontab -l\n(crontab -l; echo '* * * * * env > /home/zoe/night.txt') | crontab -\nsleep 65\ncat night.txt\ncrontab -l | grep -v night.txt | crontab -\ncrontab -l",
+     "on": "bookshop"
     }
    },
    "no_figure": "Four lines with one meaning each are a table. The film shows the parts of one line.",
@@ -124,7 +126,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "SHELF=A1\nbash -c 'echo \"child sees: [$SHELF]\"'\nexport SHELF\nbash -c 'echo \"child sees: [$SHELF]\"'\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nls -l /srv/backup"
+     "src": "SHELF=A1\nbash -c 'echo \"child sees: [$SHELF]\"'\nexport SHELF\nbash -c 'echo \"child sees: [$SHELF]\"'\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nls -l /srv/backup",
+     "on": "bookshop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
@@ -159,7 +162,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "shellcheck backup.sh\nsed -i '1a set -euo pipefail' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nbash -c 'set -e; grep Chess backup.log; echo \"goes on\"'\nbash -c 'set -e; grep Chess backup.log || true; echo \"goes on\"'"
+     "src": "shellcheck backup.sh\nsed -i '1a set -euo pipefail' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nbash -c 'set -e; grep Chess backup.log; echo \"goes on\"'\nbash -c 'set -e; grep Chess backup.log || true; echo \"goes on\"'",
+     "on": "bookshop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
@@ -200,7 +204,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "nano backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bin#bookshop/bim#' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bim#bookshop/bin#' backup.sh\ncrontab -l | sed 's/backup.log$/backup.log 2>\\&1/' | crontab -\ncrontab -l"
+     "src": "nano backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bin#bookshop/bim#' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bim#bookshop/bin#' backup.sh\ncrontab -l | sed 's/backup.log$/backup.log 2>\\&1/' | crontab -\ncrontab -l",
+     "on": "bookshop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
@@ -235,7 +240,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/backup_key\necho 'I am Zoe' > text.txt\nssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt\necho \"zoe $(cat ~/.ssh/backup_key.pub)\" > signers\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt\necho 'I am Zoa' > other.txt\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt"
+     "src": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/backup_key\necho 'I am Zoe' > text.txt\nssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt\necho \"zoe $(cat ~/.ssh/backup_key.pub)\" > signers\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt\necho 'I am Zoa' > other.txt\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt",
+     "on": "bookshop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
@@ -277,7 +283,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive\nssh -i ~/.ssh/backup_key copies@archive hostname\nssh -i ~/.ssh/backup_key copies@archive \\\n  \"sed -i 's/^/restrict,command=\\\"internal-sftp\\\" /' .ssh/authorized_keys\"\nssh -i ~/.ssh/backup_key copies@archive hostname\nsed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh"
+     "src": "ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive\nssh -i ~/.ssh/backup_key copies@archive hostname\nssh -i ~/.ssh/backup_key copies@archive \\\n  \"sed -i 's/^/restrict,command=\\\"internal-sftp\\\" /' .ssh/authorized_keys\"\nssh -i ~/.ssh/backup_key copies@archive hostname\nsed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh",
+     "on": "bookshop"
     }
    },
    "q": "How does the archive learn the key, and what may this key do?",
@@ -315,7 +322,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump\nsqlite3 test.db < copy.dump\nsqlite3 test.db 'SELECT count(*) FROM orders'\nsqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'\nsqlite3 /tmp/wrong.db .dump > wrong.dump\nwc -c wrong.dump\nsqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'"
+     "src": "scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump\nsqlite3 test.db < copy.dump\nsqlite3 test.db 'SELECT count(*) FROM orders'\nsqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'\nsqlite3 /tmp/wrong.db .dump > wrong.dump\nwc -c wrong.dump\nsqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'",
+     "on": "bookshop"
     }
    },
    "no_figure": "Four checks and four cases with one answer each are tables.",
@@ -408,9 +416,9 @@
    "labs/shop-backup/backup.sh",
    "labs/shop-backup/shop-export"
   ],
-  "run": "touch -d '10 days ago' /srv/backup/shop-old.dump",
+  "run": "docker compose exec bookshop su - zoe",
   "steps": [
-   "Stay on `bookshop` as `zoe`, and run the command above. It makes a file that is ten days old.",
+   "If you are not `zoe` on `bookshop` now, run the command above. Then type `touch -d '10 days ago' /srv/backup/shop-old.dump`. It makes a file that is ten days old.",
    "Change `backup.sh`: the file gets the day in its name, for example `shop-2027-02-04.dump`.",
    "Send this file to the archive too. Then delete each file in `/srv/backup` that is older than a week.",
    "Add the line with `trap`, so that each failure has a message.",

@@ -304,8 +304,8 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 PODS, ROLL, SEE = "kubectl get pods -l app=bookshop", "kubectl rollout status deployment/bookshop", "kubectl exec crowd -- cat crowd.txt"
 def CROWD(n, s, shop=""): return f'kubectl exec crowd -- sh -c "python crowd.py {n} {s}{shop} > crowd.txt 2>&1 &"'
 FIRST = "$(kubectl get pods -l app=bookshop -o name | head -1)"
-METRICS = "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml"
-PATCH = "kubectl patch deployment metrics-server -n kube-system --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'"
+METRICS = "kubectl apply --context kind-bookshop -f \\\n  https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml"
+PATCH = "kubectl patch deployment metrics-server -n kube-system \\\n  --context kind-bookshop --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'"
 W = lambda s: f"sleep {s}\n"      # the box waits by itself, so it also works when the reader pastes it at once
 T1 = step("Bring the crowd", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
@@ -342,7 +342,7 @@ T5 = step("Let the check kill", 6,
     "Slow pages and white pages. At least one copy has restarts, but nothing says `OOMKilled`. The events say `failed liveness probe, will be restarted`. The number of restarts changes from run to run.",
     "kubectl delete deployment bookshop\nkubectl apply -f bookshop-tight.yaml\n" + ROLL + "\nkubectl exec crowd -- python crowd.py 150 90\n" + PODS + "\nkubectl get events --field-selector reason=Killing | grep liveness")
 T6 = step("Measure, and set the numbers", 11,
-    ["Run the box. Its first three commands bring the metrics server and its setting for kind, and wait for it.",
+    ["Run the box. Its first three commands bring the metrics server and its setting for kind, and wait for it. `--context` names your practice cluster, so they never change a different one.",
      "The shop gets the new file. Then the normal evening comes for one minute. Read the first table.",
      "The crowd of the sale comes, also for one minute. Compare the second table with the first one.",
      "Read the last number, and divide it by 1,048,576. This is the highest value in MiB."],
@@ -523,6 +523,8 @@ A third one: Kubernetes also has an autoscaler for the size of one copy, the Ver
 try: L["stage"] = json.loads((ROOT / "content/stage/d43.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-shop"
     t = json.dumps(L, indent=1, ensure_ascii=False)
     for k, v in V.items(): t = t.replace(f"@@{k}@@", json.dumps(v, ensure_ascii=False)[1:-1])
     out = ROOT / "content/lessons/d43.json"

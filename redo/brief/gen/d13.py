@@ -226,7 +226,7 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("Find the servers of a stranger", 6,
-    ["Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+    ["Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the `echo` line. If it prints no address with `localhost`, stop, because the next command goes to a real account. There, two such servers cost about 17 dollars for each hour.",
      "Run the next command. It is the stranger: two large servers in Sao Paulo.",
      "Run the command after it. It shows the servers of your own region.",
@@ -450,5 +450,11 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d13.json"
+# each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+for n in (3, 4, 5, 6):
+    c = L["sections"][n - 1]["try"]["code"]; a, b = c["src"].split("\n", 1)
+    c["src"] = "source practice/env && " + ("" if len(a) < 42 else "\\\n    ") + a + "\n" + b
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "practice-desk-access"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

@@ -281,7 +281,8 @@ T3 = step("Make the error of the server on your desk", 4,
     "First the `ImportError`, then no text, then `Python 3.13.18` or a newer 3.13. The list shows three images. The column `DISK USAGE` has 204 to 211 MB for each one in a new installation of Docker, and about 145 MB in an older one.",
     'docker run --rm python:3.10-slim python -c "from datetime import UTC"\ndocker run --rm python:3.14-slim python -c "from datetime import UTC"\ndocker run --rm python:3.13-slim python --version\ndocker image ls python')
 T4 = step("Open a port, then use it two times", 5,
-    ["Run the first two lines of the box. They start nginx, wait two seconds with `sleep 2`, and ask for its page.",
+    ["Do you have a container of your own with the name `web` or `second`? Give it a different name first, for example `docker rename web my-web`, because this lesson deletes both later.",
+     "Run the first two lines of the box. They start nginx, wait two seconds with `sleep 2`, and ask for its page.",
      "Open `http://localhost:8080` in your browser. It is the same page.",
      "Run the third line. The second container wants the same port, and it gets an error.",
      "Remove it, and start it with the port 8081.",
@@ -479,5 +480,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d17.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (7,): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox-first"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

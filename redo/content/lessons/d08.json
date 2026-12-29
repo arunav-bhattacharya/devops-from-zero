@@ -49,14 +49,15 @@
     "minutes": 4,
     "steps": [
      "Open the folder `labs/git-photos` in the terminal. Run the first two lines of the box: they make two practice repositories in your home folder.",
-     "Go into `~/bookshop`, and read the six commits.",
+     "Go into `~/grace/bookshop`, and read the six commits.",
      "Run the reset of Grace, and compare the log and the files."
     ],
     "expect": "First six commits, then `HEAD is now at d24e5f5 Free delivery from 20 euros`, then three commits. `cart.py` is not in the list of files. Leave this repository as it is: you repair it in the part \"Lost and found\".\n\nIn your own repositories, the terminal can wait with `(END)` at the bottom. Then Git opened the reader `less`, which you know from the command line. Press `q` to leave it. With some shells, for example with oh-my-zsh, Git opens it even for one line. The practice repositories have a setting that prints directly.\n\nThis line opens the reader only for long answers, in all your repositories: `git config --global core.pager 'less -FRX'`. `F` means: end at once when all fits on the screen. `R` keeps the colors, and `X` leaves the text on the screen.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "bash make-shop.sh\nbash make-shop.sh start\ncd ~/bookshop\ngit log --oneline\ngit reset --hard HEAD~3\ngit log --oneline\nls"
+     "src": "bash make-shop.sh\nbash make-shop.sh start\ncd ~/grace/bookshop\ngit log --oneline\ngit reset --hard HEAD~3\ngit log --oneline\nls",
+     "in": "git-photos"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
@@ -102,7 +103,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cd ~/bookshop-start\ngit status --short\ngit add cart.py\ngit status --short\necho \"# gift cards\" >> cart.py\ngit status --short\ngit restore cart.py\ngit commit -m \"Add the cart\"\ngit status --short"
+     "src": "cd ~/grace/bookshop-start\ngit status --short\ngit add cart.py\ngit status --short\necho \"# gift cards\" >> cart.py\ngit status --short\ngit restore cart.py\ngit commit -m \"Add the cart\"\ngit status --short"
     }
    },
    "terminal": {
@@ -126,7 +127,7 @@
     8
    ],
    "still": "7.96",
-   "body": "A commit has five things: the state of all its files, its parent, a name, a time and a message. `git cat-file -p` shows them, and `-C` gives the folder of the repository:\n\n```text\n$ git -C ~/bookshop cat-file -p 9d8d7c6\ntree 15f083b3e6dc01242747963f5a1962181cced9a4\nparent f66b595b0bf51af45e33e9e4b48234b9043f2493\nauthor Grace <grace@example.com> 1791288000 +0000\ncommitter Grace <grace@example.com> 1791288000 +0000\n\nRemove a book from the cart\n```\n\n- `tree` is the list of all files, each with the id of its content.\n- `parent` is the commit before this one. The first commit of a repository has no parent.\n- The long number is the time, in seconds from the start of 1970.\n\nGit calculates the id of a commit from this text. If one letter or one second is different, the id is different too. This is why your own commits get other ids than the commits on this page, and why nobody can change an old commit in secret.\n\nThe full id has 40 characters. The first 7 are usually enough.\n\nGit stores each content one time. In the practice repository, `README.md` has the id `2430178` in the first commit and in the sixth one, so the two commits share it.\n\nWrite the message in this form:\n\n1. One line with 50 characters or fewer that says what the commit does: \"Remove one book from the cart\".\n2. If the reason is not clear from the change, one empty line, and then the reason.",
+   "body": "A commit has five things: the state of all its files, its parent, a name, a time and a message. `git cat-file -p` shows them, and `-C` gives the folder of the repository:\n\n```text\n$ git -C ~/grace/bookshop cat-file -p 9d8d7c6\ntree 15f083b3e6dc01242747963f5a1962181cced9a4\nparent f66b595b0bf51af45e33e9e4b48234b9043f2493\nauthor Grace <grace@example.com> 1791288000 +0000\ncommitter Grace <grace@example.com> 1791288000 +0000\n\nRemove a book from the cart\n```\n\n- `tree` is the list of all files, each with the id of its content.\n- `parent` is the commit before this one. The first commit of a repository has no parent.\n- The long number is the time, in seconds from the start of 1970.\n\nGit calculates the id of a commit from this text. If one letter or one second is different, the id is different too. This is why your own commits get other ids than the commits on this page, and why nobody can change an old commit in secret.\n\nThe full id has 40 characters. The first 7 are usually enough.\n\nGit stores each content one time. In the practice repository, `README.md` has the id `2430178` in the first commit and in the sixth one, so the two commits share it.\n\nWrite the message in this form:\n\n1. One line with 50 characters or fewer that says what the commit does: \"Remove one book from the cart\".\n2. If the reason is not clear from the change, one empty line, and then the reason.",
    "try": {
     "title": "Look into a commit",
     "minutes": 5,
@@ -140,7 +141,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "echo \"MAX_BOOKS = 10\" >> cart.py\ngit diff\ngit add cart.py\ngit diff\ngit diff --staged\ngit commit -m \"Set a limit for the cart\"\ngit log --oneline -2\ngit cat-file -p HEAD"
+     "src": "echo \"MAX_BOOKS = 10\" >> cart.py\ngit diff\ngit add cart.py\ngit diff\ngit diff --staged\ngit commit -m \"Set a limit for the cart\"\ngit log --oneline -2\ngit cat-file -p HEAD",
+     "in": "bookshop-start"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
@@ -170,7 +172,7 @@
     10
    ],
    "still": "10.96",
-   "body": "A branch is one id in a small file, and HEAD is the name of a branch in another small file. You can read the two. This is `~/bookshop` before the reset of Grace:\n\n```text\n$ cat ~/bookshop/.git/refs/heads/main\n9d8d7c6da1739008d7b1353a58db0fec086ccf8d\n$ cat ~/bookshop/.git/HEAD\nref: refs/heads/main\n```\n\nSo a new branch copies no files. Read these files, but do not change them by hand. For large repositories, Git can also store the names in another form, so use `git rev-parse main` in a script.\n\nYou can name a commit in different ways. In the practice repository, before the reset, these names lead to these commits:\n\n| You write | Meaning | Commit |\n|---|---|---|\n| `main` | The newest commit of the branch | `9d8d7c6` |\n| `HEAD` | Where you are now | `9d8d7c6` |\n| `HEAD~1` | One commit before HEAD | `f66b595` |\n| `HEAD~3` | Three commits before HEAD | `d24e5f5` |\n| `d24e5f5` | The commit with this id | `d24e5f5` |\n\nThe tilde `~` counts back along the parents. It always counts from the place where HEAD is now. After a reset, `HEAD~1` is a different commit, but the id `d24e5f5` stays the same commit. So in a chat or a ticket, write the id.",
+   "body": "A branch is one id in a small file, and HEAD is the name of a branch in another small file. You can read the two. This is `~/grace/bookshop` before the reset of Grace:\n\n```text\n$ cat ~/grace/bookshop/.git/refs/heads/main\n9d8d7c6da1739008d7b1353a58db0fec086ccf8d\n$ cat ~/grace/bookshop/.git/HEAD\nref: refs/heads/main\n```\n\nSo a new branch copies no files. Read these files, but do not change them by hand. For large repositories, Git can also store the names in another form, so use `git rev-parse main` in a script.\n\nYou can name a commit in different ways. In the practice repository, before the reset, these names lead to these commits:\n\n| You write | Meaning | Commit |\n|---|---|---|\n| `main` | The newest commit of the branch | `9d8d7c6` |\n| `HEAD` | Where you are now | `9d8d7c6` |\n| `HEAD~1` | One commit before HEAD | `f66b595` |\n| `HEAD~3` | Three commits before HEAD | `d24e5f5` |\n| `d24e5f5` | The commit with this id | `d24e5f5` |\n\nThe tilde `~` counts back along the parents. It always counts from the place where HEAD is now. After a reset, `HEAD~1` is a different commit, but the id `d24e5f5` stays the same commit. So in a chat or a ticket, write the id.",
    "try": {
     "title": "See a branch move",
     "minutes": 4,
@@ -184,7 +186,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git branch before\necho \"MIN_BOOKS = 1\" >> cart.py\ngit add cart.py\ngit commit -m \"Set a minimum for the cart\"\ngit log --oneline -3\ncat .git/refs/heads/main\ncat .git/HEAD"
+     "src": "git branch before\necho \"MIN_BOOKS = 1\" >> cart.py\ngit add cart.py\ngit commit -m \"Set a minimum for the cart\"\ngit log --oneline -3\ncat .git/refs/heads/main\ncat .git/HEAD",
+     "in": "bookshop-start"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
@@ -223,7 +226,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git reset --soft before\ngit status --short\ngit reset\ngit status --short\ngit reset --hard\ngit status --short\ngrep MIN_BOOKS cart.py"
+     "src": "git reset --soft before\ngit status --short\ngit reset\ngit status --short\ngit reset --hard\ngit status --short\ngrep MIN_BOOKS cart.py",
+     "in": "bookshop-start"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
@@ -262,7 +266,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cd ~/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue"
+     "src": "cd ~/grace/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
@@ -306,7 +310,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git reset --soft HEAD~1\ngit status --short\ngit add cart.py\ngit commit -m \"Remove one book from the cart\"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py"
+     "src": "git reset --soft HEAD~1\ngit status --short\ngit add cart.py\ngit commit -m \"Remove one book from the cart\"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py",
+     "in": "bookshop"
     }
    },
    "no_figure": "Five cases with one command each are a table.",
@@ -349,7 +354,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "echo \"hello\" > test.log\ngit status --short\ngit check-ignore -v .env test.log\ngit add .env\nrm test.log"
+     "src": "echo \"hello\" > test.log\ngit status --short\ngit check-ignore -v .env test.log\ngit add .env\nrm test.log",
+     "in": "bookshop"
     }
    },
    "no_figure": "Four cases with one answer each are a table.",
@@ -452,9 +458,9 @@
   "files": [
    "labs/git-photos/make-shop.sh"
   ],
-  "run": "git init ~/practice",
+  "run": "git init ~/grace/practice",
   "steps": [
-   "Run the command above, and go into `~/practice`. Write one line into `notes.txt`, and commit it with the message \"First note\". Do it again with a second line and the message \"Second note\".",
+   "Run the command above, and go into `~/grace/practice`. Write one line into `notes.txt`, and commit it with the message \"First note\". Do it again with a second line and the message \"Second note\".",
    "Replace the last message: `git commit --amend -m \"A better message\"`. Read `git log --oneline`. How many commits do you see?",
    "Run `git reset --hard HEAD~1`. Now the log has one commit.",
    "Use the reflog. Give the commit \"Second note\" the name `old`, and the commit \"A better message\" the name `new`.",

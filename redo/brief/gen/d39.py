@@ -264,9 +264,9 @@ T3 = step("The same name two times", 5,
     ["Run the first two lines of the box. They make the namespace `test` and a second Pod `reader` in it.",
      "Run the third line, and count the Pods in the list.",
      "Run the fourth line, and count again.",
-     "Run the last line. It removes the namespace with its Pod."],
+     "Run the last line. It removes the namespace with its Pod. `--context` names your practice cluster, so this line can never delete a namespace `test` in a different one."],
     "The third line shows one Pod. The fourth line shows two Pods with the name `reader`: one in `default`, one in `test`.",
-    "kubectl create namespace test\nkubectl apply -n test -f reader.yaml\nkubectl get pods\nkubectl get pods -A -l app=reader\nkubectl delete namespace test")
+    "kubectl create namespace test\nkubectl apply -n test -f reader.yaml\nkubectl get pods\nkubectl get pods -A -l app=reader\nkubectl delete namespace test --context kind-bookshop")
 T4 = step("One error that is refused, one that is not", 5,
     ["Run the first line of the box. It removes the good Pod.",
      "Run the second line. It writes a file with the wrong field `imgae`.",
@@ -463,5 +463,7 @@ The kubelet gives a container 30 seconds to end after a stop signal. Then it sto
 try: L["stage"] = json.loads((ROOT / "content/stage/d39.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 out = ROOT / "content/lessons/d39.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (2, 4): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-reader"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

@@ -50,7 +50,7 @@
     "steps": [
      "You need uv, curl and version 2 of the AWS command line. Open the folder `labs/tea-orders` in the terminal.",
      "Run the first two lines. They start the practice shop, and connect this terminal to it. Your real AWS account is not used.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the third line. The mail program does not run now. Read the four lines of the answer.",
      "Run the next two lines. The mail program starts, and the customer clicks again.",
      "Run the last line, and count the payments."
@@ -59,7 +59,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./practice.sh\nsource practice/env\npython order_direct.py ingrid\n./mailer.sh start\npython order_direct.py ingrid\npython look.py payments"
+     "src": "./practice.sh\nsource practice/env\npython order_direct.py ingrid\n./mailer.sh start\npython order_direct.py ingrid\npython look.py payments",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The film shows the three jobs. Three jobs with the same questions are a table.",
@@ -128,7 +129,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "EMAILS=$(aws sqs create-queue --queue-name emails \\\n    --attributes VisibilityTimeout=10 \\\n    --query QueueUrl --output text)\necho $EMAILS\npython empty.py\n./mailer.sh stop\npython order.py ingrid\npython look.py queue\n./mailer.sh start\npython worker.py\npython look.py emails queue"
+     "src": "source practice/env && \\\n    EMAILS=$(aws sqs create-queue --queue-name emails \\\n    --attributes VisibilityTimeout=10 \\\n    --query QueueUrl --output text)\necho $EMAILS\npython empty.py\n./mailer.sh stop\npython order.py ingrid\npython look.py queue\n./mailer.sh start\npython worker.py\npython look.py emails queue",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -168,7 +170,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python empty.py\npython order.py ingrid\n./take.sh; ./take.sh\nsleep 10\n./take.sh\npython empty.py\npython order.py ingrid\npython worker.py --die\npython worker.py\npython look.py emails"
+     "src": "source practice/env && python empty.py\npython order.py ingrid\n./take.sh; ./take.sh\nsleep 10\n./take.sh\npython empty.py\npython order.py ingrid\npython worker.py --die\npython worker.py\npython look.py emails",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The film shows the two deaths on one line of time. The states and the cases are tables.",
@@ -212,7 +215,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python empty.py\npython order.py ingrid\npython worker_once.py --die\npython worker_once.py\npython look.py emails\npython empty.py\npython order_key.py 4711 ingrid\npython order_key.py 4711 ingrid\npython look.py payments"
+     "src": "source practice/env && python empty.py\npython order.py ingrid\npython worker_once.py --die\npython worker_once.py\npython look.py emails\npython empty.py\npython order_key.py 4711 ingrid\npython order_key.py 4711 ingrid\npython look.py payments",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -252,7 +256,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python empty.py\npython order.py otto.example.com\npython worker.py --seconds 35\naws sqs create-queue --queue-name emails-failed\naws sqs set-queue-attributes --queue-url $EMAILS \\\n    --attributes file://failed.json\npython worker.py\npython look.py queue\npython repair.py 4711 otto@example.com\npython worker_once.py\npython look.py emails queue"
+     "src": "source practice/env && python empty.py\npython order.py otto.example.com\npython worker.py --seconds 35\naws sqs create-queue --queue-name emails-failed\naws sqs set-queue-attributes --queue-url $EMAILS \\\n    --attributes file://failed.json\npython worker.py\npython look.py queue\npython repair.py 4711 otto@example.com\npython worker_once.py\npython look.py emails queue",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -297,7 +302,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python empty.py\npython cloud.py &\nsleep 2\npython order.py ingrid\npython order.py otto@example.com\nsleep 9\npython order.py nina\nwait"
+     "src": "source practice/env && python empty.py\npython cloud.py &\nsleep 2\npython order.py ingrid\npython order.py otto@example.com\nsleep 9\npython order.py nina\nwait",
+     "in": "tea-orders"
     }
    },
    "no_figure": "The stand-in and the real service with the same questions are a table.",
@@ -454,7 +460,7 @@
    "labs/tea-orders/teashop.py",
    "labs/tea-orders/worker_once.py"
   ],
-  "run": "aws sqs create-queue --queue-name points --attributes VisibilityTimeout=10",
+  "run": "source practice/env && aws sqs create-queue --queue-name points --attributes VisibilityTimeout=10",
   "steps": [
    "If the shop does not run any more, start it: `./practice.sh`, then `source practice/env`. Then run the command above. It makes a third queue.",
    "Each order gives 89 points to its customer. Run `python empty.py`, `python points.py send 4711 ingrid` and `python points.py work --die`.",

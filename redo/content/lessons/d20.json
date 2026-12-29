@@ -160,6 +160,7 @@
     "title": "Connect the shop and its database",
     "minutes": 6,
     "steps": [
+     "Do you have a container of your own with the name `redis`? Give it a different name first, for example `docker rename redis my-redis`, because this lesson deletes it later.",
      "Run the first three lines of the box. They make the volume and the network, and start Redis.",
      "Start the shop with the address `localhost`, wait two seconds, and ask for the list.",
      "Remove the shop. Start it again in the network, with the address `redis`.",
@@ -246,7 +247,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker stop redis\ndocker run --rm -v nailbox-data:/data:ro -v \"$PWD\":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .\ntar tzf orders.tgz\ndocker rm -f redis\ndocker volume rm nailbox-data\ndocker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v \"$PWD\":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\ndocker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes\nsleep 2; curl localhost:8000/orders"
+     "src": "docker stop redis\ndocker run --rm -v nailbox-data:/data:ro -v \"$PWD\":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .\ntar tzf orders.tgz\ndocker rm -f redis\ndocker volume rm nailbox-data\ndocker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v \"$PWD\":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\ndocker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes\nsleep 2; curl localhost:8000/orders",
+     "in": "nailbox"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -285,7 +287,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm -f orders.txt orders.tgz"
+     "src": "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm -f orders.txt orders.tgz",
+     "in": "nailbox"
     }
    },
    "no_figure": "The four kinds of storage have the same properties, so a table says it.",

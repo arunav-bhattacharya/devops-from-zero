@@ -85,14 +85,14 @@
     "minutes": 5,
     "steps": [
      "Look into the log folder of one node, and find the file of the shop.",
-     "Tell Helm where the chart is, and install Fluent Bit.",
+     "Tell Helm where the chart is, and install Fluent Bit. `--kube-context` names your practice cluster, so Helm never changes a different one.",
      "Run the line with `rollout status`. It waits until the DaemonSet is complete. Then run the last command, and read the column NODE."
     ],
     "expect": "Three Pods with the name `fluent-bit-...`, and three different nodes: the control plane, `worker` and `worker2`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide"
+     "src": "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --kube-context kind-train-tickets --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, the tables and the exceptions.",
@@ -131,7 +131,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "for n in 4820 4821 4822 4823 4824 4825 4826 4827; do \\\n    curl -d seat=12A localhost:8000/orders/$n; done\nsleep 20\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\\n    | jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join(\"  \")'"
+     "src": "for n in 4820 4821 4822 4823 4824 4825 4826 4827; do \\\n    curl -d seat=12A localhost:8000/orders/$n; done\nsleep 20\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\\n    | jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join(\"  \")'",
+     "in": "cluster-logs"
     }
    },
    "no_figure": "The fields and the settings are lists of the same kind, so a table says it.",
@@ -208,7 +209,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 fill.py\nsleep 30\ncurl -s -H 'Content-Type: application/json' \\\n    localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \\\n    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'\ncurl -d seat=10C localhost:8000/orders/4840\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' \\\n    | head -1\ncurl -s -X DELETE localhost:9200/$(curl -s \\\n    'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' | head -1)\nsleep 45\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count"
+     "src": "python3 fill.py\nsleep 30\ncurl -s -H 'Content-Type: application/json' \\\n    localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \\\n    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'\ncurl -d seat=10C localhost:8000/orders/4840\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' \\\n    | head -1\ncurl -s -X DELETE localhost:9200/$(curl -s \\\n    'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' | head -1)\nsleep 45\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count",
+     "in": "cluster-logs"
     }
    },
    "q": "What happens to the new lines when the disk is full?",

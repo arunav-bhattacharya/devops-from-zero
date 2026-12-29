@@ -48,7 +48,9 @@
     "title": "Let a name move, and lose a key",
     "minutes": 8,
     "steps": [
-     "Open the folder `labs/publish-safely` in the terminal. Run the first five lines of the box. They make your copy, a registry on your computer, the practice action and the old workflow.",
+     "Open the folder `labs/publish-safely` in the terminal.",
+     "Do you have a container of your own with the name `registry` or `shop`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes both later.",
+     "Run the first six lines of the box. They make your copy, a registry on your computer, the practice action and the old workflow.",
      "Run the next line. The practice runner does the workflow of the night. It needs no account.",
      "Run the next two lines. The first one plays the stranger: it moves the name v3. Compare the step `Check the links` in the two runs.",
      "Run the last line. It turns the long line back into text."
@@ -57,11 +59,12 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "mkdir ~/release && cp -R . ~/release && cd ~/release/bookshop\ndocker run -d --name registry -p 5001:5000 registry:3.1.5\n../link-check/make.sh\nmkdir -p .github/workflows && cp ../nightly.yml .github/workflows\ngit init -b main && git add . && git commit -m \"Publish each night\"\nuv run ../practice_runner.py . nightly.yml\n../link-check/move.sh\nuv run ../practice_runner.py . nightly.yml\necho ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg== | base64 -d | base64 -d",
+     "src": "mkdir ~/release && cp -R . ~/release\ncd ~/release/bookshop\ndocker run -d --name registry -p 5001:5000 registry:3.1.5\n../link-check/make.sh\nmkdir -p .github/workflows && cp ../nightly.yml .github/workflows\ngit init -b main && git add . && git commit -m \"Publish each night\"\nuv run ../practice_runner.py . nightly.yml\n../link-check/move.sh\nuv run ../practice_runner.py . nightly.yml\necho ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg== | base64 -d | base64 -d",
      "terminal": {
       "dir": "publish-safely",
       "branch": ""
-     }
+     },
+     "in": "publish-safely"
     }
    },
    "no_figure": "The film shows the two logs beside each other. The part has the lines of the file that open the door.",
@@ -95,7 +98,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git -C ../actions/octo-org/link-check log --oneline --decorate\ngit ls-remote --tags ../actions/octo-org/link-check\ngit ls-remote --tags https://github.com/docker/login-action \\\n  v4 v4.7.0 v4.8.0"
+     "src": "git -C ../actions/octo-org/link-check log --oneline --decorate\ngit ls-remote --tags ../actions/octo-org/link-check\ngit ls-remote --tags https://github.com/docker/login-action \\\n  v4 v4.7.0 v4.8.0",
+     "in": "bookshop"
     }
    },
    "no_figure": "Four ways to name an action, with the same two questions, are a table.",
@@ -140,7 +144,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "../link-check/back.sh\ngit rm .github/workflows/nightly.yml\nmkdir -p .github/workflows\ncp ../links.yml ../release.yml .github/workflows\nuv run ../practice_runner.py . --lock\ngit add . && git commit -m \"Release with small keys and fixed steps\"\n../link-check/move.sh\nuv run ../practice_runner.py . links.yml"
+     "src": "../link-check/back.sh\ngit rm .github/workflows/nightly.yml\nmkdir -p .github/workflows\ncp ../links.yml ../release.yml .github/workflows\nuv run ../practice_runner.py . --lock\ngit add . && git commit -m \"Release with small keys and fixed steps\"\n../link-check/move.sh\nuv run ../practice_runner.py . links.yml",
+     "in": "bookshop"
     }
    },
    "no_figure": "The film shows the way from the name to the lockfile. The part has the file, the commands and the limits.",
@@ -192,7 +197,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git commit -am \"Try a smaller key\"\ngit tag v0.0.1\nuv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve\ngit revert --no-edit HEAD"
+     "src": "git commit -am \"Try a smaller key\"\ngit tag v0.0.1\nuv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve\ngit revert --no-edit HEAD",
+     "in": "bookshop"
     }
    },
    "q": "What can a step open if it is bad?",
@@ -235,7 +241,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git tag -a v1.5.0 -m \"The shop shows its version\"\nuv run ../practice_runner.py . release.yml --tag v1.5.0\nuv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject"
+     "src": "git tag -a v1.5.0 -m \"The shop shows its version\"\nuv run ../practice_runner.py . release.yml --tag v1.5.0\nuv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject",
+     "in": "bookshop"
     }
    },
    "no_figure": "The film and the diagram show the gate. The part has the settings and their limits.",
@@ -280,7 +287,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve\ndocker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0\ndocker run -d --name shop --pull always -p 8000:8000 \\\n  localhost:5001/bookshop-example/shop:1.5.0\nsleep 2; curl localhost:8000\ndocker rm -f shop"
+     "src": "uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve\ndocker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0\ndocker run -d --name shop --pull always -p 8000:8000 \\\n  localhost:5001/bookshop-example/shop:1.5.0\nsleep 2; curl localhost:8000\ndocker rm -f shop",
+     "in": "bookshop"
     }
    },
    "no_figure": "The film has the full path in one picture. Three surprises with a reason and a cure are a table.",
@@ -320,7 +328,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git commit -am \"Login action 4.8.0\" && git tag v1.5.1\nuv run ../practice_runner.py . release.yml --tag v1.5.1 --review approve\nuv run ../practice_runner.py . --lock\ngit --no-pager diff -U0\ngit commit -am \"Lock the new version\" && git tag v1.5.2\nuv run ../practice_runner.py . release.yml --tag v1.5.2 --review approve"
+     "src": "git commit -am \"Login action 4.8.0\" && git tag v1.5.1\nuv run ../practice_runner.py . release.yml --tag v1.5.1 --review approve\nuv run ../practice_runner.py . --lock\ngit --no-pager diff -U0\ngit commit -am \"Lock the new version\" && git tag v1.5.2\nuv run ../practice_runner.py . release.yml --tag v1.5.2 --review approve",
+     "in": "bookshop"
     }
    },
    "no_figure": "Two events with the same four questions are a table. The two files stand in the text.",
@@ -365,7 +374,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "grep -nE \"uses: +[^.].*@\" .github/workflows/*.yml \\\n  | grep -vE \"@[0-9a-f]{40}\"\nuvx zizmor --offline ."
+     "src": "grep -nE \"uses: +[^.].*@\" .github/workflows/*.yml \\\n  | grep -vE \"@[0-9a-f]{40}\"\nuvx zizmor --offline .",
+     "in": "bookshop"
     }
    },
    "no_figure": "Five cases with one answer each are a table.",
@@ -465,7 +475,7 @@
    "labs/publish-safely/task/solution.yml",
    "labs/publish-safely/practice_runner.py"
   ],
-  "run": "cp ../task/publish.yml .github/workflows/publish.yml\ngit add . && git commit -m \"The release of another team\"\ngit tag v1.6.0\nuv run ../practice_runner.py . publish.yml --tag v1.6.0",
+  "run": "cd ~/release/bookshop\ncp ../task/publish.yml .github/workflows/publish.yml\ngit add . && git commit -m \"The release of another team\"\ngit tag v1.6.0\nuv run ../practice_runner.py . publish.yml --tag v1.6.0",
   "steps": [
    "Run the commands above in the folder `bookshop`. The run is green, and one line of the log is a problem. Which one?",
    "Run `uvx zizmor --offline .`. It finds four dangers of the same kind. Count them as one, and find the other four with your eyes.",

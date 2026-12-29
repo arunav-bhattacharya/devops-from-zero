@@ -262,10 +262,10 @@ T0 = step("Run the same command two times", 3,
     "docker run -d --name tea-shop -p 8090:80 nginx:1.28\ndocker run -d --name tea-shop -p 8090:80 nginx:1.28; echo $?\ndocker rm -f tea-shop")
 T1 = step("Get Terraform and make your folder", 5,
     ["Install Terraform, or use the function above. Then run the first line of the box.",
-     "Run the next three lines in the folder of the course. They make a new folder, copy two files of the lab, and go into the folder.",
+     "Run the next two commands in the folder of the course. They make a new folder with two files of the lab, and go into it.",
      "Run the last line. It shows all files, also those with a dot at the start."],
     "The first line prints `Terraform v1.17.3` or a newer version. The folder has `.gitignore` and `main.tf`.",
-    "terraform version\nmkdir ~/teashop\ncp labs/teashop/main.tf labs/teashop/.gitignore ~/teashop\ncd ~/teashop\nls -A")
+    "terraform version\nmkdir ~/teashop && \\\n  cp labs/teashop/main.tf labs/teashop/.gitignore ~/teashop\ncd ~/teashop\nls -A")
 T2 = step("Get the provider and check the file", 4,
     ["Run the first three lines of the box.",
      "Open `main.tf` in your editor. Change `external` to `extern`, and save the file.",
@@ -301,12 +301,12 @@ T6 = step("Lose the shop, and get it back", 4,
     "`apply` says `1 to add`, and the page is back. `destroy` ends with `Destroy complete! Resources: 2 destroyed.` The file `main.tf` is still in the folder.",
     "docker rm -f tea-shop\ncurl localhost:8091\nterraform apply\ncurl localhost:8091\nterraform destroy\nls")
 T7 = step("Be the office with a new server", 4,
-    ["Run the first three lines of the box. They make a new folder with only two files, as a teammate gets them from Git.",
+    ["Run the first two commands of the box. They make a new folder with only two files, as a teammate gets them from Git.",
      "Run the next two lines, and type `yes`.",
      "Run `curl`. The new folder built the shop.",
      "Run the last line, and type `yes`, so that nothing stays on your computer."],
     "The new folder has no state, so the plan says `2 to add`. Port 8091 answers with `The Teashop is open`.",
-    "mkdir ~/teashop-office\ncp main.tf .terraform.lock.hcl ~/teashop-office\ncd ~/teashop-office\nterraform init\nterraform apply\ncurl localhost:8091\nterraform destroy")
+    "mkdir ~/teashop-office && \\\n  cp main.tf .terraform.lock.hcl ~/teashop-office\ncd ~/teashop-office\nterraform init\nterraform apply\ncurl localhost:8091\nterraform destroy")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions."
 TABLE = "The items have the same properties, so a table says it."
@@ -389,8 +389,8 @@ L = {
     "lab": {
         "title": "Guess four signs before the plan shows them", "minutes": 15,
         "files": ["labs/teashop/main.tf"],
-        "run": "terraform apply",
-        "steps": ["Open your folder `~/teashop`. Run the command above and type `yes`, so that the shop is there.",
+        "run": "cd ~/teashop\nterraform apply",
+        "steps": ["Run the commands above in your folder `~/teashop`, and type `yes`, so that the shop is there.",
                   "Guess the sign for four changes: `memory = 128`, a new `content`, another `name`, and no `docker_container` block.",
                   "Make the first change in `main.tf`, run `terraform plan`, and compare the sign with your guess. Do not apply it. Take the change back, and do the same for the other three.",
                   "Now apply one change: write `The Teashop is open until 8` into `content`. Then ask the shop with `curl`.",
@@ -490,5 +490,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d31.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (3, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "teashop"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

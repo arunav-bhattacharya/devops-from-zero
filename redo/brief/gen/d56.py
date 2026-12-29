@@ -321,10 +321,10 @@ T0 = step("Start the small cluster", 10,
     "docker build -q -t tickets:2.0 .\nkind create cluster --config kind.yaml \\\n    --image kindest/node:v1.37.0 --wait 90s\nkind load docker-image tickets:2.0 --name train-tickets\nkubectl apply -f store.yaml -f shop.yaml\nkubectl -n logging rollout status deploy/elasticsearch --timeout 1200s\nkubectl get nodes\nkubectl get pods -o wide\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
 T1 = step("One collector on each node", 5,
     ["Look into the log folder of one node, and find the file of the shop.",
-     "Tell Helm where the chart is, and install Fluent Bit.",
+     "Tell Helm where the chart is, and install Fluent Bit. `--kube-context` names your practice cluster, so Helm never changes a different one.",
      "Run the line with `rollout status`. It waits until the DaemonSet is complete. Then run the last command, and read the column NODE."],
     "Three Pods with the name `fluent-bit-...`, and three different nodes: the control plane, `worker` and `worker2`.",
-    "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide")
+    "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --kube-context kind-train-tickets --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide")
 T2 = step("Sell one seat two times", 4,
     ["Buy the seat 12A eight times. Kubernetes sends each call to one of the two Pods.",
      "The line `sleep 20` waits 20 seconds, because the lines need this time to the store. Then ask the store for the sales of this seat.",
@@ -521,5 +521,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d56.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (3, 5): L["sections"][n - 1]["try"]["code"]["in"] = "cluster-logs"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

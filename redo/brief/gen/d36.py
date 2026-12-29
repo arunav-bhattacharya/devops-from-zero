@@ -370,8 +370,8 @@ L = {
     "lab": {
         "title": "A perfect recap, and the payment still fails", "minutes": 15,
         "files": ["labs/parcelpost/broken.yml", "labs/parcelpost/payments.yml"],
-        "run": "ansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'\nansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'\n./pay.sh 3",
-        "steps": ["Run the three commands above. They take the certificate away from `web3` again, and one payment must fail.",
+        "run": "cd ~/code/devops-from-zero/labs/parcelpost\nansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'\nansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'\n./pay.sh 3",
+        "steps": ["Run the commands above. They take the certificate away from `web3` again, and one payment must fail.",
                   "Run `ansible-playbook broken.yml`. It stops with an error. Write down which task failed, and which task changed something on `web3`.",
                   "Repair the wrong name in `broken.yml`, and run the playbook again. All servers must show `failed=0` and `changed=0`.",
                   "Run `./pay.sh 3`. The payment on `web3` still fails. Say why, before you read the hints.",
@@ -465,5 +465,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d36.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "parcelpost"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

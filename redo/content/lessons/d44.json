@@ -58,7 +58,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\ndocker build -t invoices:1.0 -f Dockerfile.invoices .\ndocker build -t invoices:1.1 --build-arg VERSION=1.1 -f Dockerfile.invoices .\nkind load docker-image bookshop:1.5 invoices:1.0 invoices:1.1 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml\nkubectl apply -f bookshop-health.yaml -f invoices.yaml\nkubectl wait deployment --all --for=condition=Available --timeout=180s\nkubectl exec deployment/invoices -- python save.py 1042 40\nkubectl exec deployment/bookshop -- python -c \\\n  \"import urllib.request as u; print(u.urlopen('http://invoices/1042').read())\"\nkubectl get service invoices\ncurl --max-time 5 http://$(kubectl get service invoices -o jsonpath='{.spec.clusterIP}')/1042\nkubectl create service loadbalancer test --tcp=80:8000\nkubectl get service test"
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\ndocker build -t invoices:1.0 -f Dockerfile.invoices .\ndocker build -t invoices:1.1 --build-arg VERSION=1.1 -f Dockerfile.invoices .\nkind load docker-image bookshop:1.5 invoices:1.0 invoices:1.1 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml\nkubectl apply -f bookshop-health.yaml -f invoices.yaml\nkubectl wait deployment --all --for=condition=Available --timeout=180s\nkubectl exec deployment/invoices -- python save.py 1042 40\nkubectl exec deployment/bookshop -- python -c \\\n  \"import urllib.request as u; print(u.urlopen('http://invoices/1042').read())\"\nkubectl get service invoices\ncurl --max-time 5 http://$(kubectl get service invoices -o jsonpath='{.spec.clusterIP}')/1042\nkubectl create service loadbalancer test --tcp=80:8000\nkubectl get service test",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The types and the prices are tables.",
@@ -135,7 +136,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &\nsleep 4\ncurl -K door.txt -i https://invoices.bookshop.example/1042"
+     "src": "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &\nsleep 4\ncurl -K door.txt -i https://invoices.bookshop.example/1042",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three objects are a table, and the part has the complete file.",
@@ -250,7 +252,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f route-invoices.yaml\nkubectl cp $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042"
+     "src": "kubectl apply -f route-invoices.yaml\nkubectl cp $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. What stays and what goes is a table.",
@@ -286,7 +289,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nsleep 10\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
+     "src": "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nsleep 10\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three objects and the modes are tables.",

@@ -287,6 +287,7 @@ def step(title, minutes, steps, expect, src):
 SEC = "--secret id=pipconf,src=pip.conf"
 T1 = step("Build the image with the token", 5,
     ["Open a terminal in the folder `labs/nailbox-release`.",
+     "Do you have a container of your own with the name `registry` or `packages`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes both later.",
      "Run the first command. It starts the private store, and the store wants the token.",
      "Copy the example file, and build the image.",
      "Run the last command. It looks for the file in a container."],
@@ -527,5 +528,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d22.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox-release"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

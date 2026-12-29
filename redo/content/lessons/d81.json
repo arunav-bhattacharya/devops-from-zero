@@ -164,7 +164,7 @@
     "minutes": 8,
     "steps": [
      "You need uv, curl and version 2 of the AWS command line. Run the first two lines of the box. They start moto and connect this terminal to it.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next line. The answer must end with `user/victor`. If not, stop here.",
      "Run the next two lines. They are the bad night, and the look into the bucket after it.",
      "Fill the bucket again. Then take the policy away from the role, and ask for the names.",
@@ -174,7 +174,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./practice.sh\nsource practice/env\naws sts get-caller-identity --query Arn --output text\n./count-invoices.sh\naws s3 ls s3://bookshop-invoices --recursive | wc -l\n./fill.sh\naws iam delete-role-policy --role-name counter \\\n    --policy-name counter\naws s3 ls s3://bookshop-invoices/invoices/ --profile counter\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://list-only.json\naws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l"
+     "src": "./practice.sh\nsource practice/env\naws sts get-caller-identity --query Arn --output text\n./count-invoices.sh\naws s3 ls s3://bookshop-invoices --recursive | wc -l\n./fill.sh\naws iam delete-role-policy --role-name counter \\\n    --policy-name counter\naws s3 ls s3://bookshop-invoices/invoices/ --profile counter\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://list-only.json\naws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l",
+     "in": "invoice-counter"
     }
    },
    "no_figure": "The answers are text, and the reader learns to read this text.",
@@ -214,7 +215,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://all.json\naws iam put-role-policy --role-name counter \\\n    --policy-name guard --policy-document file://guard.json\naws s3 rm s3://bookshop-invoices/invoices/2025-01.txt \\\n    --profile counter\naws iam list-users --profile counter \\\n    --query 'Users[].UserName' --output text\naws iam delete-role-policy --role-name counter \\\n    --policy-name guard"
+     "src": "source practice/env && \\\n    aws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://all.json\naws iam put-role-policy --role-name counter \\\n    --policy-name guard --policy-document file://guard.json\naws s3 rm s3://bookshop-invoices/invoices/2025-01.txt \\\n    --profile counter\naws iam list-users --profile counter \\\n    --query 'Users[].UserName' --output text\naws iam delete-role-policy --role-name counter \\\n    --policy-name guard",
+     "in": "invoice-counter"
     }
    },
    "no_figure": "The film shows the two questions as a way. Three requests with the same columns are a table.",
@@ -248,7 +250,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./requests.sh new\n./count-last-week.sh\n./requests.sh\naws s3 cp s3://bookshop-invoices/invoices/2025-01.txt - \\\n    --profile counter\n./requests.sh"
+     "src": "source practice/env && ./requests.sh new\n./count-last-week.sh\n./requests.sh\naws s3 cp s3://bookshop-invoices/invoices/2025-01.txt - \\\n    --profile counter\n./requests.sh",
+     "in": "invoice-counter"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -294,7 +297,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://counter.json\n./count-last-week.sh\necho $?\naws iam list-users --profile counter\n./count-invoices.sh\necho $?\naws s3 ls s3://bookshop-invoices --recursive | wc -l"
+     "src": "source practice/env && \\\n    aws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://counter.json\n./count-last-week.sh\necho $?\naws iam list-users --profile counter\n./count-invoices.sh\necho $?\naws s3 ls s3://bookshop-invoices --recursive | wc -l",
+     "in": "invoice-counter"
     }
    },
    "no_figure": "Three rows with the same columns are a table, and the file is the result.",
@@ -334,7 +338,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws s3api put-bucket-versioning --bucket bookshop-invoices \\\n    --versioning-configuration Status=Enabled\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://all.json\n./count-invoices.sh\naws s3 ls s3://bookshop-invoices --recursive | wc -l\n./bring-back.sh\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://counter.json\nbash -u count-invoices.sh"
+     "src": "source practice/env && \\\n    aws s3api put-bucket-versioning --bucket bookshop-invoices \\\n    --versioning-configuration Status=Enabled\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://all.json\n./count-invoices.sh\naws s3 ls s3://bookshop-invoices --recursive | wc -l\n./bring-back.sh\naws iam put-role-policy --role-name counter \\\n    --policy-name counter --policy-document file://counter.json\nbash -u count-invoices.sh",
+     "in": "invoice-counter"
     }
    },
    "no_figure": "Four walls with the same two questions are a table.",
@@ -424,7 +429,7 @@
    "labs/invoice-counter/counter.json",
    "labs/invoice-counter/requests.sh"
   ],
-  "run": "./new-role.sh mailer",
+  "run": "source practice/env && ./new-role.sh mailer",
   "steps": [
    "If moto does not run any more, start it: `./practice.sh`, then `source practice/env`. Then run the command above. It makes a second role, `mailer`, with no rights.",
    "This role belongs to a program that sends invoices to customers. It looks for the names of the invoices, and reads each file. It writes nothing, and it deletes nothing.",

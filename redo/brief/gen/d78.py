@@ -520,6 +520,8 @@ And why do we start the copies again after an update, and not let a program do i
 try: L["stage"] = json.loads((ROOT / "content/stage/d78.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (3, 4, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "tabletop"
     t = json.dumps(L, indent=1, ensure_ascii=False)
     for k, v in V.items(): t = t.replace(f"@@{k}@@", json.dumps(v, ensure_ascii=False)[1:-1])
     out = ROOT / "content/lessons/d78.json"

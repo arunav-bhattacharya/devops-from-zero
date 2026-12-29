@@ -48,7 +48,7 @@
     "title": "Make two prices with one name",
     "minutes": 5,
     "steps": [
-     "Copy the folder `labs/nailbox-price`, and open a terminal in the copy. Run the first two lines of the box: a build and a container.",
+     "Copy the folder `labs/nailbox-price` to a place of your own, and keep its name. Open a terminal in the copy. Run the first two lines of the box: a build and a container.",
      "Run the next three lines. `sed` changes the offer to 10 in `price.py`. Then you build again with the same name.",
      "Ask the two containers for the price. `sleep 2` waits two seconds first, because the shop does not answer directly after the start of its container.",
      "Run `docker ps`, and look at the column `IMAGE`. Then remove the two containers."
@@ -57,7 +57,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\nsleep 2; curl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2"
+     "src": "docker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server1 -p 8001:8000 nailbox:latest\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name server2 -p 8002:8000 nailbox:latest\nsleep 2; curl localhost:8001\ncurl localhost:8002\ndocker ps\ndocker rm -f server1 server2",
+     "in": "nailbox-price"
     }
    },
    "no_figure": "The film shows the two servers beside each other. The table has the facts.",
@@ -92,7 +93,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker history nailbox:latest\nhead -c 20000000 /dev/urandom > photos.zip\ndocker build -q --provenance=false -f Dockerfile.photos -t nailbox:photos .\ndocker run --rm nailbox:photos ls\ndocker history nailbox:photos\ndocker image ls nailbox\ndocker image rm nailbox:photos\nrm photos.zip"
+     "src": "docker history nailbox:latest\nhead -c 20000000 /dev/urandom > photos.zip\ndocker build -q --provenance=false -f Dockerfile.photos -t nailbox:photos .\ndocker run --rm nailbox:photos ls\ndocker history nailbox:photos\ndocker image ls nailbox\ndocker image rm nailbox:photos\nrm photos.zip",
+     "in": "nailbox-price"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -124,6 +126,7 @@
     "minutes": 6,
     "steps": [
      "Run the first two lines of the box. The offer is 20 again, as on Monday.",
+     "Do you have a container of your own with the name `registry`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes it later.",
      "Start the registry, and push the image to it.",
      "Ask the registry which digest has the tag `latest`, and keep the answer in `old.txt`.",
      "Change the offer to 10, build, and push the same name again. Read the output of this push.",
@@ -133,7 +136,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5\ndocker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest > old.txt\ncat old.txt\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest\ncurl localhost:5001/v2/nailbox/tags/list"
+     "src": "sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5\ndocker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest > old.txt\ncat old.txt\nsed -i.bak 's/OFFER = .*/OFFER = 10/' price.py\ndocker build -q --provenance=false -t nailbox:latest .\ndocker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest\ndocker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest\ncurl localhost:5001/v2/nailbox/tags/list",
+     "in": "nailbox-price"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -228,7 +232,8 @@
      "terminal": {
       "dir": "nailbox-price",
       "shell": "zsh"
-     }
+     },
+     "in": "nailbox-price"
     }
    },
    "q": "How do you start this exact content on each server?",

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Build the practice repository of Bookshop, an example shop.
 #
-#   bash make-shop.sh         ~/bookshop: six commits, and the cart is complete
-#   bash make-shop.sh start   ~/bookshop-start: three commits, and the cart waits for its first commit
+#   bash make-shop.sh         ~/grace/bookshop: six commits, and the cart is complete
+#   bash make-shop.sh start   ~/grace/bookshop-start: three commits, and the cart waits for its first commit
 #
 # Each name, address and date is fixed, so the commit ids are the same on each computer.
 # If the script made the folder before, it makes it new. It does not touch another folder.
 set -euo pipefail
 
 case "${1:-all}" in
-  all)   shop="$HOME/bookshop" ;;
-  start) shop="$HOME/bookshop-start" ;;
+  all)   shop="$HOME/grace/bookshop" ;;
+  start) shop="$HOME/grace/bookshop-start" ;;
   *)     echo "usage: bash make-shop.sh [start]" >&2; exit 2 ;;
 esac
 
@@ -65,8 +65,8 @@ def add(book):
     cart[book] = cart.get(book, 0) + 1
 PY
 echo "Gift cards for Christmas?" > ideas.txt
-if [ "$shop" = "$HOME/bookshop-start" ]; then
-  echo "Made ~/bookshop-start: 3 commits, and 2 new files with no commit."
+if [ "$shop" = "$HOME/grace/bookshop-start" ]; then
+  echo "Made ~/grace/bookshop-start: 3 commits, and 2 new files with no commit."
   exit 0
 fi
 save "2026-10-06T10:00:00+0000" "Add the cart" cart.py
@@ -87,4 +87,4 @@ def remove(book):
 PY
 save "2026-10-06T12:00:00+0000" "Remove a book from the cart" cart.py
 
-echo "Made ~/bookshop: 6 commits. The newest one is $(git rev-parse --short HEAD)."
+echo "Made ~/grace/bookshop: 6 commits. The newest one is $(git rev-parse --short HEAD)."

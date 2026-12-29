@@ -367,7 +367,7 @@ T7 = step("Seven days, a way back, and a no", 12,
      "Take the better text, read the plan, and apply it with `yes`.",
      "Try to delete the database.",
      "Build a second one from the copies, and look at the two addresses. moto brings no rows back.",
-     "Clean up with the last two lines, and close this terminal, because it has no practice cloud now. To begin again later, take the first text back: `git checkout main.tf`."],
+     "Clean up with the last line, and close this terminal, because it has no practice cloud now. To begin again later, take the first text back: `git checkout main.tf`."],
     "The plan has five lines with `~`, for example `0 -> 7`. The delete says `Cannot delete protected DB Instance`. Then you see two addresses: `teashop...` and `teashop-back...`.",
     '''source ../practice/env
 echo $AWS_ENDPOINT_URL
@@ -384,8 +384,7 @@ aws rds restore-db-instance-to-point-in-time \\
     --query DBInstance.Endpoint.Address
 aws rds describe-db-instances --output text \\
     --query 'DBInstances[].Endpoint.Address'
-../practice.sh stop
-rm -rf .terraform terraform.tfstate*''', "cloud")
+../practice.sh stop && rm -rf .terraform terraform.tfstate*''', "cloud")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 FILM = "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions."
@@ -548,5 +547,7 @@ if __name__ == "__main__":
     L = deep(L)
     L["stage"] = json.loads((ROOT / "content/stage/d79.stage.json").read_text())
     out = ROOT / "content/lessons/d79.json"
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n, d in {1: "laptop", 3: "teashop-database", 4: "laptop", 6: "laptop", 7: "cloud", 8: "laptop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
     out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
     print("wrote", out.relative_to(ROOT))

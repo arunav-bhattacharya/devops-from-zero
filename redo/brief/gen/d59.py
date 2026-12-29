@@ -293,12 +293,12 @@ T0 = step("Take money as the newsletter", 8,
     "kind create cluster --name wheelhouse --wait 90s\nkubectl apply -f shop.yaml\nkubectl config set-context --current --namespace shop\nkubectl wait --for=condition=Available deployment --all --timeout=300s\n" + CALL("newsletter") + "\nkubectl logs deploy/payments\ndocker pull -q python:3.13-slim\n./listen.sh 15 > node.txt &\nsleep 8\n" + CALL("checkout") + "\nsleep 10; cat node.txt")
 T1 = step("Put a proxy beside each app", 5,
     ["You need the tool `istioctl`. On a Mac, `brew install istioctl` gets it. Istiod asks for 2 GB of memory, so give Docker more than that.",
-     "Run the first command of the box. It installs Istio with only istiod.",
+     "Run the first command of the box. It installs Istio with only istiod. `--context` names your practice cluster, so this never changes an Istio in a different one.",
      "Run the next two commands. Look at the column READY.",
      "Run the next two commands. They start all apps again, and they wait for the new Pods.",
      "Run the last command, and compare the column READY."],
     "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For up to 30 seconds, you can also see old Pods that end.",
-    "istioctl install --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s\nkubectl get pods")
+    "istioctl install --context kind-wheelhouse \\\n  --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment --context kind-wheelhouse\nkubectl rollout status deployment --timeout=180s\nkubectl get pods")
 T2 = step("Read a certificate, and listen again", 5,
     ["Run the first command of the box. It lists the certificates in the proxy of the newsletter.",
      "Run the second command. It takes the certificate out of the proxy and shows its name. You need `jq` and `openssl` for it.",
@@ -508,5 +508,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d59.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 3, 6): L["sections"][n - 1]["try"]["code"]["in"] = "wheelhouse-mesh"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

@@ -391,13 +391,13 @@ T4 = step("Bring the name into the cluster", 8,
     "The two Pods of `parcel-print` have the team `print`. The Deployment `route-plan` has the team `routes`, but its Pod has none.",
     f"docker build -q -t parcel-print:1.0 parcel-print\nkind load docker-image parcel-print:1.0 --name cargobird\nhelm install parcel-print parcel-print/chart/parcel-print \\\n    -n cargo\nkubectl rollout status deployment/parcel-print -n cargo\n{PODS}\nkubectl get deployments -n cargo -L team")
 T5 = step("Report first, then refuse", 12,
-    ["Install Kyverno. The line `sleep 20` waits 20 seconds, because Kyverno does not take a policy at once.",
+    ["Install Kyverno. `--kube-context` names your practice cluster, so Helm never changes a different one. The line `sleep 20` waits 20 seconds, because Kyverno does not take a policy at once.",
      "Send the policy, wait, and read the report.",
      "Give the four apps their names. `kubectl rollout status` waits until all old Pods are replaced. Then read the report again.",
      "Change `Audit` to `Deny`, and send the policy again. If you see `connection refused`, Kyverno is not ready: wait one minute, and repeat the command.",
      "Try to start an app with no team."],
     "The first report has four rows with `FAIL` 1. The second one has none. The last command says `denied the request`, with the message of the policy. If a report is not complete yet, wait one minute, and show it again.",
-    f"helm install kyverno kyverno --version 3.10.0 \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\n{REPORT}\nkubectl apply -f apps-named.yaml\nkubectl rollout status deployment -n cargo\nsleep 30\n{REPORT}\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10")
+    f"helm install kyverno kyverno --version 3.10.0 \\\n    --kube-context kind-cargobird \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\n{REPORT}\nkubectl apply -f apps-named.yaml\nkubectl rollout status deployment -n cargo\nsleep 30\n{REPORT}\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10")
 T6 = step("Make the list, then lower one row", 6,
     ["`jq` is on a new Mac already. On Linux, install it with your package tool.",
      "Show the list of the teams.",
@@ -417,7 +417,7 @@ T8 = step("Clean up", 3,
      "Remove the cluster and the images.",
      "Remove the two new services, and put the template and the policy back."],
     "`kind get clusters` does not show `cargobird` any more.",
-    "kind delete cluster --name cargobird\ndocker rmi -f parcel-print:1.0 parcel-photo:1.0\nrm -rf parcel-print parcel-photo team-label.yaml.bak \\\n    service-template/start.sh\ngit restore .\nkind get clusters")
+    "kind delete cluster --name cargobird\ndocker rmi -f parcel-print:1.0 parcel-photo:1.0\nrm -rf parcel-print parcel-photo team-label.yaml.bak \\\n    service-template/start.sh\ngit restore service-template team-label.yaml\nkind get clusters")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 A = [docs("CNCF: what a platform is", "https://tag-app-delivery.cncf.io/whitepapers/platforms/"),
@@ -592,5 +592,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 o = ROOT / "content/lessons/d67.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (3, 5, 8): L["sections"][n - 1]["try"]["code"]["in"] = "cargobird"
 o.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", o.relative_to(ROOT))

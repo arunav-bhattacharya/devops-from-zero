@@ -300,7 +300,7 @@ T2 = step("Two files, one name", 4,
      "Run the next two lines. Which number does the copy have?",
      "Run the last two lines. They remove the small folder."],
     "`36` gives 9, as `18` does. The two files have the two numbers of the text above. The copy has the number from Monday, because only the content counts.",
-    "mkdir -p ~/names/monday ~/names/wednesday\ncd ~/names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/names", "bookshop-places")
+    "mkdir -p ~/bookshop-names/monday ~/bookshop-names/wednesday\ncd ~/bookshop-names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/bookshop-names", "bookshop-places")
 T3 = step("Wednesday and Thursday: the same name again", 6,
     ["Run the first three lines of the box. They bring the change from Wednesday. Find the new line in the diff.",
      "Run the next two lines. Compare the digest in the last line with the one of the first box.",
@@ -317,14 +317,14 @@ T4 = step("Give production the tested image", 6,
     "The diff shows `newTag` with a minus and `digest` with a plus, two times. At the end, all image IDs are equal, and production says `Voucher counted: 18 euros`.",
     RUNS_IN_TEST + "\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\n" + ROLL("test") + "\n" + ROLL("prod") + "\nsleep 5\n./ids.sh\n" + SMK("prod") + "\ngit commit -am \"Both places run the tested 1.4.2\"")
 T5 = step("One file for two places", 10,
-    ["You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it (60 seconds in our run).",
-     "Run the next two lines. They connect the tool with your cluster.",
+    ["You need the tool `argocd` (`brew install argocd`). Run the first four commands of the box. They install Argo CD and wait for it (60 seconds in our run).",
+     "Run the next two commands. They connect the tool with your cluster. `--context` names the practice cluster, so an Argo CD in a different one stays as it is.",
      "Run the next two lines. They push your repository to the small Git server.",
      "Run the next line. It gives Argo CD the ApplicationSet.",
      "Run the next two lines. The script `follow.sh` asks Argo CD to read Git now, and waits until the place runs your last commit.",
      "Run the last line. Who made these two Applications?"],
     "`bookshop-prod` and `bookshop-test`, both `Synced` and `Healthy`. You applied only one file. Argo CD made the two Applications from it.",
-    "kubectl create namespace argocd\nkubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=900s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl config set-context --current --namespace=argocd\nargocd login --core\ngit remote add origin http://localhost:8048/bookshop-places.git\ngit push -u origin main\nkubectl apply -n argocd -f applicationset.yaml\n./follow.sh test\n./follow.sh prod\nkubectl get -n argocd applications")
+    "kubectl create namespace argocd\nkubectl apply --context kind-bookshop-places \\\n  -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=900s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl config set-context kind-bookshop-places \\\n  --namespace=argocd\nargocd login --core\ngit remote add origin http://localhost:8048/bookshop-places.git\ngit push -u origin main\nkubectl apply -n argocd -f applicationset.yaml\n./follow.sh test\n./follow.sh prod\nkubectl get -n argocd applications")
 T6 = step("Bring 1.4.3 into the test", 7,
     ["Run the first three lines of the box. They bring the code of the new version. Find the two changes.",
      "Run the next two lines. This is the only build of 1.4.3.",
@@ -535,11 +535,13 @@ def fill(o):
     return [fill(v) for v in o] if isinstance(o, list) else o
 
 
-L["sections"][1]["terminal"] = {"dir": "names", "branch": ""}
+L["sections"][1]["terminal"] = {"dir": "bookshop-names", "branch": ""}
 L = fill(L)
 try: L["stage"] = json.loads((ROOT / "content/stage/d48.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n, d in {1: "bookshop-promote", 2: "bookshop-places", 3: "bookshop-places", 4: "bookshop-places", 5: "bookshop-places", 6: "bookshop-places", 7: "bookshop-places", 8: "bookshop-places"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
     t = json.dumps(L, indent=1, ensure_ascii=False)
     out = ROOT / "content/lessons/d48.json"
     out.write_text(t + "\n")

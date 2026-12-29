@@ -243,7 +243,7 @@ T0 = step("Start the practice server", 6,
     "Five books, and `The Winter Harbour,3`. After the last line, the prompt has the names `victor` and `bookshop`.",
     "docker build -t bookshop-server:1 .\ndocker run -d --privileged --name bookshop -h bookshop -p 8080:80 bookshop-server:1\nsleep 2; curl localhost:8080/reports/sales-2026-12.csv\ndocker exec -it -u victor -w /home/victor bookshop bash")
 T1 = step("Ask as the job, and see who you are", 4,
-    ["Stay on the server. Run the first line of the box. You see the error of the nine nights.",
+    ["Stay on the server: the boxes from here on work only there. Run the first line of the box. You see the error of the nine nights.",
      "Run the next two lines. They show your user and your groups.",
      "Run the next two lines. The same command runs as root and as `report`.",
      "Run the last two lines. A file with secrets is closed for you, and open for root."],
@@ -351,8 +351,8 @@ L = {
     "lab": {
         "title": "A second job with its own user", "minutes": 20,
         "files": ["labs/sales-report/README.md", "labs/sales-report/year-report", "labs/sales-report/sales-report.service"],
-        "run": "sudo useradd -r -s /usr/sbin/nologin yearly",
-        "steps": ["Stay on the practice server, and run the command above. It makes a user for the program `year-report`.",
+        "run": "docker exec -it -u victor -w /home/victor bookshop bash",
+        "steps": ["If you are not on the practice server now, run the command above. After the prompt `victor@bookshop`, type `sudo useradd -r -s /usr/sbin/nologin yearly`. It makes a user for the program `year-report`.",
                   "Copy `sales-report.service` to `year-report.service`, and change it with `nano`. Use `Type=simple` and the new user.",
                   "Copy the file into `/etc/systemd/system/`, let systemd read its files, and start the service.",
                   "Find the process with `ps`. Which user does it have? Then wait for its end, about one minute.",
@@ -445,5 +445,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d06.json"
+# the copy button gives a form that runs only on the practice server
+for n in (2, 3, 4, 5, 6): L["sections"][n - 1]["try"]["code"]["on"] = "bookshop"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

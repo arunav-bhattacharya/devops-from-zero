@@ -268,7 +268,7 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("The bad afternoon on your laptop", 7,
     ["You need uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-accounts` in the terminal.",
-     "Run the first three lines of the box. They start moto, the free program that answers like AWS on your laptop. They connect this terminal to it, and show the size of the live table.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Run the first three lines of the box. They start moto, the free program that answers like AWS on your laptop. They connect this terminal to it, and show the size of the live table.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next two lines. They set the wrong region, and start the test script. Read each line of the output.",
      "Run the last two lines. They show the size, and repair it."],
     "First `500`. The script shows one error, then `the size was 500, now it is 1`, then three times `good`. After it, the size is `1`, and at the end `500` again.",
@@ -429,7 +429,7 @@ L = {
     "lab": {
         "title": "A rule for the logs", "minutes": 25,
         "files": ["labs/teashop-accounts/guard.json", "labs/teashop-accounts/answer.py", "labs/teashop-accounts/README.md"],
-        "run": "python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log",
+        "run": "source practice/env && python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log",
         "steps": ["You need the four accounts and the bucket of the last box. Run the command above. It asks if the admin of the account `logs` can delete a log file, and the answer is yes.",
                   "Write the rule on paper first, as one sentence: who may not do what, with which thing? Think of the files, and also of the bucket itself.",
                   "Copy `guard.json` to `keep-logs.json`, and change the actions and the resources. Then store it: `KEEP=$(aws organizations create-policy --name keep-logs --description \"log files\" --type SERVICE_CONTROL_POLICY --content file://keep-logs.json --profile top --query Policy.PolicySummary.Id --output text)`",
@@ -533,5 +533,11 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d83.json"
+# each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+for n in (2, 3, 4, 5, 6, 7, 8):
+    c = L["sections"][n - 1]["try"]["code"]; a, b = c["src"].split("\n", 1)
+    c["src"] = "source practice/env && " + ("" if len(a) < 42 else "\\\n    ") + a + "\n" + b
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "teashop-accounts"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

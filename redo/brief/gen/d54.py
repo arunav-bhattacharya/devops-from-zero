@@ -445,6 +445,8 @@ except FileNotFoundError:
 ID = said("docker compose ps --format '{{.ID}} {{.Service}}'", keep="homework", raw=1).split()[0]
 one = re.search(r"Loki read ([\d,]+) lines in ([\d.]+) seconds", said("python3 look.py --since 30h --until 29h '{day=\"example\", service=\"homework\"} |= \"8841\"'"))
 VALUES = {"ID": ID, "SMALL": f"With the service `homework` and one hour, the same search read only {one[1]} lines. This hour has 3,600 lines. Loki always opens full packs, so it also reads some lines before and after the hour. The times are from our test computer, a fast laptop."}
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "campus-logs"
 t = json.dumps(L, indent=1, ensure_ascii=False)
 for k, v in VALUES.items(): t = t.replace(f"@@{k}@@", json.dumps(v, ensure_ascii=False)[1:-1])
 assert "@@" not in t, t[t.index("@@") - 40:t.index("@@") + 40]

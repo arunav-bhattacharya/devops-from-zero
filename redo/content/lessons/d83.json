@@ -50,7 +50,7 @@
     "steps": [
      "You need uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-accounts` in the terminal.",
      "Run the first three lines of the box. They start moto, the free program that answers like AWS on your laptop. They connect this terminal to it, and show the size of the live table.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next two lines. They set the wrong region, and start the test script. Read each line of the output.",
      "Run the last two lines. They show the size, and repair it."
     ],
@@ -58,7 +58,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./practice.sh\nsource practice/env\n./size.sh\nexport AWS_REGION=eu-central-1\n./shop-test.sh\n./size.sh\n./back-to-500.sh"
+     "src": "./practice.sh\nsource practice/env\n./size.sh\nexport AWS_REGION=eu-central-1\n./shop-test.sh\n./size.sh\n./back-to-500.sh",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "Five requests with the same columns are a table, and the script is the thing to read.",
@@ -102,7 +103,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "unset AWS_REGION\n./shop-test.sh\n./shop-test.sh\naws dynamodb list-tables --region eu-west-1 --output text\naws dynamodb list-tables --region eu-central-1 --output text"
+     "src": "source practice/env && unset AWS_REGION\n./shop-test.sh\n./shop-test.sh\naws dynamodb list-tables --region eu-west-1 --output text\naws dynamodb list-tables --region eu-central-1 --output text",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -136,7 +138,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws dynamodb describe-table --table-name customers \\\n    --region eu-west-1 --query Table.TableArn --output text\naws dynamodb describe-table --table-name customers \\\n    --region eu-central-1 --query Table.TableArn --output text\naws sts get-caller-identity --query Arn --output text\naws dynamodb delete-table --table-name customers \\\n    --region eu-west-1 --endpoint-url $AWS_ENDPOINT_URL \\\n    --query TableDescription.TableName"
+     "src": "source practice/env && \\\n    aws dynamodb describe-table --table-name customers \\\n    --region eu-west-1 --query Table.TableArn --output text\naws dynamodb describe-table --table-name customers \\\n    --region eu-central-1 --query Table.TableArn --output text\naws sts get-caller-identity --query Arn --output text\naws dynamodb delete-table --table-name customers \\\n    --region eu-west-1 --endpoint-url $AWS_ENDPOINT_URL \\\n    --query TableDescription.TableName",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "The film shows the four fields of accounts and regions. The parts of one name are a table.",
@@ -177,7 +180,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./top.sh\naws organizations create-account --account-name test \\\n    --email test@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations create-account --account-name logs \\\n    --email logs@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations list-accounts --profile top \\\n    --query 'Accounts[].[Name,Id]' --output table\n./roles.sh\naws sts get-caller-identity --profile test \\\n    --query Arn --output text\naws sts get-caller-identity --profile production \\\n    --query Arn --output text"
+     "src": "source practice/env && ./top.sh\naws organizations create-account --account-name test \\\n    --email test@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations create-account --account-name logs \\\n    --email logs@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations list-accounts --profile top \\\n    --query 'Accounts[].[Name,Id]' --output table\n./roles.sh\naws sts get-caller-identity --profile test \\\n    --query Arn --output text\naws sts get-caller-identity --profile production \\\n    --query Arn --output text",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -233,7 +237,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "export AWS_REGION=eu-central-1\nexport AWS_PROFILE=test\n./shop-test.sh\n./size.sh production\nexport AWS_PROFILE=production\n./shop-test.sh\nexport AWS_PROFILE=production-admin\naws iam put-role-policy --role-name admin \\\n    --policy-name guard --policy-document file://guard.json\n./shop-test.sh\n./size.sh production\naws iam delete-role-policy --role-name admin --policy-name guard\n./shop-test.sh\n./back-to-500.sh\n./shop-test-safe.sh\nunset AWS_REGION"
+     "src": "source practice/env && export AWS_REGION=eu-central-1\nexport AWS_PROFILE=test\n./shop-test.sh\n./size.sh production\nexport AWS_PROFILE=production\n./shop-test.sh\nexport AWS_PROFILE=production-admin\naws iam put-role-policy --role-name admin \\\n    --policy-name guard --policy-document file://guard.json\n./shop-test.sh\n./size.sh production\naws iam delete-role-policy --role-name admin --policy-name guard\n./shop-test.sh\n./back-to-500.sh\n./shop-test-safe.sh\nunset AWS_REGION",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "Four windows with the same columns are a table.",
@@ -267,7 +272,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "RULE=$(aws organizations create-policy --name guard \\\n    --description \"live tables\" --type SERVICE_CONTROL_POLICY \\\n    --content file://guard.json --profile top \\\n    --query Policy.PolicySummary.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\naws organizations list-policies-for-target \\\n    --target-id 123456789012 --filter SERVICE_CONTROL_POLICY \\\n    --query 'Policies[].Name' --output text --profile top\npython3 answer.py admin dynamodb:UpdateTable\npython3 answer.py reader dynamodb:DescribeTable\npython3 answer.py reader s3:CreateBucket"
+     "src": "source practice/env && \\\n    RULE=$(aws organizations create-policy --name guard \\\n    --description \"live tables\" --type SERVICE_CONTROL_POLICY \\\n    --content file://guard.json --profile top \\\n    --query Policy.PolicySummary.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\naws organizations list-policies-for-target \\\n    --target-id 123456789012 --filter SERVICE_CONTROL_POLICY \\\n    --query 'Policies[].Name' --output text --profile top\npython3 answer.py admin dynamodb:UpdateTable\npython3 answer.py reader dynamodb:DescribeTable\npython3 answer.py reader s3:CreateBucket",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
@@ -314,7 +320,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 answer.py pipeline dynamodb:UpdateTable\naws organizations update-policy --policy-id $RULE \\\n    --content file://guard-but-pipeline.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py pipeline dynamodb:UpdateTable\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\naws organizations update-policy --policy-id $RULE \\\n    --content file://live-rule.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\nROOT=$(aws organizations list-roots --profile top \\\n    --query 'Roots[0].Id' --output text)\nLIVE=$(aws organizations create-organizational-unit \\\n    --name live --parent-id $ROOT --profile top \\\n    --query OrganizationalUnit.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id $LIVE --profile top\naws organizations move-account --account-id 123456789012 \\\n    --source-parent-id $ROOT --destination-parent-id $LIVE \\\n    --profile top\naws organizations detach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\npython3 answer.py admin dynamodb:DeleteTable"
+     "src": "source practice/env && \\\n    python3 answer.py pipeline dynamodb:UpdateTable\naws organizations update-policy --policy-id $RULE \\\n    --content file://guard-but-pipeline.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py pipeline dynamodb:UpdateTable\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\naws organizations update-policy --policy-id $RULE \\\n    --content file://live-rule.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\nROOT=$(aws organizations list-roots --profile top \\\n    --query 'Roots[0].Id' --output text)\nLIVE=$(aws organizations create-organizational-unit \\\n    --name live --parent-id $ROOT --profile top \\\n    --query OrganizationalUnit.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id $LIVE --profile top\naws organizations move-account --account-id 123456789012 \\\n    --source-parent-id $ROOT --destination-parent-id $LIVE \\\n    --profile top\naws organizations detach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\npython3 answer.py admin dynamodb:DeleteTable",
+     "in": "teashop-accounts"
     }
    },
    "q": "How does the pipeline still change a table, when the rule says no to all?",
@@ -358,7 +365,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws s3 mb s3://teashop-logs-777788889999 --profile logs\necho \"16:04 leo, admin UpdateTable customers 500 to 1\" > day-1.log\naws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs\naws s3 rm s3://teashop-logs-777788889999/day-1.log \\\n    --profile production-admin\naws s3 ls s3://teashop-logs-777788889999 --profile logs"
+     "src": "source practice/env && \\\n    aws s3 mb s3://teashop-logs-777788889999 --profile logs\necho \"16:04 leo, admin UpdateTable customers 500 to 1\" > day-1.log\naws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs\naws s3 rm s3://teashop-logs-777788889999/day-1.log \\\n    --profile production-admin\naws s3 ls s3://teashop-logs-777788889999 --profile logs",
+     "in": "teashop-accounts"
     }
    },
    "no_figure": "The film shows all parts in one picture. How much a team needs is a table.",
@@ -458,7 +466,7 @@
    "labs/teashop-accounts/answer.py",
    "labs/teashop-accounts/README.md"
   ],
-  "run": "python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log",
+  "run": "source practice/env && python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log",
   "steps": [
    "You need the four accounts and the bucket of the last box. Run the command above. It asks if the admin of the account `logs` can delete a log file, and the answer is yes.",
    "Write the rule on paper first, as one sentence: who may not do what, with which thing? Think of the files, and also of the bucket itself.",

@@ -407,9 +407,9 @@ L = {
     "lab": {
         "title": "Four cities, and no finished file", "minutes": 20,
         "files": ["labs/teashop/cities/main.tf"],
-        "run": "terraform apply",
+        "run": "cd ~/cities-four\nterraform apply",
         "steps": ["Make a new copy of `labs/teashop/cities` with the name `~/cities-four`, and delete its folder `named`. Run `terraform init`.",
-                  "Add `\"madrid\"` at the end of the list in `main.tf`. Run the command above and type `yes`. Write down the four ids from `docker ps`.",
+                  "Add `\"madrid\"` at the end of the list in `main.tf`. Run the commands above and type `yes`. Write down the four ids from `docker ps`.",
                   "Change the setup to `for_each` by yourself: a map with four cities and their ports, `each.key` and `each.value`. The port of Madrid is 8104.",
                   "Write the four `moved` blocks. Run `terraform plan`, and apply only if the last line has three zeros.",
                   "Take Oslo out of the map, and apply. Compare the ids with your notes. Then run `terraform destroy`."],
@@ -511,5 +511,7 @@ except FileNotFoundError:
 
 if __name__ == "__main__":
     out = ROOT / "content/lessons/d32.json"
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (3, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "cities"
     out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
     print("wrote", out.relative_to(ROOT))

@@ -57,7 +57,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\nkind load docker-image bookshop:1.5 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nsleep 10\nkubectl exec crowd -- python crowd.py 150 45\nkubectl get pods -l app=bookshop\nkubectl describe $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl logs $(kubectl get pods -l app=bookshop -o name | head -1) --previous"
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\nkind load docker-image bookshop:1.5 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nsleep 10\nkubectl exec crowd -- python crowd.py 150 45\nkubectl get pods -l app=bookshop\nkubectl describe $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl logs $(kubectl get pods -l app=bookshop -o name | head -1) --previous",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three marks are a table.",
@@ -91,7 +92,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nsleep 10\nkubectl exec crowd -- sh -c \"python crowd.py 120 60 > crowd.txt 2>&1 &\"\nsleep 30\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt\nkubectl scale deployment/bookshop --replicas=2\nsleep 20\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt"
+     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-limit.yaml\nkubectl rollout status deployment/bookshop\nsleep 10\nkubectl exec crowd -- sh -c \"python crowd.py 120 60 > crowd.txt 2>&1 &\"\nsleep 30\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt\nkubectl scale deployment/bookshop --replicas=2\nsleep 20\nkubectl get pods -l app=bookshop\nkubectl exec crowd -- cat crowd.txt",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the counted tests.",
@@ -126,7 +128,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f bookshop-health.yaml\nkubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 30\nkubectl get pods -l app=bookshop\nkubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi\nsleep 5\nkubectl get pods -l app=bookshop\nkubectl describe pods -l app=bookshop --show-events | grep FailedScheduling\nkubectl delete deployment bookshop"
+     "src": "kubectl apply -f bookshop-health.yaml\nkubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 30\nkubectl get pods -l app=bookshop\nkubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi\nsleep 5\nkubectl get pods -l app=bookshop\nkubectl describe pods -l app=bookshop --show-events | grep FailedScheduling\nkubectl delete deployment bookshop",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The two resources and the classes are tables.",
@@ -167,7 +170,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- sh -c \"python close.py 25 > close.txt 2>&1 &\"\nsleep 15\nkubectl get pods -l app=bookshop\nsleep 20\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- python stuck.py\nsleep 45\nkubectl get pods -l app=bookshop\nkubectl apply -f bookshop-slow-wrong.yaml\nsleep 60\nkubectl get pods -l app=bookshop-slow\nkubectl apply -f bookshop-slow.yaml\nkubectl rollout status deployment/bookshop-slow\nkubectl delete deployment bookshop-slow"
+     "src": "kubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- sh -c \"python close.py 25 > close.txt 2>&1 &\"\nsleep 15\nkubectl get pods -l app=bookshop\nsleep 20\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- python stuck.py\nsleep 45\nkubectl get pods -l app=bookshop\nkubectl apply -f bookshop-slow-wrong.yaml\nsleep 60\nkubectl get pods -l app=bookshop-slow\nkubectl apply -f bookshop-slow.yaml\nkubectl rollout status deployment/bookshop-slow\nkubectl delete deployment bookshop-slow",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The questions and the times are tables.",
@@ -201,7 +205,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-tight.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 90\nkubectl get pods -l app=bookshop\nkubectl get events --field-selector reason=Killing | grep liveness"
+     "src": "kubectl delete deployment bookshop\nkubectl apply -f bookshop-tight.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- python crowd.py 150 90\nkubectl get pods -l app=bookshop\nkubectl get events --field-selector reason=Killing | grep liveness",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part compares the two kinds of kill in a table.",
@@ -234,7 +239,7 @@
     "title": "Measure, and set the numbers",
     "minutes": 11,
     "steps": [
-     "Run the box. Its first three commands bring the metrics server and its setting for kind, and wait for it.",
+     "Run the box. Its first three commands bring the metrics server and its setting for kind, and wait for it. `--context` names your practice cluster, so they never change a different one.",
      "The shop gets the new file. Then the normal evening comes for one minute. Read the first table.",
      "The crowd of the sale comes, also for one minute. Compare the second table with the first one.",
      "Read the last number, and divide it by 1,048,576. This is the highest value in MiB."
@@ -243,7 +248,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml\nkubectl patch deployment metrics-server -n kube-system --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'\nkubectl rollout status deployment/metrics-server -n kube-system\nkubectl delete deployment bookshop\nkubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- sh -c \"python crowd.py 45 60 > crowd.txt 2>&1 &\"\nsleep 50\nkubectl top pods\nsleep 20\nkubectl exec crowd -- sh -c \"python crowd.py 150 60 > crowd.txt 2>&1 &\"\nsleep 50\nkubectl top pods\nkubectl exec crowd -- cat crowd.txt\nkubectl get pods -l app=bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- cat /sys/fs/cgroup/memory.peak"
+     "src": "kubectl apply --context kind-bookshop -f \\\n  https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml\nkubectl patch deployment metrics-server -n kube-system \\\n  --context kind-bookshop --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'\nkubectl rollout status deployment/metrics-server -n kube-system\nkubectl delete deployment bookshop\nkubectl apply -f bookshop-health.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec crowd -- sh -c \"python crowd.py 45 60 > crowd.txt 2>&1 &\"\nsleep 50\nkubectl top pods\nsleep 20\nkubectl exec crowd -- sh -c \"python crowd.py 150 60 > crowd.txt 2>&1 &\"\nsleep 50\nkubectl top pods\nkubectl exec crowd -- cat crowd.txt\nkubectl get pods -l app=bookshop\nkubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- cat /sys/fs/cgroup/memory.peak",
+     "in": "bookshop-shop"
     }
    },
    "q": "Which numbers does the shop need?",
@@ -278,7 +284,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "sleep 60\nkubectl apply -f bookshop-hpa.yaml\nsleep 30\nkubectl get hpa\nkubectl exec crowd -- sh -c \"python crowd.py 150 120 > crowd.txt 2>&1 &\"\nsleep 90\nkubectl get hpa\nkubectl exec crowd -- cat crowd.txt\nkubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'\nkubectl apply -f bookshop-pdb.yaml\nkubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s\nkubectl get pods -l app=bookshop\nkubectl uncordon bookshop-control-plane"
+     "src": "sleep 60\nkubectl apply -f bookshop-hpa.yaml\nsleep 30\nkubectl get hpa\nkubectl exec crowd -- sh -c \"python crowd.py 150 120 > crowd.txt 2>&1 &\"\nsleep 90\nkubectl get hpa\nkubectl exec crowd -- cat crowd.txt\nkubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'\nkubectl apply -f bookshop-pdb.yaml\nkubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s\nkubectl get pods -l app=bookshop\nkubectl uncordon bookshop-control-plane",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The steps and their times are a table.",

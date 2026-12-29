@@ -238,7 +238,8 @@ T3 = step("Give the shop a volume, then a wrong one", 6,
     VF.format("nailbox-file") + '\nsleep 2; curl -d "1042 hammer" localhost:8000/orders\ndocker rm -f nailbox\n' + VF.format("nailbox-file") + "\nsleep 2; curl localhost:8000/orders\ndocker rm -f nailbox\n"
     + VF.format("nailbox-fil") + "\nsleep 2; curl localhost:8000/orders\ndocker volume ls --filter name=nailbox\ndocker rm -f nailbox\ndocker volume rm nailbox-file nailbox-fil")
 T4 = step("Connect the shop and its database", 6,
-    ["Run the first three lines of the box. They make the volume and the network, and start Redis.",
+    ["Do you have a container of your own with the name `redis`? Give it a different name first, for example `docker rename redis my-redis`, because this lesson deletes it later.",
+     "Run the first three lines of the box. They make the volume and the network, and start Redis.",
      "Start the shop with the address `localhost`, wait two seconds, and ask for the list.",
      "Remove the shop. Start it again in the network, with the address `redis`.",
      "Ask for the list again."],
@@ -434,5 +435,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d20.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

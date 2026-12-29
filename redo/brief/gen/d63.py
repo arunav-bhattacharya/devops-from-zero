@@ -11,8 +11,8 @@ from d63_fig import F4
 LAB = ROOT.parent / "labs/greenleaf"
 code = lambda name: (LAB / name).read_text().rstrip()
 FILM = "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions."
-KEY = "--key ~/keys/cosign.key"
-PUB = "--key ~/keys/cosign.pub --rekor-threshold=0"
+KEY = "--key ~/leaf-keys/cosign.key"
+PUB = "--key ~/leaf-keys/cosign.pub --rekor-threshold=0"
 REG = "registry.localhost:5001"
 
 S1 = """If one of your parts is poisoned, act in this order:
@@ -149,11 +149,11 @@ S5 = """Sign the name with the digest, and never the name alone:
 ```text
 $ IMAGE=$(docker inspect -f '{{join .RepoDigests "\\n"}}' \\
     registry.localhost:5001/greenleaf:1.4.1 | grep registry)
-$ cosign sign --key ~/keys/cosign.key \\
+$ cosign sign --key ~/leaf-keys/cosign.key \\
     --signing-config no-log.json $IMAGE
 Signing artifact...
 Pushing signature to: registry.localhost:5001/greenleaf
-$ cosign verify --key ~/keys/cosign.pub \\
+$ cosign verify --key ~/leaf-keys/cosign.pub \\
     --rekor-threshold=0 $IMAGE
 ...
   - The signatures were verified against the specified public key
@@ -264,6 +264,7 @@ STORE = "docker run -d --name packages -p 8063:8063 \\\n    -v \"$PWD/packages\"
 COMPILE = "uv pip compile requirements.in --generate-hashes \\\n    --index-url http://localhost:8063/simple/ \\\n    --no-header -o requirements.txt"
 T1 = step("See the part with two jobs", 8,
     ["Open a terminal in the folder `labs/greenleaf`.",
+     "Do you have a container of your own with the name `registry` or `packages`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes both later.",
      "Run the first two commands. They start the small store and build the shop 1.3.0.",
      "Run the next two. The poisoned version comes into the store, and the shop 1.4.0 gets it.",
      "Run the test. Then start the shop, and ask for a label.",
@@ -302,25 +303,25 @@ T5 = step("Sign the good image", 10,
      "Sign the image, and give the password again.",
      "Check the signature with the public key."],
     "`cosign verify` prints the line `The signatures were verified against the specified public key`.",
-    f"docker run -d --name registry -p 5001:5001 \\\n    -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5\ndocker build -q -t greenleaf:1.4.1 .\ndocker tag greenleaf:1.4.1 {REG}/greenleaf:1.4.1\ndocker push {REG}/greenleaf:1.4.1\n"
-    f"IMAGE=$(docker inspect -f '{{{{join .RepoDigests \"\\n\"}}}}' \\\n    {REG}/greenleaf:1.4.1 | grep registry)\nmkdir -p ~/keys\ncosign generate-key-pair --output-key-prefix ~/keys/cosign\ncosign sign {KEY} \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE")
+    f"docker run -d --name registry -p 5001:5001 \\\n    -e REGISTRY_HTTP_ADDR=:5001 \\\n    -e REGISTRY_HTTP_DEBUG_ADDR=:5002 registry:3.1.5\ndocker build -q -t greenleaf:1.4.1 .\ndocker tag greenleaf:1.4.1 {REG}/greenleaf:1.4.1\ndocker push {REG}/greenleaf:1.4.1\n"
+    f"IMAGE=$(docker inspect -f '{{{{join .RepoDigests \"\\n\"}}}}' \\\n    {REG}/greenleaf:1.4.1 | grep registry)\nmkdir -p ~/leaf-keys\ncosign generate-key-pair --output-key-prefix ~/leaf-keys/cosign\ncosign sign {KEY} \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/leaf-keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE")
 T6 = step("Let the cluster check it", 12,
     ["Install kind, kubectl and helm. Then make the cluster, and connect it with the registry.",
-     "Install Kyverno, and count to 20. Without this pause, the next command can end with `connection refused`.",
-     "Write the policy with your key, send it, and count to 20 again.",
+     "Install Kyverno. `sleep 20` waits 20 seconds after it, because without this pause, the next command can end with `connection refused`.",
+     "Write the policy with your key, and send it. The second `sleep 20` gives the cluster time to learn the rule.",
      "Push an image with no signature, and try to start it.",
      "Start the signed shop, and look at the name of its image."],
     "The first `kubectl run` says `denied the request`. The second one says `pod/shop created`, and its image has `@sha256:` behind the version.",
-    "kind create cluster --name greenleaf --config cluster.yaml\ndocker network connect --alias registry.localhost kind registry\nhelm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\n\n"
-    f"./policy.sh ~/keys/cosign.pub > policy.yaml\nkubectl apply -f policy.yaml\n\ndocker tag stock:1.1 {REG}/greenleaf:1.4.2\ndocker push -q {REG}/greenleaf:1.4.2\nkubectl run shop --image={REG}/greenleaf:1.4.2\n"
+    "kind create cluster --name greenleaf --config cluster.yaml\ndocker network connect --alias registry.localhost kind registry\nhelm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\n\n"
+    f"./policy.sh ~/leaf-keys/cosign.pub > policy.yaml\nkubectl apply -f policy.yaml\nsleep 20\n\ndocker tag stock:1.1 {REG}/greenleaf:1.4.2\ndocker push -q {REG}/greenleaf:1.4.2\nkubectl run shop --image={REG}/greenleaf:1.4.2\n"
     f"kubectl run shop --image={REG}/greenleaf:1.4.1\nkubectl wait --for=condition=Ready pod/shop --timeout=60s\nkubectl get pod shop -o jsonpath='{{.spec.containers[0].image}}'")
 T7 = step("Clean up", 3,
     ["Do the task below now, if you want to do it. It needs the cluster and the registry.",
      "Run the first two lines. They remove the cluster and the containers.",
-     "Run the next command. It removes the images.",
-     "Run the last three lines. They remove the keys and the new files of this lab, and show the clusters. Then put the changed files back with `git restore .`."],
+     "Run the next command. It removes the images of this lesson, each by its name. `No such image` is no problem: then you did not make this one.",
+     "Run the last three lines. They remove the keys and the new files of this lab, and show the clusters. Then put the changed files back with `git restore requirements.in requirements.txt packages`."],
     "`kind get clusters` does not show `greenleaf` any more.",
-    "kind delete cluster --name greenleaf\ndocker rm -f -v packages registry\ndocker images --format '{{.Repository}}:{{.Tag}}' \\\n  | grep -E '^(registry.localhost:5001/|greenleaf:|labels:|stock:)' \\\n  | xargs docker image rm -f\nrm ~/keys/cosign.key ~/keys/cosign.pub\nrm -r sbom policy.yaml *.bak\nkind get clusters")
+    "kind delete cluster --name greenleaf\ndocker rm -f -v packages registry\ndocker image rm -f greenleaf:1.3.0 greenleaf:1.4.0 \\\n    greenleaf:1.4.1 labels:2.0 labels:2.1 stock:1.1 \\\n    registry.localhost:5001/greenleaf:1.4.1 \\\n    registry.localhost:5001/greenleaf:1.4.2\nrm ~/leaf-keys/cosign.key ~/leaf-keys/cosign.pub\nrm -r sbom policy.yaml requirements.in.bak\nkind get clusters")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 SECTIONS = [
@@ -385,13 +386,13 @@ L = {
         "title": "The check fails, and nobody changed the signature",
         "steps": [
             {"say": "Yesterday, Helen signed the shop 1.4.1, and `cosign verify` was good. Today the same command fails. She did not touch the signature.",
-             "code": f"$ cosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 {REG}/greenleaf:1.4.1\nError: no signatures found", "lang": "text"},
+             "code": f"$ cosign verify --key ~/leaf-keys/cosign.pub \\\n    --rekor-threshold=0 {REG}/greenleaf:1.4.1\nError: no signatures found", "lang": "text"},
             {"say": "The command uses the name, and a name can move. So she asks the registry which digest is behind the name now, and compares it with the one that she signed.",
              "code": f"$ docker pull {REG}/greenleaf:1.4.1 | grep Digest\nDigest: sha256:bcf18e1c6d1387ddd65b31d3c6702437...\n$ echo $IMAGE\n{REG}/greenleaf@sha256:c5a39fefe807f6542cfd18d2...", "lang": "text"},
             {"say": "The two are different, so somebody pushed a different image with the same name. The signature belongs to the old digest, and there it is still good.",
-             "code": f"$ cosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE\n...\n  - The signatures were verified against the specified public key", "lang": "text"},
+             "code": f"$ cosign verify --key ~/leaf-keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE\n...\n  - The signatures were verified against the specified public key", "lang": "text"},
             {"say": "She does not sign the new image to make the error go away. First she finds out who pushed it. Then she puts the signed image back behind the name, and the check is good again.",
-             "code": f"$ docker tag greenleaf:1.4.1 {REG}/greenleaf:1.4.1\n$ docker push -q {REG}/greenleaf:1.4.1\n{REG}/greenleaf:1.4.1\n$ cosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 {REG}/greenleaf:1.4.1\n...\n  - The signatures were verified against the specified public key", "lang": "text"}]},
+             "code": f"$ docker tag greenleaf:1.4.1 {REG}/greenleaf:1.4.1\n$ docker push -q {REG}/greenleaf:1.4.1\n{REG}/greenleaf:1.4.1\n$ cosign verify --key ~/leaf-keys/cosign.pub \\\n    --rekor-threshold=0 {REG}/greenleaf:1.4.1\n...\n  - The signatures were verified against the specified public key", "lang": "text"}]},
     "lab": {
         "title": "Protect the app for the labels", "minutes": 20,
         "files": ["labs/greenleaf/Dockerfile.other", "labs/greenleaf/policy.sh", "labs/greenleaf/no-log.json", "labs/greenleaf/packages/store.py"],
@@ -408,7 +409,7 @@ L = {
     "drill": {
         "title": "From the image to the checked signature", "minutes": 4,
         "prompt": "Close this page. For the image `shop:2.0`, write the command that makes its list of parts. Then write the two commands that sign the digest in `$IMAGE` and check it. The signature must stay out of the public log. Compare with the page.",
-        "answer": {"lang": "bash", "src": "syft shop:2.0 -o spdx-json=sbom/shop-2.0.json\ncosign sign --key ~/keys/cosign.key \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE"}},
+        "answer": {"lang": "bash", "src": "syft shop:2.0 -o spdx-json=sbom/shop-2.0.json\ncosign sign --key ~/leaf-keys/cosign.key \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/leaf-keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE"}},
     "recap": ["Most parts of an image come from other people, and each one runs with the rights of your app.",
               "An exact version with a hash lets no new part in by itself.",
               "With a list of parts for each image, a warning is a search of one second.",
@@ -445,9 +446,9 @@ L = {
         {"cmd": "syft greenleaf:1.4.0 -o spdx-json=sbom/greenleaf-1.4.0.json", "what": "Make the list of parts of an image."},
         {"cmd": "grep -l \"textfix@3.2.0\" sbom/*.json", "what": "Show which lists have a part."},
         {"cmd": "trivy sbom --ignore-unfixed sbom/greenleaf-1.4.0.json", "what": "Scan a list with no image."},
-        {"cmd": "cosign generate-key-pair --output-key-prefix ~/keys/cosign", "what": "Make a private and a public key."},
-        {"cmd": "cosign sign --key ~/keys/cosign.key --signing-config no-log.json $IMAGE", "what": "Sign a digest, with no public log."},
-        {"cmd": "cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE", "what": "Check the signature."},
+        {"cmd": "cosign generate-key-pair --output-key-prefix ~/leaf-keys/cosign", "what": "Make a private and a public key."},
+        {"cmd": "cosign sign --key ~/leaf-keys/cosign.key --signing-config no-log.json $IMAGE", "what": "Sign a digest, with no public log."},
+        {"cmd": "cosign verify --key ~/leaf-keys/cosign.pub --rekor-threshold=0 $IMAGE", "what": "Check the signature."},
         {"cmd": "kubectl get imagevalidatingpolicies", "what": "Show the policies for images in the cluster."}],
     "explain_back": {
         "prompt": "A manager says: \"We sign all our images now, so nobody can poison our app.\" Explain what the signature proves, and which step helps against a poisoned part.",
@@ -464,7 +465,7 @@ L = {
 Cosign can put a signed statement beside the image. Such a statement is an attestation. We attached the list of the shop:
 
 ```bash
-cosign attest --key ~/keys/cosign.key --signing-config no-log.json \\
+cosign attest --key ~/leaf-keys/cosign.key --signing-config no-log.json \\
     --type spdxjson --predicate sbom/greenleaf-1.4.1.json $IMAGE
 ```
 
@@ -496,5 +497,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d63.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "greenleaf"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

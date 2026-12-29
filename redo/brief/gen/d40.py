@@ -474,6 +474,8 @@ And a third one: a Deployment can also stop in the middle on purpose. `kubectl r
 try: L["stage"] = json.loads((ROOT / "content/stage/d40.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (1, 3, 4, 5, 6): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-shop"
     t = json.dumps(L, indent=1, ensure_ascii=False)
     assert "@@" not in t, "a number is missing"
     out = ROOT / "content/lessons/d40.json"

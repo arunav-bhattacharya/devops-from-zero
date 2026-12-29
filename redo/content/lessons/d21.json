@@ -57,7 +57,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose up -d --build\ndocker compose run --rm web python fill.py\ndocker compose down\ndocker compose up -d\nsleep 3\ndocker compose ps -a\ndocker compose logs web"
+     "src": "docker compose up -d --build\ndocker compose run --rm web python fill.py\ndocker compose down\ndocker compose up -d\nsleep 3\ndocker compose ps -a\ndocker compose logs web",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -92,7 +93,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "until docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose up -d\ndocker compose config --services\ndocker network ls --filter name=nailbox_\ndocker volume ls --filter name=nailbox_\ndocker compose exec web getent hosts redis"
+     "src": "until docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose up -d\ndocker compose config --services\ndocker network ls --filter name=nailbox_\ndocker volume ls --filter name=nailbox_\ndocker compose exec web getent hosts redis",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The film builds the file line by line. The table has the two forms side by side.",
@@ -132,7 +134,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose up -d\ndocker compose exec redis redis-cli llen orders\ndocker compose down\ndocker compose ps -a\ndocker volume ls --filter name=nailbox_"
+     "src": "docker compose up -d\ndocker compose exec redis redis-cli llen orders\ndocker compose down\ndocker compose ps -a\ndocker volume ls --filter name=nailbox_",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -172,7 +175,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose up -d redis\ndocker compose exec redis redis-cli ping\nuntil docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose logs redis | grep \"only file\"\ndocker compose up -d\nsleep 1\ncurl localhost:8000"
+     "src": "docker compose up -d redis\ndocker compose exec redis redis-cli ping\nuntil docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose logs redis | grep \"only file\"\ndocker compose up -d\nsleep 1\ncurl localhost:8000",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The film shows the line of time. The three conditions have the same properties, so a table says it.",
@@ -215,7 +219,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "diff compose.yaml compose.right.yaml\ncp compose.right.yaml compose.yaml\ndocker compose down\ndocker compose up -d\ndocker compose ps\nsleep 1\ncurl localhost:8000"
+     "src": "diff compose.yaml compose.right.yaml\ncp compose.right.yaml compose.yaml\ndocker compose down\ndocker compose up -d\ndocker compose ps\nsleep 1\ncurl localhost:8000",
+     "in": "nailbox-compose"
     }
    },
    "q": "Who can tell Compose that Redis is ready?",
@@ -254,7 +259,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec redis redis-cli shutdown\ncurl localhost:8000\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done\ndocker inspect nailbox-redis-1 --format '{{.RestartCount}}'\ndocker compose down\ndocker compose up -d\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done"
+     "src": "docker compose exec redis redis-cli shutdown\ncurl localhost:8000\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done\ndocker inspect nailbox-redis-1 --format '{{.RestartCount}}'\ndocker compose down\ndocker compose up -d\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -285,15 +291,16 @@
     "title": "Look for the short form",
     "minutes": 4,
     "steps": [
-     "Go to a folder with your own projects, and run the first line of the box. It finds each `depends_on` in a Compose file.",
-     "For each result, find the condition. A line such as `- redis` is the short form.",
-     "Go back to `labs/nailbox-compose`, and remove all things of this lesson."
+     "Run the two lines of the box. They remove all things of this lesson.",
+     "Now go to a folder with your own projects. Run this line there, it only reads: `grep -rn -A 2 \"depends_on\" --include=\"*compose*.y*ml\" .`",
+     "It finds each `depends_on` in a Compose file. For each result, find the condition. A line such as `- redis` is the short form."
     ],
-    "expect": "In the folder of the lab, the first line shows `condition: service_healthy`. The last two lines remove the containers, the network, the volume and the image.",
+    "expect": "The box removes the containers, the network, the volume and the image. With `grep` in the folder of the lab, you see `condition: service_healthy`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "grep -rn -A 2 \"depends_on\" --include=\"*compose*.y*ml\" .\ndocker compose down -v\ndocker image rm nailbox-web"
+     "src": "docker compose down -v\ndocker image rm nailbox-web",
+     "in": "nailbox-compose"
     }
    },
    "no_figure": "The five cases have the same properties, so a table says it.",
@@ -375,9 +382,9 @@
    "labs/nailbox-compose/app.py",
    "labs/nailbox-compose/fill.py"
   ],
-  "run": "docker compose down -v",
+  "run": "cd ~/code/devops-from-zero/labs/nailbox-compose\ndocker compose down -v",
   "steps": [
-   "Start with the correct file of the box \"Make the app wait\", and with no data: run the command above.",
+   "Start with the correct file of the box \"Make the app wait\", and with no data: run the commands above.",
    "Add a third service with the name `fill`. It has the same `build` and `environment` as `web`, and the command `python fill.py 1000`. It waits until Redis is healthy.",
    "Let `web` wait for two things: Redis is healthy, and `fill` ended with no error.",
    "Start all with one command, and look at `docker compose ps -a`.",

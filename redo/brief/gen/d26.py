@@ -267,11 +267,11 @@ def step(title, minutes, steps, expect, src):
 
 RUN = "uv run ../practice_runner.py . "
 T0 = step("See the alarm that does not ring", 6,
-    ["Open the folder `labs/when-a-step-runs` in the terminal. Run the first six lines of the box. They make your copy of the shop, with the old workflow.",
+    ["Open the folder `labs/when-a-step-runs` in the terminal. Run the first seven lines of the box. They make your copy of the shop, with the old workflow.",
      "Run the next line. The practice runner does the workflow of your last commit on your computer. It needs no account.",
      "Run the last line. It breaks the deploy on purpose. Compare the line of the alarm in the two runs."],
     "First: `✓ Deploy` and `- Ring the alarm`. Then: `X Deploy` with `KeyError: 'DISCOUNT'`, and again `- Ring the alarm`. Stay in this terminal for the next boxes.",
-    "mkdir ~/alarm && cp -R . ~/alarm && cd ~/alarm/bookshop\nmkdir -p .github/workflows\ncp ../deploy-old.yml .github/workflows/deploy.yml\ncp ../ci.yml ../questions.yml ../title.yml .github/workflows\ngit init -b main\ngit add . && git commit -m \"The shop with its deploy\"\n" + RUN + "deploy.yml\n" + RUN + "deploy.yml -f break-deploy=true")
+    "mkdir ~/alarm && cp -R . ~/alarm\ncd ~/alarm/bookshop\nmkdir -p .github/workflows\ncp ../deploy-old.yml .github/workflows/deploy.yml\ncp ../ci.yml ../questions.yml ../title.yml .github/workflows\ngit init -b main\ngit add . && git commit -m \"The shop with its deploy\"\n" + RUN + "deploy.yml\n" + RUN + "deploy.yml -f break-deploy=true")
 T1 = step("Ask the four questions", 5,
     ["Open `.github/workflows/questions.yml` in your editor. Write down which steps run when the first step fails.",
      "Run the first line of the box: a good run. The option `--why` shows the full question of each step, also the hidden part.",
@@ -393,7 +393,7 @@ L = {
     "lab": {
         "title": "Find four faults in a deploy", "minutes": 20,
         "files": ["labs/when-a-step-runs/task/deploy.yml", "labs/when-a-step-runs/task/solution.yml", "labs/when-a-step-runs/practice_runner.py"],
-        "run": "git switch main\ncp ../task/deploy.yml .github/workflows/deploy.yml\ngit commit -am \"The deploy of another team\"\nuv run ../practice_runner.py . deploy.yml",
+        "run": "cd ~/alarm/bookshop\ngit switch main\ncp ../task/deploy.yml .github/workflows/deploy.yml\ngit commit -am \"The deploy of another team\"\nuv run ../practice_runner.py . deploy.yml",
         "steps": ["Run the commands above in the folder `bookshop`. The code is good, but the deploy is red. Read the message of `tar`: which part of the name is missing?",
                   "Run `actionlint`. It shows the path of the version. Repair the two faults that break this path, make a commit, and run the last command again.",
                   "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are gray, and `actionlint` says nothing about them.",
@@ -494,5 +494,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d26.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n, d in {1: "when-a-step-runs", 2: "bookshop", 3: "bookshop", 5: "bookshop", 6: "bookshop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

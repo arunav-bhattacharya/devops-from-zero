@@ -440,5 +440,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d73.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (2, 5, 7): L["sections"][n - 1]["try"]["code"]["in"] = "first-thirty"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

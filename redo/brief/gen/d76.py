@@ -514,6 +514,8 @@ try:
     from d76_facts import FACTS
 except ImportError:
     print("no facts yet")
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "wheelhouse-canary"
 txt = json.dumps(L, ensure_ascii=False)
 for k, v in FACTS.items():
     assert f"@@{k}@@" in txt, k

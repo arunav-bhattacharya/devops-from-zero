@@ -247,11 +247,25 @@ def code(c):
            "run": c.get("run", ""), "file": c.get("file", "")}
     if TERM["shell"] != "zsh":
         out["shell"] = TERM["shell"]
+    if TERM.get("kube") and KUBE.search(c["src"]) and not re.search(r"kind create cluster|^(\./|bash )start\.sh", c["src"], re.M):
+        out["kube"] = TERM["kube"]
     for k in ("on", "in"):      # the copy button gives a form that runs only on this practice server, or only in this folder (safePaste in app.js)
         if c.get(k): out[k] = c[k]
     if c.get("alt"):
         out["alt"] = code(c["alt"])
     return out
+
+
+KUBE = re.compile(r"(^|[|(;&] *)(kubectl|helm (install|upgrade|rollback|uninstall)|istioctl|linkerd|argocd)\b", re.M)
+# the practice cluster of a lesson that a script or a config file names
+CLUSTER = {"d48": "bookshop-places", "d56": "train-tickets", "d64": "greenleaf", "d68": "bookshop-final", "d78": "tabletop", "d82": "recipes"}
+
+
+def context(L):
+    """The context of the practice cluster, for the copy button: the boxes after the start of the cluster run only when kubectl talks to it."""
+    src = "\n".join(((s.get("try") or {}).get("code") or {}).get("src", "") for s in L.get("sections", []))
+    m = re.search(r"kind create cluster[^\n]*--name[ =](\S+)", src); name = CLUSTER.get(L["id"]) or (m and m[1])
+    return f"kind-{name}" if name else ""
 
 
 def guard(L):
@@ -265,7 +279,7 @@ def guard(L):
 
 
 def lesson(L, n, track):
-    home = {"dir": "~", "branch": "", "shell": "zsh", **CFG.get("terminal", {}), **L.get("terminal", {})}
+    home = {"dir": "~", "branch": "", "shell": "zsh", **CFG.get("terminal", {}), **L.get("terminal", {}), "kube": context(L)}
     secs = []; KEYS_SEEN.clear()
     warn = guard(L)
     for s in L.get("sections", []):

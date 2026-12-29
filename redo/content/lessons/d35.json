@@ -49,7 +49,7 @@
     "minutes": 6,
     "steps": [
      "Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next three commands. They make the old bucket, and write the policy for everybody.",
      "Run the last command. It searches the name of the bucket in all Terraform files."
     ],
@@ -57,7 +57,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp -r labs/teashop/invoices ~/invoices\ncd ~/invoices\n./practice.sh\nsource practice/env\naws s3 mb s3://teashop-invoices-old\naws s3api put-bucket-policy --bucket teashop-invoices-old \\\n  --policy file://later/everybody.json\naws s3api get-bucket-policy-status --bucket teashop-invoices-old\ngrep -rn teashop-invoices-old --include='*.tf' ."
+     "src": "cp -r labs/teashop/invoices ~/teashop-invoices\ncd ~/teashop-invoices\n./practice.sh\nsource practice/env\naws s3 mb s3://teashop-invoices-old\naws s3api put-bucket-policy --bucket teashop-invoices-old \\\n  --policy file://later/everybody.json\naws s3api get-bucket-policy-status --bucket teashop-invoices-old\ngrep -rn teashop-invoices-old --include='*.tf' ."
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",
@@ -120,7 +120,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cd ~/invoices/bucket\naws sts get-caller-identity\nterraform init\nterraform plan\nterraform apply\naws s3 cp ../invoice-2207.txt s3://teashop-invoices-123456789012/2207.txt\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  $AWS_ENDPOINT_URL/teashop-invoices-123456789012/2207.txt"
+     "src": "cd ~/teashop-invoices/bucket\nsource ../practice/env && aws sts get-caller-identity\nterraform init\nterraform plan\nterraform apply\naws s3 cp ../invoice-2207.txt s3://teashop-invoices-123456789012/2207.txt\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  $AWS_ENDPOINT_URL/teashop-invoices-123456789012/2207.txt"
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",
@@ -163,7 +163,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cd ~/invoices/access\nterraform init\nterraform apply\ncd ~/invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan"
+     "src": "cd ~/teashop-invoices/access\nsource ../practice/env && terraform init\nterraform apply\ncd ~/teashop-invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
@@ -201,7 +201,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "../borrow-role.sh teashop-plan\nsource ../practice/teashop-plan.env\naws sts get-caller-identity\nterraform plan -lock=false\naws s3 cp s3://teashop-invoices-123456789012/2207.txt -\naws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nsource ../practice/env\naws sts get-caller-identity"
+     "src": "source ../practice/env && ../borrow-role.sh teashop-plan\nsource ../practice/teashop-plan.env\naws sts get-caller-identity\nterraform plan -lock=false\naws s3 cp s3://teashop-invoices-123456789012/2207.txt -\naws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nsource ../practice/env\naws sts get-caller-identity",
+     "in": "bucket"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
@@ -245,7 +246,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "terraform test\nterraform test\ncp ../later/old-versions.tf .\nterraform plan\n../borrow-role.sh teashop-apply\nsource ../practice/teashop-apply.env\nterraform apply\nsource ../practice/env"
+     "src": "source ../practice/env && terraform test\nterraform test\ncp ../later/old-versions.tf .\nterraform plan\n../borrow-role.sh teashop-apply\nsource ../practice/teashop-apply.env\nterraform apply\nsource ../practice/env",
+     "in": "bucket"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
@@ -289,7 +291,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nterraform plan\nterraform plan -lock=false -detailed-exitcode > /dev/null; echo $?\nterraform apply\nterraform plan"
+     "src": "source ../practice/env && \\\n    aws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nterraform plan\nterraform plan -lock=false -detailed-exitcode > /dev/null; echo $?\nterraform apply\nterraform plan",
+     "in": "bucket"
     }
    },
    "figure": {
@@ -334,7 +337,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "terraform destroy\naws s3api get-public-access-block --bucket teashop-invoices-123456789012\n../empty-bucket.sh teashop-invoices-123456789012\nterraform destroy\ncd ~/invoices\n./practice.sh stop"
+     "src": "source ../practice/env && terraform destroy\naws s3api get-public-access-block --bucket teashop-invoices-123456789012\n../empty-bucket.sh teashop-invoices-123456789012\nterraform destroy\ncd ~/teashop-invoices\n./practice.sh stop",
+     "in": "bucket"
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",
@@ -427,9 +431,9 @@
   "files": [
    "labs/teashop/invoices/bucket/main.tf"
   ],
-  "run": "terraform plan",
+  "run": "source ../practice/env && terraform plan",
   "steps": [
-   "Work in `~/invoices/bucket`. Copy `../later/everybody.json` to `../everybody.json`, and write the name `teashop-invoices-123456789012` into its last line. Put this policy on the bucket by hand: `aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json`.",
+   "Work in `~/teashop-invoices/bucket`. Copy `../later/everybody.json` to `../everybody.json`, and write the name `teashop-invoices-123456789012` into its last line. Put this policy on the bucket by hand: `aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json`.",
    "Run the command above. The plan does not see the policy.",
    "Write the file `policy.tf` with one resource `aws_s3_bucket_policy`. Its rule says that nobody may delete this bucket: `Deny`, `s3:DeleteBucket`, for everybody.",
    "Plan and apply. Your policy takes the place of the one for everybody.",

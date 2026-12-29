@@ -315,7 +315,7 @@ T8 = step("Be the stranger", 6,
      "Read only what you see there. Do you know how to start it, and how to see that it is well?",
      "Write down each question that you had. Then write its answer into `README.md` of your project."],
     "The list of folders and the first page. You do not see your key, the backup or the state of Terraform, because `.gitignore` keeps them out.",
-    "git clone -q http://localhost:8069/bookshop.git ~/stranger\nls ~/stranger\ncat ~/stranger/README.md\nrm -rf ~/stranger")
+    "git clone -q http://localhost:8069/bookshop.git ~/bookshop-stranger\nls ~/bookshop-stranger\ncat ~/bookshop-stranger/README.md\nrm -rf ~/bookshop-stranger")
 
 FILM = "The film and the lesson diagram show this picture already. "
 SECTIONS = [
@@ -475,5 +475,7 @@ SECTIONS[1]["terminal"] = {"dir": "bookshop-final", "branch": ""}
 try: L["stage"] = json.loads((ROOT / "content/stage/d68.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (2, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-final"
     (ROOT / "content/lessons/d68.json").write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
     print("wrote content/lessons/d68.json")

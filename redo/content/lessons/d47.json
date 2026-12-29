@@ -48,7 +48,7 @@
     "title": "Friday: repair the page by hand",
     "minutes": 12,
     "steps": [
-     "Open Docker Desktop, and open the folder `labs/clinic-booking` in the terminal. Run the first seven lines of the box. They make a cluster, three images, and a folder `booking` in your home folder.",
+     "Open Docker Desktop, and open the folder `labs/clinic-booking` in the terminal. Run the first seven lines of the box. They make a cluster, three images, and a folder `clinic/booking` in your home folder.",
      "Run the next four lines. They start the calendar and version 1.2 of the page, and wait until both are ready.",
      "Run the next two lines. They give the cluster five seconds to pass on the new names, and book a visit. This fails.",
      "Run the next five lines. They write the new address into the cluster, start the copies again, and book a visit again.",
@@ -58,11 +58,12 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp -R booking ~/booking\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncd ~/booking",
+     "src": "mkdir ~/clinic && cp -R booking ~/clinic\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncd ~/clinic/booking",
      "terminal": {
       "dir": "clinic-booking",
       "branch": ""
-     }
+     },
+     "in": "clinic-booking"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the two ways as a table.",
@@ -100,7 +101,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl diff -n clinic -f k8s\nkubectl apply -n clinic -f k8s\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl delete -n clinic -f k8s"
+     "src": "kubectl diff -n clinic -f k8s\nkubectl apply -n clinic -f k8s\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl delete -n clinic -f k8s",
+     "in": "booking"
     }
    },
    "no_figure": "The four cases are a table, and the film shows the two sheets.",
@@ -130,7 +132,7 @@
     "title": "Install Argo CD",
     "minutes": 6,
     "steps": [
-     "Run the first two lines of the box. They print one line for each object, about 60 in all.",
+     "Run the first two lines of the box. They print one line for each object, about 60 in all. `--context` names your practice cluster, so this never changes an Argo CD in a different one.",
      "Run the next two lines. They wait until all parts are ready. This took one to five minutes in our runs.",
      "Run the last line, and find the three main parts."
     ],
@@ -138,7 +140,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl create namespace argocd\nkubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=600s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl get pods -n argocd"
+     "src": "kubectl create namespace argocd\nkubectl apply --context kind-clinic -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=600s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl get pods -n argocd"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. Push and pull are a table with four questions.",
@@ -182,7 +184,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1\nsleep 3\ngit init -b main\ngit add .\ngit commit -m \"Booking page 1.3\"\ngit remote add origin http://localhost:8047/booking.git\ngit push -u origin main\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.sync.status}'=Synced --timeout=180s\nkubectl rollout status -n clinic deployment/clinic\nkubectl get -n clinic deployment,service,configmap"
+     "src": "docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1\nsleep 3\ngit init -b main\ngit add .\ngit commit -m \"Booking page 1.3\"\ngit remote add origin http://localhost:8047/booking.git\ngit push -u origin main\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.sync.status}'=Synced --timeout=180s\nkubectl rollout status -n clinic deployment/clinic\nkubectl get -n clinic deployment,service,configmap",
+     "in": "booking"
     }
    },
    "no_figure": "The file and its lines are code and a table, and the film shows the way.",
@@ -222,7 +225,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl get -n argocd application clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl config set-context --current --namespace=argocd\nargocd login --core\nargocd app get clinic\nargocd admin initial-password -n argocd"
+     "src": "kubectl get -n argocd application clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl config set-context kind-clinic --namespace=argocd\nargocd login --core\nargocd app get clinic\nargocd admin initial-password -n argocd",
+     "in": "booking"
     }
    },
    "no_figure": "The words and their meaning are two tables.",
@@ -258,7 +262,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nsleep 5\nkubectl get -n argocd application clinic\nargocd app diff clinic\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncp steps/heal/application.yaml .\ngit commit -am \"Turn self-heal on\"\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nsleep 5\nkubectl get -n argocd application clinic"
+     "src": "kubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nsleep 5\nkubectl get -n argocd application clinic\nargocd app diff clinic\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncp steps/heal/application.yaml .\ngit commit -am \"Turn self-heal on\"\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nsleep 5\nkubectl get -n argocd application clinic",
+     "in": "booking"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the measured times as a table.",
@@ -301,7 +306,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/repair/*.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Calendar has a new address\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config-2 --for=create --timeout=120s\nsleep 5\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic\ncp steps/prune/application.yaml .\ngit commit -am \"Turn prune on\"\ngit push\nkubectl apply -n argocd -f application.yaml\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config --for=delete --timeout=400s\nsleep 5\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic"
+     "src": "cp steps/repair/*.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Calendar has a new address\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config-2 --for=create --timeout=120s\nsleep 5\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic\ncp steps/prune/application.yaml .\ngit commit -am \"Turn prune on\"\ngit push\nkubectl apply -n argocd -f application.yaml\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config --for=delete --timeout=400s\nsleep 5\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic",
+     "in": "booking"
     }
    },
    "q": "How does a repair stay, and how soon does it arrive?",
@@ -340,7 +346,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/wrong-name/deployment.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Booking page 1.4\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Progressing --timeout=180s\nsleep 10\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ngit revert --no-edit HEAD\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Healthy --timeout=180s\nsleep 5\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\ngit --no-pager log --oneline"
+     "src": "cp steps/wrong-name/deployment.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Booking page 1.4\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Progressing --timeout=180s\nsleep 10\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ngit revert --no-edit HEAD\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Healthy --timeout=180s\nsleep 5\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\ngit --no-pager log --oneline",
+     "in": "booking"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three moments of a bad version are a table.",
@@ -446,11 +453,11 @@
   ],
   "run": "kubectl apply -n argocd -f calendar-application.yaml",
   "steps": [
-   "Copy `calendar.yaml` from the lab into a new folder `~/booking/calendar`, and `task/calendar-application.yaml` into `~/booking`. Commit both, and push.",
+   "Copy `calendar.yaml` from the lab into a new folder `~/clinic/booking/calendar`, and `task/calendar-application.yaml` into `~/clinic/booking`. Commit both, and push.",
    "Apply the Application with the command above. Its first word is `Unknown`. Find the reason with `argocd app get calendar`.",
    "Correct one word in `calendar-application.yaml`, and apply it again.",
    "Ask for two copies of the calendar, through Git. Then try to set five copies with `kubectl scale`. What happens?",
-   "Clean up: `kind delete cluster --name clinic`, then `docker rm -f clinic-git`, then `rm -rf ~/booking`."
+   "Clean up: `kind delete cluster --name clinic`, then `docker rm -f clinic-git`, then `rm -rf ~/clinic/booking`."
   ],
   "hints": [
    "The message names a folder. Compare it with the name of your folder, letter by letter.",

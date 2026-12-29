@@ -446,5 +446,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d19.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox-build"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

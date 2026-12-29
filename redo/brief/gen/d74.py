@@ -513,5 +513,7 @@ def deep(o):
 L = deep(L)
 L["stage"] = json.loads((ROOT / "content/stage/d74.stage.json").read_text())
 out = ROOT / "content/lessons/d74.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 4, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "practice-desk-backup"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

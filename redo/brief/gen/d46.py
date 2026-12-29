@@ -510,6 +510,8 @@ L["deeper"]["body"] = DEEPER
 try: L["stage"] = json.loads((ROOT / "content/stage/d46.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (1, 6, 8): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-broken"
     t = json.dumps(L, indent=1, ensure_ascii=False)
     out_ = ROOT / "content/lessons/d46.json"
     out_.write_text(t + "\n")

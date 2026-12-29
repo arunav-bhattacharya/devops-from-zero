@@ -238,7 +238,7 @@ REG = "docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5"
 PUSH = "docker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest"
 RUN = "docker run -d --name {} -p {}:8000 localhost:5001/nailbox@$(cat {})"
 T1 = step("Make two prices with one name", 5,
-    ["Copy the folder `labs/nailbox-price`, and open a terminal in the copy. Run the first two lines of the box: a build and a container.",
+    ["Copy the folder `labs/nailbox-price` to a place of your own, and keep its name. Open a terminal in the copy. Run the first two lines of the box: a build and a container.",
      "Run the next three lines. `sed` changes the offer to 10 in `price.py`. Then you build again with the same name.",
      "Ask the two containers for the price. `sleep 2` waits two seconds first, because the shop does not answer directly after the start of its container.",
      "Run `docker ps`, and look at the column `IMAGE`. Then remove the two containers."],
@@ -253,6 +253,7 @@ T2 = step("Find a file that is deleted", 5,
     "docker history nailbox:latest\nhead -c 20000000 /dev/urandom > photos.zip\ndocker build -q --provenance=false -f Dockerfile.photos -t nailbox:photos .\ndocker run --rm nailbox:photos ls\ndocker history nailbox:photos\ndocker image ls nailbox\ndocker image rm nailbox:photos\nrm photos.zip")
 T3 = step("Watch the label move", 6,
     ["Run the first two lines of the box. The offer is 20 again, as on Monday.",
+     "Do you have a container of your own with the name `registry`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes it later.",
      "Start the registry, and push the image to it.",
      "Ask the registry which digest has the tag `latest`, and keep the answer in `old.txt`.",
      "Change the offer to 10, build, and push the same name again. Read the output of this push.",
@@ -449,5 +450,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d18.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 5): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox-price"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

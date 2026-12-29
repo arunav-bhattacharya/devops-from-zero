@@ -10,7 +10,7 @@ You need Docker Desktop, `kind`, `kubectl`, `git` and `argocd` (`brew install ki
 | `Dockerfile` | All three in one image. The number of the version comes from `--build-arg VERSION=1.3` |
 | `calendar.yaml` | The calendar with its new address, and the namespace `clinic`. Another team looks after it |
 | `git-server/` | A small Git server with one empty repository, `booking.git`. It stands in for GitHub |
-| `booking/` | The content of the repository. Copy it to `~/booking` |
+| `booking/` | The content of the repository. Copy it to `~/clinic/booking` |
 | `booking/k8s/` | The three files of the page. `configmap.yaml` has the old address |
 | `booking/application.yaml` | What Argo CD must follow, and where it must put it |
 | `booking/steps/` | The next states of the files: `friday`, `heal`, `repair`, `prune`, `wrong-name` |
@@ -19,7 +19,7 @@ You need Docker Desktop, `kind`, `kubectl`, `git` and `argocd` (`brew install ki
 The commands are on the page of the lesson. In short:
 
 ```bash
-cp -R booking ~/booking
+mkdir ~/clinic && cp -R booking ~/clinic
 kind create cluster --name clinic --wait 90s
 docker build -t clinic:1.3 --build-arg VERSION=1.3 .
 docker build -t clinic-git:1 git-server
@@ -29,7 +29,7 @@ kubectl create namespace argocd
 kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 kubectl wait -n argocd deployment --all --for=condition=Available --timeout=600s
 docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1
-cd ~/booking
+cd ~/clinic/booking
 git init -b main
 git add .
 git commit -m "Booking page 1.3"
@@ -60,5 +60,5 @@ docker run -d --name clinic-git --network kind -p 8047:8000 \
 ```bash
 kind delete cluster --name clinic
 docker rm -f clinic-git
-rm -rf ~/booking
+rm -rf ~/clinic/booking
 ```

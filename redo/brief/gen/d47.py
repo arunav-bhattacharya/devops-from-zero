@@ -306,13 +306,13 @@ PATCH = "kubectl patch -n clinic configmap clinic-config --type merge -p '{\"dat
 OLD = "kubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s"
 STATE = lambda w: "kubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=" + w + " --timeout=180s"
 T1 = step("Friday: repair the page by hand", 12,
-    ["Open Docker Desktop, and open the folder `labs/clinic-booking` in the terminal. Run the first seven lines of the box. They make a cluster, three images, and a folder `booking` in your home folder.",
+    ["Open Docker Desktop, and open the folder `labs/clinic-booking` in the terminal. Run the first seven lines of the box. They make a cluster, three images, and a folder `clinic/booking` in your home folder.",
      "Run the next four lines. They start the calendar and version 1.2 of the page, and wait until both are ready.",
      "Run the next two lines. They give the cluster five seconds to pass on the new names, and book a visit. This fails.",
      "Run the next five lines. They write the new address into the cluster, start the copies again, and book a visit again.",
      "Run the last line. All next boxes work in this folder."],
     "First `Page error: no calendar`, and at the end `Visit booked: 13 January, 09:30`.",
-    "cp -R booking ~/booking\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\n" + ROLL + "\nsleep 5\n" + BOOK + "\n" + PATCH + "\nkubectl rollout restart -n clinic deployment/clinic\n" + ROLL + "\nsleep 5\n" + BOOK + "\ncd ~/booking", "clinic-booking")
+    "mkdir ~/clinic && cp -R booking ~/clinic\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\n" + ROLL + "\nsleep 5\n" + BOOK + "\n" + PATCH + "\nkubectl rollout restart -n clinic deployment/clinic\n" + ROLL + "\nsleep 5\n" + BOOK + "\ncd ~/clinic/booking", "clinic-booking")
 T2 = step("Monday: lose the repair", 5,
     ["Run the first line of the box. Find the two lines with `CALENDAR_URL`. What does the next apply change?",
      "Run the next four lines. They send version 1.3 from the files, wait for the new copies, and book a visit.",
@@ -320,11 +320,11 @@ T2 = step("Monday: lose the repair", 5,
     "The diff shows two changes: the image, and the address from `calendar-new` to `calendar-old`. After the apply, the page says `Page error: no calendar`.",
     "kubectl diff -n clinic -f k8s\nkubectl apply -n clinic -f k8s\n" + ROLL + "\nsleep 5\n" + BOOK + "\nkubectl delete -n clinic -f k8s")
 T3 = step("Install Argo CD", 6,
-    ["Run the first two lines of the box. They print one line for each object, about 60 in all.",
+    ["Run the first two lines of the box. They print one line for each object, about 60 in all. `--context` names your practice cluster, so this never changes an Argo CD in a different one.",
      "Run the next two lines. They wait until all parts are ready. This took @@INSTALL@@ in our runs.",
      "Run the last line, and find the three main parts."],
     "Seven Pods, all of them `1/1` and `Running`.",
-    "kubectl create namespace argocd\nkubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=600s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl get pods -n argocd")
+    "kubectl create namespace argocd\nkubectl apply --context kind-clinic -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=600s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl get pods -n argocd")
 T4 = step("Let Argo CD deploy the page", 6,
     ["Run the first two lines of the box. They start the practice Git server, and give it three seconds.",
      "Run the next five lines. They make a repository from your folder, and push the first commit.",
@@ -339,7 +339,7 @@ T5 = step("Test the page, and open Argo CD", 8,
      "Open a second terminal, and run `kubectl port-forward -n argocd service/argocd-server 8443:443` there.",
      "Open `https://localhost:8443`, accept the warning, and sign in as `admin` with the password. Click on `clinic`. Stop the second terminal later with Ctrl and C."],
     "`Synced`, `Healthy` and `Page error: no calendar`, all at the same time. The web page shows a tree: the Application at the left, its three objects, and the Pods at the right.",
-    APP + "\n" + BOOK + "\nkubectl config set-context --current --namespace=argocd\nargocd login --core\nargocd app get clinic\nargocd admin initial-password -n argocd")
+    APP + "\n" + BOOK + "\nkubectl config set-context kind-clinic --namespace=argocd\nargocd login --core\nargocd app get clinic\nargocd admin initial-password -n argocd")
 T6 = step("Change the address by hand, two times", 7,
     ["Run the first four lines of the box. They write the new address, wait five seconds, and ask Argo CD. Read the state and the one line that is different: `<` is the cluster, and `>` is Git.",
      "Run the next four lines. They start the copies again and book a visit.",
@@ -437,11 +437,11 @@ L = {
         "title": "Give the calendar an Application too", "minutes": 20,
         "files": ["labs/clinic-booking/task/calendar-application.yaml"],
         "run": "kubectl apply -n argocd -f calendar-application.yaml",
-        "steps": ["Copy `calendar.yaml` from the lab into a new folder `~/booking/calendar`, and `task/calendar-application.yaml` into `~/booking`. Commit both, and push.",
+        "steps": ["Copy `calendar.yaml` from the lab into a new folder `~/clinic/booking/calendar`, and `task/calendar-application.yaml` into `~/clinic/booking`. Commit both, and push.",
                   "Apply the Application with the command above. Its first word is `Unknown`. Find the reason with `argocd app get calendar`.",
                   "Correct one word in `calendar-application.yaml`, and apply it again.",
                   "Ask for two copies of the calendar, through Git. Then try to set five copies with `kubectl scale`. What happens?",
-                  "Clean up: `kind delete cluster --name clinic`, then `docker rm -f clinic-git`, then `rm -rf ~/booking`."],
+                  "Clean up: `kind delete cluster --name clinic`, then `docker rm -f clinic-git`, then `rm -rf ~/clinic/booking`."],
         "hints": ["The message names a folder. Compare it with the name of your folder, letter by letter.",
                   "The calendar has no line `replicas`. Without it, Kubernetes starts one copy. Add `replicas: 2` below `spec:` of the Deployment, on the level of `selector:`.",
                   "Self-heal is on in this Application. Look at the number again after twenty seconds."],
@@ -542,6 +542,8 @@ try: L["stage"] = json.loads((ROOT / "content/stage/d47.stage.json").read_text()
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
     import re
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n, d in {1: "clinic-booking", 2: "booking", 4: "booking", 5: "booking", 6: "booking", 7: "booking", 8: "booking"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
     t = json.dumps(L, indent=1, ensure_ascii=False)
     out = ROOT / "content/lessons/d47.json"
     out.write_text(t + "\n")

@@ -312,12 +312,14 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("Let a name move, and lose a key", 8,
-    ["Open the folder `labs/publish-safely` in the terminal. Run the first five lines of the box. They make your copy, a registry on your computer, the practice action and the old workflow.",
+    ["Open the folder `labs/publish-safely` in the terminal.",
+     "Do you have a container of your own with the name `registry` or `shop`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes both later.",
+     "Run the first six lines of the box. They make your copy, a registry on your computer, the practice action and the old workflow.",
      "Run the next line. The practice runner does the workflow of the night. It needs no account.",
      "Run the next two lines. The first one plays the stranger: it moves the name v3. Compare the step `Check the links` in the two runs.",
      "Run the last line. It turns the long line back into text."],
     f"In the second run, all steps are green again, but the commit is `{BAD}`, and a long line is there. The last command prints `{KEY}`, the practice key of the shop. Stay in this terminal for the next boxes.",
-    "mkdir ~/release && cp -R . ~/release && cd ~/release/bookshop\ndocker run -d --name registry -p 5001:5000 registry:3.1.5\n../link-check/make.sh\nmkdir -p .github/workflows && cp ../nightly.yml .github/workflows\ngit init -b main && git add . && git commit -m \"Publish each night\"\n"
+    "mkdir ~/release && cp -R . ~/release\ncd ~/release/bookshop\ndocker run -d --name registry -p 5001:5000 registry:3.1.5\n../link-check/make.sh\nmkdir -p .github/workflows && cp ../nightly.yml .github/workflows\ngit init -b main && git add . && git commit -m \"Publish each night\"\n"
     + RUN + "nightly.yml\n../link-check/move.sh\n" + RUN + "nightly.yml\necho " + LONG + " | base64 -d | base64 -d")
 T1 = step("Ask which commit a name has", 4,
     ["Run the first line. It shows the history of the practice action and the place of its label.",
@@ -457,7 +459,7 @@ L = {
     "lab": {
         "title": "Find five dangers in a release", "minutes": 20,
         "files": ["labs/publish-safely/task/publish.yml", "labs/publish-safely/task/solution.yml", "labs/publish-safely/practice_runner.py"],
-        "run": "cp ../task/publish.yml .github/workflows/publish.yml\ngit add . && git commit -m \"The release of another team\"\ngit tag v1.6.0\n" + RUN + "publish.yml --tag v1.6.0",
+        "run": "cd ~/release/bookshop\ncp ../task/publish.yml .github/workflows/publish.yml\ngit add . && git commit -m \"The release of another team\"\ngit tag v1.6.0\n" + RUN + "publish.yml --tag v1.6.0",
         "steps": ["Run the commands above in the folder `bookshop`. The run is green, and one line of the log is a problem. Which one?",
                   "Run `uvx zizmor --offline .`. It finds four dangers of the same kind. Count them as one, and find the other four with your eyes.",
                   "Repair the file. Use commit ids by hand, and give the check of the links a job of its own.",
@@ -545,5 +547,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d27.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n, d in {1: "publish-safely", 2: "bookshop", 3: "bookshop", 4: "bookshop", 5: "bookshop", 6: "bookshop", 7: "bookshop", 8: "bookshop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

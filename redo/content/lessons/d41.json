@@ -59,7 +59,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop --config cluster.yaml --wait 90s\nkubectl wait --for=condition=Ready node --all --timeout=90s\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\nkind load docker-image prices:1.0 bookshop:1.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nip=$(kubectl get pods -l app=prices --field-selector spec.nodeName=bookshop-worker -o jsonpath='{.items[0].status.podIP}')\nsed \"s/10.244.1.3/$ip/\" bookshop-address.yaml > my-address.yaml\nkubectl apply -f my-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py"
+     "src": "kind create cluster --name bookshop --config cluster.yaml --wait 90s\nkubectl wait --for=condition=Ready node --all --timeout=90s\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\nkind load docker-image prices:1.0 bookshop:1.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nip=$(kubectl get pods -l app=prices --field-selector spec.nodeName=bookshop-worker -o jsonpath='{.items[0].status.podIP}')\nsed \"s/10.244.1.3/$ip/\" bookshop-address.yaml > my-address.yaml\nkubectl apply -f my-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the exact answers.",
@@ -141,7 +142,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl exec deployment/bookshop -- python -c \"import socket; print(socket.gethostbyname('prices'))\"\nkubectl get service prices\nkubectl exec deployment/bookshop -- python calls.py 20\nkubectl exec deployment/bookshop -- python calls.py 20 one\nkubectl create namespace test\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default"
+     "src": "kubectl exec deployment/bookshop -- python -c \"import socket; print(socket.gethostbyname('prices'))\"\nkubectl get service prices\nkubectl exec deployment/bookshop -- python calls.py 20\nkubectl exec deployment/bookshop -- python calls.py 20 one\nkubectl create namespace test\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default",
+     "in": "bookshop-shop"
     }
    },
    "q": "How does a call get from the name to one of the Pods?",
@@ -180,7 +182,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl diff -f bookshop-prices.yaml\nkubectl apply -f bookshop-prices.yaml\nkubectl rollout status deployment/bookshop\nsleep 5\nkubectl exec deployment/bookshop -- python book.py\nkubectl delete pod -l app=prices\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/bookshop -- python book.py"
+     "src": "kubectl diff -f bookshop-prices.yaml\nkubectl apply -f bookshop-prices.yaml\nkubectl rollout status deployment/bookshop\nsleep 5\nkubectl exec deployment/bookshop -- python book.py\nkubectl delete pod -l app=prices\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/bookshop -- python book.py",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The list, second by second, is a table.",
@@ -215,7 +218,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f prices-service-wrong.yaml\nsleep 2\nkubectl exec deployment/bookshop -- python book.py\nkubectl logs -l app=bookshop --tail=2\nkubectl get endpointslices\nkubectl get pods -l app=prices --show-labels\nkubectl apply -f prices-service.yaml\nsleep 2\nkubectl get endpointslices -l kubernetes.io/service-name=prices"
+     "src": "kubectl apply -f prices-service-wrong.yaml\nsleep 2\nkubectl exec deployment/bookshop -- python book.py\nkubectl logs -l app=bookshop --tail=2\nkubectl get endpointslices\nkubectl get pods -l app=prices --show-labels\nkubectl apply -f prices-service.yaml\nsleep 2\nkubectl get endpointslices -l kubernetes.io/service-name=prices",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "Errors and their places are a table.",
@@ -250,7 +254,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl apply -f prices-callers.yaml\nsleep 5\nkubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl exec deployment/bookshop -- python book.py"
+     "src": "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl apply -f prices-callers.yaml\nsleep 5\nkubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl exec deployment/bookshop -- python book.py",
+     "in": "bookshop-shop"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. Here is the complete file.",

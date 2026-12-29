@@ -463,6 +463,8 @@ except FileNotFoundError:
 
 VALUES = {}
 exec((ROOT / "brief/runs/d52/values.txt").read_text())
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 8): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-watch"
 t = json.dumps(L, indent=1, ensure_ascii=False)
 for k, v in VALUES.items(): t = t.replace(f"@@{k}@@", v)
 assert "@@" not in t, t[t.index("@@") - 40:t.index("@@") + 40]

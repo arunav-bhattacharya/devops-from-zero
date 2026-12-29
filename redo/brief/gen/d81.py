@@ -257,7 +257,7 @@ T2 = step("Which files does this name take?", 4,
     "The resource ends with `/lists/*`. The first two files fit, and the invoice does not. The star also takes a slash, so a folder in the folder is inside too.",
     "jq -r '.Statement[0].Resource' one-sentence.json\nfits() { case $1 in lists/*) echo \"yes $1\";; *) echo \"no  $1\";; esac; }\nfits lists/names.txt; fits lists/old/names.txt\nfits invoices/2025-01.txt")
 T3 = step("The bad night, and an empty paper", 8,
-    ["You need uv, curl and version 2 of the AWS command line. Run the first two lines of the box. They start moto and connect this terminal to it.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+    ["You need uv, curl and version 2 of the AWS command line. Run the first two lines of the box. They start moto and connect this terminal to it.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next line. The answer must end with `user/victor`. If not, stop here.",
      "Run the next two lines. They are the bad night, and the look into the bucket after it.",
      "Fill the bucket again. Then take the policy away from the role, and ask for the names.",
@@ -378,7 +378,7 @@ L = {
     "lab": {
         "title": "Rights for a second program", "minutes": 25,
         "files": ["labs/invoice-counter/new-role.sh", "labs/invoice-counter/counter.json", "labs/invoice-counter/requests.sh"],
-        "run": "./new-role.sh mailer",
+        "run": "source practice/env && ./new-role.sh mailer",
         "steps": ["If moto does not run any more, start it: `./practice.sh`, then `source practice/env`. Then run the command above. It makes a second role, `mailer`, with no rights.",
                   "This role belongs to a program that sends invoices to customers. It looks for the names of the invoices, and reads each file. It writes nothing, and it deletes nothing.",
                   "Write the two English sentences on paper, and then the file `mailer.json`. Give it to the role: `aws iam put-role-policy --role-name mailer --policy-name mailer --policy-document file://mailer.json`",
@@ -476,5 +476,11 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d81.json"
+# each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+for n in (5, 6, 7, 8):
+    c = L["sections"][n - 1]["try"]["code"]; a, b = c["src"].split("\n", 1)
+    c["src"] = "source practice/env && " + ("" if len(a) < 42 else "\\\n    ") + a + "\n" + b
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "invoice-counter"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

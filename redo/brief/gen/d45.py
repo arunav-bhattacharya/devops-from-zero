@@ -568,6 +568,8 @@ V["SCHEMA"] = "\n".join(textwrap.fill(l, 78, subsequent_indent="  ", break_long_
 try: L["stage"] = json.loads((ROOT / "content/stage/d45.stage.json").read_text())
 except FileNotFoundError: print("no stage yet")
 if __name__ == "__main__":
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (1, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "bookshop-chart"
     t = json.dumps(L, indent=1, ensure_ascii=False)
     for k, v in V.items(): t = t.replace(f"@@{k}@@", json.dumps(v, ensure_ascii=False)[1:-1])
     out_ = ROOT / "content/lessons/d45.json"

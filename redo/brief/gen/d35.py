@@ -323,24 +323,24 @@ def step(title, minutes, steps, expect, src):
 
 HAND = f"aws s3api put-public-access-block --bucket {B} \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false"
 T0 = step("Start the practice AWS, and open a bucket by hand", 6,
-    ["Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+    ["Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next three commands. They make the old bucket, and write the policy for everybody.",
      "Run the last command. It searches the name of the bucket in all Terraform files."],
     "`\"IsPublic\": true`, and `grep` prints nothing. The real AWS refuses this policy until somebody turns the block off. The practice AWS makes a bucket with no block.",
-    "cp -r labs/teashop/invoices ~/invoices\ncd ~/invoices\n./practice.sh\nsource practice/env\naws s3 mb s3://teashop-invoices-old\naws s3api put-bucket-policy --bucket teashop-invoices-old \\\n  --policy file://later/everybody.json\naws s3api get-bucket-policy-status --bucket teashop-invoices-old\ngrep -rn teashop-invoices-old --include='*.tf' .")
+    "cp -r labs/teashop/invoices ~/teashop-invoices\ncd ~/teashop-invoices\n./practice.sh\nsource practice/env\naws s3 mb s3://teashop-invoices-old\naws s3api put-bucket-policy --bucket teashop-invoices-old \\\n  --policy file://later/everybody.json\naws s3api get-bucket-policy-status --bucket teashop-invoices-old\ngrep -rn teashop-invoices-old --include='*.tf' .")
 T2 = step("Build the private bucket", 7,
     ["Go into the folder `bucket`, and ask who you are.",
      "Run `terraform init` and `terraform plan`. Find the four things in the plan.",
      "Run `terraform apply`, and type `yes`.",
      "Copy the practice invoice into the bucket. Then ask for it with no key, as a stranger does."],
     "`user/peter`, then `4 to add`, then `4 added`. The last command prints `403`.",
-    f"cd ~/invoices/bucket\naws sts get-caller-identity\nterraform init\nterraform plan\nterraform apply\naws s3 cp ../invoice-2207.txt s3://{B}/2207.txt\ncurl -s -o /dev/null -w '%{{http_code}}\\n' \\\n  $AWS_ENDPOINT_URL/{B}/2207.txt")
+    f"cd ~/teashop-invoices/bucket\naws sts get-caller-identity\nterraform init\nterraform plan\nterraform apply\naws s3 cp ../invoice-2207.txt s3://{B}/2207.txt\ncurl -s -o /dev/null -w '%{{http_code}}\\n' \\\n  $AWS_ENDPOINT_URL/{B}/2207.txt")
 T3 = step("Move the state into its own bucket", 7,
     ["Run the first three lines. They make the bucket for the state, and the two roles. Type `yes`.",
      "Go back into the folder `bucket`. Copy the backend file, and run `terraform init -migrate-state`. Type `yes`.",
      "Look into the bucket, and plan again."],
     "`9 added`. The bucket has the file `invoices.tfstate`, and the plan says `No changes.`",
-    "cd ~/invoices/access\nterraform init\nterraform apply\ncd ~/invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan")
+    "cd ~/teashop-invoices/access\nterraform init\nterraform apply\ncd ~/teashop-invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan")
 T4 = step("Try what the role for the plan may not do", 5,
     ["Run the first three lines. This terminal now has the temporary keys of the role `teashop-plan`, and the third line shows it.",
      "Run the plan. Then try to read the invoice, and to turn the switches off.",
@@ -367,7 +367,7 @@ T7 = step("Clean up, in the right order", 5,
      "Run the next two lines. They empty the bucket, and then delete it.",
      "Stop the practice AWS. It forgets the state bucket and the roles."],
     "`BucketNotEmpty`, then `NoSuchPublicAccessBlockConfiguration`. After the second `destroy`, `Destroy complete!`, and at the end `practice AWS: stopped`.",
-    f"terraform destroy\naws s3api get-public-access-block --bucket {B}\n../empty-bucket.sh {B}\nterraform destroy\ncd ~/invoices\n./practice.sh stop")
+    f"terraform destroy\naws s3api get-public-access-block --bucket {B}\n../empty-bucket.sh {B}\nterraform destroy\ncd ~/teashop-invoices\n./practice.sh stop")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions."
 TABLE = "The items have the same properties, so a table says it."
@@ -463,8 +463,8 @@ L = {
     "lab": {
         "title": "Close the hole that the plan does not see", "minutes": 15,
         "files": ["labs/teashop/invoices/bucket/main.tf"],
-        "run": "terraform plan",
-        "steps": [f"Work in `~/invoices/bucket`. Copy `../later/everybody.json` to `../everybody.json`, and write the name `{B}` into its last line. Put this policy on the bucket by hand: `aws s3api put-bucket-policy --bucket {B} --policy file://../everybody.json`.",
+        "run": "source ../practice/env && terraform plan",
+        "steps": [f"Work in `~/teashop-invoices/bucket`. Copy `../later/everybody.json` to `../everybody.json`, and write the name `{B}` into its last line. Put this policy on the bucket by hand: `aws s3api put-bucket-policy --bucket {B} --policy file://../everybody.json`.",
                   "Run the command above. The plan does not see the policy.",
                   "Write the file `policy.tf` with one resource `aws_s3_bucket_policy`. Its rule says that nobody may delete this bucket: `Deny`, `s3:DeleteBucket`, for everybody.",
                   "Plan and apply. Your policy takes the place of the one for everybody.",
@@ -560,5 +560,11 @@ except FileNotFoundError:
 
 if __name__ == "__main__":
     out = ROOT / "content/lessons/d35.json"
+    # each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+    for n in (3, 4, 5, 6, 7, 8):
+        c = L["sections"][n - 1]["try"]["code"]; a = c["src"].split("\n"); k = int(a[0].startswith("cd "))
+        a[k] = "source ../practice/env && " + ("" if len(a[k]) < 38 else "\\\n    ") + a[k]; c["src"] = "\n".join(a)
+    # the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+    for n in (5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "bucket"
     out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
     print("wrote", out.relative_to(ROOT))

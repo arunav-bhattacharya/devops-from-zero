@@ -66,7 +66,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:2.0 .\ndocker build -t bookshop:2.1 --build-arg VERSION=2.1 .\nkind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop\nkubectl apply -f customers.yaml -f two-files/service.yaml -f two-files/bookshop-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec customers -- python orders.py 60\nkubectl scale deployment/bookshop --replicas=1\nsleep 20\nkubectl get deployment bookshop\nkubectl exec customers -- python orders.py 60\nkubectl delete -f two-files/service.yaml -f two-files/bookshop-prod.yaml"
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:2.0 .\ndocker build -t bookshop:2.1 --build-arg VERSION=2.1 .\nkind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop\nkubectl apply -f customers.yaml -f two-files/service.yaml -f two-files/bookshop-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec customers -- python orders.py 60\nkubectl scale deployment/bookshop --replicas=1\nsleep 20\nkubectl get deployment bookshop\nkubectl exec customers -- python orders.py 60\nkubectl delete -f two-files/service.yaml -f two-files/bookshop-prod.yaml",
+     "in": "bookshop-chart"
     }
    },
    "q": "Kubernetes reports no fault. Why does an order take a minute?",
@@ -170,7 +171,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm template bookshop ./chart\nhelm template bookshop ./chart -f values-prod.yaml\nhelm template bookshop ./chart -f values-prod.yaml --set copies=3 | grep replicas\nhelm template bookshop ./chart -f values-prod.yaml --show-only templates/bookshop.yaml | diff - two-files/bookshop-prod.yaml"
+     "src": "helm template bookshop ./chart\nhelm template bookshop ./chart -f values-prod.yaml\nhelm template bookshop ./chart -f values-prod.yaml --set copies=3 | grep replicas\nhelm template bookshop ./chart -f values-prod.yaml --show-only templates/bookshop.yaml | diff - two-files/bookshop-prod.yaml",
+     "in": "bookshop-chart"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The two lists and their result are a table.",
@@ -206,7 +208,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm install bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nkubectl get secrets\nhelm get values bookshop\nhelm upgrade bookshop ./chart --set version=2.1\nkubectl rollout status deployment/bookshop\nsleep 20\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm get values bookshop"
+     "src": "helm install bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nkubectl get secrets\nhelm get values bookshop\nhelm upgrade bookshop ./chart --set version=2.1\nkubectl rollout status deployment/bookshop\nsleep 20\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm get values bookshop",
+     "in": "bookshop-chart"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three commands and their values are a table.",
@@ -246,7 +249,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm history bookshop\nhelm rollback bookshop 1\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'\nhelm upgrade bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm history bookshop"
+     "src": "helm history bookshop\nhelm rollback bookshop 1\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'\nhelm upgrade bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm history bookshop",
+     "in": "bookshop-chart"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The ways without a file are a table.",
@@ -281,7 +285,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl kustomize overlays/prod | grep replicas\nkubectl kustomize overlays/test | grep replicas\nkubectl create namespace test\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test\nhelm list --all-namespaces\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test -o wide"
+     "src": "kubectl kustomize overlays/prod | grep replicas\nkubectl kustomize overlays/test | grep replicas\nkubectl create namespace test\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test\nhelm list --all-namespaces\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test -o wide",
+     "in": "bookshop-chart"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The differences between the two tools are a table.",
@@ -317,7 +322,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm template bookshop ./chart --set Copies=6 | grep replicas\ncp check/values.schema.json chart/\nhelm template bookshop ./chart --set Copies=6\nhelm template bookshop ./chart -f values-prod.yaml | grep replicas\nhelm upgrade bookshop ./chart -f values-prod.yaml"
+     "src": "helm template bookshop ./chart --set Copies=6 | grep replicas\ncp check/values.schema.json chart/\nhelm template bookshop ./chart --set Copies=6\nhelm template bookshop ./chart -f values-prod.yaml | grep replicas\nhelm upgrade bookshop ./chart -f values-prod.yaml",
+     "in": "bookshop-chart"
     }
    },
    "no_figure": "The choice is a table, and two lists of rules have no relation to draw.",

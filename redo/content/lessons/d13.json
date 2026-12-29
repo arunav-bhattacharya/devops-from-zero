@@ -49,7 +49,7 @@
     "minutes": 6,
     "steps": [
      "Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the `echo` line. If it prints no address with `localhost`, stop, because the next command goes to a real account. There, two such servers cost about 17 dollars for each hour.",
      "Run the next command. It is the stranger: two large servers in Sao Paulo.",
      "Run the command after it. It shows the servers of your own region.",
@@ -59,7 +59,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./practice.sh\nsource practice/env\necho $AWS_ENDPOINT_URL\naws ec2 run-instances --region sa-east-1 \\\n  --image-id ami-12345678 --count 2 \\\n  --instance-type c7i.48xlarge > /dev/null\naws ec2 describe-instances --output text\n./servers-everywhere.sh"
+     "src": "./practice.sh\nsource practice/env\necho $AWS_ENDPOINT_URL\naws ec2 run-instances --region sa-east-1 \\\n  --image-id ami-12345678 --count 2 \\\n  --instance-type c7i.48xlarge > /dev/null\naws ec2 describe-instances --output text\n./servers-everywhere.sh",
+     "in": "practice-desk-access"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a file, a table and exceptions.",
@@ -143,7 +144,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws sts get-caller-identity\naws configure list\nexport AWS_ACCESS_KEY_ID=old AWS_SECRET_ACCESS_KEY=x\naws configure list\naws s3 ls\naws configure list --profile learn\nunset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY"
+     "src": "source practice/env && aws sts get-caller-identity\naws configure list\nexport AWS_ACCESS_KEY_ID=old AWS_SECRET_ACCESS_KEY=x\naws configure list\naws s3 ls\naws configure list --profile learn\nunset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY",
+     "in": "practice-desk-access"
     }
    },
    "no_figure": "Six places with the same properties are a table.",
@@ -184,7 +186,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "export BUCKET=practice-desk-reports-123456789012\naws s3 mb s3://$BUCKET\naws s3api put-bucket-versioning \\\n  --bucket $BUCKET \\\n  --versioning-configuration Status=Enabled\naws s3 cp reports/2026-11-06.csv \\\n  s3://$BUCKET/reports/\naws s3 cp reports/2026-11-06.csv \\\n  s3://$BUCKET/reports/\naws s3api list-object-versions \\\n  --bucket $BUCKET --output text \\\n  --query 'Versions[].[Key, IsLatest]'\naws s3 presign --expires-in 300 \\\n  s3://$BUCKET/reports/2026-11-06.csv\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  \"$AWS_ENDPOINT_URL/$BUCKET/reports/2026-11-06.csv\""
+     "src": "source practice/env && \\\n    export BUCKET=practice-desk-reports-123456789012\naws s3 mb s3://$BUCKET\naws s3api put-bucket-versioning \\\n  --bucket $BUCKET \\\n  --versioning-configuration Status=Enabled\naws s3 cp reports/2026-11-06.csv \\\n  s3://$BUCKET/reports/\naws s3 cp reports/2026-11-06.csv \\\n  s3://$BUCKET/reports/\naws s3api list-object-versions \\\n  --bucket $BUCKET --output text \\\n  --query 'Versions[].[Key, IsLatest]'\naws s3 presign --expires-in 300 \\\n  s3://$BUCKET/reports/2026-11-06.csv\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  \"$AWS_ENDPOINT_URL/$BUCKET/reports/2026-11-06.csv\"",
+     "in": "practice-desk-access"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a file, a table and exceptions.",
@@ -229,7 +232,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "aws iam create-role \\\n  --role-name report-reader \\\n  --assume-role-policy-document file://reader-trust.json \\\n  --query Role.Arn --output text\naws iam put-role-policy \\\n  --role-name report-reader \\\n  --policy-name read-reports \\\n  --policy-document file://reader-policy.json\naws configure set role_arn \\\n  arn:aws:iam::123456789012:role/report-reader \\\n  --profile report-reader\naws configure set source_profile learn \\\n  --profile report-reader\naws configure set region eu-central-1 \\\n  --profile report-reader\naws sts get-caller-identity \\\n  --profile report-reader\naws s3 ls s3://$BUCKET/reports/ \\\n  --profile report-reader\naws s3 rm \\\n  s3://$BUCKET/reports/2026-11-06.csv \\\n  --profile report-reader"
+     "src": "source practice/env && aws iam create-role \\\n  --role-name report-reader \\\n  --assume-role-policy-document file://reader-trust.json \\\n  --query Role.Arn --output text\naws iam put-role-policy \\\n  --role-name report-reader \\\n  --policy-name read-reports \\\n  --policy-document file://reader-policy.json\naws configure set role_arn \\\n  arn:aws:iam::123456789012:role/report-reader \\\n  --profile report-reader\naws configure set source_profile learn \\\n  --profile report-reader\naws configure set region eu-central-1 \\\n  --profile report-reader\naws sts get-caller-identity \\\n  --profile report-reader\naws s3 ls s3://$BUCKET/reports/ \\\n  --profile report-reader\naws s3 rm \\\n  s3://$BUCKET/reports/2026-11-06.csv \\\n  --profile report-reader",
+     "in": "practice-desk-access"
     }
    },
    "figure": {
@@ -280,7 +284,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./report.sh 2026-11-06\n./report-with-key.sh 2026-11-06\naws s3 rb s3://$BUCKET --force\n./empty-bucket.sh\naws iam delete-role-policy \\\n  --role-name report-reader \\\n  --policy-name read-reports\naws iam delete-role --role-name report-reader"
+     "src": "source practice/env && ./report.sh 2026-11-06\n./report-with-key.sh 2026-11-06\naws s3 rb s3://$BUCKET --force\n./empty-bucket.sh\naws iam delete-role-policy \\\n  --role-name report-reader \\\n  --policy-name read-reports\naws iam delete-role --role-name report-reader",
+     "in": "practice-desk-access"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a file, a table and exceptions.",
@@ -319,7 +324,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git init -q practice/old\ncp report-with-key.sh practice/old/report.sh\ngit -C practice/old add report.sh\ngit -C practice/old commit -q -m \"Add the report\"\ncp report.sh practice/old/report.sh\ngit -C practice/old commit -q -a -m \"Remove the key\"\ngrep -rnE 'AKIA[A-Z0-9]{16}' practice/old/report.sh\ngit --no-pager -C practice/old log --format=%s -G'AKIA[A-Z0-9]{16}'"
+     "src": "git init -q practice/old\ncp report-with-key.sh practice/old/report.sh\ngit -C practice/old add report.sh\ngit -C practice/old commit -q -m \"Add the report\"\ncp report.sh practice/old/report.sh\ngit -C practice/old commit -q -a -m \"Remove the key\"\ngrep -rnE 'AKIA[A-Z0-9]{16}' practice/old/report.sh\ngit --no-pager -C practice/old log --format=%s -G'AKIA[A-Z0-9]{16}'",
+     "in": "practice-desk-access"
     }
    },
    "no_figure": "Five cases with the same properties are a table.",

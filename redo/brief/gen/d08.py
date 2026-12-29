@@ -80,7 +80,7 @@ Use `git add .` with care. The point means "all in this folder", so `ideas.txt` 
 S2 = """A commit has five things: the state of all its files, its parent, a name, a time and a message. `git cat-file -p` shows them, and `-C` gives the folder of the repository:
 
 ```text
-$ git -C ~/bookshop cat-file -p 9d8d7c6
+$ git -C ~/grace/bookshop cat-file -p 9d8d7c6
 tree 15f083b3e6dc01242747963f5a1962181cced9a4
 parent f66b595b0bf51af45e33e9e4b48234b9043f2493
 author Grace <grace@example.com> 1791288000 +0000
@@ -104,12 +104,12 @@ Write the message in this form:
 1. One line with 50 characters or fewer that says what the commit does: "Remove one book from the cart".
 2. If the reason is not clear from the change, one empty line, and then the reason."""
 
-S3 = """A branch is one id in a small file, and HEAD is the name of a branch in another small file. You can read the two. This is `~/bookshop` before the reset of Grace:
+S3 = """A branch is one id in a small file, and HEAD is the name of a branch in another small file. You can read the two. This is `~/grace/bookshop` before the reset of Grace:
 
 ```text
-$ cat ~/bookshop/.git/refs/heads/main
+$ cat ~/grace/bookshop/.git/refs/heads/main
 9d8d7c6da1739008d7b1353a58db0fec086ccf8d
-$ cat ~/bookshop/.git/HEAD
+$ cat ~/grace/bookshop/.git/HEAD
 ref: refs/heads/main
 ```
 
@@ -228,17 +228,17 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("Lose three commits", 4,
     ["Open the folder `labs/git-photos` in the terminal. Run the first two lines of the box: they make two practice repositories in your home folder.",
-     "Go into `~/bookshop`, and read the six commits.",
+     "Go into `~/grace/bookshop`, and read the six commits.",
      "Run the reset of Grace, and compare the log and the files."],
     "First six commits, then `HEAD is now at d24e5f5 Free delivery from 20 euros`, then three commits. `cart.py` is not in the list of files. Leave this repository as it is: you repair it in the part \"Lost and found\".\n\nIn your own repositories, the terminal can wait with `(END)` at the bottom. Then Git opened the reader `less`, which you know from the command line. Press `q` to leave it. With some shells, for example with oh-my-zsh, Git opens it even for one line. The practice repositories have a setting that prints directly.\n\nThis line opens the reader only for long answers, in all your repositories: `git config --global core.pager 'less -FRX'`. `F` means: end at once when all fits on the screen. `R` keeps the colors, and `X` leaves the text on the screen.",
-    "bash make-shop.sh\nbash make-shop.sh start\ncd ~/bookshop\ngit log --oneline\ngit reset --hard HEAD~3\ngit log --oneline\nls")
+    "bash make-shop.sh\nbash make-shop.sh start\ncd ~/grace/bookshop\ngit log --oneline\ngit reset --hard HEAD~3\ngit log --oneline\nls")
 T1 = step("One file in three places", 5,
     ["Go into the second repository. Here it is ten o'clock, and the cart is not committed.",
      "Stage the cart, and look at the status before and after it.",
      "Add one line to the file, and look at the two letters.",
      "Take this line away with `git restore`, and commit the cart. Then look at the status again."],
     "In front of `cart.py` stand two question marks, then an `A` in the first place, then `AM`. After the commit, only `?? ideas.txt` is left.",
-    'cd ~/bookshop-start\ngit status --short\ngit add cart.py\ngit status --short\necho "# gift cards" >> cart.py\ngit status --short\ngit restore cart.py\ngit commit -m "Add the cart"\ngit status --short')
+    'cd ~/grace/bookshop-start\ngit status --short\ngit add cart.py\ngit status --short\necho "# gift cards" >> cart.py\ngit status --short\ngit restore cart.py\ngit commit -m "Add the cart"\ngit status --short')
 T2 = step("Look into a commit", 5,
     ["Add one line to the cart. `git diff` shows what is not staged.",
      "Stage it. Now `git diff` shows nothing, and `git diff --staged` shows the line.",
@@ -266,7 +266,7 @@ T5 = step("Get the three commits back", 4,
      "Move `main` to it, and list the files.",
      "Remove the name `rescue`. You do not need it now, because `main` leads to the commit."],
     "`HEAD@{1}` has the id `9d8d7c6`. After the reset, `cart.py` is in the list again. The last line says `Deleted branch rescue (was 9d8d7c6).`",
-    "cd ~/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue")
+    "cd ~/grace/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue")
 T6 = step("Undo one commit, revert another one", 6,
     ["Run the first two lines of the box. They move the name one commit back, and show the status.",
      "Open `cart.py` in your editor. In the last line, write `del cart[book]` in place of `cart.clear()`, and save the file.",
@@ -363,8 +363,8 @@ L = {
     "lab": {
         "title": "Lose two commits, and get the two back", "minutes": 15,
         "files": ["labs/git-photos/make-shop.sh"],
-        "run": "git init ~/practice",
-        "steps": ["Run the command above, and go into `~/practice`. Write one line into `notes.txt`, and commit it with the message \"First note\". Do it again with a second line and the message \"Second note\".",
+        "run": "git init ~/grace/practice",
+        "steps": ["Run the command above, and go into `~/grace/practice`. Write one line into `notes.txt`, and commit it with the message \"First note\". Do it again with a second line and the message \"Second note\".",
                   "Replace the last message: `git commit --amend -m \"A better message\"`. Read `git log --oneline`. How many commits do you see?",
                   "Run `git reset --hard HEAD~1`. Now the log has one commit.",
                   "Use the reflog. Give the commit \"Second note\" the name `old`, and the commit \"A better message\" the name `new`.",
@@ -470,5 +470,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d08.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n, d in {1: "git-photos", 3: "bookshop-start", 4: "bookshop-start", 5: "bookshop-start", 7: "bookshop", 8: "bookshop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

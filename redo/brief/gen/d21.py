@@ -286,11 +286,11 @@ T6 = step("Stop the database, and type nothing", 6,
     "First `no database at redis`. After Redis is ready, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
     f"docker compose exec redis redis-cli shutdown\ncurl localhost:8000\n{READY}\ndocker inspect nailbox-redis-1 --format '{{{{.RestartCount}}}}'\ndocker compose down\ndocker compose up -d\n{READY}")
 T7 = step("Look for the short form", 4,
-    ["Go to a folder with your own projects, and run the first line of the box. It finds each `depends_on` in a Compose file.",
-     "For each result, find the condition. A line such as `- redis` is the short form.",
-     "Go back to `labs/nailbox-compose`, and remove all things of this lesson."],
-    "In the folder of the lab, the first line shows `condition: service_healthy`. The last two lines remove the containers, the network, the volume and the image.",
-    'grep -rn -A 2 "depends_on" --include="*compose*.y*ml" .\ndocker compose down -v\ndocker image rm nailbox-web')
+    ["Run the two lines of the box. They remove all things of this lesson.",
+     "Now go to a folder with your own projects. Run this line there, it only reads: `grep -rn -A 2 \"depends_on\" --include=\"*compose*.y*ml\" .`",
+     "It finds each `depends_on` in a Compose file. For each result, find the condition. A line such as `- redis` is the short form."],
+    "The box removes the containers, the network, the volume and the image. With `grep` in the folder of the lab, you see `condition: service_healthy`.",
+    'docker compose down -v\ndocker image rm nailbox-web')
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 SECTIONS = [
@@ -364,8 +364,8 @@ L = {
     "lab": {
         "title": "Let a job run before the shop opens", "minutes": 15,
         "files": ["labs/nailbox-compose/app.py", "labs/nailbox-compose/fill.py"],
-        "run": "docker compose down -v",
-        "steps": ["Start with the correct file of the box \"Make the app wait\", and with no data: run the command above.",
+        "run": "cd ~/code/devops-from-zero/labs/nailbox-compose\ndocker compose down -v",
+        "steps": ["Start with the correct file of the box \"Make the app wait\", and with no data: run the commands above.",
                   "Add a third service with the name `fill`. It has the same `build` and `environment` as `web`, and the command `python fill.py 1000`. It waits until Redis is healthy.",
                   "Let `web` wait for two things: Redis is healthy, and `fill` ended with no error.",
                   "Start all with one command, and look at `docker compose ps -a`.",
@@ -476,5 +476,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d21.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "nailbox-compose"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

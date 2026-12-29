@@ -342,12 +342,12 @@ T0 = step("Start the two servers, and see the fault", 6,
     ["Start Docker. Open the folder `labs/shop-backup` in the terminal.",
      "Run the first line of the box. It builds and starts the servers `bookshop` and `archive`.",
      "Run the second line. The prompt changes to `zoe@bookshop`: now you are on the server.",
-     "Run the next two lines. Compare the log with the folder.",
-     "Run the last two lines. The script works by hand."],
+     "After this prompt, type `cat backup.log`, and then `ls -l /srv/backup`. Compare the log with the folder.",
+     "Type `./backup.sh`, and then `ls -l /srv/backup` again. The script works by hand."],
     "Eleven lines `backup done`, and then `total 0`. After the start by hand, the folder has the file `shop.dump` with 212434 bytes.",
-    "docker compose up -d --build\ndocker compose exec bookshop su - zoe\ncat backup.log\nls -l /srv/backup\n./backup.sh\nls -l /srv/backup")
+    "docker compose up -d --build\ndocker compose exec bookshop su - zoe")
 T1 = step("Ask cron for its settings", 5,
-    ["Run the first line of the box. You see the job of the night.",
+    ["Stay on `bookshop`: the boxes from here on work only there. Run the first line of the box. You see the job of the night.",
      "Run the second line. It adds a test job that starts each minute.",
      "Run the next two lines. They wait for cron and show what it gives to a job.",
      "Run the last two lines. They remove the test job and show the timetable again."],
@@ -480,8 +480,8 @@ L = {
     "lab": {
         "title": "Keep seven days", "minutes": 20,
         "files": ["labs/shop-backup/README.md", "labs/shop-backup/backup.sh", "labs/shop-backup/shop-export"],
-        "run": "touch -d '10 days ago' /srv/backup/shop-old.dump",
-        "steps": ["Stay on `bookshop` as `zoe`, and run the command above. It makes a file that is ten days old.",
+        "run": "docker compose exec bookshop su - zoe",
+        "steps": ["If you are not `zoe` on `bookshop` now, run the command above. Then type `touch -d '10 days ago' /srv/backup/shop-old.dump`. It makes a file that is ten days old.",
                   "Change `backup.sh`: the file gets the day in its name, for example `shop-2027-02-04.dump`.",
                   "Send this file to the archive too. Then delete each file in `/srv/backup` that is older than a week.",
                   "Add the line with `trap`, so that each failure has a message.",
@@ -572,5 +572,9 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d07.json"
+# the copy button gives a form that runs only on the practice server
+for n in range(2, 9): L["sections"][n - 1]["try"]["code"]["on"] = "bookshop"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1,): L["sections"][n - 1]["try"]["code"]["in"] = "shop-backup"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

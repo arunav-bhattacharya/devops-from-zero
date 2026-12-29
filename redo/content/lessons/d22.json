@@ -49,6 +49,7 @@
     "minutes": 5,
     "steps": [
      "Open a terminal in the folder `labs/nailbox-release`.",
+     "Do you have a container of your own with the name `registry` or `packages`? Give it a different name first, for example `docker rename registry my-registry`, because this lesson deletes both later.",
      "Run the first command. It starts the private store, and the store wants the token.",
      "Copy the example file, and build the image.",
      "Run the last command. It looks for the file in a container."
@@ -57,7 +58,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py\ncp pip.conf.example pip.conf\ndocker build -f Dockerfile.first -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat /etc/pip.conf"
+     "src": "docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py\ncp pip.conf.example pip.conf\ndocker build -f Dockerfile.first -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat /etc/pip.conf",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The part is an order of four actions and two files. A list and the files show it.",
@@ -91,7 +93,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./open-layers.sh nailbox:1.1 pip.conf\ntar -xOf layers/6.tar etc/pip.conf\ndocker history nailbox:1.1"
+     "src": "./open-layers.sh nailbox:1.1 pip.conf\ntar -xOf layers/6.tar etc/pip.conf\ndocker history nailbox:1.1",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -130,7 +133,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build -q -f Dockerfile.arg --build-arg TOKEN=nbx-practice-4711 \\\n    -t nailbox:arg .\ndocker history --no-trunc nailbox:arg | grep -o \"TOKEN=nbx[^ ]*\"\ndocker build -f Dockerfile.secret \\\n    --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\n./open-layers.sh nailbox:1.2 pip.conf\ndocker history --no-trunc nailbox:1.2 | grep -c nbx-practice"
+     "src": "docker build -q -f Dockerfile.arg --build-arg TOKEN=nbx-practice-4711 \\\n    -t nailbox:arg .\ndocker history --no-trunc nailbox:arg | grep -o \"TOKEN=nbx[^ ]*\"\ndocker build -f Dockerfile.secret \\\n    --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\n./open-layers.sh nailbox:1.2 pip.conf\ndocker history --no-trunc nailbox:1.2 | grep -c nbx-practice",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -165,7 +169,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\ndocker run --rm nailbox:1.2 ls /libs\ndocker run --rm nailbox:1.1 pip --version\ndocker run --rm nailbox:1.2 pip --version\ndocker images nailbox"
+     "src": "docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\ndocker run --rm nailbox:1.2 ls /libs\ndocker run --rm nailbox:1.1 pip --version\ndocker run --rm nailbox:1.2 pip --version\ndocker images nailbox",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -199,7 +204,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run --rm nailbox:1.1 id\ndocker run --rm nailbox:1.2 id\ndocker run --rm nailbox:1.1 sh -c \"echo test >> app.py\"\ndocker run --rm nailbox:1.2 sh -c \"echo test >> app.py\""
+     "src": "docker run --rm nailbox:1.1 id\ndocker run --rm nailbox:1.2 id\ndocker run --rm nailbox:1.1 sh -c \"echo test >> app.py\"\ndocker run --rm nailbox:1.2 sh -c \"echo test >> app.py\"",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -246,7 +252,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "trivy image --ignore-unfixed nailbox:1.2\nsed -i.bak 's/3.1.4/3.1.6/' requirements.txt\ndocker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\ntrivy image --ignore-unfixed nailbox:1.2"
+     "src": "trivy image --ignore-unfixed nailbox:1.2\nsed -i.bak 's/3.1.4/3.1.6/' requirements.txt\ndocker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .\ntrivy image --ignore-unfixed nailbox:1.2",
+     "in": "nailbox-release"
     }
    },
    "q": "Most parts of the image come from other people. Which of them have a known fault?",
@@ -280,7 +287,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name registry -p 5001:5000 registry:3.1.5\ndocker buildx create --name both --driver-opt network=host\ndocker build --builder both --platform linux/amd64,linux/arm64 \\\n    --secret id=pipconf,src=pip.conf \\\n    -t localhost:5001/nailbox:1.2 --push .\ndocker buildx imagetools inspect localhost:5001/nailbox:1.2 | grep Platform\ndocker pull -q localhost:5001/nailbox:1.2\n./open-layers.sh localhost:5001/nailbox:1.2 pip.conf"
+     "src": "docker run -d --name registry -p 5001:5000 registry:3.1.5\ndocker buildx create --name both --driver-opt network=host\ndocker build --builder both --platform linux/amd64,linux/arm64 \\\n    --secret id=pipconf,src=pip.conf \\\n    -t localhost:5001/nailbox:1.2 --push .\ndocker buildx imagetools inspect localhost:5001/nailbox:1.2 | grep Platform\ndocker pull -q localhost:5001/nailbox:1.2\n./open-layers.sh localhost:5001/nailbox:1.2 pip.conf",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -315,7 +323,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build --check -f Dockerfile.arg .\ndocker build --check -f Dockerfile.first .\ndocker rm -f packages registry\ndocker buildx rm both\ndocker image rm nailbox:1.1 nailbox:1.2 nailbox:arg localhost:5001/nailbox:1.2\nrm -r layers pip.conf requirements.txt.bak"
+     "src": "docker build --check -f Dockerfile.arg .\ndocker build --check -f Dockerfile.first .\ndocker rm -f packages registry\ndocker buildx rm both\ndocker image rm nailbox:1.1 nailbox:1.2 nailbox:arg localhost:5001/nailbox:1.2\nrm -r layers pip.conf requirements.txt.bak",
+     "in": "nailbox-release"
     }
    },
    "no_figure": "Five cases with the same properties are a table.",

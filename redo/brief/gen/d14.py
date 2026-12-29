@@ -253,7 +253,7 @@ T0 = step("Watch a stranger at an open port", 8,
     "Seven guesses end with `no`, and `test:test` ends with `in`. The log has 7 wrong passwords and one line `Accepted password for test`. With keys, all eight guesses end with `no`.",
     "./open-door.sh\ngrep -c \"Failed password\" auth.log\ngrep \"Accepted\" auth.log\n./open-door.sh keys\n./open-door.sh stop")
 T1 = step("Look at a rented server", 5,
-    ["Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+    ["Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next command. It lists the servers. The old server of Emma is there.",
      "Run the last command. It asks for the size `t4g.micro`."],
     "One server with the size `t4g.micro` and the state `running`. The size has 2 processors and 1024 MiB of memory.",
@@ -368,7 +368,7 @@ L = {
     "lab": {
         "title": "Let only the load balancer in", "minutes": 25,
         "files": ["labs/practice-desk-server/server-up.sh", "labs/practice-desk-server/first-start.sh", "labs/practice-desk-server/cleanup.sh"],
-        "run": "./server-up.sh test",
+        "run": "source practice/env && ./server-up.sh test",
         "steps": ["Run the command above. The cleanup deleted the group `practice-desk-web`, and this makes it again.",
                   "Make a second security group with the name `practice-desk-lb`, for the load balancer.",
                   "Add one rule to `practice-desk-web`: port 8000, and the source is the group `practice-desk-lb`, not an address.",
@@ -467,5 +467,11 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d14.json"
+# each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+for n in (3, 4, 5, 6, 7):
+    c = L["sections"][n - 1]["try"]["code"]; a, b = c["src"].split("\n", 1)
+    c["src"] = "source practice/env && " + ("" if len(a) < 42 else "\\\n    ") + a + "\n" + b
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "practice-desk-server"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

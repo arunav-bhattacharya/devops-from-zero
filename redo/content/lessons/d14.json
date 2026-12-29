@@ -57,7 +57,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./open-door.sh\ngrep -c \"Failed password\" auth.log\ngrep \"Accepted\" auth.log\n./open-door.sh keys\n./open-door.sh stop"
+     "src": "./open-door.sh\ngrep -c \"Failed password\" auth.log\ngrep \"Accepted\" auth.log\n./open-door.sh keys\n./open-door.sh stop",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
@@ -89,7 +90,7 @@
     "minutes": 5,
     "steps": [
      "Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.",
-     "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the next command. It lists the servers. The old server of Emma is there.",
      "Run the last command. It asks for the size `t4g.micro`."
     ],
@@ -97,7 +98,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./practice.sh\nsource practice/env\naws ec2 describe-instances --output text \\\n  --query 'Reservations[].Instances[].[InstanceId, InstanceType, State.Name]'\naws ec2 describe-instance-types \\\n  --instance-types t4g.micro --output text \\\n  --query 'InstanceTypes[].[VCpuInfo.DefaultVCpus, MemoryInfo.SizeInMiB]'"
+     "src": "./practice.sh\nsource practice/env\naws ec2 describe-instances --output text \\\n  --query 'Reservations[].Instances[].[InstanceId, InstanceType, State.Name]'\naws ec2 describe-instance-types \\\n  --instance-types t4g.micro --output text \\\n  --query 'InstanceTypes[].[VCpuInfo.DefaultVCpus, MemoryInfo.SizeInMiB]'",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "Three prices and three states with the same properties are tables.",
@@ -146,7 +148,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./server-up.sh test\ngroup=$(aws ec2 describe-security-groups --output text \\\n  --filters Name=group-name,Values=practice-desk-web \\\n  --query 'SecurityGroups[0].GroupId')\naws ec2 describe-security-group-rules --output text \\\n  --filters Name=group-id,Values=$group \\\n  --query 'SecurityGroupRules[].[IsEgress, FromPort, CidrIpv4]'\naws iam list-attached-role-policies \\\n  --role-name practice-desk-server --output text"
+     "src": "source practice/env && ./server-up.sh test\ngroup=$(aws ec2 describe-security-groups --output text \\\n  --filters Name=group-name,Values=practice-desk-web \\\n  --query 'SecurityGroups[0].GroupId')\naws ec2 describe-security-group-rules --output text \\\n  --filters Name=group-id,Values=$group \\\n  --query 'SecurityGroupRules[].[IsEgress, FromPort, CidrIpv4]'\naws iam list-attached-role-policies \\\n  --role-name practice-desk-server --output text",
+     "in": "practice-desk-server"
     }
    },
    "figure": {
@@ -202,7 +205,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./server-up.sh\n./rehearse.sh first-start-wrong.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log\ndiff first-start.sh first-start-wrong.sh\n./rehearse.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log"
+     "src": "source practice/env && ./server-up.sh\n./rehearse.sh first-start-wrong.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log\ndiff first-start.sh first-start-wrong.sh\n./rehearse.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "The part is one file and its log.",
@@ -241,7 +245,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "on() { docker exec -u ssm-user \\\n  practice-desk-rehearsal \"$@\"; }\non whoami\non curl -s localhost:8000\non sudo systemctl kill -s KILL practice-desk\nsleep 5\non systemctl show practice-desk -p NRestarts\non curl -s localhost:8000"
+     "src": "source practice/env && on() { docker exec -u ssm-user \\\n  practice-desk-rehearsal \"$@\"; }\non whoami\non curl -s localhost:8000\non sudo systemctl kill -s KILL practice-desk\nsleep 5\non systemctl show practice-desk -p NRestarts\non curl -s localhost:8000",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
@@ -286,7 +291,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "export INSTANCE_ID=$(aws ec2 describe-instances \\\n  --filters Name=tag:Name,Values=practice-desk-server \\\n    Name=instance-state-name,Values=running \\\n  --query 'Reservations[].Instances[].InstanceId' \\\n  --output text)\n./alarm.sh emma@example.com\naws cloudwatch set-alarm-state \\\n  --alarm-name practice-desk-cpu \\\n  --state-value ALARM --state-reason \"a test by hand\"\naws cloudwatch describe-alarms --output text \\\n  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'\n./cleanup.sh"
+     "src": "source practice/env && \\\n    export INSTANCE_ID=$(aws ec2 describe-instances \\\n  --filters Name=tag:Name,Values=practice-desk-server \\\n    Name=instance-state-name,Values=running \\\n  --query 'Reservations[].Instances[].InstanceId' \\\n  --output text)\n./alarm.sh emma@example.com\naws cloudwatch set-alarm-state \\\n  --alarm-name practice-desk-cpu \\\n  --state-value ALARM --state-reason \"a test by hand\"\naws cloudwatch describe-alarms --output text \\\n  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'\n./cleanup.sh",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
@@ -330,7 +336,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./open-rules.sh\ngroup=$(./open-rules.sh | cut -f 1)\naws ec2 revoke-security-group-ingress \\\n  --group-id \"$group\" --protocol tcp --port 22 \\\n  --cidr 0.0.0.0/0 --query Return\n./open-rules.sh"
+     "src": "source practice/env && ./open-rules.sh\ngroup=$(./open-rules.sh | cut -f 1)\naws ec2 revoke-security-group-ingress \\\n  --group-id \"$group\" --protocol tcp --port 22 \\\n  --cidr 0.0.0.0/0 --query Return\n./open-rules.sh",
+     "in": "practice-desk-server"
     }
    },
    "no_figure": "Four cases with the same properties are a table.",
@@ -433,7 +440,7 @@
    "labs/practice-desk-server/first-start.sh",
    "labs/practice-desk-server/cleanup.sh"
   ],
-  "run": "./server-up.sh test",
+  "run": "source practice/env && ./server-up.sh test",
   "steps": [
    "Run the command above. The cleanup deleted the group `practice-desk-web`, and this makes it again.",
    "Make a second security group with the name `practice-desk-lb`, for the load balancer.",

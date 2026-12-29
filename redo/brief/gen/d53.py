@@ -476,6 +476,8 @@ panel = json.dumps(piece, indent=2)
 for s in piece["fieldConfig"]["defaults"]["thresholds"]["steps"]:
     panel = panel.replace(json.dumps(s, indent=2).replace("\n", "\n" + " " * 10), json.dumps(s))
 VALUES["PANEL"] = panel
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 3, 4, 5, 6): L["sections"][n - 1]["try"]["code"]["in"] = "campus"
 t = json.dumps(L, indent=1, ensure_ascii=False)
 for k, v in VALUES.items(): t = t.replace(f"@@{k}@@", json.dumps(v, ensure_ascii=False)[1:-1])
 assert "@@" not in t, t[t.index("@@") - 40:t.index("@@") + 40]

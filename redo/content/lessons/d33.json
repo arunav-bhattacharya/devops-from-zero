@@ -176,7 +176,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "tom=$(cd ~/tom/orders-db && terraform output -raw database)\ncd ~/zoe/orders-db\nzoe=$(terraform output -raw database)\necho \"DB_HOST=$zoe\" > shop.env\n./shop.sh order 1042 \"Darjeeling\"\n./shop.sh list $tom\necho \"DB_HOST=$tom\" > shop.env\ndocker exec $zoe pg_dump \\\n  -U postgres --data-only -t orders postgres \\\n  | docker exec -i $tom psql -U postgres\n./shop.sh list\nterraform destroy\ndocker ps"
+     "src": "tom=$(cd ~/tom/orders-db && terraform output -raw database)\ncd ~/zoe/orders-db\nzoe=$(terraform output -raw database)\necho \"DB_HOST=$zoe\" > shop.env\n./shop.sh order 1042 \"Darjeeling\"\n./shop.sh list $tom\necho \"DB_HOST=$tom\" > shop.env\ndocker exec $zoe pg_dump \\\n  -U postgres --data-only -t orders postgres \\\n  | docker exec -i $tom psql -U postgres\n./shop.sh list\nterraform destroy\ndocker ps",
+     "in": "orders-db"
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",
@@ -251,7 +252,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker update --restart no $(terraform output -raw database)\nterraform plan -refresh-only\nterraform plan\nterraform apply"
+     "src": "docker update --restart no $(terraform output -raw database)\nterraform plan -refresh-only\nterraform plan\nterraform apply",
+     "in": "orders-db"
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",
@@ -287,7 +289,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name tea-state -p 127.0.0.1:5433:5432 \\\n  -e POSTGRES_PASSWORD=practice-only \\\n  -e POSTGRES_DB=state postgres:18\nsleep 10\nexport PG_CONN_STR='postgres://postgres:practice-only@localhost:5433/state?sslmode=disable'\ncd ~/tom/orders-db\ncp later/backend.tf .\nterraform init -migrate-state\ncp *.tf ~/zoe/orders-db/\ncd ~/zoe/orders-db\nterraform init\nterraform state list\nterraform plan"
+     "src": "docker run -d --name tea-state -p 127.0.0.1:5433:5432 \\\n  -e POSTGRES_PASSWORD=practice-only \\\n  -e POSTGRES_DB=state postgres:18\nsleep 10\nexport PG_CONN_STR='postgres://postgres:practice-only@localhost:5433/state?sslmode=disable'\ncd ~/tom/orders-db\ncp later/backend.tf .\nterraform init -migrate-state\ncp *.tf ~/zoe/orders-db/\ncd ~/zoe/orders-db\nterraform init\nterraform state list\nterraform plan",
+     "in": "orders-db"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact commands and exceptions.",
@@ -332,7 +335,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "terraform apply\n./shop.sh list\nterraform destroy\ndocker rm -f tea-state"
+     "src": "terraform apply\n./shop.sh list\nterraform destroy\ndocker rm -f tea-state",
+     "in": "orders-db"
     }
    },
    "no_figure": "The items have the same properties, so a table says it.",

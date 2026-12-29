@@ -516,6 +516,8 @@ def fill(o):
 L = fill(L)
 for s in L["sources"]: s.pop("kind", None)
 import re
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 2, 4, 5, 6, 7, 8): L["sections"][n - 1]["try"]["code"]["in"] = "wheelaway"
 left = set(re.findall(r"@[A-Z0-9]+@", json.dumps(L)))
 assert not left, left
 try:

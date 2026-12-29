@@ -245,7 +245,7 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("The bad day", 6,
     ["You need uv, curl and version 2 of the AWS command line. Open the folder `labs/tea-orders` in the terminal.",
-     "Run the first two lines. They start the practice shop, and connect this terminal to it. Your real AWS account is not used.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Run the first two lines. They start the practice shop, and connect this terminal to it. Your real AWS account is not used.", "Each later box begins with `source practice/env`, so a new terminal window talks to the practice AWS too. Without this line, the commands go to your real AWS account, if you have one.",
      "Run the third line. The mail program does not run now. Read the four lines of the answer.",
      "Run the next two lines. The mail program starts, and the customer clicks again.",
      "Run the last line, and count the payments."],
@@ -374,7 +374,7 @@ L = {
     "lab": {
         "title": "Points that nobody gets two times", "minutes": 25,
         "files": ["labs/tea-orders/points.py", "labs/tea-orders/teashop.py", "labs/tea-orders/worker_once.py"],
-        "run": "aws sqs create-queue --queue-name points --attributes VisibilityTimeout=10",
+        "run": "source practice/env && aws sqs create-queue --queue-name points --attributes VisibilityTimeout=10",
         "steps": ["If the shop does not run any more, start it: `./practice.sh`, then `source practice/env`. Then run the command above. It makes a third queue.",
                   "Each order gives 89 points to its customer. Run `python empty.py`, `python points.py send 4711 ingrid` and `python points.py work --die`.",
                   "Then run `python points.py work`. One order now gave 178 points.",
@@ -474,5 +474,11 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d80.json"
+# each box connects its terminal to the practice AWS itself: in a new window, the commands would go to the real account of the reader
+for n in (3, 4, 5, 6, 7):
+    c = L["sections"][n - 1]["try"]["code"]; a, b = c["src"].split("\n", 1)
+    c["src"] = "source practice/env && " + ("" if len(a) < 42 else "\\\n    ") + a + "\n" + b
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 3, 4, 5, 6, 7): L["sections"][n - 1]["try"]["code"]["in"] = "tea-orders"
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

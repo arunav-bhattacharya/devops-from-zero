@@ -190,12 +190,12 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("Leave one file out", 6,
-    ["Open the folder `labs/first-workflow` in the terminal. Run the first four lines: they make your copy of the shop and get `pytest`.",
+    ["Open the folder `labs/first-workflow` in the terminal. Run the first five lines: they make your copy of the shop and get `pytest`.",
      "Run the next three lines. The shop is now a Git repository with one commit.",
      "Run the next two lines. They copy the new page of Victor, and the tests are green.",
      "Run the last two lines, and read the answer of Git."],
     "`2 passed`, then `2 files changed`, and at the end one line: `?? discount.py`. Stay in this terminal for the next boxes.",
-    "mkdir ~/first-ci && cp -R . ~/first-ci && cd ~/first-ci/bookshop\nuv venv --python 3.14 ../tools\nsource ../tools/bin/activate\nuv pip install -r requirements-dev.txt\ngit init -b main\ngit add .\ngit commit -m \"The page of the shop\"\ncp ../change/*.py .\npytest\ngit commit -am \"Show the discount\"\ngit status --short")
+    "mkdir ~/first-ci && cp -R . ~/first-ci\ncd ~/first-ci/bookshop\nuv venv --python 3.14 ../tools\nsource ../tools/bin/activate\nuv pip install -r requirements-dev.txt\ngit init -b main\ngit add .\ngit commit -m \"The page of the shop\"\ncp ../change/*.py .\npytest\ngit commit -am \"Show the discount\"\ngit status --short")
 T1 = step("Get what your colleague gets", 3,
     ["Run the first line of the box in the folder `bookshop`. It clones your repository into the empty folder `clean`.",
      "Run the next two lines, and compare the two lists.",
@@ -314,7 +314,7 @@ L = {
     "lab": {
         "title": "Repair three broken workflows", "minutes": 15,
         "files": ["labs/first-workflow/broken/1.yml", "labs/first-workflow/practice_runner.py"],
-        "run": "cp ../broken/1.yml .github/workflows/ci.yml\ngit commit -am \"Broken 1\"\nuv run ../practice_runner.py .",
+        "run": "cd ~/first-ci/bookshop\ncp ../broken/1.yml .github/workflows/ci.yml\ngit commit -am \"Broken 1\"\nuv run ../practice_runner.py .",
         "steps": ["Stay in the folder `bookshop` of your copy, with `discount.py` in the last commit. Run the commands above.",
                   "Read the log from the bottom. Write down the cause in one sentence, before you open the file.",
                   "Repair the file `.github/workflows/ci.yml`, make a commit, and start the practice runner again.",
@@ -411,5 +411,7 @@ except FileNotFoundError:
     print("no stage yet")
 
 out = ROOT / "content/lessons/d24.json"
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n, d in {1: "first-workflow", 2: "bookshop", 3: "bookshop", 4: "bookshop", 5: "bookshop", 6: "bookshop", 7: "bookshop"}.items(): L["sections"][n - 1]["try"]["code"]["in"] = d
 out.write_text(json.dumps(L, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out.relative_to(ROOT))

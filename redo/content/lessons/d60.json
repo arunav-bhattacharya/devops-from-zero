@@ -58,7 +58,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name rowboat --config cluster.yaml --wait 90s\nkubectl apply -f \\\n  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml\nlinkerd install --crds | kubectl apply -f -\n./certificates.sh certs \"20 minutes\"\nlinkerd install --values linkerd-values.yaml \\\n  --identity-trust-anchors-file certs/ca.crt \\\n  --identity-issuer-certificate-file certs/issuer.crt \\\n  --identity-issuer-key-file certs/issuer.key \\\n  | kubectl apply -f -\nlinkerd check\nkubectl create namespace rowboat\nkubectl annotate namespace rowboat linkerd.io/inject=enabled\nkubectl config set-context --current --namespace rowboat\nkubectl apply -f rowboat.yaml\nkubectl wait --for=condition=Available deployment --all --timeout=180s\nkubectl get pods\ncurl localhost:8600/rent"
+     "src": "kind create cluster --name rowboat --config cluster.yaml --wait 90s\nkubectl apply -f \\\n  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml\nlinkerd install --crds | kubectl apply -f -\n./certificates.sh certs \"20 minutes\"\nlinkerd install --values linkerd-values.yaml \\\n  --identity-trust-anchors-file certs/ca.crt \\\n  --identity-issuer-certificate-file certs/issuer.crt \\\n  --identity-issuer-key-file certs/issuer.key \\\n  | kubectl apply -f -\nlinkerd check\nkubectl create namespace rowboat\nkubectl annotate namespace rowboat linkerd.io/inject=enabled\nkubectl config set-context --current --namespace rowboat\nkubectl apply -f rowboat.yaml\nkubectl wait --for=condition=Available deployment --all --timeout=180s\nkubectl get pods\ncurl localhost:8600/rent",
+     "in": "rowboat"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
@@ -139,7 +140,8 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl get pods\ncurl localhost:8600/rent\nlinkerd check\nkubectl rollout restart deployment/boats; sleep 20\nkubectl get pods\n./certificates.sh new \"1 year\"\nlinkerd upgrade --force \\\n  --identity-trust-anchors-file new/ca.crt \\\n  --identity-issuer-certificate-file new/issuer.crt \\\n  --identity-issuer-key-file new/issuer.key \\\n  | kubectl apply -f -\nlinkerd check\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 10\ncurl localhost:8600/rent\nopenssl x509 -noout -enddate -in new/ca.crt"
+     "src": "kubectl get pods\ncurl localhost:8600/rent\nlinkerd check\nkubectl rollout restart deployment/boats; sleep 20\nkubectl get pods\n./certificates.sh new \"1 year\"\nlinkerd upgrade --context kind-rowboat --force \\\n  --identity-trust-anchors-file new/ca.crt \\\n  --identity-issuer-certificate-file new/issuer.crt \\\n  --identity-issuer-key-file new/issuer.key \\\n  | kubectl apply --context kind-rowboat -f -\nlinkerd check\nkubectl rollout restart deployment --context kind-rowboat\nkubectl rollout status deployment --timeout=180s; sleep 10\ncurl localhost:8600/rent\nopenssl x509 -noout -enddate -in new/ca.crt",
+     "in": "rowboat"
     }
    },
    "no_figure": "Six things with the same two questions are a table.",
@@ -262,7 +264,7 @@
     "minutes": 6,
     "steps": [
      "Run the first three commands. They delete the mark of the namespace, and they start the programs again. The dash at the end of the first command means: delete.",
-     "Run the next two commands. They remove Linkerd, and they rent a boat.",
+     "Run the next two commands. They remove Linkerd, and they rent a boat. `--context` names your practice cluster, so nobody loses the Linkerd of a different one.",
      "Run the next command. Booking asks boats, and it must not do this. With no list, it gets an answer.",
      "Run the next three commands. They apply the list, and they test both callers again.",
      "Remove the cluster with the last command. The task makes a new one."
@@ -271,7 +273,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl annotate namespace rowboat linkerd.io/inject-\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 30\nlinkerd uninstall | kubectl delete -f -\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkubectl apply -f networkpolicy.yaml; sleep 5\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkind delete cluster --name rowboat"
+     "src": "kubectl annotate namespace rowboat linkerd.io/inject-\nkubectl rollout restart deployment --context kind-rowboat\nkubectl rollout status deployment --timeout=180s; sleep 30\nlinkerd uninstall --context kind-rowboat \\\n  | kubectl delete --context kind-rowboat -f -\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkubectl apply -f networkpolicy.yaml; sleep 5\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkind delete cluster --name rowboat"
     }
    },
    "no_figure": "Five problems with two answers each are a table.",

@@ -230,7 +230,7 @@ T2 = step("Wait for the end, and repair it", 12,
      "Run the next two commands: new files, and the upgrade.",
      "Run the last five commands. They wait for Linkerd, start the programs again, and rent a boat."],
     "Before the repair: `Sorry, no boats now` after two seconds, `× trust anchors are within their validity period`, and a new Pod with `0/2`. After the repair: `Boat rented: boat 7, from version 1`, and an end date one year from now.",
-    "kubectl get pods\ncurl localhost:8600/rent\nlinkerd check\nkubectl rollout restart deployment/boats; sleep 20\nkubectl get pods\n./certificates.sh new \"1 year\"\nlinkerd upgrade --force \\\n" + FILES("new") + " \\\n  | kubectl apply -f -\nlinkerd check\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 10\ncurl localhost:8600/rent\nopenssl x509 -noout -enddate -in new/ca.crt")
+    "kubectl get pods\ncurl localhost:8600/rent\nlinkerd check\nkubectl rollout restart deployment/boats; sleep 20\nkubectl get pods\n./certificates.sh new \"1 year\"\nlinkerd upgrade --context kind-rowboat --force \\\n" + FILES("new") + " \\\n  | kubectl apply --context kind-rowboat -f -\nlinkerd check\nkubectl rollout restart deployment --context kind-rowboat\nkubectl rollout status deployment --timeout=180s; sleep 10\ncurl localhost:8600/rent\nopenssl x509 -noout -enddate -in new/ca.crt")
 T3 = step("Send ten of one hundred calls to version 2", 5,
     ["Run the first two commands. They start version 2 of boats, with a service of its own. No call goes to it yet.",
      "Run the next command. It counts the versions in 100 answers.",
@@ -247,12 +247,12 @@ T4 = step("Measure your own hop", 6,
     "kubectl create namespace bare\nsed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \\\n  | kubectl apply -n bare -f -\nkubectl wait -n bare --for=condition=Available deployment --all --timeout=180s\nsleep 10\nkubectl exec -i -n bare deploy/app -- \\\n  python - http://boats/free 2000 < measure.py\nkubectl exec -i deploy/app -c web -- \\\n  python - http://boats/free 2000 < measure.py\ndocker exec rowboat-control-plane crictl stats \\\n  | grep -E 'NAME|web|proxy'")
 T5 = step("Take the mesh out, and keep two small things", 6,
     ["Run the first three commands. They delete the mark of the namespace, and they start the programs again. The dash at the end of the first command means: delete.",
-     "Run the next two commands. They remove Linkerd, and they rent a boat.",
+     "Run the next two commands. They remove Linkerd, and they rent a boat. `--context` names your practice cluster, so nobody loses the Linkerd of a different one.",
      "Run the next command. Booking asks boats, and it must not do this. With no list, it gets an answer.",
      "Run the next three commands. They apply the list, and they test both callers again.",
      "Remove the cluster with the last command. The task makes a new one."],
     "After the restart, each Pod shows `1/1`. The app gets `Boat rented` each time. Booking gets `boat 7, from version 1` before the list, and a long error with the last line `urlopen error timed out` after it. If `linkerd uninstall` still names Pods, wait one minute, and run it again.",
-    "kubectl annotate namespace rowboat linkerd.io/inject-\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 30\nlinkerd uninstall | kubectl delete -f -\ncurl localhost:8600/rent\n" + ASK + "\nkubectl apply -f networkpolicy.yaml; sleep 5\ncurl localhost:8600/rent\n" + ASK + "\nkind delete cluster --name rowboat")
+    "kubectl annotate namespace rowboat linkerd.io/inject-\nkubectl rollout restart deployment --context kind-rowboat\nkubectl rollout status deployment --timeout=180s; sleep 30\nlinkerd uninstall --context kind-rowboat \\\n  | kubectl delete --context kind-rowboat -f -\ncurl localhost:8600/rent\n" + ASK + "\nkubectl apply -f networkpolicy.yaml; sleep 5\ncurl localhost:8600/rent\n" + ASK + "\nkind delete cluster --name rowboat")
 T6 = step("Answer the four questions for a system that you know", 5,
     ["Take a system from your work, or an app that you use often.",
      "Answer the four questions, each one with a reason. \"Maybe later\" is a no.",
@@ -426,6 +426,8 @@ try:
 except FileNotFoundError:
     print("no stage yet")
 
+# the copy button gives a form that runs only in this folder, so a box cannot change the files of the reader
+for n in (1, 3): L["sections"][n - 1]["try"]["code"]["in"] = "rowboat"
 t = json.dumps(L, indent=1, ensure_ascii=False)
 for k, v in json.loads((ROOT / "brief/runs/d60/numbers.json").read_text())["page"].items():
     assert f"@{k}@" in t, k
