@@ -19,8 +19,8 @@ Timed or loaded labs, one after the other on the second Mac, when no other lab a
 
 | Lesson | Command | Why |
 |---|---|---|
-| d43 | the boxes, see `## Check` in its notes | on the full Mac, boxes 2, 3, 4 and 7 were different; on the first Mac all agreed |
-| d64 | `m2.sh d64 run python3 redo/brief/runs/d64/run.py --log boxes-again.log boxes.cmds` | no complete good run of box 6 in its last form yet |
+| d43 | done on 28 December, 20:36, on the calm first Mac (boxes-3.log) | same results as the page; the numbers of books in the first 5 seconds change from run to run |
+| d64 | done on 28 December, 20:14 (boxes-again.log) | all seven boxes in their last form, each pasted at once |
 | d53 | the time under a fault: 414 ms on the full Mac, 95 ms on a quiet one | the film shows 414, and page and limits say why |
 
 ## When the second Mac is back
