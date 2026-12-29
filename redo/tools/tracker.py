@@ -5,21 +5,25 @@ The page has no name, no address and no path of a person. Look: Origin (ink on w
 import datetime, html, json, pathlib, re, sys
 T = pathlib.Path(__file__).resolve().parents[2]; N = T / "docs/status/now.json"; J = json.loads(N.read_text()); now = datetime.datetime.now(); e = html.escape
 if sys.argv[1:2] == ["--log"]: J["log"] = [[now.strftime("%d %B, %H:%M").lstrip("0"), sys.argv[2]], *J["log"]][:40]; N.write_text(json.dumps(J, indent=1, ensure_ascii=False) + "\n")
+# since 29 December 2026 the page shows the production of the films (redo/tools/filmq.py); the words and the scenes of all lessons are complete
+_a = sys.argv; sys.argv = ["filmq.py", "none"]; exec(compile((T / "redo/tools/filmq.py").read_text().split("k, ids = ")[0].replace("__file__", repr(str(T / "redo/tools/filmq.py"))), "filmq", "exec")); sys.argv = _a; e = html.escape; T = pathlib.Path(__file__).resolve().parents[2]; now = datetime.datetime.now()
+at = lambda k: (Q / f"{k}.now").read_text() if (Q / f"{k}.now").exists() else ""
+def state(i): return ["ready" if ok(i, "voice") else "in work" if at("voice") == i else "", "ready" if closed(i) or ok(i, "render") else "in work" if ok(i, "voice") else "", "ready" if ok(i, "render") else "in work" if at("render") == i else ""]
 G, cnt, run = [], {"words": 0, "scenes": 0, "check": 0}, []
 for l in (T / "docs/stories/BOARD.md").read_text().split("\n"):
     c = [x.strip() for x in l.strip("|").split("|")]
     if not l.startswith("| ") or len(c) < 4 or c[0] in ("Lesson", "---"): continue
     if c[0].startswith("**"): G.append((c[0].strip("* "), [])); continue
-    i, title = c[0].split(" ", 1); st = ["ready", "ready", "ready"] if i == "d38" else c[1:4]; G[-1][1].append((title, st, c[4] if len(c) > 4 else ""))
+    i, title = c[0].split(" ", 1); st = ["ready", "ready", "ready"] if i == "d38" else state(i); G[-1][1].append((title, st, c[4] if len(c) > 4 else ""))
     if i != "d38":
         for k, s in zip(cnt, st): cnt[k] += s == "ready"
-    run += [(title, k) for k, s in zip(("script and page", "film scenes", "fresh check"), st) if s == "in work"]
+    run += [(title, k) for k, s in zip(("voice", "check with the voice", "render"), st) if s == "in work"]
 W, S, C = cnt.values(); n = sum(len(L) for _, L in G) - 1      # the approved sample is not in the numbers
 MARK = {"ready": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="ready"><circle cx="10" cy="10" r="9" fill="var(--good)"/><path d="M5.600 10.300l3 3 5.800-6.200" fill="none" stroke="var(--paper)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         "in work": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="in work"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--work)" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="var(--work)"/></svg>',
         "": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="not started"><circle cx="10" cy="10" r="2.500" fill="var(--hair2)"/></svg>'}
 bar = lambda v, name, words: f'<div class="bar"><b>{v}</b><div><p><strong>{name}</strong> {words}</p><i><u style="width:{v / n * 100:.1f}%"></u></i></div></div>'
-tracks = "".join(f'<table><thead><tr><th scope="col">{e(t)}</th><th scope="col">Words</th><th scope="col">Scenes</th><th scope="col">Check</th></tr></thead><tbody>' + "".join(f'<tr><th scope="row">{e(a)}</th>' + "".join(f"<td>{MARK.get(s, MARK[''])}</td>" for s in st) + "</tr>" for a, st, _ in L) + "</tbody></table>" for t, L in G)
+tracks = "".join(f'<table><thead><tr><th scope="col">{e(t)}</th><th scope="col">Voice</th><th scope="col">Check</th><th scope="col">Film</th></tr></thead><tbody>' + "".join(f'<tr><th scope="row">{e(a)}</th>' + "".join(f"<td>{MARK.get(s, MARK[''])}</td>" for s in st) + "</tr>" for a, st, _ in L) + "</tbody></table>" for t, L in G)
 waits = "".join(f"<li><strong>{e(a)}</strong> {e(b)}</li>" for a, b in J["waits"]); by = {}
 for t, k in run: by.setdefault(k, []).append(t)
 work = "".join(f"<p><strong>{e(k.capitalize())}:</strong> {e(', '.join(v))}.</p>" for k, v in by.items()) or "<p>Nothing at this moment.</p>"
@@ -61,13 +65,13 @@ tbody tr:nth-child(odd){{background:var(--sheet)}}
 </head>
 <body><main>
 <header>
-<h1>{S} of {n} lessons have their words and their pictures</h1>
-<p>Each lesson gets its words, then the scenes of its film, then a check by somebody who did not make it. The voice and the films come after that, when you say so. Nothing is on the live site.</p>
+<h1>{C} of {n} films are finished</h1>
+<p>The words, the pages, the lesson diagrams and the scenes of all lessons are ready. Now each film gets its voice, a check of all pictures with the real voice, and its render in 1440p. The live site changes in one step, when all films are ready and tested.</p>
 <p class="when">Updated {now.day} {now.strftime('%B %Y, %H:%M')}. The sample lesson “Why Kubernetes” is complete and is not in these numbers.</p>
 <div class="bars">
-{bar(W, "Words", "are ready: script of the film, page, diagram, lab")}
-{bar(S, "Scenes", "are ready: each picture of the film")}
-{bar(C, "Checks", "are complete: ready for the voice")}
+{bar(W, "Voices", "are recorded")}
+{bar(S, "Checks", "are closed: each picture with the real voice")}
+{bar(C, "Films", "are rendered and in the store")}
 </div>
 </header>
 <section class="waits"><h2>This waits for you</h2><ul>{waits}</ul></section>
