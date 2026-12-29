@@ -340,7 +340,7 @@ def step(title, minutes, steps, expect, src, at=HOME):
 
 T0 = step("Make the fault on your own laptop", 5,
     ["Run the first four lines of the box. They get the files of the course into the folder `code` of your home folder.",
-     "If your Mac asks for the Command Line Tools, agree. When they are there, run the line with `git clone` again.",
+     "If your Mac asks for the Command Line Tools, agree. When they are there, run the last two of these four lines again: `git clone` and the `cd` after it.",
      "Run `bash setup.sh`. This small script does what the setup script of Mia did, but it installs nothing.",
      "Run the last three lines: ask for the tool, look for its file, and start it with its path."],
     "The script writes `hello-tool version 1.0` and `done`. Then your window says `command not found: hello-tool`. The file is there, and with its path it answers.",

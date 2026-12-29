@@ -263,7 +263,7 @@ T5 = step("Run the script with no key, and clean up", 5,
     "The new script prints `2026-11-06: 1520 appointments, 12 missed`. The old one gets `403`, because its key does not work. The simple delete ends with `BucketNotEmpty`. Then three versions go, and the bucket goes.",
     "./report.sh 2026-11-06\n./report-with-key.sh 2026-11-06\naws s3 rb s3://$BUCKET --force\n./empty-bucket.sh\naws iam delete-role-policy \\\n  --role-name report-reader \\\n  --policy-name read-reports\naws iam delete-role --role-name report-reader")
 T6 = step("Find a key that is not in the files any more", 5,
-    ["Run the first block of the box. It makes a small repository with the old script, and a second commit removes the key.",
+    ["Run the first six lines of the box. They make a small repository with the old script, and a second commit removes the key.",
      "Run the `grep` command. It searches the files of today.",
      "Run the `git log` command. It searches each commit for a line with such a key that came or went."],
     "`grep` prints nothing. `git log` prints two commits: the one that brought the key, and the one that removed it. So the key is still in the repository.",

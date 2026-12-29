@@ -327,7 +327,7 @@ T1 = step("Compare the two numbers", 4,
 T2 = step("Read the end of the container, and lose it", 5,
     ["Run the first line. It reads the container that stopped in the first box.",
      "Run the next two lines. They start the same container again, and `sleep 3` gives it three seconds.",
-     "Before you run the last line, guess: does Docker still know the reason?",
+     "Before you run the next line, guess: does Docker still know the reason?",
      "Run the last two lines. The last one removes the container."],
     "First `137 true`. After the new start, the answer is `0 false`: the proof is gone.",
     STATE + "\ndocker start cloudbird\nsleep 3\n" + STATE + "\ndocker rm -f cloudbird")

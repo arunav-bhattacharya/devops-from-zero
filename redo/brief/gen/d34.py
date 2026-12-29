@@ -334,7 +334,7 @@ T2 = step("Give the module some values", 5,
     "The first plan has `DB_HOST=db-prod`, `SHOP_ENV=prod` and `mailer-prod`. The second one stops with `The env must be test or prod.`",
     "cd ~/mailer/modules/mailer\nterraform init\nterraform plan -var='env=prod' -var='port=8202' | grep -E 'prod|8202'\nterraform plan -var='env=prodd' -var='port=8202'")
 T3 = step("Make the file of test short", 4,
-    ["Run the first two lines. The short file takes the place of the old one.",
+    ["Run the first three lines. The short file takes the place of the old one, and you go into the folder of test.",
      "Run `terraform plan`. It stops, because Terraform does not know the module.",
      "Run `terraform init`, and plan again. Do not apply. Read the last line."],
     "First `Module not installed`. After `init`, the plan says `2 to add, 0 to change, 2 to destroy`. The next part repairs this.",

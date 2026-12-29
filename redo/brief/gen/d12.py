@@ -270,7 +270,7 @@ T1N = step("Make a small plan by hand, then check it", 5,
     "python3 -c \"import ipaddress as i; n = i.ip_network('10.5.1.0/24'); print(n[0], n[-1], n.num_addresses)\"\npython3 -c \"import ipaddress as i; print(i.ip_network('10.5.1.0/24').subnet_of(i.ip_network('10.5.0.0/16')))\"\npython3 -c \"import ipaddress as i; print(i.ip_network('10.5.1.0/24').overlaps(i.ip_network('10.5.2.0/24')))\"")
 T2 = step("Check four subnets, and break the plan", 5,
     ["Run the first two lines of the box. They check the four subnets.",
-     "Run the next two lines. The second plan has one block two times.",
+     "Run the third line. The second plan has one block two times.",
      "Run the last two lines. They make a small block, and ask how many addresses it has."],
     "First `plan OK`, with 251 free addresses for each subnet. Then `OVERLAP: private-a and private-b` and the exit code 1. In the last answer, `public-a` has 11 free addresses.",
     "cp steps/1-subnets.json plan.json\npython3 subnet_plan.py\npython3 subnet_plan.py steps/2-overlap.json; echo $?\nsed 's|10.0.1.0/24|10.0.1.0/28|' steps/1-subnets.json > small.json\npython3 subnet_plan.py small.json")
