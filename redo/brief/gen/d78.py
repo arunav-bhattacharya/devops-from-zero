@@ -86,7 +86,7 @@ After `uncordon`, the machine is open, and it stays empty. The scheduler chooses
 
 S3 = """Count the lost orders first. Then you know if your cure works.
 
-`guests.py` sends five orders each second. It prints a point for each good second, and an `X` for each second with a lost order:
+`guests.py` sends five orders each second. It prints a dot for each good second, and an `X` for each second with a lost order:
 
 ```text
 @@NOON@@
@@ -197,7 +197,7 @@ The rule answers only evictions. So it does not help each time:
 
 We switched one of two machines off, with one copy on each. The other copy worked all the time. But in the first @@DEADSEC@@ seconds, @@DEADLOST@@ of the orders were lost, because the cluster still sent them to the dead machine. The new copy was ready after @@DEADNEW@@ seconds, so after about six minutes.
 
-Kubernetes waits like this on purpose: 50 seconds after the last sign of a machine, it calls the machine lost. The last sign came some seconds before we switched it off, so we counted only @@DEADSEC@@. Then it waits five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
+Kubernetes waits like this on purpose: 50 seconds after the last sign of a machine, it calls the machine lost. The last sign came a few seconds before we switched it off, so we counted only @@DEADSEC@@. Then it waits five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
 
 S6 = """Compare two versions before you update anything: the one of the control plane, and the one of each machine.
 
@@ -416,7 +416,7 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 1,
     "analogy": "The film compares the update with a hotel that gets new paint, floor by floor. A floor is a machine. The sign at the lift is cordon, and drain sends the guests to a different floor. The two night porters are the two copies, and the house rule is the budget: one is always at the desk. \n\nThis picture stops at one place. A guest stays the same guest. A Pod does not move: it ends, and a new one starts on another machine.",
-    "in_your_world": "You see this problem as a short break that comes back each month, always in the night of the updates. Nobody finds a fault in the app, because it has none. In a review, look for three things. The first one is an app with two copies and no budget. The second one is a budget with the same number as the copies. The third one is a file with `beta` in its first line.",
+    "in_your_world": "You see this problem as a short break that comes back each month, always on the night of the updates. Nobody finds a fault in the app, because it has none. In a review, look for three things. The first one is an app with two copies and no budget. The second one is a budget with the same number as the copies. The third one is a file with `beta` in its first line.",
     "mistake": "The usual mistake is to believe that two copies are safe. The second usual mistake comes from the cure: a rule that all copies must stay. It looks strong, and for months nothing happens. Then a security update must go out in one night, and no machine can be emptied. So test each new rule with one `drain` in a test cluster.",
     "compare": {
         "title": "Two rules, two jobs",

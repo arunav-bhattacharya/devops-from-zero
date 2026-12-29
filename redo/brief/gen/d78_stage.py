@@ -100,7 +100,7 @@ STEPS = [
     step("A spread rule separates the copies", [
         beat("With no rule, drain empties worker, and both copies leave at once.", None,
              ["n1", "n2"], [("n1", "kill"), ("n2", "msg", 900)], [("n1", "both gone", "danger"), ("n2", "not ready yet", "sand")], n1=node("xx"), n2=node("ww")),
-        beat("The counter of Nina shows the lost orders.", None,
+        beat("Nina's counter shows the lost orders.", None,
              ["gauge"], [], [("gauge", "@NOONLOSTN@ of 300 lost", "danger"), ("n1", "empty", "sand"), ("n2", "ready again", "sand")], gauge=lost(.5), n1=node(), n2=node("nn")),
         beat("She writes a rule into the Deployment: spread the copies over the machines.", None,
              ["nina", "rule"], SEND, [("nina", "orders-spread.yaml", "violet"), ("n2", "both copies", "sand")], rule=SPREAD, n2=node("oo")),

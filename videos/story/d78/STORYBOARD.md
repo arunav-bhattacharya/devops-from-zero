@@ -29,7 +29,7 @@
 | 1 | Six minutes with no order |  | 38 s |
 | 2 | Both copies on one machine |  | 35 s |
 | 3 | Why must a machine stop? |  | 33 s |
-| 4 | A copy does not move |  | 36 s |
+| 4 | A copy does not move |  | 37 s |
 | 5 | The painters come to the hotel | A hotel | 32 s |
 | 6 | The hotel and the cluster | A hotel | 31 s |
 | 7 | A small cluster for tests |  | 40 s |
@@ -37,20 +37,20 @@
 | 9 | Close the machine first |  | 32 s |
 | 10 | The helpers of each machine |  | 37 s |
 | 11 | What is an eviction? |  | 33 s |
-| 12 | Nobody comes back |  | 33 s |
+| 12 | Nobody comes back |  | 32 s |
 | 13 | Noon again, with a counter |  | 40 s |
 | 14 | What is a spread rule? |  | 48 s |
 | 15 | The rule works only at the start |  | 35 s |
 | 16 | One must always be ready |  | 36 s |
-| 17 | How many may leave now? |  | 39 s |
-| 18 | The cluster says no |  | 40 s |
+| 17 | How many may leave now? |  | 38 s |
+| 18 | The cluster says no |  | 39 s |
 | 19 | Not one lost order |  | 34 s |
 | 20 | Drain waits with no end |  | 40 s |
 | 21 | One copy more than the rule |  | 36 s |
 | 22 | A machine that dies does not ask |  | 46 s |
 | 23 | Why the control plane goes first |  | 37 s |
 | 24 | What is version skew? |  | 39 s |
-| 25 | What is an API version? |  | 43 s |
+| 25 | What is an API version? |  | 39 s |
 | 26 | An old file gets a no |  | 34 s |
 | 27 | Find it before the update |  | 35 s |
 | 28 | The new machine takes over |  | 38 s |
@@ -59,17 +59,17 @@
 | 31 | Dos and don’ts |  | 40 s |
 | 32 | Lunch in the break, and your turn |  | 35 s |
 
-Total: about 19:38.
+Total: about 19:32.
 
 ### 1. Six minutes with no order
 
-**Picture:** Laura at a table in a café, with an empty cup and her phone (cu1-cafe). The large phone is the app Tabletop, the clock says 12:04: “Lunch: tomato soup, 7 euros” and a button “Order”. At “error” the page says “Please try again later”. Sign “Expected: Lunch in the break” (green). At “too short” the clock says 12:10, and the sign “Wrong: Six minutes closed” (red). Behind the scene, at “two times”: a table from the side, straight and large, with two baskets. Two eggs, “order app 1” and “order app 2”, lie in the same basket, and the second basket is empty. At “the same computer” a hand lifts the basket with both eggs away; the lifted basket is red, and the table is empty. At the title the cure: one egg in each basket. One basket is lifted, and the egg in the other one stays on the table, green.
+**Picture:** Laura at a table in a café, with an empty cup and her phone (cu1-cafe). The large phone is the app Tabletop, the clock says 12:04: “Lunch: tomato soup, 7 euros” and a button “Order”. At “error” the page says “Please try again later”. Sign “Expected: Lunch in the break” (green). At “too short” the clock says 12:10, and the sign “Wrong: Six minutes closed” (red). Behind the scene, at “two copies”: a table from the side, straight and large, with two baskets. Two eggs, “order app 1” and “order app 2”, lie in the same basket, and the second basket is empty. At “the same computer” a hand lifts the basket with both eggs away; the lifted basket is red, and the table is empty. At the title the cure: one egg in each basket. One basket is lifted, and the egg in the other one stays on the table, green.
 
 1. The cup is empty, and Laura orders her lunch in the café app Tabletop.
 2. For six minutes, each try ends with an error, and then her break is too short to eat.
 3. In three hundred other cafés, the kitchens get no orders either.
-4. At noon, the team updated one of its computers. The order app runs two times, for this case.
-5. But both copies stood on the same computer, and nobody had looked.
+4. At noon, the team updated one of its computers. For this case, the order app has two copies.
+5. But both copies stood on the same computer, and nobody saw this.
 6. The cure: put the copies on two computers, and say how many must always run.
 7. In this video, you do both, and then you empty a computer while the guests order.
 
@@ -81,7 +81,7 @@ Total: about 19:38.
 2. Each copy of the order app lives in a Pod, the small house around its container.
 3. She asks for the Pods, and the option o wide adds a column: the machine on which each one runs.
 4. Both copies are ready. But both stand on the same machine, worker two.
-5. And the record of the update says: before noon, both stood on worker. This one was updated.
+5. And the record of the update says: before noon, both stood on worker. This machine was updated.
 6. So one update stopped both copies. And the next one can do the same again.
 
 ### 3. Why must a machine stop?
@@ -89,17 +89,17 @@ Total: about 19:38.
 **Picture:** One machine as a rack, large, open from the side: at the bottom “Linux”, on it “kubelet”, and on this three containers “order app”, “menus”, “bills”. At “new versions” the two lower parts get a small arrow up. At “laptop” a laptop comes beside it: it goes dark, and its open windows disappear; then it starts again, empty. At “each copy” the containers on the machine go dark in the same way, red. At the last sentence the same machine with no container, and only then the arrows go through, green.
 
 1. Why did the team touch this machine at all? It needed an update.
-2. On each machine runs Linux, and on it the kubelet, which starts the copies and looks after them.
+2. Each machine runs Linux and the kubelet, a program that starts the copies and looks after them.
 3. Both get new versions. Some of them close a hole for attackers, so nobody can wait for years.
 4. You know this from your laptop: it takes the update, and then it starts again.
-5. In this moment, each open program stops. On this machine, that means each copy of each app.
+5. At this moment, each open program stops. On this machine, that means each copy of each app.
 6. So the machine must be empty before its update.
 
 ### 4. A copy does not move
 
 **Picture:** Two machines side by side, worker and worker2, a copy “order app” on worker. At “carry” a dashed way from one to the other gets a grey line through it. At “stops” the copy on worker goes dark and is gone. Above both a sheet of the Deployment: “wanted: 2”, and a counter “there: 1”, at “counts only one”. At “new Pod” a new container comes on worker2, with another name, still pale. At “ten seconds” a ring around it fills from 0 to 10 s, and then it is green. At “six minutes” a second bar comes below: “In the test: 10 seconds” short, “At noon: 6 minutes” long.
 
-1. How do you empty a machine? You cannot carry a program that runs to another computer.
+1. How do you empty a machine? You cannot carry a program to another computer while it runs.
 2. Its memory and its open requests live only here. So Kubernetes does it in a different way.
 3. The old Pod stops. The plan of the app, its Deployment, wants two copies and counts only one.
 4. So it orders a new Pod, and this one starts on a different machine.
@@ -113,9 +113,9 @@ Total: about 19:38.
 1. Think of a hotel that gets new paint, floor by floor. It stays open all the time.
 2. First, a sign stands at the lift: no new guests on this floor.
 3. Then the guests of this floor get rooms on a different floor.
-4. Only when the floor is empty, the painters come.
+4. The painters come only when the floor is empty.
 5. The hotel has two night porters, and it has one house rule: one of them is always at the desk.
-6. So the second porter changes the room only when the first one is back.
+6. So the second porter changes rooms only when the first one is back.
 
 ### 6. The hotel and the cluster
 
@@ -132,7 +132,7 @@ Total: about 19:38.
 **Picture:** The big picture of this film, flat, which stays until the end: above one wide card “control plane”, below three racks “worker”, “worker2” and “worker3”, with the places for copies. On each machine a small label with its version: 1.37 on the control plane, 1.36 on worker and worker2, 1.37 on worker3. Terminal: kubectl get nodes with its four lines (notes: “nodes”); columns NAME, STATUS, VERSION. Each line lights up with its machine in the picture. At “closed” worker3 gets a grey rope in front of it.
 
 1. Nina does not try things on the live cluster. She builds a small one like it on her laptop.
-2. The tool kind does this. Each machine is only a container there, a packed program that runs apart.
+2. The tool kind does this. There, each machine is only a container, a packed program on its own.
 3. With kubectl get nodes, she sees the machines. In Kubernetes, a machine has the name node.
 4. The control plane stores the plans and decides. The three workers carry the apps.
 5. The column version says one point thirty-seven for the control plane.
@@ -165,7 +165,7 @@ Total: about 19:38.
 
 **Picture:** The big picture, near worker2: beside the copy two small grey helpers, “kindnet” and “kube-proxy”; the same two stand on worker and worker3 too. Terminal: kubectl drain tabletop-worker2 and its error (notes: “helpers”), shortened. At “DaemonSet-managed” this word gets a blue mark. At “one time on each” the pairs of helpers light up on all machines. At “start it again” one helper goes away and comes back at once on the same machine, two times. At “leave the helpers” the option --ignore-daemonsets comes large.
 
-1. Now the copy must leave. The command for this is kubectl drain, as water leaves a bath.
+1. Now the copy must leave. The command is kubectl drain: the copies leave, as water leaves a bath.
 2. Nina tries it, and it stops with an error. It names two Pods that she never started.
 3. They are helpers. Both look after the network of their machine, so each machine has its own pair.
 4. The rule behind such a helper is a DaemonSet: one Pod on each machine, always.
@@ -192,19 +192,19 @@ Total: about 19:38.
 3. It stays empty, because the scheduler chooses a machine only one time: when a Pod starts.
 4. To change it later, Kubernetes must stop a copy that works. It does not do this by itself.
 5. And all checks are green: two copies wanted, and two copies ready.
-6. This was the state on the morning of Laura. Only the column node shows the danger.
+6. This was the state before Laura's lunch. Only the column node shows the danger.
 
 ### 13. Noon again, with a counter
 
-**Picture:** Two terminals side by side. Left: python3 guests.py 60, and its line of points grows, one sign for each second. Right: typed: kubectl drain tabletop-worker --ignore-daemonsets, with its two lines “evicting pod default/orders-...”. Below, the big picture, small: at “same moment” both copies on worker go dark together, red; two new ones on worker2 are pale. In the left terminal the points become X, red, until the new copies are ready. At the last sentence the last line of the counter (notes: “noon”) with a red mark on the lost orders.
+**Picture:** Two terminals side by side. Left: python3 guests.py 60, and its line of dots grows, one character for each second. Right: typed: kubectl drain tabletop-worker --ignore-daemonsets, with its two lines “evicting pod default/orders-...”. Below, the big picture, small: at “same moment” both copies on worker go dark together, red; two new ones on worker2 are pale. In the left terminal the dots become X, red, until the new copies are ready. At the last sentence the last line of the counter (notes: “noon”) with a red mark on the lost orders.
 
 1. Now Nina plays noon again. First, she needs guests, and somebody who counts.
 2. Her small program sends five orders each second for one minute. This makes three hundred orders.
-3. It prints one sign for each second: a point is good, an X means that at least one was lost.
+3. It prints one character for each second: a dot is good, an X means that at least one was lost.
 4. In a second window, she drains worker. Two evictions go out together, and both get a yes.
 5. Now the X comes, again and again, until the first new copy is ready.
 6. In six seconds, twenty-six of the three hundred orders are lost.
-7. With a start of six minutes, as on the day of Laura, all orders of these minutes are lost.
+7. With a start of six minutes, as on Laura's day, all orders of these minutes are lost.
 
 ### 14. What is a spread rule?
 
@@ -247,7 +247,7 @@ Total: about 19:38.
 
 1. She sends the file, and from now on, the cluster calculates.
 2. Two copies are ready, and one must stay. So one may leave.
-3. This number stands in the list of kubectl get P D B, in the column allowed disruptions.
+3. This number stands in the list of kubectl get pdb, in the column allowed disruptions.
 4. Now one copy leaves. One is ready, and one must stay. So nobody may leave.
 5. After ten seconds, the new copy is ready. There are two again, and one may leave.
 6. Ready comes from the readiness check: the kubelet asks each copy if it can take orders.
@@ -257,7 +257,7 @@ Total: about 19:38.
 
 **Picture:** Two terminals: at the left the counter runs again. At the right typed: kubectl drain tabletop-worker2 --ignore-daemonsets, and its lines (notes: “with the rule”). The big picture below: both copies on worker2. Two letters go to the control plane; at “yes” the first copy goes, at “no” the second letter comes back with a no: green, because it protects. The line “error when evicting pods ... (will retry after 5s)” gets a mark at “five seconds”, and then at “budget”. Every five seconds the letter goes again. When the new copy on worker is green, the answer is yes, and the last line says drained.
 
-1. Both copies stand on worker two again. It is the noon of Laura, but now with the rule.
+1. Both copies stand on worker two again. It is Laura's noon, but now with the rule.
 2. Nina starts the guests and drains the machine. Two evictions go out. The first one gets a yes.
 3. The second one gets a no: it breaks the disruption budget.
 4. The line begins with the word error, but nothing broke. It says: will retry after five seconds.
@@ -267,14 +267,14 @@ Total: about 19:38.
 
 ### 19. Not one lost order
 
-**Picture:** The counter large: its line with sixty points and no X, then “orders: 300   lost: 0”, green. Above it, small and pale, the line of step 13 with its X. Then one copy large with a clock: at “order to stop” a letter “please stop” comes, and at “news” a line goes from the control plane to each machine: “do not send orders to this copy”. The copy answers two more orders, and after five seconds it goes dark. At “no such time” the counter of the second test, with one X (notes: “leaves at once”).
+**Picture:** The counter large: its line with sixty dots and no X, then “orders: 300   lost: 0”, green. Above it, small and pale, the line of step 13 with its X. Then one copy large with a clock: at “order to stop” a letter “please stop” comes, and at “news” a line goes from the control plane to each machine: “do not send orders to this copy”. The copy answers two more orders, and after five seconds it goes dark. At “no such time” the counter of the second test, with one X (notes: “leaves at once”).
 
-1. And the guests? The counter ran all the time. Sixty points, and no X.
+1. And the guests? The counter ran all the time. Sixty dots, and no X.
 2. Three hundred orders, and zero are lost.
 3. One more thing helps here. The copy gets the order to stop, but it does not end at once.
 4. The news that it leaves must first go to each machine. Until then, orders still come to it.
 5. So the app answers for five more seconds, then it ends. So at noon, not all ten seconds were bad.
-6. Nina tried it three times without this time. In one test, two orders were lost.
+6. Nina tried it three times without these seconds. In one test, two orders were lost.
 
 ### 20. Drain waits with no end
 
@@ -307,7 +307,7 @@ Total: about 19:38.
 2. In a test of its own, each machine has one copy. Nina switches one off, and its copy is gone.
 3. The other copy stands on its own machine, and it works.
 4. But for forty-one seconds, about half of the orders are lost.
-5. The cluster only sees a silent machine. A short silence can end, so it still sends it orders.
+5. The cluster only sees a silent machine. A short silence can end, so orders still go there.
 6. Then it takes the lost copy off its list, and all orders go to the copy that lives.
 7. A new copy comes about five minutes later, because until then, the machine can come back.
 8. So the budget helps with planned work. For a machine that dies, the spread helps.
@@ -341,12 +341,12 @@ Total: about 19:38.
 **Picture:** At the left the editor with rule-one.yaml, only its first two lines; at “first line” the line apiVersion: policy/v1 gets a blue mark. At “API server” the file goes to the door of the control plane. Then two sheets of the same form side by side: “policy/v1beta1” with the word “test”, and “policy/v1” with the word “finished”. A line of time below: “only v1beta1”, then “both”, then “only v1”, and the border between the last two has the sign 1.25. At “goes away” the old sheet gets pale.
 
 1. What can such an update take away? Look at the first line of the file with the rule.
-2. It says A P I version. An A P I is the way in which programs ask another program.
-3. Here, this program is the A P I server, the door of the control plane. Each file goes through it.
+2. It says apiVersion. An API is the way in which programs ask another program.
+3. Here, this program is the API server, the door of the control plane. Each file goes through it.
 4. The line names the form of the file: which fields it has, and what they mean.
-5. Forms change. The rule first had the form policy, v one beta one. Beta means: not finished.
-6. Then came the finished form, policy, v one. For some versions, the cluster took both.
-7. With one point twenty-five, the old form went away. Now only v one is left.
+5. Forms change. The rule first had the form policy/v1beta1. Beta means: not finished.
+6. Then came the finished form, policy/v1. For some versions, the cluster took both.
+7. With one point twenty-five, the old form went away. Now only v1 is left.
 
 ### 26. An old file gets a no
 
@@ -355,7 +355,7 @@ Total: about 19:38.
 1. In an old project, Nina finds such a file. It belongs to the receipts app.
 2. She sends it, and the answer is: no matches for this kind in this version.
 3. The cluster knows the kind of this file, but not in the old form.
-4. Rules that are in the cluster already go on, because the cluster gives them out in the new form.
+4. Rules that are already in the cluster go on, because the cluster gives them out in the new form.
 5. So on the day of the update, nothing breaks, and nobody sees it.
 6. It hurts later, when somebody must send this file in a hurry, and it does not work.
 
@@ -363,11 +363,11 @@ Total: about 19:38.
 
 **Picture:** The big picture with the word “test cluster, 1.37”. All files of a folder go to its door, one after the other, and come back; nothing is stored. Terminal: kubectl apply --dry-run=server -f old-project/ and its lines (notes: “dry run”): one with “created (server dry run)”, green; one with “no matches”, red. Then the editor: v1beta1 becomes v1, blue mark. The same command again, and two good lines, green.
 
-1. So Nina asks before. Her test cluster has the new version of the control plane already.
+1. So Nina asks before the update. Her test cluster already has the new version of the control plane.
 2. She sends all files of all apps to it, with the option dry run server.
 3. It means: check each file as if it were real, but store nothing.
 4. The Deployment of the receipts app is good. The old rule gets the error.
-5. She changes the first line to policy, v one, and asks again. Now both files are good.
+5. She changes the first line to policy/v1, and asks again. Now both files are good.
 6. Here, one line was enough. Sometimes a field has a new name too, so read the guide of Kubernetes.
 
 ### 28. The new machine takes over
@@ -383,7 +383,7 @@ Total: about 19:38.
 
 ### 29. The shop was open all the time
 
-**Picture:** The counter large: its line of points with no X, and “orders: 450   lost: 0”, green. Terminal: kubectl get nodes with three lines (notes: “after the job”). The big picture: control plane 1.37, worker2 1.36 and worker3 1.37, one copy on each. At “tomorrow” worker2 gets a small sign “next”, with a pale new machine beside it. At “one at a time” two ropes at the same time get a grey line through them, and only one stays.
+**Picture:** The counter large: its line of dots with no X, and “orders: 450   lost: 0”, green. Terminal: kubectl get nodes with three lines (notes: “after the job”). The big picture: control plane 1.37, worker2 1.36 and worker3 1.37, one copy on each. At “tomorrow” worker2 gets a small sign “next”, with a pale new machine beside it. At “one at a time” two ropes at the same time get a grey line through them, and only one stays.
 
 1. The counter says: four hundred fifty orders, and zero are lost.
 2. The list has the new machine, and each worker has one copy of the order app.
@@ -394,12 +394,12 @@ Total: about 19:38.
 
 ### 30. When is it enough?
 
-**Picture:** Three rows, each with its answer at the right. “A tool for the team, at night”: one copy and a message “away from 2:00 until 2:10”, green. “Customers all day”: two copies on two machines, a budget, a readiness check. “A cluster of a cloud”: the cloud empties the machines, and reads your budget; a clock with “one hour” beside it. At the last sentence a test cluster that is thrown away and built again.
+**Picture:** Three rows, each with its answer at the right. “A tool for the team, at night”: one copy and a message “closed from 2:00 until 2:10”, green. “Customers all day”: two copies on two machines, a budget, a readiness check. “A cluster of a cloud”: the cloud empties the machines, and reads your budget; a clock with “one hour” beside it. At the last sentence a test cluster that is thrown away and built again.
 
 1. Do you need all of this? For a tool of your own team, one copy and a message are enough.
-2. Write: away from two until ten past two in the night. Then give it no budget, or drain waits.
+2. Write: closed from two until ten past two in the morning. Then give it no budget, or drain waits.
 3. Do customers come all day? Then take two copies or more, the spread rule and the budget.
-4. Many clouds do this update for you. They also read your budget, but some wait only for a time.
+4. Many clouds do this update for you. They also read your budget, but some wait only a limited time.
 5. Google, for example, waits one hour, and then it stops the copies.
 6. And a test cluster needs no update. Delete it, and build a new one.
 
@@ -417,7 +417,7 @@ Total: about 19:38.
 
 ### 32. Lunch in the break, and your turn
 
-**Picture:** The café again, 12:04 on the phone of Laura: “Lunch: tomato soup, 7 euros”, the button, then “Order taken”, green. Beside it the table of the opening: one egg in each basket. At “lifts” one basket goes up, and the egg in the other one stays, green. Then for the viewer: the command kubectl get pods -A -o wide, and a list with the column NODE; two equal app names with the same machine get a mark.
+**Picture:** The café again, 12:04 on Laura's phone: “Lunch: tomato soup, 7 euros”, the button, then “Order taken”, green. Beside it the table of the opening: one egg in each basket. At “lifts” one basket goes up, and the egg in the other one stays, green. Then for the viewer: the command kubectl get pods -A -o wide, and a list with the column NODE; two equal app names with the same machine get a mark.
 
 1. It is noon again, and the next machine gets its update. Laura taps on her soup.
 2. The order is taken. One basket is lifted from the table, and one egg stays there.

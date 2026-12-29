@@ -25,7 +25,7 @@
     s += X.machine(96, 112, 190, 200, { on: 1, now: ['2@machine', '5@built'], wait: '@built' });
     s += k.store('r3', 96, 336, 210, 310, 'Registry', { on: 3, now: ['3@registry'], wait: '@registry' }, { shelves: [500, 634] });
     // the program and all its files go into the machine
-    s += [0, 1, 2].map(function (i) { return part('<g id="f3' + i + '">' + k.known('source', 0, 0, 34) + '</g>', { on: 2, off: 3, cls: 'keep' }); }).join('') + O.words(330, 204, 'All files in one pack: an image', { on: 2, off: 3, wait: '@pack' }, { z: 28, w: 700 });
+    s += [0, 1, 2].map(function (i) { return part('<g id="f3' + i + '">' + k.known('source', 0, 0, 34) + '</g>', { on: 2, off: 3, cls: 'keep' }); }).join('') + O.words(330, 204, 'All files in one package: an image', { on: 2, off: 3, wait: '@package' }, { z: 28, w: 700 });
     s += X.box('', sx + 11 - w / 2, 448 - h / 2, w, h, 'mon', { on: 6, now: [], wait: 0 }) + X.mov('m3', w, h, 'mon', '1.4.2', 0, { on: 1 }) + X.mov('mt3', w, h, 'mon', '1.4.2', 0, { on: 3 }) + X.mov('w3', w, h, 'wed', '1.4.2', 0, { on: 5 }) + X.mov('wp3', w, h, 'wed', '1.4.2', 0, { on: 7 });
     for (i = 0; i < 3; i++) s += part(k.tick(CX[i] - 78, 322) + tx(CX[i] - 56, 330, 'Voucher counted', 20, 0, 650, O.C.ok), KP({ on: 4, now: [], wait: L(4, i ? '@days' : '@three', 0) + (i ? (i - 1) * 300 : 0) }));
     s += part('<path d="M536,' + ty + ' H1160" stroke="' + X.KIND.mon[1] + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>', KP({ on: 4, now: [], wait: '@three' }));

@@ -314,7 +314,7 @@ T4 = step("Two routes and one wrong letter", 6,
      "Run the last three lines. They bring the good route back."],
     "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`. At the end, the invoice is back.",
     "kubectl apply -f route-shop.yaml -f route-invoices.yaml\nsleep 5\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-wrong.yaml\nsleep 5\ncurl -K door.txt -i " + U + "/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml\nsleep 5\ncurl -K door.txt " + U + "/1042")
-T5 = step("One of ten", 6,
+T5 = step("One in ten", 6,
     ["Run the first four lines of the box. The new version starts, and the route gets its weights.",
      "Run the next two lines. Each one sends 100 requests, and counts the answers.",
      "Run the last line. It asks for the invoice of Nora 100 times."],
@@ -390,7 +390,7 @@ L = {
         "why": "The browser writes the host into each request, for example `invoices.bookshop.example`. The door compares it with its list. The part \"What a request says\" shows the text."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the shop with a museum. The one entrance is the Gateway, and the identity card of the guard is the certificate. A sign on the wall is a route: paintings to the left. The store in the cellar is the volume, which stays when a room gets a new form. \n\nThis picture stops at one place. A guard can answer a question that no sign answers. The proxy knows only its list, and says 404.",
+    "analogy": "The film compares the shop with a museum. The one entrance is the Gateway, and the identity card of the guard is the certificate. A sign on the wall is a route: paintings to the left. The store in the cellar is the volume, which stays when a room is rebuilt. \n\nThis picture stops at one place. A guard can answer a question that no sign answers. The proxy knows only its list, and says 404.",
     "in_your_world": "You see the many doors on the bill of the cloud: a long row of load balancers, some of them with almost no traffic. You see the lost files after an update of a server: \"yesterday, my upload was there\". In a review, look for three things. The first one is a second Service of the type `LoadBalancer`. The second one is an app that writes into a folder with no volume. The third one is a claim whose class has the rule `Delete`.",
     "mistake": "The usual mistake is to trust `kubectl apply`. It says `created`, and the route looks good. But the cluster does not check if the Service exists, or if the Gateway accepts the route. Both stand only in the status. So read `Accepted` and `ResolvedRefs` after each new route, and then call the page through the door.",
     "compare": {

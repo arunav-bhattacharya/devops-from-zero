@@ -77,7 +77,7 @@ STEPS = [
     step("A number from the content", [
         beat("Grace asks each server for the number of its image.", None,
              ["test", "prod"], [("write", "req")], [("grace", "which content?", "sand")]),
-        beat(f"The number in the test begins with {A}.", "The number in the test begins with other signs than the one in production.",
+        beat(f"The number in the test begins with {A}.", "The number in the test begins with other characters than the one in production.",
              ["test"], [("ptest", "back", 0, "back")], [("test", f"{A}...", "violet")]),
         beat(f"In production, it begins with {B}, so the content is different.", "So the content in production is different.",
              ["prod"], [("pprod", "back", 0, "back")], [("prod", f"{B}...", "danger")]),
@@ -86,13 +86,13 @@ STEPS = [
     ], ("insight", "Key idea", "A person chooses a tag. The content makes the digest."), files=plan("1.4.2", "1.4.2"), test=node(P), prod=node(O, O, O)),
 
     step("Why the test stayed good", [
-        beat("The server of the test keeps the image of Monday.", None,
+        beat("The server of the test keeps the image from Monday.", None,
              ["test"], [], [("test", "has 1.4.2 already", "sand")]),
         beat("When a copy starts there again, it does not ask the registry.", None,
              ["test"], [], [("test", "no question", "sand")]),
         beat("The server of production never had 1.4.2, so it asks on Thursday.", "The server of production never had this version, so it asks on Thursday.",
              ["prod", "reg"], [("gprod", "req", 0, "back")], [("prod", "1.4.2?", "violet")]),
-        beat("At this moment, the name belongs to the image of Wednesday.", None,
+        beat("At this moment, the name belongs to the image from Wednesday.", None,
              ["reg", "prod"], [("gprod", "mine")], [("reg", f"1.4.2 is {B}", "danger")], prod=node(O, O, O)),
     ], ("warn", "The trap", "Two servers ask for one name on different days, and get different programs."), files=plan("1.4.2", "1.4.2"), test=node(P), prod=node()),
 

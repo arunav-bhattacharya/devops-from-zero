@@ -2,7 +2,7 @@
 
 **Claim:** One Gateway takes all visitors and sends each one to the right app, so only one door needs a certificate.
 
-**The idea:** Nora cannot open an invoice of forty euros, because the shop has fourteen public doors with fourteen certificates, and the team forgot one. A museum with one entrance and a sign for each room shows the cure one time, in steps 6 and 7. After that, the story is only the work of Sam: he builds up what a request says, a list with one line for each app, the Gateway, the certificate with a star and the first route. Then a new version gets one request of ten, and this test shows that the invoices stand in the container. So the second half gives them a disk that stays.
+**The idea:** Nora cannot open an invoice of forty euros, because the shop has fourteen public doors with fourteen certificates, and the team forgot one. A museum with one entrance and a sign for each room shows the cure one time, in steps 6 and 7. After that, the story is only the work of Sam: he builds up what a request says, a list with one line for each app, the Gateway, the certificate with a star and the first route. Then a new version gets one request in ten, and this test shows that the invoices stand in the container. So the second half gives them a disk that stays.
 
 | Real thing | In the story |
 |---|---|
@@ -10,7 +10,7 @@
 | The certificate | The identity card of the guard at the entrance |
 | The HTTPRoute of an app | The sign: paintings to the left |
 | The two copies of the proxy | A second guard |
-| The persistent volume | The store in the cellar, which stays when a room gets a new form |
+| The persistent volume | The store in the cellar, which stays when a room is rebuilt |
 
 ## Where the comparison stops
 
@@ -31,7 +31,7 @@
 | 2 | A door that works only inside |  | 40 s |
 | 3 | A way in from outside |  | 39 s |
 | 4 | Fourteen apps, fourteen doors |  | 34 s |
-| 5 | Fourteen last days |  | 43 s |
+| 5 | Fourteen last days |  | 42 s |
 | 6 | One entrance for all rooms |  | 33 s |
 | 7 | The museum and the shop |  | 35 s |
 | 8 | What a request says |  | 40 s |
@@ -45,7 +45,7 @@
 | 16 | What is an HTTPRoute? |  | 31 s |
 | 17 | Two names, one door |  | 31 s |
 | 18 | One wrong letter |  | 37 s |
-| 19 | Only one customer of ten |  | 43 s |
+| 19 | Only one customer in ten |  | 43 s |
 | 20 | One hundred requests, counted |  | 40 s |
 | 21 | The invoice that is not there |  | 32 s |
 | 22 | The Pod goes, and its files go |  | 40 s |
@@ -55,12 +55,12 @@
 | 26 | The same test again |  | 41 s |
 | 27 | When does the disk go? |  | 34 s |
 | 28 | Enter, route, keep |  | 31 s |
-| 29 | When the one door is closed |  | 43 s |
+| 29 | When the one door is closed |  | 44 s |
 | 30 | When is a simpler thing enough? |  | 32 s |
 | 31 | Dos and don’ts |  | 38 s |
 | 32 | Nora sees her invoice, and your turn |  | 34 s |
 
-Total: about 19:53.
+Total: about 19:54.
 
 ### 1. The door that nobody renewed
 
@@ -72,7 +72,7 @@ Total: about 19:53.
 4. Each door needs a certificate, an identity card with a last day.
 5. The team renewed thirteen of them, and forgot one: the card at the door of the invoices.
 6. The cure is one door for all apps, with one certificate.
-7. In this video, you build this door, test a new version with few users, and keep files safe.
+7. In this video, you build this door, test a new version with a few users, and keep files safe.
 
 ### 2. A door that works only inside
 
@@ -118,7 +118,7 @@ Total: about 19:53.
 3. And the certificate is a small signed file. It has the name of the door, and a last day.
 4. So fourteen doors have fourteen last days, and each one comes on a different date.
 5. The list of the team has only thirteen lines. The invoice app came later, and nobody added it.
-6. Sam opens Nora's page with curl, a tool that shows an answer as text: certificate has expired.
+6. Sam opens Nora's page with curl, a tool that shows text. It says: certificate has expired.
 7. Its last day was yesterday. The app is healthy, but no browser trusts its door.
 
 ### 6. One entrance for all rooms
@@ -139,7 +139,7 @@ Total: about 19:53.
 1. The entrance is the one public door of the shop, and the rooms are its apps.
 2. One guard needs one card. So one door needs one certificate.
 3. A sign on the wall is a rule: who asks for this app goes there.
-4. While a room gets a new form, its pictures stay safe in the cellar. An app needs this too.
+4. While a room is rebuilt, its pictures stay safe in the cellar. An app needs this too.
 5. One thing is a danger. When the only entrance is closed, all rooms are closed.
 6. So the shop will need a second guard. And the guard is a program. How does it know the way?
 
@@ -186,7 +186,7 @@ Total: about 19:53.
 2. Sam writes a file with the kind Gateway, and sends it to his test cluster.
 3. The cluster refuses it: no matches for kind Gateway. It does not know this word.
 4. But a cluster can learn a new kind. It needs a description, with the name and the fields.
-5. For doors, the Gateway API is such a set of kinds. The Kubernetes project has written it.
+5. For doors, the Gateway API is such a set of kinds. The Kubernetes project wrote it.
 6. An API is a list of things that you can ask a program for. Here, it is a door.
 7. Two kinds are important: Gateway is the door, and HTTPRoute is one line of the list.
 
@@ -218,7 +218,7 @@ Total: about 19:53.
 **Picture:** At the left fourteen cards with fourteen names and dates, small. At “star” one card in the middle, large: “*.bookshop.example”, “last day: in 90 days”. The fourteen cards go away behind it. At “tests” a stamp on it: “practice authority”. At “Secret” the terminal: kubectl create secret tls bookshop-cert \ and its next line, and the answer secret/bookshop-cert created. The card and a key go into a small safe with the name bookshop-cert. At sentence 5 the editor of gateway.yaml with its last three lines: tls, certificateRefs, name: bookshop-cert. At “opens” an envelope comes from Nora to the door, the door opens it, reads “Host: invoices...”, and gives the open sheet to the app in the cluster.
 
 1. A certificate has a name in it. Do fourteen names need fourteen certificates? No.
-2. The star works here too. One certificate is good for each name before bookshop.example.
+2. The star works here too. One certificate is good for each name that ends with bookshop.example.
 3. For his tests, Sam signs it himself. For real customers, a certificate authority signs it.
 4. He stores the file and its private key in a Secret, the place for passwords and keys.
 5. The Gateway names this Secret. So the door can show the certificate.
@@ -234,7 +234,7 @@ Total: about 19:53.
 3. After some seconds, kubectl get gateway says: programmed, true. The door is open.
 4. In a cloud, this door gets one load balancer, with one public address.
 5. A test cluster on a laptop has no cloud. So kubectl port-forward makes a tunnel to the door.
-6. The names are in no address book yet, so the small file door.txt shows curl the way.
+6. The test door is in no address book, so the small file door.txt shows curl the way.
 7. Sam asks for the invoice: four hundred four. This is correct, because the list has no line yet.
 
 ### 16. What is an HTTPRoute?
@@ -271,17 +271,17 @@ Total: about 19:53.
 6. Resolved refs is false: backend not found. A Service with the name invoice does not exist.
 7. So read the route before you search in the app. Sam adds the letter, and the invoice is back.
 
-### 19. Only one customer of ten
+### 19. Only one customer in ten
 
 **Picture:** Two boxes behind the door: “invoices 1.0”, orange, and “invoices 1.1”, violet. At “rollout” a small picture: all copies turn violet, one after the other, and behind them many customers. At “few” the picture is taken back. At “ten requests” ten sheets stand in a row before the door: nine go to 1.0, one goes to 1.1. At “weights” the numbers 9 and 1 stand at the two ways, blue. At sentence 6 the numbers become 90 and 10, and under them the same picture as shares: “9 of 10”, “1 of 10”. At the last sentence two short lines: more than one of ten, and fewer.
 
 1. The invoice team has a new version, and its tests are green. But customers do unusual things.
-2. A normal rollout gives the new version to all customers in some minutes.
-3. It is safer to begin with few customers. If the version has a fault, only few people see it.
+2. A normal rollout gives the new version to all customers in a few minutes.
+3. Begin with a few customers: this is safer. If the version has a fault, only a few people see it.
 4. The door sees each request, so it can divide them. Take ten requests.
 5. Nine go to the old version, and one goes to the new one. Nine and one are the weights.
 6. A weight is a share, not a count. Ninety and ten give the same result as nine and one.
-7. Why one of ten? With more, a fault hurts more people. With fewer, it takes longer to find.
+7. Why one in ten? With more, a fault hurts more people. With fewer, you need longer to find it.
 
 ### 20. One hundred requests, counted
 
@@ -291,7 +291,7 @@ Total: about 19:53.
 2. The route gets two backends now, with the weights nine and one.
 3. The start page shows the version. So he calls it one hundred times, and counts the answers.
 4. Eighty-eight answers come from the old version, and twelve from the new one.
-5. He does it again: ninety-one and nine. The share is only about one of ten.
+5. He does it again: ninety-one and nine. The share is only about one in ten.
 6. The door chooses for each request alone, by chance. So with few requests, the numbers jump.
 7. If he wants all customers back on the old version, he writes a weight of zero for the new one.
 
@@ -315,7 +315,7 @@ Total: about 19:53.
 3. No such invoice. Now the old version has lost it too.
 4. A container starts from its image, the packed file. What the app writes is a thin layer on top.
 5. When the container goes, this layer goes too. And Pods go often, for example with each update.
-6. In the real shop, this has not happened yet, only because nobody touched this Pod.
+6. In the real shop, the invoices are still there, only because nobody touched this Pod.
 7. So with kubectl cp, Sam first copies all real invoices out of it.
 
 ### 23. A folder that stays
@@ -346,7 +346,7 @@ Total: about 19:53.
 
 1. Some years ago, a person read such orders and prepared each disk. Now a program does it.
 2. The storage class names this program, and says which kind of disk it makes.
-3. A cluster can have a fast class and a cheap one. In this test cluster, it is only standard.
+3. A cluster can have a fast class and a cheap one. This test cluster has only one: standard.
 4. This program waits, because it does not know yet on which server the Pod will stand.
 5. Now Sam changes the Deployment: the folder invoices stands on the claim invoice-files.
 6. The new Pod starts, and the status changes to bound: the order has its disk.
@@ -393,10 +393,10 @@ Total: about 19:53.
 1. One door has one danger: when it is closed, all fourteen apps are closed.
 2. So Sam deletes one of the two proxies, while a program calls the door again and again.
 3. No call is lost. With only one proxy, all calls fail for about ten seconds when it crashes.
-4. The certificate is the second danger. With an old one, now each name fails, and not only one.
-5. So no person must remember it. A program such as cert-manager gets a new one in time.
-6. It puts it into the Secret. In a test, the door showed it after less than one second.
-7. And an alarm looks at the last day at the open door, for the case that the program stops.
+4. The certificate is the second danger. With an old one, all fourteen names fail now, not only one.
+5. So nobody needs to remember the last day. A program such as cert-manager gets a new one in time.
+6. It puts the new one into the Secret. In a test, the door showed it in less than one second.
+7. And an alarm looks at the last day at the open door, in case the program stops.
 
 ### 30. When is a simpler thing enough?
 
@@ -429,4 +429,4 @@ Total: about 19:53.
 3. One door has one certificate, and each app has one route.
 4. And her invoice stands on a disk, and not in a container.
 5. Now it is your turn. Write a list of all public addresses of your apps.
-6. Write the last day of each certificate beside it. Is one of them missing on your list?
+6. Write the last day of each certificate beside it. Is one of them missing from your list?

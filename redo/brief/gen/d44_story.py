@@ -18,10 +18,10 @@ step("The door that nobody renewed",
      "Each door needs a certificate, an identity card with a last day.",
      "The team renewed thirteen of them, and forgot one: the card at the door of the invoices.",
      "The cure is one door for all apps, with one certificate.",
-     "In this video, you build this door, test a new version with few users, and keep files safe.",
+     "In this video, you build this door, test a new version with a few users, and keep files safe.",
      open={"problem": "The shop has fourteen public doors with fourteen certificates. One was forgotten, so a customer cannot see her invoice.",
            "topic": "One door for all apps",
-           "promise": "You build one door for all apps, test a new version with few users, and keep files safe."})
+           "promise": "You build one door for all apps, test a new version with a few users, and keep files safe."})
 
 step("A door that works only inside",
      "Sam at the left with his laptop. In the middle the cluster as one large frame with two servers. In it, at “Pod”, a small box with the invoice app; at “Service” the sign “invoices” in front of it, with its address 10.96.x.x (the number of the notes). At sentence 4 a call goes from another Pod to the sign and to the app, and the answer comes back, green: “Invoice 1042: 40 euros”. At “laptop” the terminal: curl to the same address, and its line “Connection timed out”; the call stops at the frame of the cluster, red. At “room number” a small room door with the number 12. At the last sentence Nora stands outside of the frame, small, with her phone.",
@@ -59,7 +59,7 @@ step("Fourteen last days",
      "And the certificate is a small signed file. It has the name of the door, and a last day.",
      "So fourteen doors have fourteen last days, and each one comes on a different date.",
      "The list of the team has only thirteen lines. The invoice app came later, and nobody added it.",
-     "Sam opens Nora's page with curl, a tool that shows an answer as text: certificate has expired.",
+     "Sam opens Nora's page with curl, a tool that shows text. It says: certificate has expired.",
      "Its last day was yesterday. The app is healthy, but no browser trusts its door.")
 
 step("One entrance for all rooms",
@@ -76,7 +76,7 @@ step("The museum and the shop",
      "The entrance is the one public door of the shop, and the rooms are its apps.",
      "One guard needs one card. So one door needs one certificate.",
      "A sign on the wall is a rule: who asks for this app goes there.",
-     "While a room gets a new form, its pictures stay safe in the cellar. An app needs this too.",
+     "While a room is rebuilt, its pictures stay safe in the cellar. An app needs this too.",
      "One thing is a danger. When the only entrance is closed, all rooms are closed.",
      "So the shop will need a second guard. And the guard is a program. How does it know the way?")
 
@@ -117,7 +117,7 @@ step("Two new words for the cluster",
      "Sam writes a file with the kind Gateway, and sends it to his test cluster.",
      "The cluster refuses it: no matches for kind Gateway. It does not know this word.",
      "But a cluster can learn a new kind. It needs a description, with the name and the fields.",
-     "For doors, the Gateway API is such a set of kinds. The Kubernetes project has written it.",
+     "For doors, the Gateway API is such a set of kinds. The Kubernetes project wrote it.",
      "An API is a list of things that you can ask a program for. Here, it is a door.",
      "Two kinds are important: Gateway is the door, and HTTPRoute is one line of the list.",
      more={3: .3})
@@ -144,7 +144,7 @@ step("What is a Gateway?",
 step("One certificate for all names",
      "At the left fourteen cards with fourteen names and dates, small. At “star” one card in the middle, large: “*.bookshop.example”, “last day: in 90 days”. The fourteen cards go away behind it. At “tests” a stamp on it: “practice authority”. At “Secret” the terminal: kubectl create secret tls bookshop-cert \\ and its next line, and the answer secret/bookshop-cert created. The card and a key go into a small safe with the name bookshop-cert. At sentence 5 the editor of gateway.yaml with its last three lines: tls, certificateRefs, name: bookshop-cert. At “opens” an envelope comes from Nora to the door, the door opens it, reads “Host: invoices...”, and gives the open sheet to the app in the cluster.",
      "A certificate has a name in it. Do fourteen names need fourteen certificates? No.",
-     "The star works here too. One certificate is good for each name before bookshop.example.",
+     "The star works here too. One certificate is good for each name that ends with bookshop.example.",
      "For his tests, Sam signs it himself. For real customers, a certificate authority signs it.",
      "He stores the file and its private key in a Secret, the place for passwords and keys.",
      "The Gateway names this Secret. So the door can show the certificate.",
@@ -158,7 +158,7 @@ step("The door opens",
      "After some seconds, kubectl get gateway says: programmed, true. The door is open.",
      "In a cloud, this door gets one load balancer, with one public address.",
      "A test cluster on a laptop has no cloud. So kubectl port-forward makes a tunnel to the door.",
-     "The names are in no address book yet, so the small file door.txt shows curl the way.",
+     "The test door is in no address book, so the small file door.txt shows curl the way.",
      "Sam asks for the invoice: four hundred four. This is correct, because the list has no line yet.",
      more={3: .4})
 
@@ -191,15 +191,15 @@ step("One wrong letter",
      "Resolved refs is false: backend not found. A Service with the name invoice does not exist.",
      "So read the route before you search in the app. Sam adds the letter, and the invoice is back.")
 
-step("Only one customer of ten",
+step("Only one customer in ten",
      "Two boxes behind the door: “invoices 1.0”, orange, and “invoices 1.1”, violet. At “rollout” a small picture: all copies turn violet, one after the other, and behind them many customers. At “few” the picture is taken back. At “ten requests” ten sheets stand in a row before the door: nine go to 1.0, one goes to 1.1. At “weights” the numbers 9 and 1 stand at the two ways, blue. At sentence 6 the numbers become 90 and 10, and under them the same picture as shares: “9 of 10”, “1 of 10”. At the last sentence two short lines: more than one of ten, and fewer.",
      "The invoice team has a new version, and its tests are green. But customers do unusual things.",
-     "A normal rollout gives the new version to all customers in some minutes.",
-     "It is safer to begin with few customers. If the version has a fault, only few people see it.",
+     "A normal rollout gives the new version to all customers in a few minutes.",
+     "Begin with a few customers: this is safer. If the version has a fault, only a few people see it.",
      "The door sees each request, so it can divide them. Take ten requests.",
      "Nine go to the old version, and one goes to the new one. Nine and one are the weights.",
      "A weight is a share, not a count. Ninety and ten give the same result as nine and one.",
-     "Why one of ten? With more, a fault hurts more people. With fewer, it takes longer to find.",
+     "Why one in ten? With more, a fault hurts more people. With fewer, you need longer to find it.",
      more={5: .4})
 
 step("One hundred requests, counted",
@@ -208,7 +208,7 @@ step("One hundred requests, counted",
      "The route gets two backends now, with the weights nine and one.",
      "The start page shows the version. So he calls it one hundred times, and counts the answers.",
      "@@COUNT1@@",
-     "He does it again: @@COUNT2@@. The share is only about one of ten.",
+     "He does it again: @@COUNT2@@. The share is only about one in ten.",
      "The door chooses for each request alone, by chance. So with few requests, the numbers jump.",
      "If he wants all customers back on the old version, he writes a weight of zero for the new one.")
 
@@ -228,7 +228,7 @@ step("The Pod goes, and its files go",
      "No such invoice. Now the old version has lost it too.",
      "A container starts from its image, the packed file. What the app writes is a thin layer on top.",
      "When the container goes, this layer goes too. And Pods go often, for example with each update.",
-     "In the real shop, this has not happened yet, only because nobody touched this Pod.",
+     "In the real shop, the invoices are still there, only because nobody touched this Pod.",
      "So with kubectl cp, Sam first copies all real invoices out of it.")
 
 step("A folder that stays",
@@ -253,7 +253,7 @@ step("Who gives the disk?",
      "The sheet of the order at the left. In the middle a small program with a hand: at “StorageClass” a card “standard” with two lines: “who makes the disk”, “which kind of disk”. At “waits” the program stands still, with a question mark over two servers. At sentence 4 the editor with the new lines of the Deployment: volumeMounts, mountPath: /invoices, and claimName: invoice-files. The terminal: kubectl apply -f invoices-stay.yaml with its answers, then kubectl get pvc: invoice-files, Bound, 1Gi, standard. At “bound” the disk comes and a clip joins it with the sheet, green. At the last sentence two small pictures: “kind: a folder on the server”, “cloud: a real disk”.",
      "Some years ago, a person read such orders and prepared each disk. Now a program does it.",
      "The storage class names this program, and says which kind of disk it makes.",
-     "A cluster can have a fast class and a cheap one. In this test cluster, it is only standard.",
+     "A cluster can have a fast class and a cheap one. This test cluster has only one: standard.",
      "This program waits, because it does not know yet on which server the Pod will stand.",
      "Now Sam changes the Deployment: the folder invoices stands on the claim invoice-files.",
      "The new Pod starts, and the status changes to bound: the order has its disk.",
@@ -294,10 +294,10 @@ step("When the one door is closed",
      "One door has one danger: when it is closed, all fourteen apps are closed.",
      "So Sam deletes one of the two proxies, while a program calls the door again and again.",
      "@@HASAY@@",
-     "The certificate is the second danger. With an old one, now each name fails, and not only one.",
-     "So no person must remember it. A program such as cert-manager gets a new one in time.",
-     "It puts it into the Secret. In a test, the door showed it after @@CERT@@.",
-     "And an alarm looks at the last day at the open door, for the case that the program stops.")
+     "The certificate is the second danger. With an old one, all fourteen names fail now, not only one.",
+     "So nobody needs to remember the last day. A program such as cert-manager gets a new one in time.",
+     "It puts the new one into the Secret. In a test, the door showed it in @@CERT@@.",
+     "And an alarm looks at the last day at the open door, in case the program stops.")
 
 step("When is a simpler thing enough?",
      "Four cases from top to bottom, each with its answer at the right. “One app, one name”: one Service with one load balancer, green. “Some apps, some teams”: one Gateway with routes, green. “A cluster with the older kind Ingress”: a card “Ingress: it stays, but gets nothing new”, sand, and an arrow to “new doors: Gateway”. “A database”: a disk with a person beside it, and at the right the sign of a cloud service, blue.",
@@ -324,13 +324,13 @@ step("Nora sees her invoice, and your turn",
      "One door has one certificate, and each app has one route.",
      "And her invoice stands on a disk, and not in a container.",
      "Now it is your turn. Write a list of all public addresses of your apps.",
-     "Write the last day of each certificate beside it. Is one of them missing on your list?")
+     "Write the last day of each certificate beside it. Is one of them missing from your list?")
 
 LINES = {"claim": "One Gateway takes all visitors and sends each one to the right app, so only one door needs a certificate."}
 STORY = {
     "slug": "d44-concept", "lesson": "d44", "title": "One door for all apps", "claim": LINES["claim"],
-    "idea": "Nora cannot open an invoice of forty euros, because the shop has fourteen public doors with fourteen certificates, and the team forgot one. A museum with one entrance and a sign for each room shows the cure one time, in steps 6 and 7. After that, the story is only the work of Sam: he builds up what a request says, a list with one line for each app, the Gateway, the certificate with a star and the first route. Then a new version gets one request of ten, and this test shows that the invoices stand in the container. So the second half gives them a disk that stays.",
-    "map": [["The Gateway", "The one entrance"], ["The certificate", "The identity card of the guard at the entrance"], ["The HTTPRoute of an app", "The sign: paintings to the left"], ["The two copies of the proxy", "A second guard"], ["The persistent volume", "The store in the cellar, which stays when a room gets a new form"]],
+    "idea": "Nora cannot open an invoice of forty euros, because the shop has fourteen public doors with fourteen certificates, and the team forgot one. A museum with one entrance and a sign for each room shows the cure one time, in steps 6 and 7. After that, the story is only the work of Sam: he builds up what a request says, a list with one line for each app, the Gateway, the certificate with a star and the first route. Then a new version gets one request in ten, and this test shows that the invoices stand in the container. So the second half gives them a disk that stays.",
+    "map": [["The Gateway", "The one entrance"], ["The certificate", "The identity card of the guard at the entrance"], ["The HTTPRoute of an app", "The sign: paintings to the left"], ["The two copies of the proxy", "A second guard"], ["The persistent volume", "The store in the cellar, which stays when a room is rebuilt"]],
     "limits": [
         "A guard can answer a question that no sign answers. The proxy knows only its list, and answers 404. Step 9 shows this.",
         "Nora, the letter and the fourteen apps are examples. The lab has two apps, the shop and the invoices. The fourteen addresses in step 4 are written by hand into a test cluster, because it has no cloud. The price is the one of AWS in the region US East, seen on 28 December 2026: 0.0225 dollars for one hour, with no traffic. The public addresses cost extra. 730 hours are one month.",
@@ -341,7 +341,7 @@ STORY = {
         "In step 29, the test puts a certificate into the Secret whose last day is over. Envoy Gateway refuses it and closes the door. We did not test a certificate that ends while the door uses it.",
         "Each terminal line comes from a real run (redo/brief/runs/d44). The shares of step 20 and 21 change from run to run."],
     "poster": "1.96",
-    "fine": ["pending", "Pending"], "say": {"kubectl": "cube control", "HTTPRoute": "H T T P route", "HTTPS": "H T T P S", "yaml": "yammel", "PVC": "P V C", "pvc": "P V C", "Envoy": "en-voy", "DNS": "D N S", "invoices-new": "invoices new", "kubectl cp": "cube control C P", "Gi": "gee eye", "GET": "get", "/1042": "slash ten forty-two", "invoices.bookshop.example": "invoices dot bookshop dot example", "bookshop.example": "bookshop dot example", "door.txt": "door dot T X T"},
+    "fine": ["pending", "Pending"], "say": {"kubectl": "cube control", "HTTPRoute": "H T T P route", "HTTPS": "H T T P S", "yaml": "yammel", "PVC": "P V C", "pvc": "P V C", "Envoy": "en-voy", "DNS": "D N S", "invoices-new": "invoices new", "kubectl cp": "cube control C P", "Gi": "gee eye", "GET": "get", "/1042": "slash ten forty-two", "invoices.bookshop.example": "invoices dot bookshop dot example", "bookshop.example": "bookshop dot example", "door.txt": "door dot text"},
     "view": {"open": [1], "analogy": [6, 7], "back": [29], "job": [13, 27], "where": [2, 5, 15, 18, 25, 28], "when": [30], "dos": [31],
              "hard": {"a Service gives no door to the world": [2, 3], "one door can know which app a request wants": [8, 9], "new kinds and their controller": [11, 12], "Gateway and HTTPRoute": [13, 16, 17], "one certificate at the door": [14], "a weight is a share": [19, 20], "a container loses its files": [21, 22], "order, class and disk": [23, 24, 25, 26], "the disk goes with its claim": [27]}},
     "steps": S}

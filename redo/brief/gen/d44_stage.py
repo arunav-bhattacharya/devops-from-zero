@@ -110,7 +110,7 @@ STEPS = [
         beat("With one wrong letter in a line, this name gets the error 500.", "With one wrong letter in a line, this name gets the error five hundred.", ["routes"], [("who", "req")], [("routes", "no such Service", "danger"), ("left", "500", "danger"), ("n1", "no call comes here", "sand")], routes=WRONG),
     ], ("tip", "Do this", "Read the status of the route before you search in the app."), n1=node("o"), n2=node("oo"), door=OPEN, routes=NONE),
 
-    step("The new version gets one request of ten", "sam", [
+    step("The new version gets one request in ten", "sam", [
         beat("A new version of the invoice app starts beside the old one.", None, ["n1"], [], [("n1", "1.0 and 1.1", "sand")], n1=node("on")),
         beat("The route gets two Services with the weights nine and one.", None, ["routes"], [("routes", "mine")], [("routes", "9 and 1", "violet")]),
         beat("Sam sends 100 requests, and the door chooses for each one.", "Sam sends one hundred requests, and the door chooses for each one.", ["who", "door"], [("who", "req"), ("n1", "msg", 900)], [("door", "by chance", "sand")]),

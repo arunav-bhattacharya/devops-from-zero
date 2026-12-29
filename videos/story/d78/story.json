@@ -41,9 +41,12 @@
  ],
  "say": {
   "kubectl": "cube control",
-  "Pod disruption budget": "pod disruption budget",
-  "P D B": "P D B",
-  "A P I": "A P I",
+  "pdb": "P D B",
+  "API": "A P I",
+  "apiVersion": "A P I version",
+  "policy/v1beta1": "policy, v one beta one",
+  "policy/v1": "policy, v one",
+  "v1": "v one",
   "uncordon": "un-cordon",
   "kubelet": "cube let",
   "kind": "kind"
@@ -112,7 +115,7 @@
  "steps": [
   {
    "title": "Six minutes with no order",
-   "picture": "Laura at a table in a café, with an empty cup and her phone (cu1-cafe). The large phone is the app Tabletop, the clock says 12:04: “Lunch: tomato soup, 7 euros” and a button “Order”. At “error” the page says “Please try again later”. Sign “Expected: Lunch in the break” (green). At “too short” the clock says 12:10, and the sign “Wrong: Six minutes closed” (red). Behind the scene, at “two times”: a table from the side, straight and large, with two baskets. Two eggs, “order app 1” and “order app 2”, lie in the same basket, and the second basket is empty. At “the same computer” a hand lifts the basket with both eggs away; the lifted basket is red, and the table is empty. At the title the cure: one egg in each basket. One basket is lifted, and the egg in the other one stays on the table, green.",
+   "picture": "Laura at a table in a café, with an empty cup and her phone (cu1-cafe). The large phone is the app Tabletop, the clock says 12:04: “Lunch: tomato soup, 7 euros” and a button “Order”. At “error” the page says “Please try again later”. Sign “Expected: Lunch in the break” (green). At “too short” the clock says 12:10, and the sign “Wrong: Six minutes closed” (red). Behind the scene, at “two copies”: a table from the side, straight and large, with two baskets. Two eggs, “order app 1” and “order app 2”, lie in the same basket, and the second basket is empty. At “the same computer” a hand lifts the basket with both eggs away; the lifted basket is red, and the table is empty. At the title the cure: one egg in each basket. One basket is lifted, and the egg in the other one stays on the table, green.",
    "open": {
     "problem": "Laura cannot order her lunch for six minutes. The team updated one computer, and both copies of the order app stood on it.",
     "topic": "Update a cluster: empty one machine while the others work",
@@ -126,8 +129,8 @@
     "The cup is empty, and Laura orders her lunch in the café app Tabletop.",
     "For six minutes, each try ends with an error, and then her break is too short to eat.",
     "In three hundred other cafés, the kitchens get no orders either.",
-    "At noon, the team updated one of its computers. The order app runs two times, for this case.",
-    "But both copies stood on the same computer, and nobody had looked.",
+    "At noon, the team updated one of its computers. For this case, the order app has two copies.",
+    "But both copies stood on the same computer, and nobody saw this.",
     "The cure: put the copies on two computers, and say how many must always run.",
     "In this video, you do both, and then you empty a computer while the guests order."
    ]
@@ -143,7 +146,7 @@
     "Each copy of the order app lives in a Pod, the small house around its container.",
     "She asks for the Pods, and the option o wide adds a column: the machine on which each one runs.",
     "Both copies are ready. But both stand on the same machine, worker two.",
-    "And the record of the update says: before noon, both stood on worker. This one was updated.",
+    "And the record of the update says: before noon, both stood on worker. This machine was updated.",
     "So one update stopped both copies. And the next one can do the same again."
    ]
   },
@@ -155,10 +158,10 @@
    },
    "lines": [
     "Why did the team touch this machine at all? It needed an update.",
-    "On each machine runs Linux, and on it the kubelet, which starts the copies and looks after them.",
+    "Each machine runs Linux and the kubelet, a program that starts the copies and looks after them.",
     "Both get new versions. Some of them close a hole for attackers, so nobody can wait for years.",
     "You know this from your laptop: it takes the update, and then it starts again.",
-    "In this moment, each open program stops. On this machine, that means each copy of each app.",
+    "At this moment, each open program stops. On this machine, that means each copy of each app.",
     "So the machine must be empty before its update."
    ]
   },
@@ -170,7 +173,7 @@
     "6": 0.4
    },
    "lines": [
-    "How do you empty a machine? You cannot carry a program that runs to another computer.",
+    "How do you empty a machine? You cannot carry a program to another computer while it runs.",
     "Its memory and its open requests live only here. So Kubernetes does it in a different way.",
     "The old Pod stops. The plan of the app, its Deployment, wants two copies and counts only one.",
     "So it orders a new Pod, and this one starts on a different machine.",
@@ -191,9 +194,9 @@
     "Think of a hotel that gets new paint, floor by floor. It stays open all the time.",
     "First, a sign stands at the lift: no new guests on this floor.",
     "Then the guests of this floor get rooms on a different floor.",
-    "Only when the floor is empty, the painters come.",
+    "The painters come only when the floor is empty.",
     "The hotel has two night porters, and it has one house rule: one of them is always at the desk.",
-    "So the second porter changes the room only when the first one is back."
+    "So the second porter changes rooms only when the first one is back."
    ]
   },
   {
@@ -222,7 +225,7 @@
    },
    "lines": [
     "Nina does not try things on the live cluster. She builds a small one like it on her laptop.",
-    "The tool kind does this. Each machine is only a container there, a packed program that runs apart.",
+    "The tool kind does this. There, each machine is only a container, a packed program on its own.",
     "With kubectl get nodes, she sees the machines. In Kubernetes, a machine has the name node.",
     "The control plane stores the plans and decides. The three workers carry the apps.",
     "The column version says one point thirty-seven for the control plane.",
@@ -270,7 +273,7 @@
     "5": 0.4
    },
    "lines": [
-    "Now the copy must leave. The command for this is kubectl drain, as water leaves a bath.",
+    "Now the copy must leave. The command is kubectl drain: the copies leave, as water leaves a bath.",
     "Nina tries it, and it stops with an error. It names two Pods that she never started.",
     "They are helpers. Both look after the network of their machine, so each machine has its own pair.",
     "The rule behind such a helper is a DaemonSet: one Pod on each machine, always.",
@@ -306,12 +309,12 @@
     "It stays empty, because the scheduler chooses a machine only one time: when a Pod starts.",
     "To change it later, Kubernetes must stop a copy that works. It does not do this by itself.",
     "And all checks are green: two copies wanted, and two copies ready.",
-    "This was the state on the morning of Laura. Only the column node shows the danger."
+    "This was the state before Laura's lunch. Only the column node shows the danger."
    ]
   },
   {
    "title": "Noon again, with a counter",
-   "picture": "Two terminals side by side. Left: python3 guests.py 60, and its line of points grows, one sign for each second. Right: typed: kubectl drain tabletop-worker --ignore-daemonsets, with its two lines “evicting pod default/orders-...”. Below, the big picture, small: at “same moment” both copies on worker go dark together, red; two new ones on worker2 are pale. In the left terminal the points become X, red, until the new copies are ready. At the last sentence the last line of the counter (notes: “noon”) with a red mark on the lost orders.",
+   "picture": "Two terminals side by side. Left: python3 guests.py 60, and its line of dots grows, one character for each second. Right: typed: kubectl drain tabletop-worker --ignore-daemonsets, with its two lines “evicting pod default/orders-...”. Below, the big picture, small: at “same moment” both copies on worker go dark together, red; two new ones on worker2 are pale. In the left terminal the dots become X, red, until the new copies are ready. At the last sentence the last line of the counter (notes: “noon”) with a red mark on the lost orders.",
    "more": {
     "4": 0.4,
     "5": 0.6
@@ -319,11 +322,11 @@
    "lines": [
     "Now Nina plays noon again. First, she needs guests, and somebody who counts.",
     "Her small program sends five orders each second for one minute. This makes three hundred orders.",
-    "It prints one sign for each second: a point is good, an X means that at least one was lost.",
+    "It prints one character for each second: a dot is good, an X means that at least one was lost.",
     "In a second window, she drains worker. Two evictions go out together, and both get a yes.",
     "Now the X comes, again and again, until the first new copy is ready.",
     "In six seconds, twenty-six of the three hundred orders are lost.",
-    "With a start of six minutes, as on the day of Laura, all orders of these minutes are lost."
+    "With a start of six minutes, as on Laura's day, all orders of these minutes are lost."
    ]
   },
   {
@@ -387,7 +390,7 @@
    "lines": [
     "She sends the file, and from now on, the cluster calculates.",
     "Two copies are ready, and one must stay. So one may leave.",
-    "This number stands in the list of kubectl get P D B, in the column allowed disruptions.",
+    "This number stands in the list of kubectl get pdb, in the column allowed disruptions.",
     "Now one copy leaves. One is ready, and one must stay. So nobody may leave.",
     "After ten seconds, the new copy is ready. There are two again, and one may leave.",
     "Ready comes from the readiness check: the kubelet asks each copy if it can take orders.",
@@ -402,7 +405,7 @@
     "5": 0.5
    },
    "lines": [
-    "Both copies stand on worker two again. It is the noon of Laura, but now with the rule.",
+    "Both copies stand on worker two again. It is Laura's noon, but now with the rule.",
     "Nina starts the guests and drains the machine. Two evictions go out. The first one gets a yes.",
     "The second one gets a no: it breaks the disruption budget.",
     "The line begins with the word error, but nothing broke. It says: will retry after five seconds.",
@@ -413,18 +416,18 @@
   },
   {
    "title": "Not one lost order",
-   "picture": "The counter large: its line with sixty points and no X, then “orders: 300   lost: 0”, green. Above it, small and pale, the line of step 13 with its X. Then one copy large with a clock: at “order to stop” a letter “please stop” comes, and at “news” a line goes from the control plane to each machine: “do not send orders to this copy”. The copy answers two more orders, and after five seconds it goes dark. At “no such time” the counter of the second test, with one X (notes: “leaves at once”).",
+   "picture": "The counter large: its line with sixty dots and no X, then “orders: 300   lost: 0”, green. Above it, small and pale, the line of step 13 with its X. Then one copy large with a clock: at “order to stop” a letter “please stop” comes, and at “news” a line goes from the control plane to each machine: “do not send orders to this copy”. The copy answers two more orders, and after five seconds it goes dark. At “no such time” the counter of the second test, with one X (notes: “leaves at once”).",
    "more": {
     "2": 0.4,
     "5": 0.4
    },
    "lines": [
-    "And the guests? The counter ran all the time. Sixty points, and no X.",
+    "And the guests? The counter ran all the time. Sixty dots, and no X.",
     "Three hundred orders, and zero are lost.",
     "One more thing helps here. The copy gets the order to stop, but it does not end at once.",
     "The news that it leaves must first go to each machine. Until then, orders still come to it.",
     "So the app answers for five more seconds, then it ends. So at noon, not all ten seconds were bad.",
-    "Nina tried it three times without this time. In one test, two orders were lost."
+    "Nina tried it three times without these seconds. In one test, two orders were lost."
    ]
   },
   {
@@ -472,7 +475,7 @@
     "In a test of its own, each machine has one copy. Nina switches one off, and its copy is gone.",
     "The other copy stands on its own machine, and it works.",
     "But for forty-one seconds, about half of the orders are lost.",
-    "The cluster only sees a silent machine. A short silence can end, so it still sends it orders.",
+    "The cluster only sees a silent machine. A short silence can end, so orders still go there.",
     "Then it takes the lost copy off its list, and all orders go to the copy that lives.",
     "A new copy comes about five minutes later, because until then, the machine can come back.",
     "So the budget helps with planned work. For a machine that dies, the spread helps."
@@ -522,12 +525,12 @@
    },
    "lines": [
     "What can such an update take away? Look at the first line of the file with the rule.",
-    "It says A P I version. An A P I is the way in which programs ask another program.",
-    "Here, this program is the A P I server, the door of the control plane. Each file goes through it.",
+    "It says apiVersion. An API is the way in which programs ask another program.",
+    "Here, this program is the API server, the door of the control plane. Each file goes through it.",
     "The line names the form of the file: which fields it has, and what they mean.",
-    "Forms change. The rule first had the form policy, v one beta one. Beta means: not finished.",
-    "Then came the finished form, policy, v one. For some versions, the cluster took both.",
-    "With one point twenty-five, the old form went away. Now only v one is left."
+    "Forms change. The rule first had the form policy/v1beta1. Beta means: not finished.",
+    "Then came the finished form, policy/v1. For some versions, the cluster took both.",
+    "With one point twenty-five, the old form went away. Now only v1 is left."
    ]
   },
   {
@@ -541,7 +544,7 @@
     "In an old project, Nina finds such a file. It belongs to the receipts app.",
     "She sends it, and the answer is: no matches for this kind in this version.",
     "The cluster knows the kind of this file, but not in the old form.",
-    "Rules that are in the cluster already go on, because the cluster gives them out in the new form.",
+    "Rules that are already in the cluster go on, because the cluster gives them out in the new form.",
     "So on the day of the update, nothing breaks, and nobody sees it.",
     "It hurts later, when somebody must send this file in a hurry, and it does not work."
    ]
@@ -554,11 +557,11 @@
     "5": 0.4
    },
    "lines": [
-    "So Nina asks before. Her test cluster has the new version of the control plane already.",
+    "So Nina asks before the update. Her test cluster already has the new version of the control plane.",
     "She sends all files of all apps to it, with the option dry run server.",
     "It means: check each file as if it were real, but store nothing.",
     "The Deployment of the receipts app is good. The old rule gets the error.",
-    "She changes the first line to policy, v one, and asks again. Now both files are good.",
+    "She changes the first line to policy/v1, and asks again. Now both files are good.",
     "Here, one line was enough. Sometimes a field has a new name too, so read the guide of Kubernetes."
    ]
   },
@@ -579,7 +582,7 @@
   },
   {
    "title": "The shop was open all the time",
-   "picture": "The counter large: its line of points with no X, and “orders: 450   lost: 0”, green. Terminal: kubectl get nodes with three lines (notes: “after the job”). The big picture: control plane 1.37, worker2 1.36 and worker3 1.37, one copy on each. At “tomorrow” worker2 gets a small sign “next”, with a pale new machine beside it. At “one at a time” two ropes at the same time get a grey line through them, and only one stays.",
+   "picture": "The counter large: its line of dots with no X, and “orders: 450   lost: 0”, green. Terminal: kubectl get nodes with three lines (notes: “after the job”). The big picture: control plane 1.37, worker2 1.36 and worker3 1.37, one copy on each. At “tomorrow” worker2 gets a small sign “next”, with a pale new machine beside it. At “one at a time” two ropes at the same time get a grey line through them, and only one stays.",
    "more": {
     "1": 0.4,
     "5": 0.4
@@ -595,15 +598,15 @@
   },
   {
    "title": "When is it enough?",
-   "picture": "Three rows, each with its answer at the right. “A tool for the team, at night”: one copy and a message “away from 2:00 until 2:10”, green. “Customers all day”: two copies on two machines, a budget, a readiness check. “A cluster of a cloud”: the cloud empties the machines, and reads your budget; a clock with “one hour” beside it. At the last sentence a test cluster that is thrown away and built again.",
+   "picture": "Three rows, each with its answer at the right. “A tool for the team, at night”: one copy and a message “closed from 2:00 until 2:10”, green. “Customers all day”: two copies on two machines, a budget, a readiness check. “A cluster of a cloud”: the cloud empties the machines, and reads your budget; a clock with “one hour” beside it. At the last sentence a test cluster that is thrown away and built again.",
    "more": {
     "3": 0.4
    },
    "lines": [
     "Do you need all of this? For a tool of your own team, one copy and a message are enough.",
-    "Write: away from two until ten past two in the night. Then give it no budget, or drain waits.",
+    "Write: closed from two until ten past two in the morning. Then give it no budget, or drain waits.",
     "Do customers come all day? Then take two copies or more, the spread rule and the budget.",
-    "Many clouds do this update for you. They also read your budget, but some wait only for a time.",
+    "Many clouds do this update for you. They also read your budget, but some wait only a limited time.",
     "Google, for example, waits one hour, and then it stops the copies.",
     "And a test cluster needs no update. Delete it, and build a new one."
    ]
@@ -623,7 +626,7 @@
   },
   {
    "title": "Lunch in the break, and your turn",
-   "picture": "The café again, 12:04 on the phone of Laura: “Lunch: tomato soup, 7 euros”, the button, then “Order taken”, green. Beside it the table of the opening: one egg in each basket. At “lifts” one basket goes up, and the egg in the other one stays, green. Then for the viewer: the command kubectl get pods -A -o wide, and a list with the column NODE; two equal app names with the same machine get a mark.",
+   "picture": "The café again, 12:04 on Laura's phone: “Lunch: tomato soup, 7 euros”, the button, then “Order taken”, green. Beside it the table of the opening: one egg in each basket. At “lifts” one basket goes up, and the egg in the other one stays, green. Then for the viewer: the command kubectl get pods -A -o wide, and a list with the column NODE; two equal app names with the same machine get a mark.",
    "more": {
     "2": 0.5,
     "4": 0.5

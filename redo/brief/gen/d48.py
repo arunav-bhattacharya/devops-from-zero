@@ -63,23 +63,23 @@ Take two short texts, `18` and `20`. The rule: add the digits.
 | `20` | 2 + 0 | 2 |
 | `27` | 2 + 7 | 9 |
 
-The first two rows show the use: a different content, a different number, and nobody had to choose it. The third row shows the weak point: two contents have the same number. Such a number proves nothing.
+The first two rows show the use: different content, a different number, and nobody had to choose it. The third row shows the weak point: two contents have the same number. Such a number proves nothing.
 
-SHA-256 is a rule for real work. It mixes each part of the content into the result, so one changed sign gives a completely different number. The result always has 64 signs, for a file with two digits and for a film.
+SHA-256 is a rule for real work. It mixes each part of the content into the result, so one changed character gives a completely different number. The result always has 64 characters, for a file with two digits and for a film.
 
 ```text
 """ + (re.sub(r"(?m)^([0-9a-f]{16})[0-9a-f]{48}", r"\1...", RUN("two text files", "shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt")) if FILM else "") + """
 ```
 
-Your computer must show the same two numbers, because you have the same content. The command prints all 64 signs. Here you see the first 16.
+Your computer must show the same two numbers, because you have the same content. The command prints all 64 characters. Here you see the first 16.
 
 Three facts about such a number:
 
 - The name does not count: a copy with a different file name has the same number.
 - You cannot calculate backwards: the number does not tell you the content. It only tells you if two contents are equal.
-- Equal numbers are possible, but nobody has found them. There are more contents than numbers with 64 signs. But the count of these numbers is so large that no computer finds two equal ones by trying.
+- Equal numbers are possible, but nobody ever found them. There are more contents than numbers with 64 characters. But the count of these numbers is so large that no computer finds two equal ones by trying.
 
-For an image, this number is called the [digest](#d18). It is written as `sha256:` and the 64 signs. A tag comes from a person, and a digest comes from the content."""
+For an image, this number is called the [digest](#d18). It is written as `sha256:` and the 64 characters. A tag comes from a person, and a digest comes from the content."""
 
 S3 = """Play Wednesday and Thursday. Push a different image with the same tag, and look at the last line of each push:
 
@@ -97,7 +97,7 @@ Why did the test shop not see the new image? A server keeps the images that it g
 | `latest`, or no tag | `Always` | It asks at each start which content the tag has now |
 | A digest | `IfNotPresent` | It asks only if it does not have this content |
 
-We tested the first row. After the push of Wednesday, we started the copy in the test shop again. It still ran the image of Monday, because its server had the name already.
+We tested the first row. After Wednesday's push, we started the copy in the test shop again. It still ran the image from Monday, because its server had the name already.
 
 Is `Always` the cure? No. Then a copy that starts again at night gets the content that the tag has at that moment. So a restart becomes a new version, and nobody decided it.
 
@@ -205,7 +205,7 @@ gh pr create --reviewer sam \\
 
 **We did not run this command**, because it needs an account at GitHub. It comes from the documentation. In the lab, `git merge` takes the place of the button on the page.
 
-Two numbers with 64 signs do not help a reader. So the text of the pull request must answer four questions:
+Two numbers with 64 characters do not help a reader. So the text of the pull request must answer four questions:
 
 | Question of the reader | Example of an answer |
 |---|---|
@@ -253,7 +253,7 @@ What can be different between two places, and what cannot?
 
 So a promotion carries two things: the digest, and each new setting. `compare.py` finds a name that is missing. It ends with the exit code 1 then, so it can be a [required check](#d25) for each pull request.
 
-Why not write the setting into the base? A line in the base reaches both places with the same commit. We tested it with one number: test and production both had it after the same push. So the base is good for a line that is old and equal in both places, and bad for a try.
+Why not write the setting into the base? A line in the base reaches both places with the same commit. We tested it with one number: test and production both had it after the same push. So the base is good for a line that is old and equal in both places, and bad when you only try something.
 
 The figure shows the full story. Look at the two rows with 20 euros in production.
 
@@ -299,10 +299,10 @@ T2 = step("Two files, one name", 4,
      "Run the next line. Compare the two numbers with the ones above.",
      "Run the next two lines. Which number does the copy have?",
      "Run the last two lines. They remove the small folder."],
-    "`36` gives 9, as `18` does. The two files have the two numbers of the text above. The copy has the number of Monday, because only the content counts.",
+    "`36` gives 9, as `18` does. The two files have the two numbers of the text above. The copy has the number from Monday, because only the content counts.",
     "mkdir -p ~/names/monday ~/names/wednesday\ncd ~/names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/names", "bookshop-places")
 T3 = step("Wednesday and Thursday: the same name again", 6,
-    ["Run the first three lines of the box. They bring the change of Wednesday. Find the new line in the diff.",
+    ["Run the first three lines of the box. They bring the change from Wednesday. Find the new line in the diff.",
      "Run the next two lines. Compare the digest in the last line with the one of the first box.",
      "Run the next three lines. They start production for the first time, and wait five seconds.",
      "Run the last two lines. What does a customer pay, and what is different in the list?"],
@@ -402,7 +402,7 @@ L = {
         "q": "The file of the test and the file of production both say `image: shop:1.4.2`. What do you know for sure?",
         "options": ["Both places run the same program", "Both files have the same name of an image", "The registry has only one image", "Production is tested"],
         "answer": 1,
-        "why": "A name is only a name. Each server can have a different content under it. The part \"A tag can move\" shows how this occurs."},
+        "why": "A name is only a name. Each server can have different content under it. The part \"A tag can move\" shows how this occurs."},
     "sections": SECTIONS,
     "analogy_part": 2,
     "analogy": "The film compares the image with the set of a theatre. The workshop builds it one time. It stands on the rehearsal stage first, and then the same set goes to the main stage. A number that is burned into the wood shows that it is the same one, and the director says yes before it moves. This picture stops at one place: a theatre has only one set, and an image is copied. So test and production can run it at the same time.",
@@ -411,7 +411,7 @@ L = {
     "compare": {
         "title": "Three ways to name an image in a file",
         "head": ["Question", "`latest`", "A version, `1.4.3`", "A digest"],
-        "rows": [["Can it become a different content?", "Yes, all the time", "Yes, if the registry does not lock it", "No"],
+        "rows": [["Can it get different content?", "Yes, all the time", "Yes, if the registry does not lock it", "No"],
                  ["Can a person read it?", "Yes, but it says nothing", "Yes", "No, so write the version beside it"],
                  ["What does `git revert` bring back?", "The same word", "The old name", "The old content"],
                  ["Good for", "A try on your laptop", "A registry that locks tags", "Test and production"]],
@@ -446,7 +446,7 @@ L = {
         "prompt": "Close this page. Write `overlays/prod/kustomization.yaml` for an app `library`. It uses the base two folders higher, and goes into the namespace `prod`. The image `ghcr.io/example/library` gets the digest `sha256:abc123`, which is short only for this exercise. Add the version 2.1.0 for people. Then compare your text with the answer.",
         "answer": {"lang": "yaml", "src": "namespace: prod\nresources:\n  - ../../base\nimages:\n  - name: ghcr.io/example/library\n    # 2.1.0\n    digest: sha256:abc123"}},
     "recap": ["A tag is a sticker, and a person can put it on a different image.",
-              "A digest is a number from the content. A different content gives a different number.",
+              "A digest is a number from the content. Different content gives a different number.",
               "Build one time, and move the digest from test to production.",
               "An ApplicationSet makes one Application for each place, from one template and a list.",
               "The reader of the pull request must see the number of the test, what is new, the result, and the way back.",
@@ -469,7 +469,7 @@ L = {
          "answer": 2, "why": "The two words compare the cluster with Git, and look at the readiness of the copies. Only a real order tests the voucher."}],
     "terms": [
         {"term": "Tag (of an image)", "plain": "The part after the colon. A person chooses it, and it can move to a different image."},
-        {"term": "Digest", "plain": "A number that is calculated from the content: sha256 and 64 signs. It cannot move."},
+        {"term": "Digest", "plain": "A number that is calculated from the content: sha256 and 64 characters. It cannot move."},
         {"term": "Image ID", "plain": "In the state of a Pod: the content that the server got."},
         {"term": "ApplicationSet", "plain": "A template and a list for Argo CD. It makes one Application for each entry of the list."},
         {"term": "Smoke test", "plain": "One short, real use of the app, directly after a new version starts."},
@@ -484,7 +484,7 @@ L = {
         {"cmd": "git revert --no-edit HEAD", "what": "Make a new commit that does the opposite of the last one."}],
     "explain_back": {
         "prompt": "A teammate says: \"I tested 1.4.2 for three days. How can production be broken with 1.4.2?\" What do you answer? Explain it with the bookshop.",
-        "answer": "1.4.2 is only a sticker. You tested the image of Monday. On Wednesday, somebody built a second image and gave it the same tag, so the sticker moved. The test server had its image already and did not ask again. The production server asked on Thursday, and got the image of Wednesday. Compare the image IDs: they are different. So we write the digest into the file. It comes from the content, and nobody can put it on a different image."},
+        "answer": "1.4.2 is only a sticker. You tested the image from Monday. On Wednesday, somebody built a second image and gave it the same tag, so the sticker moved. The test server had its image already and did not ask again. The production server asked on Thursday, and got the image from Wednesday. Compare the image IDs: they are different. So we write the digest into the file. It comes from the content, and nobody can put it on a different image."},
     "interview": [
         {"q": "Why do you build an image only one time?",
          "a": "A test is only true for the thing that I tested. A second build can get a newer base image or newer packages, also from the same commit. So I build one time, test this image, and move its digest to production. The things that must be different, such as addresses and the number of copies, are settings outside of the image."},
@@ -508,7 +508,7 @@ Line 6 says when. Line 7 says that the old Job goes away before the next one sta
 """ + (CUT("$ kubectl get jobs -n prod\n" + "\n".join(l[12:] for l in part("the smoke test as a job after each sync").split("$ kubectl get jobs -A\n")[2].split("\n")[:2]) + "\n$ kubectl logs -n prod job/smoke\n" + part("the smoke test as a job after each sync").split("$ kubectl logs -n prod job/smoke\n")[2].split("\n")[0]) if FILM else "") + """
 ```
 
-The Job failed, and Argo CD said "Retrying operation": it tries the sync again some times, and then calls it failed. But the new copies run already, because the test comes after them. And the two words of the Application still said `Synced` and `Healthy`. So the hook finds the fault, but somebody must hear about it, and it does not take the version back. For this, you need a part of the customers first: [A few customers first](#d76).
+The Job failed, and Argo CD said "Retrying operation": it tries the sync again a few times, and then calls it failed. But the new copies run already, because the test comes after them. And the two words of the Application still said `Synced` and `Healthy`. So the hook finds the fault, but somebody must hear about it, and it does not take the version back. For this, you need a part of the customers first: [A few customers first](#d76).
 
 One surprise from our run: a commit that only adds the hook starts no sync. The first Job came with the next change.
 

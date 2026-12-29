@@ -19,7 +19,7 @@
 3. The pages of GitHub (the pull request, the approval, the check, the grey button) come from the documentation of GitHub and were not run. In the run, a branch and git merge did this work, and a small Git server stood in for GitHub. Step 18 names the Git server.
 4. Both places are in one cluster here, each with a server of its own. In many companies, production is a cluster of its own. The files are the same, only the address of the cluster is different.
 5. The digests are the ones of this run. Each new build gives other numbers. The two numbers of the text files are the same on each computer.
-6. “Add the digits” is an example of a weak rule. SHA-256 works in a different way. Different contents with the same SHA-256 must exist, but nobody has found two.
+6. “Add the digits” is an example of a weak rule. SHA-256 works in a different way. Different contents with the same SHA-256 must exist, but nobody ever found two.
 
 ## Steps
 
@@ -34,7 +34,7 @@
 | 7 | The theatre and the software |  | 30 s |
 | 8 | What does a tag tell you? |  | 31 s |
 | 9 | Two files with one name |  | 32 s |
-| 10 | Make a number by hand |  | 29 s |
+| 10 | Make a number by hand |  | 28 s |
 | 11 | What is a digest? |  | 29 s |
 | 12 | The same test with two images |  | 32 s |
 | 13 | Why did the test not see it? |  | 33 s |
@@ -42,7 +42,7 @@
 | 15 | Production gets the tested program |  | 36 s |
 | 16 | Why not build it again? |  | 37 s |
 | 17 | Two places, one pattern |  | 36 s |
-| 18 | One file, two Applications |  | 31 s |
+| 18 | One file, two Applications |  | 30 s |
 | 19 | A new version, built one time |  | 37 s |
 | 20 | The first stop: test |  | 30 s |
 | 21 | Does it really work? |  | 32 s |
@@ -54,11 +54,11 @@
 | 27 | Look for the difference |  | 41 s |
 | 28 | The number and its setting |  | 32 s |
 | 29 | The full picture |  | 36 s |
-| 30 | When is less enough? |  | 28 s |
+| 30 | When is less enough? |  | 29 s |
 | 31 | Dos and don’ts |  | 35 s |
 | 32 | Henry gets his voucher, and your turn |  | 33 s |
 
-Total: about 17:55.
+Total: about 17:56.
 
 ### 1. One name, two programs
 
@@ -88,7 +88,7 @@ Total: about 17:55.
 **Picture:** A line of time with four marks: Monday, Tuesday, Wednesday, Thursday. Above the line the field “test”, below it the field “production”, and at the left a store with the sign “registry”. At “Monday” a machine packs files into one container, violet, with the label 1.4.2; it goes to the store, and a copy goes into test. At “three days” three green ticks “voucher counted” on Monday, Tuesday and Wednesday. At “Wednesday evening” a second container, orange, comes out of the machine, with the same label 1.4.2, and goes to the store. At “Thursday” a copy of the orange one goes to production.
 
 1. Look at the week. On Monday, Grace built version one point four point two.
-2. To build means: a machine packs the program and all its files. This pack is an image.
+2. To build means: a machine packs the program and all its files. This package is an image.
 3. The image went into the registry, a store for images, and from there into the test shop.
 4. For three days, each voucher counted.
 5. On Wednesday evening, a colleague changed one line, and built the image again.
@@ -101,10 +101,10 @@ Total: about 17:55.
 
 1. What did this one line do? The shop has a list of its vouchers, and the word has big letters.
 2. Some customers type small letters. So the new line makes each letter small.
-3. Now Henry types his word in big letters, and the line makes small letters of it.
-4. The shop looks for the small word in the list of big words, and finds nothing.
+3. Now Henry types his word in big letters, and the line changes them to small letters.
+4. The shop looks for the small word in its list with big letters, and finds nothing.
 5. So it takes the full price. It shows no error, because customers often type a wrong voucher.
-6. One order in the test shop finds this fault. But the test shop never got this program.
+6. One order in the test shop can find this fault. But the test shop never got this program.
 
 ### 5. Grace asks both places
 
@@ -143,7 +143,7 @@ Total: about 17:55.
 **Picture:** Flat and large: a store with the sign “registry”. At “sticker” the violet box gets a sticker 1.4.2. At “Wednesday” the orange box comes; the same sticker goes off the violet box and onto the orange one. At “still there” the violet box stands in the store with no sticker. At the last sentence a hand with a pen writes on a sticker, and the box beside it is closed, with a question mark.
 
 1. First, look at the name. A tag is like a sticker on a box.
-2. On Monday, the sticker went on the box of Monday.
+2. On Monday, the sticker went on the box from Monday.
 3. On Wednesday, a new box came with the same name.
 4. The registry took the sticker off the old box, and put it on the new one.
 5. The old box is still there, but now it has no sticker.
@@ -167,9 +167,9 @@ Total: about 17:55.
 1. You can make such a number by hand. The rule: add the digits.
 2. Eighteen: one plus eight is nine. Twenty: two plus zero is two.
 3. Nobody chooses these numbers. They come from the content.
-4. The same content always gives the same number. Here, a different content gives a different one.
+4. The same content always gives the same number. Here, different content gives a different one.
 5. But this rule is weak. Twenty-seven also gives nine.
-6. In a good rule, such a pair is so hard to find that nobody finds one.
+6. With a good rule, such a pair is so hard to find that nobody finds one.
 
 ### 11. What is a digest?
 
@@ -177,8 +177,8 @@ Total: about 17:55.
 
 1. Computers use a better rule. It has the name SHA two fifty-six.
 2. The command shasum calculates it for the two files.
-3. The result always has sixty-four signs: digits, and the letters A to F.
-4. Two contents with the same number are possible, but nobody has ever found two.
+3. The result always has sixty-four characters: digits, and the letters A to F.
+4. Two contents with the same number are possible, but nobody ever found such a pair.
 5. She copies the first file, with a new name. The number stays, because only the content counts.
 6. A number that comes from the content is called a digest.
 
@@ -191,7 +191,7 @@ Total: about 17:55.
 3. On Wednesday, the colleague built the new image, and pushed it with the same tag.
 4. The last line has the same tag, but a different digest.
 5. No warning comes. By default, this registry permits it.
-6. And the image of Monday is still there. Its sticker is gone, but its digest still finds it.
+6. And the image from Monday is still there. Its sticker is gone, but its digest still finds it.
 
 ### 13. Why did the test not see it?
 
@@ -200,7 +200,7 @@ Total: about 17:55.
 1. Why did the test shop stay good after Wednesday? Look at the servers.
 2. A server keeps each image that it got, because this saves time at the next start.
 3. When a copy starts, Kubernetes first asks the server: do you have an image with this name?
-4. The test server had it since Monday. So it did not ask the registry again.
+4. The test server got it on Monday. So it did not ask the registry again.
 5. The production server never had this version. So it asked on Thursday, after the sticker moved.
 6. Both servers did the same thing, and they got two different programs.
 
@@ -222,7 +222,7 @@ Total: about 17:55.
 
 1. She sends the plan to the cluster, with kubectl apply.
 2. The production server asks the registry for this digest, and not for a sticker.
-3. So it gets the image of Monday. Without this content, the new copy does not start at all.
+3. So it gets the image from Monday. Without this content, the new copy does not start at all.
 4. That is good: a copy that does not start is better than a wrong program.
 5. Grace compares the two places again. Now the numbers are equal.
 6. She orders a book with a voucher in production, and it counts: eighteen euros.
@@ -244,7 +244,7 @@ Total: about 17:55.
 
 **Picture:** At the left Grace with two arrows to test and production; at “forget” one arrow is missing, red. At “Argo CD” the program stands in the cluster between a Git folder and the two fields. At “one word” two sheets “Application” side by side, equal lines, and only the words test and prod light up. At “hole” they slide together to one sheet with a hole {{.place}}, and a list with two cards, test and prod, stands beside it. At “ApplicationSet” the name comes in blue.
 
-1. Until now, Grace sends each overlay by hand. With two places, she can forget one.
+1. Until now, Grace sent each overlay by hand. With two places, she can forget one.
 2. Argo CD does this for her. It runs in the cluster, and keeps it equal to Git. This is GitOps.
 3. For each place, it needs an Application: a short file that says which folder goes where.
 4. Here, two of them have the same text. Only one word is different: test or prod.
@@ -259,7 +259,7 @@ Total: about 17:55.
 2. Then she applies this one file.
 3. Argo CD makes one Application for each word in the list: bookshop test, and bookshop prod.
 4. Both are Synced: the cluster is equal to Git. And both are Healthy: the copies answer.
-5. From now on, the test follows its folder, and production follows its own one.
+5. From now on, the test follows its folder, and production follows its own.
 6. For a third place, she adds one more word and one more folder.
 
 ### 19. A new version, built one time
@@ -282,7 +282,7 @@ Total: about 17:55.
 2. Git diff shows the line: the minus is the old number, and the plus is the new one.
 3. She commits and pushes. Argo CD sees the commit, and a new copy starts in the test shop.
 4. Production does not change, because its own folder still has the old number.
-5. So for some days, the two places run different versions, and this is the plan.
+5. So for a few days, the two places run different versions, and this is the plan.
 
 ### 21. Does it really work?
 
@@ -292,7 +292,7 @@ Total: about 17:55.
 2. So Grace starts a small program. It orders one book with a voucher, as a customer does.
 3. The answer: voucher counted, eighteen euros.
 4. A short test directly after a new version starts is called a smoke test.
-5. The name comes from machines: switch it on, and look if smoke comes out.
+5. The name comes from machines: switch it on, and see if smoke comes out.
 6. It finds only the big faults. So the team also uses the test shop for three days.
 
 ### 22. What is a promotion?
@@ -311,7 +311,7 @@ Total: about 17:55.
 
 **Picture:** The page of the pull request, large: title “Production gets 1.4.3”, the text of Grace grows in four lines at their words: “Runs in test now: sha256:61299d...”, “New since 1.4.2: small letters, vouchers as a setting”, “In test since Monday, smoke test: Voucher counted”, “Way back: sha256:6bb11f...”. At “first” the terminal beside it: grep digest with its two lines, one below the other, green equals sign. At the last sentence Sam (short brown hair, beard) clicks “Approve”, and the green tick comes.
 
-1. Her colleague Sam opens the page. Sixty-four signs tell him nothing. So what must he see?
+1. Her colleague Sam opens the page. Sixty-four characters tell him nothing. So what must he see?
 2. First: is it the number that runs in the test now? Two lines, one below the other, show it.
 3. Second: what is new in this version for the customers?
 4. Third: who tested it, for how long, and what was the result?
@@ -349,7 +349,7 @@ Total: about 17:55.
 2. Git revert makes a new commit that does the opposite of the last one.
 3. The old number has the plus now, and the new number has the minus. It is the same line, backwards.
 4. She pushes, and Argo CD brings the old copies back.
-5. The production server still has the image of Monday, so it does not wait for a download.
+5. The production server still has the image from Monday, so it does not wait for a download.
 6. She starts the smoke test again. The voucher counts.
 7. A way back is this easy only because the old number stands in Git.
 
@@ -361,7 +361,7 @@ Total: about 17:55.
 2. The number of copies is different, and the server too. This is right: each place needs its own.
 3. But one name of a setting is only in the test. In production, this line is missing.
 4. The page of the pull request did not show this. A page shows changes, and not a missing line.
-5. So Grace writes compare dot py. It compares the images and the names of the settings.
+5. So Grace writes compare.py. It compares the images and the names of the settings.
 6. It says: the images are different, because production went back. And VOUCHERS is only in test.
 7. On GitHub, this program can run as a check. Then a pull request with this fault stays closed.
 
@@ -393,10 +393,10 @@ Total: about 17:55.
 **Picture:** Three questions from top to bottom, each with its answer at the right. 1 “Only one place?”: one folder, no overlay, and the digest. 2 “Can your registry lock a tag?”: a sticker with a small lock, “the push stops with an error”. 3 “A test for yourself, on your laptop?”: a tag.
 
 1. Do you always need all of this? Ask three questions.
-2. Do you have only one place? Then you need no overlay and no promotion. Still write the digest.
+2. Do you have only one place? Then you need no overlay and no promotion. Write the digest here too.
 3. Can your registry lock a tag? Then a second push with the same tag stops with an error.
 4. In such a registry, the fault of this week cannot occur.
-5. Is it a try on your own laptop? Then a tag is enough, because no customer uses it.
+5. Do you only try something on your own laptop? Then a tag is enough, because no customer uses it.
 
 ### 31. Dos and don’ts
 
@@ -408,7 +408,7 @@ Total: about 17:55.
 4. Send an image and its new settings together, because the program needs both.
 5. Do not use a version number two times, because then nobody knows which one runs.
 6. Do not trust Healthy alone. Order one book, because only this tests the voucher.
-7. Do not change the base for a try, because production gets it at the same moment.
+7. Do not change the base to try something, because production gets it at the same moment.
 
 ### 32. Henry gets his voucher, and your turn
 

@@ -16,7 +16,7 @@ ROWS = [("Monday: build and test", "Monday", (A, "lilac", "18"), None),
         ("Promotion with no setting", "No setting", (N, "mint", "18"), (N, "mint", "20", "no setting")),
         ("The way back", "Way back", (N, "mint", "18"), (A, "lilac", "18")),
         ("Number and setting", "With setting", (N, "mint", "18"), (N, "mint", "18"))]
-LABEL = "Seven rows, one for each change. In each row the image in test and in production, by the first four signs of its digest, and the price that Henry pays with his voucher."
+LABEL = "Seven rows, one for each change. In each row the image in test and in production, by the first four characters of its digest, and the price that Henry pays with his voucher."
 
 
 def draw(wide):
@@ -33,5 +33,5 @@ def draw(wide):
     return s.svg()
 
 
-F8 = figure("Production was wrong two times, for two different reasons", "Each row is one change. A card shows the first four signs of the digest, and the price of the book with a voucher.", draw(True), draw(False),
+F8 = figure("Production was wrong two times, for two different reasons", "Each row is one change. A card shows the first four characters of the digest, and the price of the book with a voucher.", draw(True), draw(False),
             "From one run of the lab. On Thursday the content was different. At the promotion with no setting, the content was equal and the setting was missing.") if "?" not in A + B + N else None
