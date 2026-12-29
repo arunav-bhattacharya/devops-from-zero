@@ -14,6 +14,8 @@
   // ---- a terminal and its lines: (x, y) = the corner of the window, i = the line
   D.term = function (x, y, w, n, title, o) { return t.term(x, y, w, 60 + n * 36, title, o); };
   D.c = function (x, y, w, i, s, o, bad) { return t.cmd(x + 12, y + 68 + i * 36, w - 24, s, o, bad); };
+  // the prompt that waits, until its first command comes
+  D.idle = function (x, y, w, o) { return D.c(x, y, w, 0, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', o); };
   D.typ = function (id, x, y, w, i, s, o, at, ms) { return t.typ(id, x + 12, y + 68 + i * 36, w - 24, s, o, at, ms); };
   // a frame around some letters of a line of the terminal
   D.cr = function (x, y, i, from, len, o, c) { return k.ring(x + 24 + from * 12 + 2, y + 68 + i * 36 - 11, len * 12 - 4, 22, 3, o).replace(/#4F8AEA/g, c || '#4F8AEA').replace('stroke-width="6"', 'stroke-width="4"'); };

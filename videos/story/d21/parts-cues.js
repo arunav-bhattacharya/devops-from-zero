@@ -15,7 +15,7 @@ KIT.cues = {"2": [[4, "disk", "look", "On the disk, outside", 0], [7, "error", "
  "15": [[1, "cannot", "bad", "Docker does not see into Redis", 0]],
  "16": [[1, "pong", "good", "PONG", 0], [3, "no", "bad", "No PONG in it", 0], [4, "good", "bad", "Docker reads: good", 0], [5, "early", "bad", "Healthy too early", 0], [6, "not", "bad", "It does not judge", 0], [8, "continues", "good", "Docker asks again", 0]],
  "17": [[2, "condition", "good", "condition: service_healthy", 0], [6, "stops", "bad", "The app does not start at all", 0], [7, "clear", "good", "A clear error, with its reason", 0]],
- "18": [[4, "healthy", "good", "After nine seconds", 0], [5, "gets", "good", "It gets its catalog", 0], [6, "opens", "good", "orders: 2000000", 0], [7, "works", "good", "And it works", 0]],
+ "18": [[4, "healthy", "good", "After nine seconds", 0], [5, "gets", "good", "It gets the catalog", 0], [6, "opens", "good", "orders: 2000000", 0], [7, "works", "good", "And it works", 0]],
  "19": [[2, "stays", "bad", "And it stays down", 0], [3, "not", "bad", "Compose sees nothing", 0], [4, "policy", "look", "A restart policy", 0], [5, "again", "good", "An end: start again", 0], [8, "two", "good", "For web and for redis", 0]],
  "20": [[4, "not", "bad", "No start order now", 0], [5, "again", "good", "At each request", 0], [6, "back", "good", "The page is back", 0], [7, "itself", "good", "It protects itself after", 0]],
  "21": [[2, "stays", "good", "The volume stays", 0], [3, "back", "good", "orders: 2000000", 0], [5, "goes", "bad", "All is gone", 0], [5, "not", "bad", "No question", 0], [6, "good", "good", "Good for a test", 0], [7, "never", "bad", "docker compose down -v", 0]],

@@ -5,7 +5,7 @@
   S[21] = function () {
     var s = '', X = 146, WD = 484, RX = 748, RW = 436, Y = [112, 262];
     [['A finished program?', 'For example the database Redis', 2, '@program', '@redis', 'redis', 'Take its finished image', 'No Dockerfile', 3, '@image', '@no'], ['Your own app?', 'Or your own files in a program', 4, '@own', '@files', 'nailbox', 'Write a Dockerfile', 'In Git, beside the code', 5, '@dockerfile', '@git']].forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@two', 0) + i * 200 }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 1, off: r[2] + r[3], now: [], wait: L(1, '@two', 0) + i * 200 }));
+      s += k.num(112, y + 47, i + 1, { on: 0, now: [] }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + WD / 2, y + 58, '?', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: r[2] + r[3], now: [] }));
       s += k.duo(X, y, WD, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', {}, { on: r[2], wait: r[4] });
       s += t.ar('M' + (X + WD + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, GREEN) + part(text((X + WD + RX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duoI(r[5], RX, y, RW, r[6], r[7], g, {}, { on: r[8], wait: r[10] }); });

@@ -11,6 +11,8 @@
 
   // ---- a terminal and its lines: D.term(x, y, w, rows, title, o), D.c(x, y, w, i, words, o). (x, y) = the corner of the window, i = the line
   D.term = function (x, y, w, n, title, o) { return t.term(x, y, w, 60 + n * 36, title, o); };
+  // the prompt that waits, until its first command comes
+  D.idle = function (x, y, w, o) { return D.c(x, y, w, 0, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', o); };
   D.c = function (x, y, w, i, s, o, bad) { return t.cmd(x + 12, y + 68 + i * 36, w - 24, s, o, bad); };
   D.typ = function (id, x, y, w, i, s, o, at, ms) { return t.typ(id, x + 12, y + 68 + i * 36, w - 24, s, o, at, ms); };
   // an editor: rows = [[number, html, options, kind]], 34 for each line

@@ -21,7 +21,7 @@
       { k: 'base', t: 'A small Linux', n: 2, h: 72, o: { on: 3, now: ['3@linux', '6@base'], wait: '@linux' } }], { h: 56 }).s;
     s += k.ring(a, 338, w, 56, 8, { on: 5, off: 6, wait: '@step' }) + part('<g class="own"><rect x="' + (a + w - 150) + '" y="345" width="142" height="42" rx="9" fill="#fff"/><text x="' + (a + w - 79) + '" y="374" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#1F2A44">One layer</text></g>', KP({ on: 5, off: 6, now: [], wait: '@layer' }));
     // the lock, and the layer that waits
-    s += part('<g class="own" transform="translate(' + (X + SW - 36) + ' 246)"><path d="M-10,-4 v-7 a10,10 0 0 1 20,0 v7" fill="none" stroke="#1F2A44" stroke-width="4"/><rect x="-16" y="-5" width="32" height="25" rx="5" fill="#1F2A44"/><circle cy="7" r="3.400" fill="#fff"/></g>', KP({ on: 7, now: [], wait: '@change' })) + t.txt(X + SW - 62, 253, 'It stays as it is', { on: 7, wait: '@change' }, { a: 'end', s: 'font-size:21px;font-weight:600' });
+    s += part('<g class="own" transform="translate(' + (X + SW - 26) + ' 246)"><path d="M-10,-4 v-7 a10,10 0 0 1 20,0 v7" fill="none" stroke="#1F2A44" stroke-width="4"/><rect x="-16" y="-5" width="32" height="25" rx="5" fill="#1F2A44"/><circle cy="7" r="3.400" fill="#fff"/></g>', KP({ on: 7, now: [], wait: '@change' })) + t.txt(X + SW - 68, 253, 'It stays as it is', { on: 7, wait: '@change' }, { a: 'end', s: 'font-size:21px;font-weight:600' });
     s += k.layer('n5', a, 153, w, 48, 89, 'price.py', 'OFFER = 10', { on: 7, now: ['7@layer#2'], wait: '@price' });
     return { s: s, dy: 0 };
   };
@@ -68,6 +68,7 @@
 
   S[8] = function () {
     var s = '', w = 340, A = 96, C = 500, M = 298, Y = 150, h = 58, g = 6, y1 = Y + h + g, RX = 880, low = function (o, o1) { return k.layerD(0, y1, w, h, 'app', 'app.py', '', { fs: 24 }) + k.layerD(0, y1 + h + g, w, h, 'app', '/app', '', { fs: 24 }) + k.layerD(0, y1 + 2 * (h + g), w, 150, 'base', 'Linux and Python', '', { n: 4, fs: 24 }); };
+    [[A, '1@monday'], [C, '1@thursday']].forEach(function (q) { s += part('<g class="own"><rect x="' + q[0] + '" y="' + Y + '" width="' + w + '" height="' + (y1 + 2 * (h + g) + 150 - Y) + '" rx="12" fill="#F6F8FC" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/></g>' + text(q[0] + w / 2, 325, '?', { a: 'middle', s: 'font-size:44px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: q[1], now: [] })); });
     s += t.txt(A + w / 2, 128, 'Monday', { on: 1, wait: '@monday' }, { a: 'middle', s: 'font-size:26px;font-weight:650' }) + t.txt(C + w / 2, 128, 'Thursday', { on: 1, wait: '@thursday' }, { a: 'middle', s: 'font-size:26px;font-weight:650' });
     [[A, 79, 'OFFER = 20', '@monday', 'l8a'], [C, 89, 'OFFER = 10', '@thursday', 'l8b']].forEach(function (q) {
       s += part('<g id="' + q[4] + '"><g transform="translate(' + q[0] + ' 0)"><rect class="hl" x="-7" y="' + (y1 - 7) + '" width="' + (w + 14) + '" height="' + (2 * (h + g) + 164) + '" rx="15"/>' + low() + '</g></g>', KP({ on: 1, now: ['2@base', '3@same'], wait: q[3] }));

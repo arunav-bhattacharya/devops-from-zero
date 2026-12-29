@@ -20,3 +20,6 @@ This Mac makes voice, checks and films at the same time: one picture command of 
 - **A step that begins with only its title for more than 3 seconds:** `NODE_PATH=~/.cache/explainer-video/node_modules node redo/tools/blank.cjs <id>` names them (some seconds for one film). Repair it: a pale form of the picture (the frames, the empty cards, the question of the first sentence, the person) stands there from the start, and the word lights it up.
 - **The cursor of a typed line shows from its `wait`, not from the start of its typing.** So the second line of a command needs a `wait` that ends just before its own start. The same `wait` as the first line, or `wait: 0`, gives two cursors.
 - An option of a command without the word that explains it; a second tick on nothing; labels that touch; a frame that touches the card below it.
+- **A film with its own `D.term`** (d23 to d27, d71) has no waiting prompt, so its terminal stands empty until the first command. `D.idle` in `videos/story/d23/parts.js` (line 15) shows the prompt.
+- A tick can land on an icon at the left when a new line replaces a longer line at the same place. A new line that is at least as long moves the tick to its right place.
+- A result that shows before its command; a thing that vanishes while the voice still speaks about it.

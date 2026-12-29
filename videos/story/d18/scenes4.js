@@ -5,7 +5,7 @@
   S[14] = function () {
     var s = ''; k.shell = 'bash'; k.dir = 'nailbox';
     [1, 2].forEach(function (n) { var y = W['S' + n][1], T = k.tt(96, y, 732, 150, 'Server ' + n, 0, 30, 62), kd = n === 1 ? 79 : 89, dg = n === 1 ? '1da069bce6f6' : 'cce9aceb19a9', w = n === 1 ? '4@digit' : '5@letter', b = +w[0], bw = w.substr(1), a = L(2, '@docker', 0);
-      s += T.s + T.idle('2@docker', 0) + (n === 1 ? T.typ('t14', 0, '$ docker images --digests', { on: 2, now: ['2@docker'], wait: 0 }, a, 46) : T.l(0, '$ docker images --digests', { on: 2, now: ['2@docker'], wait: a + 1100 }));
+      s += T.s + T.idle(n === 1 ? '2@docker' : '2@docker+1050', 0) + (n === 1 ? T.typ('t14', 0, '$ docker images --digests', { on: 2, now: ['2@docker'], wait: 0 }, a, 46) : T.l(0, '$ docker images --digests', { on: 2, now: ['2@docker'], wait: a + 1100 }));
       s += T.l(1, '<tspan fill="#AEB6C2">TAG      DIGEST</tspan>', { on: 2, wait: '@digests' }) + T.l(2, 'latest   sha256:<tspan fill="' + (n === 1 ? '#7FD8CF' : '#EBA5D5') + '" font-weight="700">' + dg.substr(0, 4) + '</tspan>' + dg.substr(4) + '...', { on: 2, now: ['3@tag', w], wait: '@digests' });
       s += k.label18(0, 100, y + 162, 'latest', { on: 3, now: ['3@same'], wait: '@tag' }, { h: 56, fs: 27 }) + k.digest(0, 300, y + 162, 524, 'sha256:' + dg + '...', { on: b, now: [w], wait: bw }, { kind: kd, h: 56, fs: 29 });
       s += k.server18(n, { on: 0, now: ['1@servers', n === 1 ? '4@one' : '5@two'] }) + k.simg(0, n, kd, { on: 0, now: [] }) + k.stag(0, n, 'latest', { on: 0, now: ['3@latest'] }) + k.srun(0, n, kd, { on: 0, now: ['6@prices'] }); }); k.shell = 'zsh';

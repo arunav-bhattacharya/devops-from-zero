@@ -25,11 +25,12 @@
   var MIN = ['0:00', '2:00', '4:00', '6:00', '8:00', '10:00', '11:00'];
   var body = function (b, T) {
     var x = b.x, y = b.y, w = b.w, C = T.dark, clock = function (p, Y) { return T.svg(T.box(x, Y, w, 82, 11, '#2C3444', 0)) + T.t(x + 16, Y + 10, 'Building', 20.5, { c: '#D9E1F0' }) + MIN.map(function (m, i) { return T.g(p + i, T.t(x + 16, Y + 36, m, 29, { b: 2, c: i === 6 ? C.bad : '#fff' })); }).join('') + T.row(x + w - 116, Y + 38, 34, 'minutes', 20.5, { c: '#D9E1F0', w: 100, al: 'right' }); };
-    return T.cmd('c1', x, y - 4, '$ docker build .') + T.g('q1', clock('m', y + 36)) + T.did('w1', x, y + 128, '1 word is wrong', { bad: 1 })
+    return T.g('c0', T.t(x, y + 36, '$ <span style="color:#fff">█</span>', 21.5, { c: '#D9E1F0' }), x, y) + T.did('w0', x, y - 4, '1 word corrected') + T.cmd('c1', x, y - 4, '$ docker build .') + T.g('q1', clock('m', y + 36)) + T.did('w1', x, y + 128, '1 word is wrong', { bad: 1 })
       + T.cmd('c2', x, y + 178, '$ docker build .') + T.g('q2', clock('n', y + 218)) + T.g('dy', T.svg(T.box(x, y + 326, w, 116, 11, '#4A2B2B', 0)) + T.t(x + 16, y + 338, '20 times each day', 21.5, { c: '#fff' }) + T.g('hr', T.t(x + 16, y + 370, 'More than', 20.5, { c: '#D9E1F0' }) + T.t(x + 16, y + 396, '3 hours', 29, { b: 2, c: C.bad })));
   };
   sc = k.scr({ id: 'i19', open: 1, pair: 'cu3-desk', clean: 1, tag: 'Ines, developer', title: 'Terminal', dark: 1, sad: [2, '@wrong'], three: [5, '@word'], off: [7, '@dockerfile'], ray: [1, '@corrects'], x: 420, wide: 330, panelWidth: 345, shift: { x: 96 }, fade: 540,
     cue: { want: ['Some seconds', [1, '@starts']], got: ['Eleven minutes', [2, '@eleven']] }, panel: panel, body: body });
+  sc.play('c0', {}, [[1, '@starts', { o: 0 }, 120, 100]]); sc.play('w0', { in: 1 }, [[1, '@corrects'], [1, '@starts', { o: 0 }, 160]]);
   sc.play('c1', { in: 1 }, [[1, '@starts', , , 200]]); sc.play('q1', { in: 1 }, [[1, '@build']]);
   MIN.forEach(function (_, i) {
     sc.play('m' + i, i ? { o: 0 } : {}, (i ? [i === 6 ? [2, '@eleven', { o: 1 }, 60] : [1, '@build', { o: 1 }, 60, -300 * i]] : []).concat(i === 6 ? [] : [i === 5 ? [2, '@eleven', { o: 0 }, 60] : [1, '@build', { o: 0 }, 60, -300 * (i + 1)]]));

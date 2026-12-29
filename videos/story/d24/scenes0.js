@@ -25,7 +25,7 @@
   sc = k.scr({ id: 'o24', open: 1, pair: 'victor-cafe', clean: 1, dark: 1, tag: 'Victor, developer', title: ' ', sad: [3, '@stops'], three: [4, '@discount'], off: [6, '@actions'], ray: [1, '@page'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580,
     cue: { want: ['It starts', [3, '@app']], got: ["No module ‘discount’", [3, '@stops']] }, panel: panel, body: body });
   var one = function (id, on, off) { sc.play(id, on ? { o: 0 } : {}, (on ? [[on[0], on[1], { o: 1 }, 240, on[2] || 0]] : []).concat(off ? [[off[0], off[1], { o: 0 }, 180, off[2] || 0]] : [])); }, C = [3, '@colleague'], CI = [3, '@colleague', -200];
-  one('w0', 0, C); one('w1', CI); one('pg', [1, '@page'], [2, '@close', -300]); one('g0', [1, '@tests'], [2, '@close', -300]); one('g1', [1, '@green'], [2, '@close', -300]); one('g2', [2, '@push'], [2, '@close', -300]);
+  one('w0', 0, C); one('w1', CI); one('pg', 0, [2, '@close', -300]); one('g0', [1, '@tests'], [2, '@close', -300]); one('g1', [1, '@green'], [2, '@close', -300]); one('g2', [2, '@push'], [2, '@close', -300]);
   one('off', [2, '@close'], C); one('nn', [2, '@no'], C); one('dm', [3, '@colleague', -200]); one('c0', [3, '@code']); one('er', [3, '@stops']); one('nd', [4, '@nobody']);
   one('h0', 0, [5, '@commit', 60]); one('h1', [5, '@commit', -160], [6, '@actions', 100]); one('h2', [6, '@clean', -100]);
   // the book, its empty place, the table that leans, the green leg

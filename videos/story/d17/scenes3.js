@@ -38,8 +38,8 @@
     s += t.txt(306, 522, 'No 3.10 here', { on: 8, wait: '@exist' }, { s: 'font-size:22px;font-weight:650' }) + part('<rect class="own" x="868" y="148" width="292" height="394" rx="14" fill="#fff" fill-opacity=".62"/>', KP({ on: 8, now: [], cls: 'keep', wait: '@never' }));
     s += t.tag('A wall: what the process can see', 463, 267, { on: 9, now: ['9@wall'], wait: '@wall' });
     return { s: s, dy: 0, go: each(9, function (n, mv) {
-      var D = [190, 470], K = [226, 600], A0 = [470, AY + 42], AK = [470, 600], RA = [470, AY + 10], RB = [290, 430];
-      if (n === 3 && mv) { var u = L(3, '@please', 0); k.go('q8', mv, [[0, D, 0], [u, D, 0], [u + 120, D, 1], [u + 900, K, 1], [u + 2100, [1014, 600], 1]]); } else k.go('q8', false, [[0, [1014, 600]]]);
+      var D = [190, 470], K = [385, 600], A0 = [470, AY + 42], AK = [595, 600], RA = [470, AY + 10], RB = [290, 430];
+      if (n === 3 && mv) { var u = L(3, '@please', 0); k.go('q8', mv, [[0, D, 0], [u, D, 0], [u + 120, D, 1], [u + 900, K, 1], [u + 2100, [1014, 600], 1], [u + 2700, [1014, 600], 1], [u + 3000, [1014, 600], 0]]); } else k.go('q8', false, [[0, [1014, 600], 0]]);
       if (n === 6 && mv) { var v = L(6, '@ask', 0); k.go('a8', mv, [[0, A0, 0], [v, A0, 0], [v + 120, A0, 1], [v + 900, AK, 1]]); k.go('b8', mv, [[0, D, 0], [v, D, 0], [v + 120, D, 1], [v + 900, K, 1]]); } else { k.go('a8', false, [[0, AK]]); k.go('b8', false, [[0, K]]); }
       if (n === 7 && mv) { var a = L(7, '@gets', 0), b = L(7, '@fourteen', 0) - 600; k.go('ra8', mv, [[0, [940, 568], 0], [a, [940, 568], 0], [a + 120, [940, 568], 1], [a + 700, [456, 568], 1], [a + 1300, RA, 1]]); k.go('rb8', mv, [[0, [568, 568], 0], [b, [568, 568], 0], [b + 120, [568, 568], 1], [b + 700, [290, 568], 1], [b + 1300, RB, 1]]); } else { k.go('ra8', false, [[0, RA]]); k.go('rb8', false, [[0, RB]]); }
     }) };

@@ -33,7 +33,7 @@
     s += part('<rect class="sheet" x="' + RX + '" y="92" width="' + RW + '" height="554" rx="18"/>', KP(A(1, '@repository', [])));
     var tr = k.tree([['/bookshop', CX, ty[0], A(1, '@repository', ['1@repository'])], ['/bookshop/.github', CX, ty[1], A(2, '@github#2', ['2@github#2'])], ['/bookshop/.github/workflows', CX, ty[2], A(2, '@workflows', ['2@workflows'])], ['/bookshop/.github/workflows/ci.yml', CX, ty[3], A(4, '@file', ['4@file']), { file: 1 }]], { z: 74, fs: 25 }); s += tr.s;
     // two folders with one command
-    s += D.term(Y.x, 222, Y.w, 1, 'Victor', A(3, 0)) + D.c(Y.x, 222, Y.w, 0, '$ mkdir -p .github/workflows', A(3, '@command', ['3@mkdir'])) + D.cr(Y.x, 222, 0, 18, 2, A(3, '@p', [], 4), '#3CCFE0') + k.duo(Y.x, 342, Y.w, 'The option p', 'Makes both folders at one time', A(3, '@option', ['3@option'], 4), 0, {}, A(3, '@both', [], 4));
+    s += D.term(Y.x, 222, Y.w, 1, 'Victor', A(3, 0)) + D.idle(Y.x, 222, Y.w, A(3, 0, [], '3@command')) + D.c(Y.x, 222, Y.w, 0, '$ mkdir -p .github/workflows', A(3, '@command', ['3@mkdir'])) + D.cr(Y.x, 222, 0, 18, 2, A(3, '@p', [], 4), '#3CCFE0') + k.duo(Y.x, 342, Y.w, 'The option p', 'Makes both folders at one time', A(3, '@option', ['3@option'], 4), 0, {}, A(3, '@both', [], 4));
     s += k.duo(Y.x, 222, Y.w, 'Only one place', 'GitHub does not look in other folders', A(2, '@one', ['2@one'], 3), 0, {}, A(2, '@place', [], 3));
     // the new file
     s += D.yed(4, A(4, '@opens', ['4@file']), EY + 14) + D.yn(1, A(4, '@opens', [], '6@name'), EY + 14) + D.yl(1, A(6, '@name', ['6@first']), undefined, EY + 14);

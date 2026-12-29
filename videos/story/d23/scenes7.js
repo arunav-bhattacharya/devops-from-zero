@@ -11,7 +11,7 @@
     s += k.duoI('source', 96, 470, W, 'Different files', 'prices.py and cart.py', A(4, '@different', ['4@files'], 5), {}, A(4, '@files', [], 5)) + k.duoI('merge', 652, 470, W, 'Git finds no conflict', 'It compares lines, not the sense', A(4, '@no', ['4@conflict'], 5), {}, A(4, '@conflict', [], 5));
     // both in main: the test
     s += R.state(PX[0], Y, 'Merged', A(5, '@both')) + R.state(PX[1], Y, 'Merged', A(5, '@main'));
-    s += D.term(96, TY, TW, 3, 'main', A(5, 0, [], 6)) + c(0, '$ python3 -m unittest', A(5, '@test', ['5@test'], 6)) + c(1, D.RD("AttributeError: module 'prices' has no attribute 'to_pay'"), A(5, '@red', ['5@red'], 6), 1) + c(2, D.RD('FAILED (errors=1)'), A(5, '@red+400', ['5@old'], 6), 1);
+    s += D.term(96, TY, TW, 3, 'main', A(5, 0, [], 6)) + D.idle(96, TY, TW, A(5, 0, [], '5@test')) + c(0, '$ python3 -m unittest', A(5, '@test', ['5@test'], 6)) + c(1, D.RD("AttributeError: module 'prices' has no attribute 'to_pay'"), A(5, '@red', ['5@red'], 6), 1) + c(2, D.RD('FAILED (errors=1)'), A(5, '@red+400', ['5@old'], 6), 1);
     s += k.duo(908, 470, 276, 'The old name', 'is gone', A(5, '@old', ['5@gone'], 6), D.CLAY, {}, A(5, '@gone', [], 6));
     // the history: each branch was tested with the old main
     var M = 560, q = function (on, w, now) { return A(on, w, now); };
@@ -42,7 +42,7 @@
     s += t.who('Olivia', 640, 452, 3.8, A(1, 0, ['1@friday'], 2), {}, 0) + D.big(640, 550, 'Friday, one more time', 44, A(1, '@friday', [], 2));
     s += R.page(X, Y, W, 544, o(2, 0, ['2@branch'])) + R.file(X + 16, Y + 146, W - 32, 114, 'prices.py', o(2, 0)) + R.line(X + 16, Y + 206, W - 32, 4, '', 'DISCOUNT = 0', 'del', o(2, 0)) + R.line(X + 16, Y + 238, W - 32, '', 4, 'DISCOUNT = 0.5', 'add', wrong(2, 0, ['2@five', '3@line'], '4@repair')) + R.line(X + 16, Y + 238, W - 32, '', 4, 'DISCOUNT = 0.05', 'add', o(4, '@repair', ['4@repair', '4@right']));
     s += R.checks(X + 16, Y + 274, W - 32, [['tests', 'ok', 'passed']], o(3, '@check', ['3@green'])) + R.comment(X + 16, Y + 334, W - 32, 'Tom', ['The title says 5 percent.', 'Is 0.5 not 50 percent?'], o(3, '@asks', ['3@question'])) + R.event(X + 16, Y + 482, W - 32, 'Tom', 'approved these changes', 'ok', o(4, '@approves', ['4@approves']));
-    s += t.who('Olivia', 1004, 250, 1.8, A(2, 0, ['2@olivia'], 3)) + k.duoI('branch', RX, 330, RW, 'main', 'Does not move', A(2, '@main', ['2@main'], 4), {}, A(2, '@not', [], 4)) + t.who('Tom', 1004, 250, 1.8, A(3, 0, ['3@tom'], 5)) + k.duoI('merge', RX, 330, RW, 'main', 'DISCOUNT = 0.05', A(4, 0, ['4@main'], 5), {}, A(4, '@goes', [], 5));
+    s += t.who('Olivia', 1004, 250, 1.6, A(2, 0, ['2@olivia'], 3)) + k.duoI('branch', RX, 330, RW, 'main', 'Does not move', A(2, '@main', ['2@main'], 4), {}, A(2, '@not', [], 4)) + t.who('Tom', 1004, 250, 1.6, A(3, 0, ['3@tom'], 5)) + k.duoI('merge', RX, 330, RW, 'main', 'DISCOUNT = 0.05', A(4, 0, ['4@main'], 5), {}, A(4, '@goes', [], 5));
     // the weekend, the safe
     s += D.orders(96, 92, 400, '19.00', 0, A(5, 0, ['5@weekend']), A(5, '@weekend', []), A(5, '@one', ['5@orders', '5@five']));
     s += D.price(580, 110, 520, 'A book of 20 euros', '€19.00', 'ok', A(5, '@five', ['5@five'], 6), 130) + t.txt(840, 380, '5 percent off, as the title says', A(5, '@percent', [], 6), { a: 'middle', s: 'font-size:30px;font-weight:650' });

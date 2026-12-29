@@ -21,7 +21,7 @@
     // the image, and the container that starts from it
     s += k.duoI('image', RX, 536, RW, 'Image nailbox:1.0', 'The app, and all it needs', { on: 3, now: ['3@image', '4@from'], wait: '@image' }, {}, { on: 3, wait: '@packed' });
     s += t.ar('M' + (RX + RW / 2) + ',526 V382', [RX + RW / 2, 372], { on: 4, now: [], wait: '@starts' }, NAVY, { a: -90 }) + t.tag('One running copy', RX + RW / 2, 450, { on: 4, now: ['4@copy'], wait: '@running' });
-    s += box('c2', { on: 4, now: ['4@container'], wait: '@container' }) + k.nbOrder('o2', IN[0], IN[1], { on: 0, now: [] });
+    s += box('c2', { on: 4, now: ['4@container'], wait: Math.max(L(4, '@container', 0), L(4, '@docker', 0) + 2700) }) + k.nbOrder('o2', IN[0], IN[1], { on: 0, now: [] });
     var FROM = [X + 280 - IN[0], T.y(5) - IN[1]];
     return k.typed({ s: s, dy: 0, go: each(7, function (n, mv) { if (n < 5) k.see('o2', 0); else if (n > 5 || !mv) k.go('o2', false, [[0, [0, 0]]]); else { var u = L(5, '@order', 0); k.go('o2', mv, [[0, FROM, 0], [u, FROM, 0], [u + 220, FROM, 1], [Math.max(u + 700, L(5, '@hammer', 0) - 400), FROM, 1], [Math.max(u + 1600, L(5, '@hammer', 0) + 500), [0, 0], 1]]); } }) }, 7);
   };

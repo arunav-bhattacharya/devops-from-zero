@@ -7,8 +7,8 @@
       ['One container?', 'With no database', 2, '@one', '@database', 'container', 'docker run', 'One command is enough', 2, '@docker', '@command'],
       ['Two or more containers?', 'On one computer', 3, '@two', '@computer', 'settings', 'A Compose file', 'compose.yaml', 3, '@write', '@compose'],
       ['Open when the server dies?', 'Then it needs many servers', 5, '@must', '@dies', 'cluster', 'Kubernetes', 'It needs much more work', 7, '@kubernetes', '@work']];
-    Q.forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] }, w = L(1, '@three', 0) + i * 200;
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: w }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + 24, y + 55, ['How many containers?', 'How many computers?', 'Must it always be open?'][i], { c: 'k' }), KP({ on: 1, off: r[2] + r[3], now: [], wait: w }));
+    Q.forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] };
+      s += k.num(112, y + 47, i + 1, { on: 0, now: [] }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + 24, y + 55, ['How many containers?', 'How many computers?', 'Must it always be open?'][i], { c: 'k' }), KP({ on: 0, off: r[2] + r[3], now: [] }));
       s += k.duo(X, y, WD, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', {}, { on: r[2], wait: r[4] });
       s += t.ar('M' + (X + WD + 10) + ',' + (y + 47) + ' H' + (QX - 24), [QX - 12, y + 47], g, GREEN) + part(text((X + WD + QX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duoI(r[5], QX, y, QW, r[6], r[7], g, {}, { on: r[8], wait: r[10] }); });

@@ -4,7 +4,7 @@
 
   S[19] = function () {
     var s = '', A = W.LAP, R = [452, 96, 326, 550], ix = 476, Y1 = 158, Y2 = 398, IW = 118, IH = 126, TX = 612, q1 = W.S1, q2 = W.S2, lx = A[0] + 26, lw = A[2] - 52;
-    s += k.hole18(R[0], R[1], R[2], R[3], ['Registry'], { on: 1, off: 4, wait: '@all' }, 'font-size:27px;font-weight:650') + k.hole18(q1[0], q1[1], q1[2], 550, ['Servers'], { on: 1, off: 5, wait: '@all' }, 'font-size:27px;font-weight:650');
+    s += k.hole18(R[0], R[1], R[2], R[3], [], { on: 1, off: '5@registry', wait: '@all' }) + t.txt(R[0] + R[2] / 2, R[1] + R[3] / 2 + 8, 'Registry', { on: 1, off: 4, wait: '@all' }, { a: 'middle', s: 'font-size:27px;font-weight:650' }) + k.hole18(q1[0], q1[1], q1[2], 550, ['Servers'], { on: 1, off: 5, wait: '@all' }, 'font-size:27px;font-weight:650');
     // the laptop: the steps, the stack, the image
     s += part('<rect class="hl" x="' + (A[0] - 7) + '" y="' + (A[1] - 7) + '" width="' + (A[2] + 14) + '" height="' + (A[3] + 14) + '" rx="23"/><rect class="own" x="' + A[0] + '" y="' + A[1] + '" width="' + A[2] + '" height="' + A[3] + '" rx="16" fill="#F3F6FB" stroke="#46536E" stroke-width="4"/>' + k.known('laptop', A[0] + 36, 128, 36) + text(A[0] + 64, 136, 'The laptop', B), KP({ on: 1, now: [], wait: 0 }));
     s += k.duoI('source', lx, 160, lw, 'The steps', 'Dockerfile', { on: 2, now: ['2@step'], wait: '@step' }) + t.ar('M' + (lx + lw / 2) + ',258 V276', [lx + lw / 2, 288], { on: 2, now: [], wait: '@layer' }, NAVY, { a: 90 });

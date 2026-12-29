@@ -8,7 +8,7 @@
       ['Tools only for the build?', 'For example pip or a compiler', 3, '@tools', 'image', 'Two stages', 'Only the last one goes out', '@use', '@two'],
       ['Does it leave your laptop?', 'To a server, or to the world', 4, '@leave', 'trivy', 'A normal user, and a scan', 'Before it goes out', '@use', '@scan']];
     Q.forEach(function (r, i) { var y = Y[i], g = { on: r[2], now: [r[2]], wait: r[7] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 200 }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 1, off: r[2] + r[3], now: [], wait: L(1, '@three', 0) + i * 200 }));
+      s += k.num(112, y + 47, i + 1, { on: 0, now: [] }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + WD / 2, y + 58, '?', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: r[2] + r[3], now: [] }));
       s += k.duo(X, y, WD, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4');
       s += t.ar('M' + (X + WD + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[2], now: [], wait: r[7] }, GREEN) + part(text((X + WD + RX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP({ on: r[2], now: [], wait: r[7] }));
       s += k.duoI(r[4], RX, y, RW, r[5], r[6], g, {}, { on: r[2], wait: r[8] });

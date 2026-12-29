@@ -4,6 +4,7 @@
 
   S[21] = function () {
     var s = '', F = [['Ask', 96, 274, '@ask', '#EEF3FB', '#A9BCDA', 1], ['Store', 392, 370, '@store', '#F6F1F6', '#C7A9C3', 1], ['Run', 784, 400, '@run', '#EAF4FA', '#8FBBD6', 1]], Y = 100, H = 432, ln = { w: 3.6 };
+    F.forEach(function (f) { s += part('<g class="own"><rect x="' + f[1] + '" y="' + Y + '" width="' + f[2] + '" height="' + H + '" rx="18" fill="#F6F8FC" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/></g>', KP({ on: 0, off: '1' + f[3], now: [] })); });
     F.forEach(function (f) { s += part('<rect class="hl" x="' + (f[1] - 7) + '" y="' + (Y - 7) + '" width="' + (f[2] + 14) + '" height="' + (H + 14) + '" rx="24"/><g class="own"><rect x="' + f[1] + '" y="' + Y + '" width="' + f[2] + '" height="' + H + '" rx="18" fill="' + f[4] + '" stroke="' + f[5] + '" stroke-width="2"/></g>' + text(f[1] + 20, Y + 38, f[0], { s: 'font-size:28px;font-weight:700' }), KP({ on: 1, now: ['1' + f[3]], wait: f[3] })); });
     // the trip, under the parts
     s += t.ar('M350,206 H788', [802, 206], { on: 3, now: [], wait: '@gets' }, BLUE, ln) + t.ar('M860,262 V332 H760', [746, 332], { on: 4, now: [], wait: '@missing' }, BLUE, { a: 180, w: 3.6 }) + t.ar('M577,386 V410', [577, 424], { on: 4, now: [], wait: '@stores' }, BLUE, { a: 90, w: 3.6 }) + t.ar('M750,474 H792', [806, 474], { on: 5, now: [], wait: '@image' }, BLUE, ln);
@@ -24,7 +25,7 @@
       ['A second computer?', 'Or a second person starts it', 4, '@computer', '@person', 'container', 'A container', 'Python and all files come with it', 5, '@container', '@python'],
       ['A different kernel?', 'Or a window with buttons', 6, '@kernel', '@window', 'laptop', 'Not a container', 'It is the wrong tool here', 7, '@container', '@wrong']];
     Q.forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 200 }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 1, off: r[2] + r[3], now: [], wait: L(1, '@three', 0) + i * 200 }));
+      s += k.num(112, y + 47, i + 1, { on: 0, now: [] }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + WD / 2, y + 58, '?', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: r[2] + r[3], now: [] }));
       s += k.duo(X, y, WD, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', {}, { on: r[2], wait: r[4] });
       s += t.ar('M' + (X + WD + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, GREEN) + part(text((X + WD + RX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duoI(r[5], RX, y, RW, r[6], r[7], g, {}, { on: r[8], wait: r[10] }); });

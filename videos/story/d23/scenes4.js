@@ -49,7 +49,7 @@
     s += k.ring(RX, 262, RW, 94, 12, A(4, '@title', [], 5)).replace(/#4F8AEA/g, '#B4553F') + k.ring(RX, 374, RW, 94, 12, A(4, '@line', [], 5)).replace(/#4F8AEA/g, '#B4553F');
     s += D.price(RX, 486, 172, 'The title', '5%', 'ok', A(4, '@title', [], 5), 52) + D.price(RX + 188, 486, 172, 'The line', '50%', 'bad', A(4, '@line', [], 5), 52);
     s += k.duoI('pipeline', RX, 486, RW, 'The check', 'Does not read the title', A(5, '@check', ['5@check'], 6), {}, A(5, '@read', [], 6));
-    s += D.term(X, 486, W, 2, 'Tom', A(6, 0)) + c(0, '$ python3 prices.py 20', A(6, '@tries', ['6@tries'])) + c(1, 'A book of 20.00 euros costs ' + D.RD('10.00') + ' euros.', A(6, '@costs', ['6@costs'])) + D.price(RX, 486, RW, 'A real price', '€10.00', 'bad', A(6, '@costs', ['6@ten'], 7));
+    s += D.term(X, 486, W, 2, 'Tom', A(6, 0)) + D.idle(X, 486, W, A(6, 0, [], '6@tries')) + c(0, '$ python3 prices.py 20', A(6, '@tries', ['6@tries'])) + c(1, 'A book of 20.00 euros costs ' + D.RD('10.00') + ' euros.', A(6, '@costs', ['6@costs'])) + D.price(RX, 486, RW, 'A real price', '€10.00', 'bad', A(6, '@costs', ['6@ten'], 7));
     s += k.duo(RX, 290, RW, 'Tom reads', 'what the line says', A(7, '@reads', ['7@reads']), D.OK, {}, A(7, '@says')) + k.duo(RX, 410, RW, 'Olivia reads', 'what she wanted', A(7, '@not', ['7@wanted']), D.CLAY, {}, A(7, '@wanted'));
     return { s: s, dy: 0, go: {} };
   };
@@ -61,9 +61,9 @@
     s += bx(['Write a comment'], A(1, '@writes', ['1@comment'], '2@words')) + bx(['This is wrong'], A(2, '@words', ['2@this'], 3), { bad: 1 }) + bx(['The title says 5 percent.'], A(3, 0, ['3@title'], '3@is'), {});
     s += R.comment(X + 32, BY + 20, W - 64, 'Tom', ['The title says 5 percent.', 'Is 0.5 not 50 percent?'], A(3, '@is', ['3@is']));
     s += k.ring(X + 88, BY + 68, 262, 23, 5, A(4, '@reader', [], '4@asks')) + k.ring(X + 88, BY + 98, 250, 23, 5, A(4, '@asks', [], 5));
-    s += t.who('Tom', 1004, 250, 1.9, A(0, 0, ['1@tom'], 2)) + k.duo(RX, 330, RW, 'At the line', 'Not in a chat, not later', A(1, '@clicks', ['1@there'], 2), 0, {}, A(1, '@there', [], 2));
-    s += t.who('Olivia', 1004, 250, 1.9, A(2, 0, ['2@olivia'], 3)) + k.duo(RX, 330, RW, 'What is wrong?', 'And why?', A(2, '@what', ['2@what'], 3), D.CLAY, {}, A(2, '@why', [], 3));
-    s += t.who('Tom', 1004, 250, 1.9, A(3, 0, ['3@he'], 4)) + k.duo(RX, 330, RW, 'What Tom sees', 'And one question', A(3, '@title', ['3@title'], 4), D.OK, {}, A(3, '@is', [], 4));
+    s += t.who('Tom', 1004, 250, 1.6, A(0, 0, ['1@tom'], 2)) + k.duo(RX, 330, RW, 'At the line', 'Not in a chat, not later', A(1, '@clicks', ['1@there'], 2), 0, {}, A(1, '@there', [], 2));
+    s += t.who('Olivia', 1004, 250, 1.6, A(2, 0, ['2@olivia'], 3)) + k.duo(RX, 330, RW, 'What is wrong?', 'And why?', A(2, '@what', ['2@what'], 3), D.CLAY, {}, A(2, '@why', [], 3));
+    s += t.who('Tom', 1004, 250, 1.6, A(3, 0, ['3@he'], 4)) + k.duo(RX, 330, RW, 'What Tom sees', 'And one question', A(3, '@title', ['3@title'], 4), D.OK, {}, A(3, '@is', [], 4));
     [['1', 'At the line', '@line'], ['2', 'What the reader sees', '@reader'], ['3', 'A question', '@question']].forEach(function (q, i) { var y = 120 + i * 110; s += part('<rect class="hl" x="' + (RX - 6) + '" y="' + (y - 6) + '" width="' + (RW + 12) + '" height="98" rx="18"/><rect class="sheet" x="' + RX + '" y="' + y + '" width="' + RW + '" height="86" rx="14"/>' + text(RX + 76, y + 52, q[1], { s: 'font-size:25px;font-weight:650' }), KP(A(4, q[2], ['4' + q[2]], 5))) + k.num(RX + 40, y + 43, q[0], A(4, q[2], [], 5)); });
     s += R.menu(RX - 6, 96, RW + 12, [['Comment', 'I say something', A(5, '@three', ['6@comment']), A(6, '@say')], ['Approve', 'This can go into main', A(5, '@three', ['6@approve']), A(6, '@main')], ['Request changes', 'Please repair this first', A(5, '@three', ['7@request']), A(7, '@please')]], A(5, 0, ['5@review']), { pick: [2, A(7, '@takes')], btn: A(5, 0, ['5@sends']) });
     s += R.event(X + 16, Y + 500, W - 32, 'Tom', 'requested changes', 'bad', A(7, '@takes', ['7@takes'])) + k.duo(RX, 500, RW, 'Changes requested', 'Repair it first', A(7, '@takes', []), D.CLAY);

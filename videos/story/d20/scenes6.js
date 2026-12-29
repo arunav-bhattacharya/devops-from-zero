@@ -8,7 +8,7 @@
       ['Files or a database?', 'On one computer', 4, '@files', '@one', 'volume', 'A volume', 'One file in it can be enough', 5, '@volume', '@one'],
       ['A company lives from it?', 'All its work needs this data', 6, '@company', '@data', 'cloud', 'A database in a cloud', 'The cloud makes the backups', 7, '@database', '@backups']];
     Q.forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 200 }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 1, off: r[2] + r[3], now: [], wait: L(1, '@three', 0) + i * 200 }));
+      s += k.num(112, y + 47, i + 1, { on: 0, now: [] }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + text(X + WD / 2, y + 58, '?', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#8EA3C6' }), KP({ on: 0, off: r[2] + r[3], now: [] }));
       s += k.duo(X, y, WD, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', {}, { on: r[2], wait: r[4] });
       s += t.ar('M' + (X + WD + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, GREEN) + part(text((X + WD + RX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duoI(r[5], RX, y, RW, r[6], r[7], g, {}, { on: r[8], wait: r[10] }); });
@@ -53,7 +53,7 @@
     s += T.l(3, '$ docker inspect redis \\', { on: 5, now: ['5@redis'], wait: '@redis' }) + T.l(4, "    --format '{{json .Mounts}}'", { on: 5, now: ['5@redis'], wait: '@redis' }) + T.l(5, '[{"Type":"volume",' + k.gd('"Name":"nailbox-data"') + ',', { on: 5, now: ['5@volume'], wait: '@shows' }) + T.l(6, '  ..., ' + k.gd('"Destination":"/data"') + ', ...}]', { on: 5, now: ['5@folder'], wait: '@shows' });
     s += k.duoI('laptop', RX, 100, RW, 'Your computer', 'Which volumes?', { on: 1, now: ['1@computer', '2@volumes'], wait: '@computer' }, {}, { on: 2, wait: '@shows' }) + k.duoI('container', RX, 210, RW, 'One container', 'Does it write data?', { on: 3, now: ['3@container'], wait: '@container' }, {}, { on: 3, wait: '@writes' });
     s += k.duoI('nailbox', RX, 320, RW, 'nailbox: no mount', 'Correct: it keeps nothing', { on: 4, now: ['4@no'], wait: '@no' }, {}, { on: 4, wait: '@correct' }) + k.duoI('redis', RX, 430, RW, 'redis: one mount', 'nailbox-data at /data', { on: 5, now: ['5@redis'], wait: '@volume' }, {}, { on: 5, wait: '@folder' });
-    s += k.duoI('volume', 96, 536, 1088, 'Your database has an empty list', 'Copy its data out, before you remove the container', { on: 6, now: ['6@copy'], wait: '@list' }, {}, { on: 6, wait: '@copy' });
+    s += k.duoI('volume', 96, 548, 1088, 'Your database has an empty list', 'Copy its data out, before you remove the container', { on: 6, now: ['6@copy'], wait: '@list' }, {}, { on: 6, wait: '@copy' });
     return { s: s, dy: 0 };
   };
 })();

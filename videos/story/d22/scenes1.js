@@ -46,7 +46,7 @@
 
   S[4] = function () {
     k.dir = 'nailbox'; var s = '', T = k.tt(96, 96, 1088, 156, 'Terminal', 0, 36, 74), X = 748;
-    s += T.s + T.idle('1@asks') + T.l(0, '$ docker run --rm nailbox:1.1 cat /etc/pip.conf', { on: 1, now: ['1@asks'], wait: '@asks' }) + T.l(1, 'cat: /etc/pip.conf: No such file or directory', { on: 2, now: ['2@no'], wait: '@answer' });
+    s += T.s + T.idle('1@starts') + T.l(0, '$ docker run --rm nailbox:1.1 cat /etc/pip.conf', { on: 1, now: ['1@starts'], wait: '@starts' }) + T.l(1, 'cat: /etc/pip.conf: No such file or directory', { on: 2, now: ['2@no'], wait: '@answer' });
     s += k.nbBox(0, 96, 280, 620, 366, 'nailbox:1.1', 'container', { on: 1, now: ['1@container', '4@container'], wait: '@container' });
     s += part(k.nbDir(128, 348, 262, 126, '/app') + k.file22(148, 402, 'app.py', 'nailbox', 220), KP({ on: 3, now: ['3@app'], wait: '@app' })) + part(k.nbDir(128, 490, 556, 126, 'Libraries') + k.file22(148, 546, 'jinja2', 'package', 180) + k.file22(346, 546, 'nailbox-prices', 'package', 262), KP({ on: 3, now: ['3@libraries'], wait: '@libraries' }));
     s += part(k.nbDir(414, 348, 270, 126, '/etc'), KP({ on: 2, now: [], wait: '@answer' })) + k.hole22(434, 394, 230, 62, ['No pip.conf'], { on: 2, now: [], wait: '@no' });
