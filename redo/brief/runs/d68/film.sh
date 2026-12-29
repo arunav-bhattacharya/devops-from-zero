@@ -1,7 +1,7 @@
 #!/bin/bash
 # The full project of d68, in the order of the film. Run it with: redo/tools/m2.sh d68 lab redo/brief/runs/d68/film.sh
 # It needs one cluster, about 3 GB of memory and 3 GB of disk in Docker. The log is film.log beside it.
-. "$(dirname "$0")/lib.sh"; exec > "$HERE/film.log" 2>&1; trap gone EXIT; lab
+. "$(dirname "$0")/lib.sh"; exec > "$HERE/${OUTLOG:-film.log}" 2>&1; trap gone EXIT; lab
 free() { $REAL run --rm nginx:1.28 df -h / | awk 'NR==2 {print "free disk in Docker: " $4}'; }
 until_() { n=$1; shift; for i in $(seq "$n"); do eval "$*" >/dev/null 2>&1 && return 0; sleep 1; done; echo "NOT REACHED: $*" | clean; return 1; }
 healthy() { until_ "$1" "./checks/06-run-argocd.sh"; }

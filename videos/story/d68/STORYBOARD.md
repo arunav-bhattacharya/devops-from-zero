@@ -26,39 +26,39 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | Nothing to show |  | 41 s |
-| 2 | Many small tests |  | 30 s |
-| 3 | Two good parts, and nothing starts |  | 42 s |
+| 2 | Many small tests |  | 29 s |
+| 3 | Two good parts, and nothing starts |  | 40 s |
 | 4 | The carpenter makes a chair |  | 32 s |
 | 5 | The chair and the system |  | 32 s |
 | 6 | What is a final project? |  | 33 s |
-| 7 | What is a stage? |  | 39 s |
+| 7 | What is a stage? |  | 45 s |
 | 8 | When is a stage ready? |  | 41 s |
-| 9 | Fourteen checks, and nothing runs |  | 33 s |
+| 9 | Fourteen checks, and nothing runs |  | 32 s |
 | 10 | Four questions, fourteen stages |  | 32 s |
-| 11 | Build: code, image, pipeline |  | 37 s |
-| 12 | Run: servers, cluster, Argo CD |  | 35 s |
+| 11 | Build: code, image, pipeline |  | 40 s |
+| 12 | Run: servers, cluster, Argo CD |  | 34 s |
 | 13 | Watch: numbers and an alarm |  | 36 s |
 | 14 | Watch: graphs, log lines, traces |  | 33 s |
-| 15 | Protect: backup, signature, rules |  | 35 s |
+| 15 | Protect: backup, signature, rules |  | 38 s |
 | 16 | One good line, and red |  | 34 s |
 | 17 | A joint that no lesson showed |  | 30 s |
 | 18 | One small change |  | 23 s |
 | 19 | The way of the change |  | 37 s |
-| 20 | Three tools, one version |  | 32 s |
+| 20 | Three tools, one version |  | 33 s |
 | 21 | What is a game day? |  | 36 s |
-| 22 | The first try |  | 29 s |
-| 23 | The fault comes through Git |  | 31 s |
-| 24 | The phone rings |  | 28 s |
+| 22 | The first try |  | 30 s |
+| 23 | The fault comes through Git |  | 30 s |
+| 24 | The phone rings |  | 29 s |
 | 25 | A hole in the list |  | 34 s |
 | 26 | Back to green |  | 36 s |
 | 27 | What is a runbook? |  | 34 s |
-| 28 | What is a decision record? |  | 34 s |
-| 29 | When is less enough? |  | 34 s |
+| 28 | What is a decision record? |  | 35 s |
+| 29 | When is less enough? |  | 35 s |
 | 30 | Dos and don’ts |  | 35 s |
 | 31 | What you can do now, and what not yet |  | 39 s |
 | 32 | One change, live, and your turn |  | 36 s |
 
-Total: about 18:12.
+Total: about 18:23.
 
 ### 1. Nothing to show
 
@@ -74,10 +74,10 @@ Total: about 18:12.
 
 ### 2. Many small tests
 
-**Picture:** Felix at his desk with his laptop. The page of his profile, larger: the folders as cards, test-docker, test-helm, try-prometheus, first-cluster and others, each with a green tick. At “container” the card test-docker opens: a small container that says “hello”. At “invented numbers” the card try-prometheus opens: a graph. At “its own small app” each card shows another small app sign. At “never ran” a line begins at the container of the first card and goes to the cluster of another card; it stops half way and stays dashed, grey. At the last sentence a question mark stands on the dashed line.
+**Picture:** Felix at his desk with his laptop. The page of his profile, larger: the folders as cards, test-docker, test-helm, try-prometheus, first-cluster and others, each with a green tick. At “container” the card test-docker opens: a small container that says “hello”. At “invented numbers” the card try-prometheus opens: a graph. At “its own small app” each card shows another small app sign. At “never ran” a line begins at the container of the first card and goes to the cluster of another card; it stops half way and stays dashed, gray. At the last sentence a question mark stands on the dashed line.
 
 1. At home, Felix opens his page on GitHub, where he keeps his work.
-2. He sees many folders: test docker, test helm, try prometheus, and more.
+2. He sees many folders: test-docker, test-helm, try-prometheus, and more.
 3. In one folder, a container says hello. In another one, a graph shows invented numbers.
 4. Each folder has its own small app, and each test ended with a good result.
 5. But no container of one folder ever ran in the cluster of another folder.
@@ -88,8 +88,8 @@ Total: about 18:12.
 **Picture:** Two large cards with a gap between them. Left: “Part 1: the build”, an image as a small package, with the name bookshop:1.0; at “its own test” it starts, green tick. Right: “Part 2: the file for the cluster”, an editor with one line, image: bookshop:v1.0; green tick “no error in the file”. At “together” the two cards move towards each other, and the names stand one above the other: bookshop:1.0 and bookshop:v1.0. The letter v gets a red mark, and at “nothing starts” a red cross stands at the gap, not on a card. At “joint” the gap gets this name in blue. A small note: “Example”.
 
 1. How can two good parts make a system that does not run? Take a small example.
-2. The first part builds an image, the package of the app. Its name is bookshop, one point zero.
-3. The second part is a file for the cluster. It asks for bookshop, v one point zero.
+2. The first part builds an image, the package of the app. Its name is bookshop:1.0.
+3. The second part is a file for the cluster. It asks for bookshop:v1.0.
 4. Each part passes its own test. The image starts on the laptop, and the file has no error.
 5. But together, nothing starts, because no image has the name with the v.
 6. The fault is not in one of the parts. It is at the place where they meet.
@@ -130,15 +130,16 @@ Total: about 18:12.
 
 ### 7. What is a stage?
 
-**Picture:** The long way of step 6, larger. The greeting is one small card that moves from the left to the right, and changes its form at each place. At “a line in a file” it lies in an editor on the laptop. At “Git” it goes to a second computer, the Git server. At “image” it goes into a package, an image. At “the cluster” the package goes into the cluster and becomes a running container; a visitor reads the greeting. Then the way gets cuts between these places. At “stage” one piece gets its name in blue. At “look at it” an eye stands at each cut.
+**Picture:** The long way of step 6, larger. The greeting is one small card that moves from the left to the right, and changes its form at each place. At “a line in a file” it lies in an editor on the laptop. At “Git” it goes to a second computer, the Git server. At “image” it goes into a package, an image. At “the cluster” the package goes into the cluster and becomes a running container; a visitor reads the greeting. Then the way gets cuts between these places. At “stage” one piece gets its name in blue. At “look at it” an eye stands at each cut. At “fourteen” the line below says: 14 such places, so 14 stages.
 
-1. The full way is too long for one evening. So Felix cuts it into pieces.
+1. The full way is too long to build in one evening. So Felix cuts it into pieces.
 2. Look at the greeting. First, it is a line in a file on the laptop.
 3. Git brings this line to a server. Now, a second computer has it.
 4. A build packs it into an image. Now, each server can start it.
 5. The cluster starts the image. Now, a visitor can read the greeting.
 6. Each piece leaves a result, and the next piece needs this result. Such a piece is a stage.
 7. So cut the way where a result goes from one part to the next. There, you can look at it.
+8. In his full system, Felix finds fourteen such places. So he has fourteen stages.
 
 ### 8. When is a stage ready?
 
@@ -154,10 +155,10 @@ Total: about 18:12.
 
 ### 9. Fourteen checks, and nothing runs
 
-**Picture:** The terminal, folder bookshop-final, no branch yet. typed: ./check.sh. A pause at “take a guess”: the window shows only the command, and beside it a card “? of 14”. Then the output comes: the first three lines and the last line (notes), with ... between them. Beside the terminal a panel with fourteen lamps, all grey; at “fail” all get a red ring. At “list of work” the panel gets the title “To do: 14”. At the last sentence one lamp as an example: green on an empty table, with a yellow question mark.
+**Picture:** The terminal, folder bookshop-final, no branch yet. typed: ./check.sh. A pause at “take a guess”: the window shows only the command, and beside it a card “? of 14”. Then the output comes: the first three lines and the last line (notes), with ... between them. Beside the terminal a panel with fourteen lamps, all gray; at “fail” all get a red ring. At “list of work” the panel gets the title “To do: 14”. At the last sentence one lamp as an example: green on an empty table, with a yellow question mark.
 
 1. Felix writes the checks before he builds the system: one small file for each stage.
-2. A short script, check dot S H, runs all of them.
+2. A short script, check.sh, runs all of them.
 3. At this moment, no part of the system runs. What does the script say? Take a guess.
 4. Zero pass, and fourteen fail.
 5. He is happy with this, for two reasons. First, he now has his list of work.
@@ -166,7 +167,7 @@ Total: about 18:12.
 
 ### 10. Four questions, fourteen stages
 
-**Picture:** The big picture, for the camera: the long way from the laptop at the left to the visitors at the right, with fourteen pale places. At each question one field gets its colour and its name: “Build” (3 places, at the left), “Run” (3 places, in the middle), “Watch” (5 places, above the middle), “Protect” (3 places, below the middle). The names of the single stages come only as small words. At the last sentence all fourteen lamps are pale, and the counter says 0 of 14.
+**Picture:** The big picture, for the camera: the long way from the laptop at the left to the visitors at the right, with fourteen pale places. At each question one field gets its color and its name: “Build” (3 places, at the left), “Run” (3 places, in the middle), “Watch” (5 places, above the middle), “Protect” (3 places, below the middle). The names of the single stages come only as small words. At the last sentence all fourteen lamps are pale, and the counter says 0 of 14.
 
 1. Fourteen stages are too many for one look. But they answer only four questions.
 2. Build: how does a change become a package? These are three stages.
@@ -182,10 +183,11 @@ Total: about 18:12.
 1. The first group is build. Stage one is the code.
 2. The check gets a fresh copy from the Git server, and runs the tests of the shop there.
 3. So it also says fail when Felix forgets to push a file.
-4. Stage two is the image. Is it in the registry, the store for images? And does it run without root?
-5. Stage three is the pipeline, the steps that a machine does after each push.
-6. At GitHub, this machine is a runner. Here, a small program on the laptop stands in for it.
-7. The script says: three pass, eleven fail.
+4. Stage two is the image. Is it in the registry, the store for images?
+5. And does its program run without root, the user who can do everything?
+6. Stage three is the pipeline, the steps that a machine does after each push.
+7. At GitHub, this machine is a runner. Here, a small program on the laptop stands in for it.
+8. The script says: three pass, eleven fail.
 
 ### 12. Run: servers, cluster, Argo CD
 
@@ -195,18 +197,18 @@ Total: about 18:12.
 2. One is the door for the visitors, and the other one shows graphs. Terraform made both from files.
 3. The check asks Terraform: is there a difference between the files and the servers?
 4. Stage five is the cluster, which runs two copies of the shop. The check asks for the front page.
-5. Stage six is Argo C D. It reads Git, and makes the cluster equal to the last commit.
+5. Stage six is Argo CD. It reads Git, and makes the cluster equal to the last commit.
 6. So Felix sends nothing into the cluster by hand. Six pass, eight fail.
 
 ### 13. Watch: numbers and an alarm
 
-**Picture:** Camera into the field “Watch”, its left part. A small program “visitors” sends one order each second through the door of the shop. Place 7, “numbers”: Prometheus asks each of the two copies, and gets a number from each. Place 8, “alarm”: a scale from 0 to 100 percent with a mark at 5, and a clock with one minute. At “chance” one single red order among many, and the bell stays calm. At “new start” a short red piece of some seconds, and the bell stays calm. Beside the bell a phone, silent, with the note “phone.py, in the place of a real phone”.
+**Picture:** Camera into the field “Watch”, its left part. A small program “visitors” sends one order each second through the door of the shop. Place 7, “numbers”: Prometheus asks each of the two copies, and gets a number from each. Place 8, “alarm”: a scale from 0 to 100 percent with a mark at 5, and a clock with one minute. At “chance” one single red order among many, and the bell stays calm. At “new start” a short red piece of a few seconds, and the bell stays calm. Beside the bell a phone, silent, with the note “phone.py, in the place of a real phone”.
 
 1. The third group is watch. A small program plays the visitors: one order in each second.
 2. Stage seven is the numbers. Prometheus asks both copies again and again: how many orders?
 3. Stage eight is an alarm. It rings when more than five of one hundred orders fail for one minute.
 4. Why five? One single lost order can be chance, and it must not wake a person.
-5. Why one minute? A copy that starts again needs some seconds. The alarm must not ring for this.
+5. Why one minute? A copy that starts again needs a few seconds. The alarm must not ring for this.
 6. But a real fault must not wait longer, because each second costs an order.
 
 ### 14. Watch: graphs, log lines, traces
@@ -226,9 +228,9 @@ Total: about 18:12.
 
 1. The last group is protect. Stage twelve is a backup, a second copy of the orders.
 2. The check starts an empty Redis with the newest copy, and counts. So it proves the way back too.
-3. Stage thirteen is the signature. The pipeline signs each image that it builds.
+3. Stage thirteen is the signature. The pipeline signs each image, and this proves who built it.
 4. The cluster refuses an image of the shop with no signature.
-5. Stage fourteen is two rules. Each part of the shop must name its team.
+5. Stage fourteen is two rules. Each part of the shop must name its team, so you know whom to ask.
 6. And a helper, for example an AI agent, can look at the shop, but it cannot delete.
 7. Fourteen pass, zero fail.
 
@@ -255,7 +257,7 @@ Total: about 18:12.
 
 ### 18. One small change
 
-**Picture:** The editor with app.py: the line GREETING = "Welcome to the Bookshop." gets the new text "Which book do you read next? Welcome to the Bookshop." (red line away, green line in). The terminal: git commit -am "A new greeting", then typed: git push. At “the last thing” his hands leave the keyboard. A clock starts at 0. At “guess” three cards: “10 seconds”, “1 minute”, “5 minutes”, all grey, with a question mark.
+**Picture:** The editor with app.py: the line GREETING = "Welcome to the Bookshop." gets the new text "Which book do you read next? Welcome to the Bookshop." (red line away, green line in). The terminal: git commit -am "A new greeting", then typed: git push. At “the last thing” his hands leave the keyboard. A clock starts at 0. At “guess” three cards: “10 seconds”, “1 minute”, “5 minutes”, all gray, with a question mark.
 
 1. Now the question from the interview: can you show us a change?
 2. Felix changes one line, the greeting. The new one asks: which book do you read next?
@@ -268,7 +270,7 @@ Total: about 18:12.
 
 1. After sixteen seconds, the pipeline is green: the tests, the image and the signature.
 2. Its last step writes the number of the new image into the files in Git.
-3. Then nothing moves. Argo C D asks Git for news only every few minutes.
+3. Then nothing moves. Argo CD asks Git for news only every few minutes.
 4. So the new commit waits for the next question. After that, the new copies start.
 5. After four minutes, the first visitor reads the new greeting.
 6. In six runs, it took from ninety-one seconds to six minutes. Most of it is the wait.
@@ -276,10 +278,10 @@ Total: about 18:12.
 
 ### 20. Three tools, one version
 
-**Picture:** Three windows side by side, each at its word. Left the dashboard, the graph “Paid orders each second” with two lines: 8639de0 goes down to zero, and bb5c0ca goes up. In the middle one line of the log, large, with "version": "bb5c0ca". At the right the list of commits, git log, with the line bb5c0ca A new greeting. At “the same” these seven signs light up in all three windows in one colour.
+**Picture:** Three windows side by side, each at its word. Left the dashboard, the graph “Paid orders each second” with two lines: 8639de0 goes down to zero, and bb5c0ca goes up. In the middle one line of the log, large, with "version": "bb5c0ca". At the right the list of commits, git log, with the line bb5c0ca A new greeting. At “the same” these seven signs light up in all three windows in one color.
 
 1. What did the change do inside the shop? Each copy knows its version.
-2. The version is the first seven signs of the commit that made this image.
+2. The version is the first seven signs of the id of the commit that made this image.
 3. On the dashboard, the line of the old version goes down to zero, and a new line goes up.
 4. In the log, each order has the same seven signs, and Git has them too.
 5. So if orders fail after ten o'clock, Felix can see which version took them.
@@ -293,7 +295,7 @@ Total: about 18:12.
 2. It was calm all the time. All is well, or the bell is broken. Both look the same.
 3. To know it, something must break. Better today, at his desk, than in a night.
 4. You break one part of your own system on purpose, and look at what happens. This is a game day.
-5. First, Felix writes down what he expects. Without this, each result looks right after it.
+5. First, Felix writes down what he expects. Without this, each result looks right afterwards.
 6. He writes: I stop Redis. The orders fail, and after one minute, the phone rings.
 
 ### 22. The first try
@@ -302,19 +304,19 @@ Total: about 18:12.
 
 1. Felix stops Redis by hand: zero copies. Now look at his list. Does the phone ring?
 2. Some orders fail. But after eleven seconds, Redis is back, and the phone is silent.
-3. Who repaired it? Argo C D. The files in Git say: one copy of Redis.
-4. It saw a difference, and set the number back. Nobody told Felix.
+3. Who repaired it? Argo CD. The files in Git say: one copy of Redis.
+4. It saw a difference, and set the number back. Eleven seconds are too short for the alarm.
 5. So his guess was wrong. For a game day, this is a good result: now he knows his system better.
 
 ### 23. The fault comes through Git
 
-**Picture:** The editor with redis.yaml: replicas: 1 becomes replicas: 0. The terminal: git commit -am "Save memory", git push. A pause at “guess”: three grey cards, “Argo CD”, “orders”, “phone”, each with a question mark. Then in the big picture: Argo CD takes the commit, Redis goes away. Card 1: “Synced, Healthy”, green. Card 2: “503”, red. At “the plan” the text in Git and the cluster stand side by side with an equal sign, and both say 0.
+**Picture:** The editor with redis.yaml: replicas: 1 becomes replicas: 0. The terminal: git commit -am "Save memory", git push. A pause at “guess”: three gray cards, “Argo CD”, “orders”, “phone”, each with a question mark. Then in the big picture: Argo CD takes the commit, Redis goes away. Card 1: “Synced, Healthy”, green. Card 2: “503”, red. At “the plan” the text in Git and the cluster stand side by side with an equal sign, and both say 0.
 
-1. A real fault often comes on another way. Somebody writes a wrong number into Git.
+1. A real fault often comes in another way. Somebody writes a wrong number into Git.
 2. Felix does this now: zero copies of Redis, with the reason, save memory. Then he pushes it.
-3. What do you expect from Argo C D this time? Take a guess.
+3. What do you expect from Argo CD this time? Take a guess.
 4. It takes the commit, and stops Redis. Then it says: synced and healthy.
-5. For Argo C D, all is well, because the cluster is equal to Git.
+5. For Argo CD, all is well, because the cluster is equal to Git.
 6. But the plan itself is wrong, and each order fails.
 
 ### 24. The phone rings
@@ -322,7 +324,7 @@ Total: about 18:12.
 **Picture:** One line of time from the first failed order. At “seventy-two seconds” the phone rings, with the text of the alarm (notes). Then three windows at their words: the graph “Failed orders each second” goes up from zero; one line of the log, large, "event": "order failed", "reason": "no answer from Redis"; the trace of one order with two bars, POST /order and INCRBY, both red. At “Redis” the same word lights up in the log and at the trace.
 
 1. Seventy-two seconds after the first lost order, the phone rings. Orders fail.
-2. So the bell works. This is the first proof of it.
+2. The rule waits one minute, and its message needs a few seconds more. So the bell works.
 3. The dashboard shows since when: the line of the failed orders goes up.
 4. The log says why: no answer from Redis.
 5. And the trace of one order shows where: the step to Redis has the error.
@@ -345,7 +347,7 @@ Total: about 18:12.
 
 1. How does he go back? With Git, because the fault came through Git.
 2. Git revert makes a new commit that does the opposite of the last one.
-3. He does not want to wait, so a small script asks Argo C D to read Git now.
+3. He does not want to wait, so a small script asks Argo CD to read Git now.
 4. After four seconds, a visitor can buy again.
 5. The alarm needs longer. It looks at a full minute, and this minute still has failed orders.
 6. After ninety-four seconds, all fourteen are green, and the phone says: over.
@@ -367,7 +369,7 @@ Total: about 18:12.
 **Picture:** An interview table: a person asks, in a cloud, “Why does the change wait three minutes?”. Then the file decisions/1-argo-asks-git.md in the editor, four lines that come at their words: “Decision”, “Why”, “Price”, “Look again when”. At “price” the line gets a blue mark. Beside the file the folder of the project: README.md, decisions, runbooks. At the last sentence the README with a picture of the full way and one line “how to start”.
 
 1. The next question in an interview is not what, but why. Why does the change wait for minutes?
-2. Felix chose this. The cluster asks Git, so no key for the cluster lies in the pipeline.
+2. Felix chose this. The cluster asks Git, so a thief finds no key for the cluster in the pipeline.
 3. The price is the wait. He writes this down, in four lines.
 4. What he decided, why, what it costs, and when he looks at it again.
 5. This is a decision record. Without the price, it is only praise.
@@ -375,10 +377,10 @@ Total: about 18:12.
 
 ### 29. When is less enough?
 
-**Picture:** Two shelves. Left “a small project”: five lamps in a row, code, pipeline, cluster, numbers, one alarm, all green, and a small chair. Right “fourteen half stages”: fourteen lamps, many yellow, and a chair with a loose leg. At “stays out” a third list, grey: “a real cloud”, “Java”, “a service mesh”, “many teams”, with a small note “own lessons”. At “your own app” the word bookshop is replaced by an empty name field.
+**Picture:** Two shelves. Left “a small project”: five lamps in a row, code, pipeline, cluster, numbers, one alarm, all green, and a small chair. Right “fourteen half stages”: fourteen lamps, many yellow, and a chair with a loose leg. At “stays out” a third list, gray: “a real cloud”, “Java”, “a service mesh”, “many teams”, with a small note “own lessons”. At “your own app” the word bookshop is replaced by an empty name field.
 
-1. Do you need all fourteen? No. A small system that holds together is better than a large half one.
-2. Five stages are a good start: code, pipeline, cluster, numbers, and one alarm.
+1. All fourteen? No. A small system that holds together is better than a large one, half ready.
+2. Begin with five. Code, pipeline and cluster bring a change. Numbers and an alarm show a fault.
 3. Add a stage only when its check has a clear question.
 4. Some parts of the course stay out here, for example a real cloud and a service mesh.
 5. This small shop does not need them, and a part with no need is only more work.
@@ -397,7 +399,7 @@ Total: about 18:12.
 
 ### 31. What you can do now, and what not yet
 
-**Picture:** Two columns with calm colours, no trophy. Left “You can”: “bring a change to users”, “prove each stage”, “find a fault with numbers, log and trace”, “undo it”. Right “Not yet”, grey, not red: “many users”, “a team on call”, “years of old decisions”, “a real bill”. At “one good next step” a card: “Give it to one other person”, with a second laptop that starts the project from the first page.
+**Picture:** Two columns with calm colors, no trophy. Left “You can”: “bring a change to users”, “prove each stage”, “find a fault with numbers, log and trace”, “undo it”. Right “Not yet”, gray, not red: “many users”, “a team on call”, “years of old decisions”, “a real bill”. At “one good next step” a card: “Give it to one other person”, with a second laptop that starts the project from the first page.
 
 1. Here the course ends. What can you do now?
 2. You can bring a change to users, prove each stage, find a fault, and take it back.
@@ -416,5 +418,5 @@ Total: about 18:12.
 3. While the change is on its way, he tells them what broke, and what he changed after it.
 4. Nobody can promise him the job. But this time, he has an answer.
 5. Now it is your turn. Choose your own small app, and make one file with your stages.
-6. Write the first check today, and start it, also if nothing runs yet.
-7. It says fail. And with this, your project has begun.
+6. Write the first check today, and start it, even if nothing runs yet.
+7. It says fail. And with this, your project begins.

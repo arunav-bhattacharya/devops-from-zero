@@ -1,0 +1,756 @@
+19:46:28
+
+## box 1: Break the smallest joint   19:46:28
+$ docker pull -q nginx:1.28
+docker.io/library/nginx:1.28
+
+What's next:
+    View a summary of image vulnerabilities and recommendations → docker scout quickview nginx:1.28
+$ docker tag nginx:1.28 joint:1.0
+$ docker run --rm --pull never joint:1.0 echo it starts
+it starts
+$ docker run --rm --pull never joint:v1.0 echo it starts
+docker: Error response from daemon: No such image: joint:v1.0
+
+Run 'docker run --help' for more information
+$ docker rmi joint:1.0
+Untagged: joint:1.0
+[2 s]
+
+## box 2: Run fourteen checks on nothing   19:46:30
+$ cd <this folder>/lab
+[0 s]
+$ cp -R project ~/bookshop-final
+$ cd ~/bookshop-final
+$ ./check.sh
+FAIL  01 code       the Git server does not answer
+FAIL  02 image      deploy/ names no image yet
+FAIL  03 pipeline   the pipeline never ran
+FAIL  04 servers    no plan yet: terraform init did not run
+FAIL  05 cluster    the front page does not answer
+FAIL  06 argocd     Argo CD does not follow a folder
+FAIL  07 numbers    numbers from 0 copies of the shop
+FAIL  08 alarm      the rule OrdersFail is not there
+FAIL  09 dashboard  Grafana does not show the page Bookshop
+FAIL  10 logs       Loki has no line of the last five minutes
+FAIL  11 traces     no trace of a new order
+FAIL  12 backup     there is no copy from the last 24 hours
+FAIL  13 signature  there is no key
+FAIL  14 rules      the cluster does not answer
+0 pass, 14 fail
+[18 s]
+
+## box 3: Make the group build green   19:46:48
+$ cd <this folder>/lab
+$ ./start.sh
+ready: the Git server (port 8069) and the registry (port 5068)
+$ cd ~/bookshop-final
+$ git init -b main
+Initialized empty Git repository in ~/bookshop-final/.git/
+$ git add .
+$ git commit -qm 'The Bookshop and 14 checks'
+$ git remote add origin http://localhost:8069/bookshop.git
+$ git push -qu origin main
+$ ./pipeline/start.sh
+the runner works, its messages are in .runner/log
+$ ./wait.sh
+the pipeline is ready
+$ cat .runner/log
+19:46:51 runner: waits for commits
+19:46:52 738327a is new: The Bookshop and 14 checks
+19:47:04 738327a GREEN, 12 s
+$ ./check.sh build
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:8b8eae4e is there, and it runs as user 10001
+PASS  03 pipeline   the run for 738327a is green, 12 seconds
+3 pass, 0 fail
+[24 s]
+
+## box 4: Run it, then watch it   19:47:12
+$ cd <this folder>/lab
+$ ./groups/run.sh
+Creating cluster "bookshop-final" ...
+WARNING: Overriding docker network due to KIND_EXPERIMENTAL_DOCKER_NETWORK
+WARNING: Here be dragons! This is not supported currently.
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦  ⠈⠱ Preparing nodes 📦  ⠈⡱ Preparing nodes 📦  ⢀⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢆⡱ Preparing nodes 📦  ⢎⡱ Preparing nodes 📦  ⢎⡰ Preparing nodes 📦  ⢎⡠ Preparing nodes 📦  ⢎⡀ Preparing nodes 📦  ⢎⠁ Preparing nodes 📦  ⠎⠁ Preparing nodes 📦  ⠊⠁ Preparing nodes 📦  ⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦  ⠈⠱ Preparing nodes 📦  ⠈⡱ Preparing nodes 📦  ⢀⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢆⡱ Preparing nodes 📦  ⢎⡱ Preparing nodes 📦  ⢎⡰ Preparing nodes 📦  ⢎⡠ Preparing nodes 📦  ⢎⡀ Preparing nodes 📦  ⢎⠁ Preparing nodes 📦  ⠎⠁ Preparing nodes 📦  ⠊⠁ Preparing nodes 📦  ⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦  ⠈⠱ Preparing nodes 📦  ⠈⡱ Preparing nodes 📦  ⢀⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢆⡱ Preparing nodes 📦  ⢎⡱ Preparing nodes 📦  ⢎⡰ Preparing nodes 📦  ⢎⡠ Preparing nodes 📦  ⢎⡀ Preparing nodes 📦  ⢎⠁ Preparing nodes 📦  ⠎⠁ Preparing nodes 📦  ⠊⠁ Preparing nodes 📦  ⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦   ✓ Preparing nodes 📦 
+⠈⠁ Writing configuration 📜 ⠈⠑ Writing configuration 📜 ⠈⠱ Writing configuration 📜 ⠈⡱ Writing configuration 📜  ✓ Writing configuration 📜
+⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane 🕹️ ⢆⡱ Starting control-plane 🕹️ ⢎⡱ Starting control-plane 🕹️ ⢎⡰ Starting control-plane 🕹️ ⢎⡠ Starting control-plane 🕹️ ⢎⡀ Starting control-plane 🕹️ ⢎⠁ Starting control-plane 🕹️ ⠎⠁ Starting control-plane 🕹️ ⠊⠁ Starting control-plane 🕹️ ⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️  ✓ Starting control-plane 🕹️
+⠈⠁ Installing CNI 🔌 ⠈⠑ Installing CNI 🔌 ⠈⠱ Installing CNI 🔌 ⠈⡱ Installing CNI 🔌 ⢀⡱ Installing CNI 🔌  ✓ Installing CNI 🔌
+⠈⠁ Installing StorageClass 💾 ⠈⠑ Installing StorageClass 💾 ⠈⠱ Installing StorageClass 💾 ⠈⡱ Installing StorageClass 💾 ⢀⡱ Installing StorageClass 💾 ⢄⡱ Installing StorageClass 💾  ✓ Installing StorageClass 💾
+⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢀⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢄⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢆⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡱ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡰ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡠ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⡀ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⢎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠎⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠊⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳ ⠈⠁ Waiting ≤ 3m0s for control-plane = Ready ⏳  ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-bookshop-final"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop-final
+
+Thanks for using kind! 😊
+Image: "final-tools:1" with ID "sha256:389980d044349a7724d4ae76c53cb0efdaaa90cca276d7a15bc745b0bf6e1609" not yet present on node "bookshop-final-control-plane", loading...
+Waiting for deployment "argocd-repo-server" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-repo-server" successfully rolled out
+partitioned roll out complete: 1 new pods have been updated...
+ready: the cluster and Argo CD
+$ cd ~/bookshop-final
+$ terraform '-chdir=infra' init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding kreuzwerker/docker versions matching "~> 4.7"...
+- Installing kreuzwerker/docker v4.7.0...
+- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ terraform '-chdir=infra' apply -auto-approve
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.door will be created
+  + resource "docker_container" "door" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "final-door"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "final"
+            # (3 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 8068
+          + internal = 80
+          + ip       = "127.0.0.1"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                # Each request goes to the door of the cluster, port 30080.
+                server {
+                  listen 80;
+                  resolver 127.0.0.11 valid=5s;
+                  set $cluster bookshop-final-control-plane;
+                  location / {
+                    proxy_pass http://$cluster:30080;
+                  }
+                }
+            EOT
+          + executable     = false
+          + file           = "/etc/nginx/conf.d/default.conf"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_container.grafana will be created
+  + resource "docker_container" "grafana" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "GF_ANALYTICS_CHECK_FOR_UPDATES=false",
+          + "GF_ANALYTICS_REPORTING_ENABLED=false",
+          + "GF_AUTH_ANONYMOUS_ENABLED=true",
+          + "GF_PLUGINS_PREINSTALL_DISABLED=true",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "final-grafana"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "final"
+            # (3 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 3068
+          + internal = 3000
+          + ip       = "127.0.0.1"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                apiVersion: 1
+                datasources:
+                  - name: Prometheus
+                    type: prometheus
+                    uid: prometheus
+                    url: http://bookshop-final-control-plane:30090
+                    isDefault: true
+                    jsonData: {timeInterval: 5s}
+                  - name: Loki
+                    type: loki
+                    uid: loki
+                    url: http://bookshop-final-control-plane:30310
+            EOT
+          + executable     = false
+          + file           = "/etc/grafana/provisioning/datasources/stores.yaml"
+            # (6 unchanged attributes hidden)
+        }
+      + upload {
+          + content        = <<-EOT
+                apiVersion: 1
+                providers:
+                  - {name: bookshop, type: file, options: {path: /pages}}
+            EOT
+          + executable     = false
+          + file           = "/etc/grafana/provisioning/dashboards/pages.yaml"
+            # (6 unchanged attributes hidden)
+        }
+      + upload {
+          + content        = jsonencode(
+                {
+                  + panels        = [
+                      + {
+                          + datasource  = {
+                              + type = "prometheus"
+                              + uid  = "prometheus"
+                            }
+                          + fieldConfig = {
+                              + defaults  = {
+                                  + custom = {
+                                      + fillOpacity = 15
+                                      + lineWidth   = 2
+                                    }
+                                  + min    = 0
+                                  + unit   = "short"
+                                }
+                              + overrides = []
+                            }
+                          + gridPos     = {
+                              + h = 8
+                              + w = 12
+                              + x = 0
+                              + y = 0
+                            }
+                          + id          = 1
+                          + targets     = [
+                              + {
+                                  + datasource   = {
+                                      + type = "prometheus"
+                                      + uid  = "prometheus"
+                                    }
+                                  + expr         = "sum by (version) (rate(bookshop_orders_total{result=\"paid\"}[30s]))"
+                                  + legendFormat = "version {{version}}"
+                                  + refId        = "A"
+                                },
+                            ]
+                          + title       = "Paid orders each second"
+                          + type        = "timeseries"
+                        },
+                      + {
+                          + datasource  = {
+                              + type = "prometheus"
+                              + uid  = "prometheus"
+                            }
+                          + fieldConfig = {
+                              + defaults  = {
+                                  + custom = {
+                                      + fillOpacity = 15
+                                      + lineWidth   = 2
+                                    }
+                                  + min    = 0
+                                  + unit   = "short"
+                                }
+                              + overrides = []
+                            }
+                          + gridPos     = {
+                              + h = 8
+                              + w = 12
+                              + x = 12
+                              + y = 0
+                            }
+                          + id          = 2
+                          + targets     = [
+                              + {
+                                  + datasource   = {
+                                      + type = "prometheus"
+                                      + uid  = "prometheus"
+                                    }
+                                  + expr         = "sum(rate(bookshop_orders_total{result=\"failed\"}[30s]))"
+                                  + legendFormat = "failed"
+                                  + refId        = "A"
+                                },
+                            ]
+                          + title       = "Failed orders each second"
+                          + type        = "timeseries"
+                        },
+                      + {
+                          + datasource  = {
+                              + type = "prometheus"
+                              + uid  = "prometheus"
+                            }
+                          + fieldConfig = {
+                              + defaults  = {
+                                  + custom = {
+                                      + fillOpacity = 15
+                                      + lineWidth   = 2
+                                    }
+                                  + min    = 0
+                                  + unit   = "s"
+                                }
+                              + overrides = []
+                            }
+                          + gridPos     = {
+                              + h = 8
+                              + w = 12
+                              + x = 0
+                              + y = 8
+                            }
+                          + id          = 3
+                          + targets     = [
+                              + {
+                                  + datasource   = {
+                                      + type = "prometheus"
+                                      + uid  = "prometheus"
+                                    }
+                                  + expr         = "histogram_quantile(0.95, sum by (le) (rate(bookshop_order_seconds_bucket[1m])))"
+                                  + legendFormat = "time"
+                                  + refId        = "A"
+                                },
+                            ]
+                          + title       = "Time for one order, 95 of 100 are faster"
+                          + type        = "timeseries"
+                        },
+                      + {
+                          + datasource = {
+                              + type = "loki"
+                              + uid  = "loki"
+                            }
+                          + gridPos    = {
+                              + h = 8
+                              + w = 12
+                              + x = 12
+                              + y = 8
+                            }
+                          + id         = 4
+                          + targets    = [
+                              + {
+                                  + datasource = {
+                                      + type = "loki"
+                                      + uid  = "loki"
+                                    }
+                                  + expr       = "{app=\"bookshop\"}"
+                                  + refId      = "A"
+                                },
+                            ]
+                          + title      = "The last lines of the shop"
+                          + type       = "logs"
+                        },
+                    ]
+                  + refresh       = "5s"
+                  + schemaVersion = 41
+                  + time          = {
+                      + from = "now-15m"
+                      + to   = "now"
+                    }
+                  + timezone      = "utc"
+                  + title         = "Bookshop"
+                  + uid           = "bookshop"
+                }
+            )
+          + executable     = false
+          + file           = "/pages/bookshop.json"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.grafana will be created
+  + resource "docker_image" "grafana" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "grafana/grafana:13.3.0"
+      + repo_digest  = (known after apply)
+    }
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+docker_image.grafana: Creating...
+docker_image.nginx: Creating...
+docker_image.grafana: Creation complete after 0s [id=sha256:d2bd57647b75782cd681a6cdf42826a5e7a6f95d064aa6195bb9570e4b2bc2c5grafana/grafana:13.3.0]
+docker_image.nginx: Creation complete after 0s [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.door: Creating...
+docker_container.grafana: Creating...
+docker_container.door: Creation complete after 2s [id=b85910aecfab9bc4f98b11449fe01b7f3ee7cce1f01a240e4b53450ea3b03780]
+docker_container.grafana: Creation complete after 2s [id=04eeae11868dd4d096e952d00997840d3465f98c296e57d1371be9f64f8fe12f]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+$ git add infra
+$ git commit -qm 'The lock file of Terraform'
+$ git push -q
+$ kubectl apply -f apps/shop.yaml
+application.argoproj.io/shop created
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     shop: Synced, Healthy, commit 3cd1806
+3 pass, 0 fail
+$ kubectl apply -f apps/watch.yaml
+application.argoproj.io/watch created
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ sleep 60
+$ ./check.sh watch
+PASS  07 numbers    2 copies answer, 59 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 124 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+5 pass, 0 fail
+[199 s]
+
+## box 5: Protect it, and break a joint   19:50:31
+$ cd <this folder>/lab
+$ ./groups/protect.sh
+ready: the key and Kyverno
+$ cd ~/bookshop-final
+$ ./backup.sh
+backup/orders-20261228-195132.rdb: 105 bytes
+$ git add .
+$ git commit -qm 'Sign each image, and two rules'
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ kubectl apply -f apps/rules.yaml
+application.argoproj.io/rules created
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:771f38ef is there, and it runs as user 10001
+PASS  03 pipeline   the run for 8c69938 is green, 9 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit aaf9e7c
+PASS  07 numbers    2 copies answer, 58 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 258 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 158 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+14 pass, 0 fail
+$ cp steps/redis-limit.yaml deploy/shop/redis.yaml
+$ git commit -qam 'A memory limit for Redis'
+$ git push -q
+$ ./now.sh
+Argo CD reads Git now
+$ sleep 30
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+FAIL  06 argocd     shop OutOfSync Healthy 77bab17 (Git: 77bab17)
+2 pass, 1 fail
+$ ./why.sh
+redis: error when patching "/dev/shm/4005101007": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+$ cp steps/redis-team.yaml deploy/shop/redis.yaml
+$ git commit -qam 'Redis belongs to a team'
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 61950ea
+3 pass, 0 fail
+[214 s]
+
+## box 6: Bring one change to a visitor   19:54:05
+$ sed -i '' 's/^GREETING = .*/GREETING = "Hello from the Bookshop."/' shop/app.py
+[0 s]
+$ git --no-pager diff
+diff --git a/shop/app.py b/shop/app.py
+index b60de8d..fafb64f 100644
+--- a/shop/app.py
++++ b/shop/app.py
+@@ -21,7 +21,7 @@ from prometheus_client import (
+ from redis.backoff import NoBackoff
+ from redis.retry import Retry
+ 
+-GREETING = "Welcome to the Bookshop."
++GREETING = "Hello from the Bookshop."
+ 
+ VERSION = os.getenv("VERSION", "laptop")
+ store = redis.Redis(host=os.getenv("STORE", "localhost"), decode_responses=True, socket_timeout=1,
+$ git commit -qam 'A new greeting'
+$ git push -q
+$ python3 way.py
+now: Welcome to the Bookshop.
+after 276 s: Hello from the Bookshop.
+536 questions, 0 with no answer
+$ git pull -q
+$ git --no-pager log --oneline -2
+fbd5bc6 (HEAD -> main, origin/main, origin/HEAD) Bring 2a6f824 into the cluster
+2a6f824 A new greeting
+[277 s]
+
+## box 7: Hold your own game day   19:58:43
+$ kubectl -n shop scale deployment/redis '--replicas=0'
+deployment.apps/redis scaled
+$ sleep 20
+$ kubectl -n shop get deployment redis
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+redis   1/1     1            1           10m
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+$ cp steps/redis-zero.yaml deploy/shop/redis.yaml
+$ git commit -qam 'Save memory'
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ sleep 120
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+03:00:16 RINGS OrdersFail: 100% of the orders fail
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:7f5ef691 is there, and it runs as user 10001
+PASS  03 pipeline   the run for 2a6f824 is green, 7 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Hello from the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 4180e3d
+PASS  07 numbers    2 copies answer, 0 paid orders in the last minute
+FAIL  08 alarm      OrdersFail rings (the fault began 02:59:10 UTC)
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 309 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 158 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+13 pass, 1 fail
+$ cp steps/05-run-cluster.sh checks/
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+FAIL  05 cluster    the page is there, and the order fails
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 4180e3d
+2 pass, 1 fail
+$ git checkout checks
+Updated 1 path from the index
+$ git revert --no-edit HEAD
+[main cef498d] Revert "Save memory"
+ Date: Mon Dec 28 20:01:31 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ sleep 120
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+03:00:16 RINGS OrdersFail: 100% of the orders fail
+03:02:46 OVER OrdersFail: 5.556% of the orders fail
+$ cp steps/05-run-cluster.sh checks/
+$ git commit -qam 'The check buys a book'
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:7f5ef691 is there, and it runs as user 10001
+PASS  03 pipeline   the run for 2a6f824 is green, 7 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page is there, and order 732 is paid
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit ba17027
+PASS  07 numbers    2 copies answer, 57 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 295 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 158 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+14 pass, 0 fail
+[319 s]
+
+## box 8: Be the stranger   20:04:02
+$ git clone -q http://localhost:8069/bookshop.git ~/stranger
+$ ls ~/stranger
+README.md	backup.sh	checks		decisions	infra		pipeline	shop		wait.sh		why.sh
+apps		check.sh	dashboard	deploy		now.sh		runbooks	steps		way.py
+$ cat ~/stranger/README.md
+# The Bookshop: one change, from the laptop to the visitor
+
+A small shop with a full way: tests, image, pipeline, cluster, GitOps, numbers, alarm, logs, traces, backup, signature and rules. All of it runs on one laptop.
+
+```text
+laptop -> Git server -> pipeline -> registry
+              |                        |
+              +------> Argo CD ------> cluster -> door -> visitor
+                                          |
+                    Prometheus, alarm, Loki, Jaeger, Grafana
+```
+
+**Start it:** the folder `labs/bookshop-final` of the course has the scripts for the outside, and this is their order:
+
+1. `start.sh` there, then push this folder, then `./pipeline/start.sh` here
+2. `groups/run.sh` there, then `terraform -chdir=infra init` and `apply`, then `kubectl apply -f apps/shop.yaml` and `apps/watch.yaml`
+3. `groups/protect.sh` there, then commit and push, then `kubectl apply -f apps/rules.yaml`
+
+**Is it well?** `./check.sh` asks 14 questions, and each answer is PASS or FAIL.
+
+**Change something:** write a new greeting in `shop/app.py`, commit, `git push`. Then `python3 way.py` shows when it arrives.
+
+| Folder | What is in it |
+|---|---|
+| `shop/` | The app and its tests |
+| `pipeline/` | The steps after each push, and the small runner |
+| `infra/` | The servers beside the cluster, for Terraform |
+| `deploy/` | What runs in the cluster |
+| `apps/` | Which folder Argo CD follows |
+| `dashboard/` | The page of Grafana |
+| `checks/` | One check for each stage |
+| `runbooks/` | What to do when something breaks |
+| `decisions/` | Why it is built like this, and the price |
+
+**What it is not:** it has one server and invented visitors, and each person on this laptop can write into its Git server.
+$ rm -rf ~/stranger
+[0 s]
+
+## the task
+$ cp <this folder>/lab/task/15-protect-limits.sh checks/
+$ ./checks/15-protect-limits.sh
+no limit for: visitors
+[0 s]
+$ git --no-pager diff
+diff --git a/deploy/shop/visitors.yaml b/deploy/shop/visitors.yaml
+index bedebcc..99bdc6d 100644
+--- a/deploy/shop/visitors.yaml
++++ b/deploy/shop/visitors.yaml
+@@ -11,4 +11,4 @@ spec:
+       labels: {app: visitors, team: felix}
+     spec:
+       containers:
+-        - {name: visitors, image: "final-tools:1", command: [python, /visitors.py]}
++        - {name: visitors, image: "final-tools:1", command: [python, /visitors.py], resources: {limits: {memory: 50Mi}}}
+$ git add .
+$ git commit -qm 'Stage fifteen: limits'
+$ git push -q
+$ ./wait.sh
+the pipeline and Argo CD are ready
+$ ./check.sh protect
+PASS  12 backup     the newest copy came back, with 158 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+PASS  15 limits     all 3 parts have a limit
+4 pass, 0 fail
+[9 s]
+
+## the drill
+$ bash <this folder>/drill.sh
+PASS: 756 orders
+[0 s]
+20:04:11
+end
+Deleting cluster "bookshop-final" ...
+Deleted nodes: ["bookshop-final-control-plane"]
+final-git
+final-registry
+final-door
+final-grafana
+final
+gone: the cluster, the servers and the images of the bookshop

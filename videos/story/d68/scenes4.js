@@ -52,15 +52,14 @@
     s = F.map('m19', { on: 0 }, { no: ['protect'], count: 0, user: { on: 0, now: ['5@visitor'] }, field: function (g) { return o({ on: 0, now: g === 'build' ? ['1@pipeline'] : g === 'run' ? ['4@copies'] : [] }); } });
     s += F.clock('k19', 160, 164, 56, CL, { on: 0, now: ['1@sixteen', '5@four'] });
     // each stage of the way that is done; the wait of Argo CD
-    s += part(k.tick(412, 288) + '', o({ on: 1, wait: '@tests' }));
     s += part('<path class="own" d="M668,304 V256 Q668,246 658,246 H360 Q350,246 350,256 V292" fill="none" stroke="#D9622F" stroke-width="4" stroke-dasharray="9 8"/><path class="own" d="M341,284 L350,296 L359,284" fill="none" stroke="#D9622F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', o({ on: 3, wait: '@asks' })) + F.one(420, 226, 176, 'News?', { on: 3, off: '4@question', wait: '@news' }, '', { h: 40, z: 23 }) + F.one(420, 226, 176, 'Yes', { on: 4, wait: '@question' }, 'ok', { h: 40, z: 23 });
     s += F.tok('t19', { on: 0 }, 1.05);
     s += F.one(1067, 214, 116, 'New!', { on: 5, wait: '@reads' }, 'neu', { h: 44, z: 23 });
     // the time as one bar
     s += F.box(96, 468, 948, 172, { on: 0, now: ['6@most'] });
     s += F.tx(116, 517, 'The time', 23, { on: 0 }, 'start', INK, 700) + part('<rect class="own" x="' + bx + '" y="488" width="' + bw + '" height="44" rx="9" fill="#EEF2F9"/>', o({ on: 0 }));
-    [['b19a', 0, 16, C.build, 1, '@green'], ['b19b', 16, 229, '#D9622F', 3, '@asks'], ['b19c', 229, 237, C.run, 4, '@copies']].forEach(function (q) { s += part('<rect class="own" x="' + (X(q[1]) + 1) + '" y="488" width="' + (X(q[2]) - X(q[1]) - 2) + '" height="44" rx="6" fill="' + k.twoTone(q[3]) + '"/>', o({ on: q[4], wait: q[5] })); });
-    s += F.tx(bx, 560, '16 s: pipeline', 21, { on: 1, wait: '@green' }, 'start', C.build, 700) + F.tx(X(122), 518, 'The new commit waits', 24, { on: 3, wait: '@every' }, 'middle', '#fff', 700) + F.tx(X(122), 560, '213 s', 21, { on: 4, wait: '@question' }, 'middle', '#A8431A', 700) + F.tx(X(237), 560, '8 s: new copies', 21, { on: 4, wait: '@start' }, 'end', '#1F4FA8', 700);
+    [['b19a', 0, 16, C.build, 1, '@green'], ['b19b', 16, 230, '#D9622F', 3, '@asks'], ['b19c', 230, 237, C.run, 4, '@copies']].forEach(function (q) { s += part('<rect class="own" x="' + (X(q[1]) + 1) + '" y="488" width="' + (X(q[2]) - X(q[1]) - 2) + '" height="44" rx="6" fill="' + k.twoTone(q[3]) + '"/>', o({ on: q[4], wait: q[5] })); });
+    s += F.tx(bx, 560, '16 s: pipeline', 21, { on: 1, wait: '@green' }, 'start', C.build, 700) + F.tx(X(122), 518, 'The new commit waits', 24, { on: 3, wait: '@every' }, 'middle', '#fff', 700) + F.tx(X(122), 560, '214 s', 21, { on: 4, wait: '@question' }, 'middle', '#A8431A', 700) + F.tx(X(237), 560, '7 s: new copies', 21, { on: 4, wait: '@start' }, 'end', '#1F4FA8', 700);
     // six runs
     var R = [91, 184, 210, 237, 294, 349], Y = function (v) { return bx + bw * v / 360; };
     s += F.tx(116, 612, 'Six runs', 23, { on: 6, wait: '@six' }, 'start', INK, 700) + part('<path class="own" d="M' + bx + ',604 H' + (bx + bw) + '" stroke="#9DB2D3" stroke-width="5" stroke-linecap="round"/>' + X0(Y(91), 634, '91 seconds', 20, 'middle', 650) + X0(bx + bw, 634, '6 minutes', 20, 'end', 650), o({ on: 6, wait: '@six' })) + R.map(function (v, i) { return part('<circle class="own" cx="' + Y(v) + '" cy="604" r="11" fill="' + C.NEW + '" stroke="#fff" stroke-width="3"/>', o({ on: 6, wait: L(6, '@runs', 0) + i * 110 })); }).join('');

@@ -8,7 +8,7 @@ print("cd $LAB")
 for n, s in enumerate(L["sections"], 1):
     if n == 1: continue
     print(f"echo; echo '## box {n}   '$(date +%H:%M:%S)")
-    if n == 3: print("cd $LAB")
+    pass
     if n == 6: print("""sed -i '' 's/^GREETING = .*/GREETING = "Hello from the Bookshop."/' shop/app.py""")
     for c in s["try"]["code"]["src"].split("\n"): run(c)
 print("echo; echo '## the task'; cp $LAB/task/15-protect-limits.sh checks/")

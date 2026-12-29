@@ -1,0 +1,501 @@
+free disk in Docker: 12G
+
+## Empty: the folder of Felix, and nothing runs   [19:08:33]
+$ ./check.sh
+FAIL  01 code       the Git server does not answer
+FAIL  02 image      deploy/ names no image yet
+FAIL  03 pipeline   the pipeline never ran
+FAIL  04 servers    no plan yet: terraform init did not run
+FAIL  05 cluster    the front page does not answer
+FAIL  06 argocd     Argo CD does not follow a folder
+FAIL  07 numbers    numbers from 0 copies of the shop
+FAIL  08 alarm      the rule OrdersFail is not there
+FAIL  09 dashboard  Grafana does not show the page Bookshop
+FAIL  10 logs       Loki has no line of the last five minutes
+FAIL  11 traces     no trace of a new order
+FAIL  12 backup     there is no copy from the last 24 hours
+FAIL  13 signature  there is no key
+FAIL  14 rules      the cluster does not answer
+0 pass, 14 fail
+[exit 1]
+19 s
+
+## Build   [19:08:52]
+$ ./start.sh
+ready: the Git server (port 8069) and the registry (port 5068)
+$ git init -q
+$ git add .
+$ git commit -qm "The Bookshop and 14 checks"
+$ git remote add origin http://localhost:8069/bookshop.git
+$ git push -qu origin main
+$ git pull -q
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:45adbd5e is there, and it runs as user 10001
+PASS  03 pipeline   the run for 35753f7 is green, 23 seconds
+FAIL  04 servers    no plan yet: terraform init did not run
+FAIL  05 cluster    the front page does not answer
+FAIL  06 argocd     Argo CD does not follow a folder
+FAIL  07 numbers    numbers from 0 copies of the shop
+FAIL  08 alarm      the rule OrdersFail is not there
+FAIL  09 dashboard  Grafana does not show the page Bookshop
+FAIL  10 logs       Loki has no line of the last five minutes
+FAIL  11 traces     no trace of a new order
+FAIL  12 backup     there is no copy from the last 24 hours
+FAIL  13 signature  there is no key
+FAIL  14 rules      the cluster does not answer
+3 pass, 11 fail
+[exit 1]
+== tests
+...                                                                      [100%]
+3 passed in 2.57s
+== image
+== write the image into deploy/
+
+## Run   [19:09:44]
+$ ./groups/run.sh
+Creating cluster "bookshop-final" ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ ✓ Preparing nodes 📦 
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+Set kubectl context to "kind-bookshop-final"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop-final
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Image: "final-tools:1" with ID "sha256:389980d044349a7724d4ae76c53cb0efdaaa90cca276d7a15bc745b0bf6e1609" not yet present on node "bookshop-final-control-plane", loading...
+Waiting for deployment "argocd-repo-server" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-repo-server" successfully rolled out
+partitioned roll out complete: 1 new pods have been updated...
+ready: the cluster and Argo CD
+92 s
+$ terraform -chdir=infra init -no-color | grep success
+Terraform has been successfully initialized!
+$ terraform -chdir=infra apply -auto-approve -no-color | tail -1
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+$ git add infra
+$ git commit -qm "The lock file of Terraform"
+$ git push -q
+$ kubectl apply -f apps/shop.yaml
+application.argoproj.io/shop created
+22 s
+$ kubectl -n shop get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-6cdbc64f8d-68pfk   1/1     Running   0          16s
+bookshop-6cdbc64f8d-79mg2   1/1     Running   0          16s
+redis-5847f5b667-sbvp2      1/1     Running   0          16s
+visitors-65c86b685-4rgn2    1/1     Running   0          16s
+$ curl -sSf localhost:8068
+Welcome to the Bookshop.
+$ echo $?
+0
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:45adbd5e is there, and it runs as user 10001
+PASS  03 pipeline   the run for 35753f7 is green, 23 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     shop: Synced, Healthy, commit 7a758e3
+FAIL  07 numbers    numbers from 0 copies of the shop
+FAIL  08 alarm      the rule OrdersFail is not there
+FAIL  09 dashboard  no values for: sum by (version) (rate(bookshop_orders_total{result="paid"}[30s]))
+FAIL  10 logs       Loki has no line of the last five minutes
+FAIL  11 traces     no trace of a new order
+FAIL  12 backup     there is no copy from the last 24 hours
+FAIL  13 signature  there is no key
+FAIL  14 rules      a part with no team can come in
+6 pass, 8 fail
+[exit 1]
+final-grafana 393.3MiB / 7.75GiB
+final-door 11.51MiB / 7.75GiB
+bookshop-final-control-plane 1.647GiB / 7.75GiB
+final-registry 56.15MiB / 7.75GiB
+final-git 15.21MiB / 7.75GiB
+free disk in Docker: 8.7G
+
+## Watch   [19:12:18]
+$ kubectl apply -f apps/watch.yaml
+application.argoproj.io/watch created
+33 s
+$ kubectl -n watch get pods
+NAME                           READY   STATUS    RESTARTS   AGE
+alertmanager-f958dbf55-7t2dr   1/1     Running   0          30s
+fluent-bit-dkpd4               1/1     Running   0          30s
+jaeger-6bdcc765d5-8x95l        1/1     Running   0          30s
+loki-79456d887-sdgwb           1/1     Running   0          30s
+phone-69b9f799c4-gm2gm         1/1     Running   0          30s
+prometheus-84bb856848-crvns    1/1     Running   0          30s
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:45adbd5e is there, and it runs as user 10001
+PASS  03 pipeline   the run for 35753f7 is green, 23 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     shop watch: Synced, Healthy, commit 7a758e3
+PASS  07 numbers    2 copies answer, 59 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 75 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+FAIL  12 backup     there is no copy from the last 24 hours
+FAIL  13 signature  there is no key
+FAIL  14 rules      a part with no team can come in
+11 pass, 3 fail
+[exit 1]
+final-grafana 370MiB / 7.75GiB
+final-door 11.6MiB / 7.75GiB
+bookshop-final-control-plane 2.062GiB / 7.75GiB
+final-registry 21.6MiB / 7.75GiB
+final-git 15.21MiB / 7.75GiB
+free disk in Docker: 8.0G
+
+## Protect   [19:14:06]
+$ ./groups/protect.sh
+ready: the key and Kyverno
+63 s
+$ ./backup.sh
+backup/orders-20261228-191509.rdb: 105 bytes
+$ git add .
+$ git commit -qm "Sign each image, and two rules for the cluster"
+$ git push -q
+$ git pull -q
+Argo CD reads Git now
+$ ./check.sh protect
+PASS  12 backup     the newest copy came back, with 202 orders
+FAIL  13 signature  no signature: sha256:45adbd5e17d7b03abe3f7af7061f2206714c50ca725ea1e76484b621d994792f
+FAIL  14 rules      a part with no team can come in
+1 pass, 2 fail
+[exit 1]
+$ kubectl apply -f apps/rules.yaml
+application.argoproj.io/rules created
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:c68e9be2 is there, and it runs as user 10001
+PASS  03 pipeline   the run for e46fb93 is green, 7 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit be4a930
+PASS  07 numbers    2 copies answer, 58 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 215 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 202 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+14 pass, 0 fail
+31 s
+final-grafana 556.6MiB / 7.75GiB
+final-door 13.5MiB / 7.75GiB
+bookshop-final-control-plane 2.826GiB / 7.75GiB
+final-registry 46.82MiB / 7.75GiB
+final-git 15.87MiB / 7.75GiB
+free disk in Docker: 7.6G
+NAME    SYNC STATUS   HEALTH STATUS
+rules   Synced        Healthy
+shop    Synced        Healthy
+watch   Synced        Healthy
+
+## The parts touch each other: Redis gets a memory limit, and the rule for the team is there   [19:16:15]
+$ git diff | grep '^[+-] '
++            limits: {memory: 100Mi}
+$ git commit -qam "A memory limit for Redis"
+$ git push -q
+Argo CD reads Git now
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+FAIL  06 argocd     shop OutOfSync Healthy d1a5372 (Git: d1a5372)
+2 pass, 1 fail
+[exit 1]
+$ ./why.sh
+redis: error when patching "/dev/shm/4188287389": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+NAME    SYNC STATUS   HEALTH STATUS
+rules   Synced        Healthy
+shop    OutOfSync     Healthy
+watch   Synced        Healthy
+$ curl -s -X POST localhost:8068/order
+order 301 is paid
+$ git diff | grep '^[+-] '
+-      labels: {app: redis}
++      labels: {app: redis, team: felix}
+$ git commit -qam "Redis belongs to the team felix"
+$ git push -q
+Argo CD reads Git now
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Welcome to the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 0d9eb7f
+3 pass, 0 fail
+NAME                       READY   STATUS    RESTARTS   AGE
+bookshop-c69c874c8-rdjkv   1/1     Running   0          2m13s
+bookshop-c69c874c8-vtnfb   1/1     Running   0          2m9s
+redis-54dd5df67-h5l9x      1/1     Running   0          7s
+visitors-65c86b685-4rgn2   1/1     Running   0          6m8s
+
+## One change, first time   [19:17:37]
+$ git diff | grep '^[+-]G'
+-GREETING = "Welcome to the Bookshop."
++GREETING = "Which book do you read next? Welcome to the Bookshop."
+$ git commit -qam "A new greeting"
+$ git push -q
+  12.9 s  the pipeline is green, and its commit is in Git
+ 228.9 s  Argo CD has this commit
+ 235.2 s  the first visitor sees the new text
+ 243.5 s  ten answers in a row are new (301 answers, 0 failed)
+$ git pull -q
+$ git --no-pager log --oneline -3
+9289798 Bring 9e43448 into the cluster
+9e43448 A new greeting
+0d9eb7f Redis belongs to the team felix
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:bccd58ed is there, and it runs as user 10001
+PASS  03 pipeline   the run for 9e43448 is green, 7 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Which book do you read next? Welcome to the Bookshop.
+FAIL  06 argocd     rules Synced Healthy 0d9eb7f (Git: 9289798)
+PASS  07 numbers    2 copies answer, 58 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 304 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 202 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+13 pass, 1 fail
+[exit 1]
+19:17:42 9e43448 is new: A new greeting
+19:17:50 9e43448 GREEN, 7 s
+
+## What shows the change   [19:22:21]
+$ curl -sG localhost:9068/api/v1/query --data-urlencode 'query=sum by (version) (increase(bookshop_orders_total[5m]))' | jq -c '.data.result[] | [.metric.version, .value[1]]'
+["e46fb93","251.54704246873305"]
+["9e43448","43.59973333333333"]
+$ curl -sG localhost:3168/loki/api/v1/query_range --data-urlencode 'query={app="bookshop"}' --data-urlencode limit=2 | jq -r '.data.result[].values[][1]'
+{"version": "9e43448", "event": "order paid", "order": 621, "customer": "visitor"}
+{"version": "9e43448", "event": "order paid", "order": 620, "customer": "visitor"}
+
+## One change, second and third time   [19:22:21]
+$ git diff | grep '^[+-]G'
+-GREETING = "Which book do you read next? Welcome to the Bookshop."
++GREETING = "Good to see you at the Bookshop."
+$ git commit -qam "A new greeting"
+$ git push -q
+  13.5 s  the pipeline is green, and its commit is in Git
+ 311.3 s  Argo CD has this commit
+ 314.4 s  the first visitor sees the new text
+ 322.6 s  ten answers in a row are new (426 answers, 0 failed)
+$ git pull -q
+$ git --no-pager log --oneline -3
+1601b79 Bring 42c7010 into the cluster
+42c7010 A new greeting
+9289798 Bring 9e43448 into the cluster
+$ git diff | grep '^[+-]G'
+-GREETING = "Good to see you at the Bookshop."
++GREETING = "Which book do you read next? Welcome to the Bookshop."
+$ git commit -qam "A new greeting"
+$ git push -q
+   8.5 s  the pipeline is green, and its commit is in Git
+ 211.7 s  Argo CD has this commit
+ 216.4 s  the first visitor sees the new text
+ 223.1 s  ten answers in a row are new (268 answers, 0 failed)
+$ git pull -q
+$ git --no-pager log --oneline -3
+d9d3cab Bring 7d17192 into the cluster
+7d17192 A new greeting
+1601b79 Bring 42c7010 into the cluster
+
+## A test stops a bad change   [19:32:08]
+$ git commit -qam "A short greeting"
+$ git push -q
+19:32:17 0d4b313 RED, see .runner/0d4b313.log, 8 s
+test_app.py:5: AssertionError
+=========================== short test summary info ============================
+FAILED test_app.py::test_front_page_has_the_name_of_the_shop - AssertionError...
+1 failed, 2 passed in 3.40s
+$ ./check.sh build
+FAIL  01 code       the tests fail in a clean copy
+PASS  02 image      sha256:d5b6263f is there, and it runs as user 10001
+FAIL  03 pipeline   the run for 0d4b313 is red
+1 pass, 2 fail
+[exit 1]
+$ curl -s localhost:8068/
+Which book do you read next? Welcome to the Bookshop.
+$ git revert --no-edit HEAD | head -1
+[main da5b4a8] Revert "A short greeting"
+$ git push -q
+$ git pull -q
+Argo CD reads Git now
+
+## Game day, first try: stop Redis by hand   [19:32:42]
+$ kubectl -n shop scale deployment/redis --replicas=0
+deployment.apps/redis scaled
+   1.5 s  redis: 1 wanted,  ready; an order gets 503
+   2.1 s  redis: 1 wanted, 1 ready; an order gets 201
+22 orders, 1 failed
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+$ kubectl -n shop logs deployment/visitors
+02:11:31 orders get: no answer
+02:11:37 orders get: 503
+02:11:46 orders get: 201
+02:17:29 orders get: 503
+02:17:32 orders get: 201
+02:32:44 orders get: 503
+02:32:45 orders get: 201
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:7be1eeb6 is there, and it runs as user 10001
+PASS  03 pipeline   the run for da5b4a8 is green, 5 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Which book do you read next? Welcome to the Bookshop.
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 5028fc0
+PASS  07 numbers    2 copies answer, 60 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 347 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 202 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+14 pass, 0 fail
+
+## Game day, second try: the mistake comes through Git   [19:34:51]
+orders before: 1386
+$ git diff | grep '^[+-] '
+-  replicas: 1
++  replicas: 0
+$ git commit -qam "Save memory"
+push at 02:34:51 UTC
+$ git push -q
+   0.4 s  02:34:51 UTC  an order gets: 201
+   0.4 s  02:34:51 UTC  alarm: calm
+   0.5 s  02:34:51 UTC  Argo CD: Synced Healthy
+   0.6 s  02:34:51 UTC  phone: phone: waits for alarms
+  67.4 s  02:35:58 UTC  Argo CD: OutOfSync Healthy
+  70.0 s  02:36:01 UTC  an order gets: 503
+  70.2 s  02:36:01 UTC  Argo CD: Synced Healthy
+  75.2 s  02:36:06 UTC  alarm: pending
+ 134.9 s  02:37:06 UTC  alarm: firing
+ 140.2 s  02:37:11 UTC  phone: 02:37:11 RINGS OrdersFail: 100% of the orders fail
+105 orders, 55 failed
+NAME    SYNC STATUS   HEALTH STATUS
+rules   Synced        Healthy
+shop    Synced        Healthy
+watch   Synced        Healthy
+$ ./check.sh
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:7be1eeb6 is there, and it runs as user 10001
+PASS  03 pipeline   the run for da5b4a8 is green, 5 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page says: Which book do you read next? Welcome to the Bookshop.
+FAIL  06 argocd     rules Synced Healthy 5028fc0 (Git: 36b9d89)
+PASS  07 numbers    2 copies answer, 0 paid orders in the last minute
+FAIL  08 alarm      OrdersFail rings (the fault began 02:36:05 UTC)
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 436 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 202 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+12 pass, 2 fail
+[exit 1]
+$ kubectl -n shop get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-5bf4467c69-2k8jc   1/1     Running   0          4m55s
+bookshop-5bf4467c69-8tnhh   1/1     Running   0          4m58s
+visitors-65c86b685-4rgn2    1/1     Running   0          26m
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+02:37:11 RINGS OrdersFail: 100% of the orders fail
+$ ./check.sh run
+PASS  04 servers    no changes: 2 of our servers fit the files
+FAIL  05 cluster    the page is there, and the order fails
+FAIL  06 argocd     rules Synced Healthy 5028fc0 (Git: 36b9d89)
+1 pass, 2 fail
+[exit 1]
+$ curl -sG localhost:3168/loki/api/v1/query_range --data-urlencode 'query={app="bookshop"} |= "failed"' --data-urlencode limit=2 | jq -r '.data.result[].values[][1]'
+{"version": "da5b4a8", "event": "order failed", "reason": "no answer from Redis"}
+{"version": "da5b4a8", "event": "order failed", "reason": "no answer from Redis"}
+order failed
+["INCRBY",3318,true,"ConnectionError: Error 111 connecting to redis:6379. Connection refused."]
+["POST /order",6064,503,true]
+$ git --no-pager log --oneline -3
+36b9d89 Save memory
+5028fc0 Bring da5b4a8 into the cluster
+da5b4a8 Revert "A short greeting"
+$ git revert --no-edit HEAD | head -1
+[main 2c77c96] Revert "Save memory"
+the revert goes out 173 s after the push of the fault
+$ git push -q
+$ ./now.sh
+Argo CD reads Git now
+   0.7 s  02:37:44 UTC  an order gets: 503
+   0.7 s  02:37:44 UTC  alarm: firing
+   0.8 s  02:37:45 UTC  Argo CD: Synced Healthy
+   1.0 s  02:37:45 UTC  phone: 02:37:11 RINGS OrdersFail: 100% of the orders fail
+   2.1 s  02:37:46 UTC  Argo CD: Synced Progressing
+   4.5 s  02:37:48 UTC  an order gets: 201
+   4.6 s  02:37:48 UTC  Argo CD: Synced Healthy
+  63.0 s  02:38:47 UTC  alarm: calm
+  67.1 s  02:38:51 UTC  phone: 02:38:51 OVER OrdersFail: 8.247% of the orders fail
+49 orders, 3 failed
+orders after: 1611
+$ git commit -qam "The check buys a book"
+$ git push -q
+Argo CD reads Git now
+PASS  01 code       a clean copy passes 3 tests
+PASS  02 image      sha256:7be1eeb6 is there, and it runs as user 10001
+PASS  03 pipeline   the run for da5b4a8 is green, 5 seconds
+PASS  04 servers    no changes: 2 of our servers fit the files
+PASS  05 cluster    the front page is there, and order 1620 is paid
+PASS  06 argocd     rules shop watch: Synced, Healthy, commit 7cd73f7
+PASS  07 numbers    2 copies answer, 96 paid orders in the last minute
+PASS  08 alarm      the rule OrdersFail is loaded, and nothing rings
+PASS  09 dashboard  all 3 graphs of the page Bookshop have values
+PASS  10 logs       Loki has 452 lines of the last five minutes
+PASS  11 traces     the trace of a new order has 2 steps
+PASS  12 backup     the newest copy came back, with 202 orders
+PASS  13 signature  each running image has our signature
+PASS  14 rules      a part with no team is refused, and the reader cannot delete
+14 pass, 0 fail
+all green 85 s after the push of the repair
+$ kubectl -n watch logs deployment/phone
+phone: waits for alarms
+02:37:11 RINGS OrdersFail: 100% of the orders fail
+02:38:51 OVER OrdersFail: 8.247% of the orders fail
+19:08:55 runner: waits for commits
+19:08:55 35753f7 is new: The Bookshop and 14 checks
+19:09:19 35753f7 GREEN, 23 s
+19:15:14 e46fb93 is new: Sign each image, and two rules for the cluster
+19:15:22 e46fb93 GREEN, 7 s
+19:17:42 9e43448 is new: A new greeting
+19:17:50 9e43448 GREEN, 7 s
+19:22:22 42c7010 is new: A new greeting
+19:22:34 42c7010 GREEN, 11 s
+19:28:09 7d17192 is new: A new greeting
+19:28:13 7d17192 GREEN, 3 s
+19:32:09 0d4b313 is new: A short greeting
+19:32:17 0d4b313 RED, see .runner/0d4b313.log, 8 s
+19:32:28 da5b4a8 is new: Revert "A short greeting"
+19:32:33 da5b4a8 GREEN, 5 s
+final-grafana 533.3MiB / 7.75GiB
+final-door 10.95MiB / 7.75GiB
+bookshop-final-control-plane 2.428GiB / 7.75GiB
+final-registry 33.82MiB / 7.75GiB
+final-git 15.87MiB / 7.75GiB
+free disk in Docker: 13G
+Deleting cluster "bookshop-final" ...
+Deleted nodes: ["bookshop-final-control-plane"]
+final-git
+final-registry
+final-door
+final-grafana
+final
+gone: the cluster, the servers and the images of the bookshop

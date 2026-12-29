@@ -4,8 +4,8 @@
   var line = function (x, y, a, b, op, c) { return part(X0(x, y, a, 23, 'start', 650) + (b ? X0(x, y + 29, b, 21, 'start', 600, c || C.MUT) : ''), o(op)); };
 
   S[11] = function () {
-    var s = F.map('m11', { on: 0 }), e = '7@script', i, m;
-    s += F.pale(1, 2, { on: 1, off: '4@image', wait: '@stage+500' }) + F.pale(2, 3, { on: 1, off: '5@pipeline', wait: '@stage+500' });
+    var s = F.map('m11', { on: 0 }), e = '8@script', i, m;
+    s += F.pale(1, 2, { on: 1, off: '4@image', wait: '@stage+500' }) + F.pale(2, 3, { on: 1, off: '6@pipeline', wait: '@stage+500' });
     // 1 the code
     s += F.col(0, 1, 'git', 'Code', [1, '@code'], e, []); m = mid(0);
     s += part(F.hl(X[0] + 24, 194, 300, 66, 12) + '<rect class="own" x="' + (X[0] + 24) + '" y="194" width="300" height="66" rx="12" fill="#FBF5EC" stroke="#CDB07B" stroke-width="2"/>' + k.known('git', X[0] + 60, 227, 42) + X0(X[0] + 92, 235, 'The Git server', 24, 'start', 700), o({ on: 1, off: e, wait: '@code' }));
@@ -17,13 +17,13 @@
     // 2 the image
     s += F.col(1, 2, 'image', 'Image', [4, '@image'], e, []); m = mid(1);
     s += F.box(X[1] + 24, 194, 300, 236, { on: 4, off: e, now: ['4@registry'], wait: '@registry' }, { c: '#F6F0F6', s: '#A98AA6' }) + part(k.known('registry', X[1] + 58, 226, 40) + X0(X[1] + 88, 234, 'Registry', 24, 'start', 700) + '<path d="M' + (X[1] + 40) + ',404 h268" stroke="#A98AA6" stroke-width="6" stroke-linecap="round"/>', o({ on: 4, off: e, wait: '@registry' })) + part(k.imgD(X[1] + 64, 276, 220, 122, 'app', { word: 'bookshop', fs: 28 }), o({ on: 4, off: e, wait: '@store' }));
-    s += F.box(X[1] + 24, 450, 300, 170, { on: 4, off: e, now: ['4@root'], wait: '@run' }) + part(k.known('person', X[1] + 66, 496, 50), o({ on: 4, off: e, wait: '@run' })) + line(X[1] + 104, 490, 'Runs as user', '10001', { on: 4, off: e, wait: '@run' }, INK) + F.one(X[1] + 44, 552, 260, 'Not root', { on: 4, off: e, wait: '@root' }, 'ok', { h: 50 });
+    s += F.box(X[1] + 24, 450, 300, 170, { on: 5, off: e, now: ['5@root'], wait: '@run' }) + part(k.known('person', X[1] + 66, 496, 50), o({ on: 5, off: e, wait: '@run' })) + line(X[1] + 104, 490, 'Runs as user', '10001', { on: 5, off: e, wait: '@run' }, INK) + F.one(X[1] + 44, 552, 260, 'Not root', { on: 5, off: e, wait: '@root' }, 'ok', { h: 50 });
     // 3 the pipeline
-    s += F.col(2, 3, 'pipeline', 'Pipeline', [5, '@pipeline'], e, []); m = mid(2);
-    ['Run the tests', 'Build the image', 'Write it into Git'].forEach(function (q, i) { var y = 196 + i * 88; s += F.one(X[2] + 20, y, 308, q, { on: 5, off: e, wait: L(5, '@steps', 0) + i * 260 }, '', { h: 62, z: 23 }) + (i ? F.ar('M' + m + ',' + (y - 24) + ' V' + (y - 14), [m, y - 3], { on: 5, off: e, wait: L(5, '@steps', 0) + i * 260 }, null, { a: 90 }) : ''); });
-    s += F.one(X[2] + 20, 462, 308, 'GitHub: a runner', { on: 6, off: e, now: ['6@runner'], wait: '@runner' }, '', { icon: 'github-actions', h: 62 });
-    s += F.stand(X[2] + 20, 540, 308, 'runner.py', 'stands in for it', { on: 6, off: e, now: ['6@program'], wait: '@program' });
-    return { s: s, dy: 0, go: F.go(7, {}, [F.dive('m11', 'build', 1, '@build', 7, '@script'), F.lamps('m11', F.OFF, [[7, '@three', 'ggg...........', 140]]), F.count('m11n', 0, [[7, '@three', 1], [7, '@three+140', 2], [7, '@three+280', 3]])]) };
+    s += F.col(2, 3, 'pipeline', 'Pipeline', [6, '@pipeline'], e, []); m = mid(2);
+    ['Run the tests', 'Build the image', 'Write it into Git'].forEach(function (q, i) { var y = 196 + i * 88; s += F.one(X[2] + 20, y, 308, q, { on: 6, off: e, wait: L(6, '@steps', 0) + i * 260 }, '', { h: 62, z: 23 }) + (i ? F.ar('M' + m + ',' + (y - 24) + ' V' + (y - 14), [m, y - 3], { on: 6, off: e, wait: L(6, '@steps', 0) + i * 260 }, null, { a: 90 }) : ''); });
+    s += F.one(X[2] + 20, 462, 308, 'GitHub: a runner', { on: 7, off: e, now: ['7@runner'], wait: '@runner' }, '', { icon: 'github-actions', h: 62 });
+    s += F.stand(X[2] + 20, 540, 308, 'runner.py', 'stands in for it', { on: 7, off: e, now: ['7@program'], wait: '@program' });
+    return { s: s, dy: 0, go: F.go(8, {}, [F.dive('m11', 'build', 1, '@build', 8, '@script'), F.lamps('m11', F.OFF, [[8, '@three', 'ggg...........', 140]]), F.count('m11n', 0, [[8, '@three', 1], [8, '@three+140', 2], [8, '@three+280', 3]])]) };
   };
 
   S[12] = function () {
@@ -99,7 +99,7 @@
     // 13 the signature
     m = mid(1); b = X[1] + 24; s += F.col(1, 13, 'certificate', 'Signature', [3, '@signature'], e, []);
     var seal = function (x, y) { return '<g class="own"><path d="M' + (x - 11) + ',' + (y + 14) + ' l-5,26 16,-8 16,8 -5,-26 z" fill="#2F7650"/><circle cx="' + x + '" cy="' + y + '" r="21" fill="' + C.OK + '" stroke="#fff" stroke-width="3"/><path d="M' + (x - 8) + ',' + y + ' l6,7 11,-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'; };
-    s += part(k.imgD(b + 60, 192, 180, 84, 'app', { word: 'shop', fs: 25 }), o({ on: 3, off: e, wait: '@image' })) + part(seal(b + 240, 216), o({ on: 3, off: e, wait: '@signs' })) + F.tx(m, 310, 'The pipeline signs it', 22, { on: 3, off: e, wait: '@builds' }, 'middle', C.MUT);
+    s += part(k.imgD(b + 60, 192, 180, 84, 'app', { word: 'shop', fs: 25 }), o({ on: 3, off: e, wait: '@image' })) + part(seal(b + 240, 216), o({ on: 3, off: e, wait: '@signs' })) + F.tx(m, 310, 'The pipeline signs it', 22, { on: 3, off: e, wait: '@signs' }, 'middle', C.MUT);
     s += part(F.hl(b, 330, 300, 88, 12) + '<rect class="own" x="' + b + '" y="330" width="300" height="88" rx="12" fill="#EEF4FF" stroke="#326CE5" stroke-width="2.200"/>' + k.known('guardrail', b + 44, 374, 50) + X0(b + 82, 367, 'The gate', 24, 'start', 700) + X0(b + 82, 397, 'of the cluster', 22, 'start', 600, C.MUT), o({ on: 4, off: e, now: ['4@refuses'], wait: '@cluster' }));
     s += part(k.imgD(b + 60, 444, 180, 84, 'app', { word: 'shop', fs: 25, state: 'off' }), o({ on: 4, off: e, wait: '@image' })) + F.one(b, 546, 300, 'No signature: refused', { on: 4, off: e, now: ['4@no'], wait: '@refuses' }, 'ok', { h: 62, z: 23 });
     // 14 the rules

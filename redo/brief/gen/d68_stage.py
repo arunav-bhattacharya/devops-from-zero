@@ -61,8 +61,8 @@ def step(title, beats, rule, **state):
     return {"title": title, "show": list(THINGS), "set": state, "links": {}, "beats": out, "callout": list(rule)}
 
 
-NEWT = plan("new greeting", "Redis: 1")
-OLDT = plan("greeting", "Redis: 1")
+NEWT = plan("new text", "Redis 1")
+OLDT = plan("text", "Redis 1")
 STEPS = [
     step("Six parts, and no way between them", [
         beat("Felix knows each of these parts from a small test.", None, ["felix"], [], [("felix", "each test green", "mint")]),
@@ -72,16 +72,16 @@ STEPS = [
     ], ("warn", "The trap", "Each part is green alone, and the system does not run."), git=plan(), shop=node()),
 
     step("Cut the way, and ask at each cut", [
-        beat("The greeting is a line on the laptop, and then a line in Git.", None, ["felix", "git"], [("push", "mine")], [("git", "a result", "violet")], git=plan("greeting", "")),
+        beat("The greeting is a line on the laptop, and then a line in Git.", None, ["felix", "git"], [("push", "mine")], [("git", "a result", "violet")], git=plan("text", "")),
         beat("Then it is a part of an image, and then a page for visitors.", None, ["pipe", "shop"], [("make", "mine"), ("bring", "mine", 800)], [("pipe", "a result", "violet"), ("shop", "a result", "violet")]),
         beat("At each result, one command can ask: is it there?", None, ["felix"], [], [("felix", "14 checks", "violet")]),
         beat("Nothing runs yet, so each check must say fail.", None, ["felix"], [], [("felix", "0 pass, 14 fail", "sand")]),
     ], ("insight", "Key idea", "A check that cannot say fail proves nothing."), git=plan(), shop=node()),
 
     step("Build: three stages", [
-        beat("Felix pushes his files to the Git server.", None, ["felix", "git"], [("push", "mine")], [("git", "1 code", "violet")], git=OLDT),
-        beat("The pipeline gets a clean copy, and runs the tests.", None, ["pipe"], [("make", "mine")], [("pipe", "3 pipeline", "violet")]),
-        beat("It builds the image, and writes its number back into Git.", None, ["pipe", "git"], [("make", "back", 0, "back")], [("pipe", "2 image", "violet"), ("git", "number of the image", "violet")]),
+        beat("Felix pushes his files to the Git server.", None, ["felix", "git"], [("push", "mine")], [("git", "code", "violet")], git=OLDT),
+        beat("The pipeline gets a clean copy, and runs the tests.", None, ["pipe"], [("make", "mine")], [("pipe", "pipeline", "violet")]),
+        beat("It builds the image, and writes its number back into Git.", None, ["pipe", "git"], [("make", "back", 0, "back")], [("pipe", "image", "violet"), ("git", "number of the image", "violet")]),
         beat("Three checks are green, and eleven wait for their part.", None, ["felix"], [], [("felix", "3 pass, 11 fail", "sand")]),
     ], ("insight", "Key idea", "The pipeline ends in Git. It has no key for the cluster."), git=plan(), shop=node()),
 
@@ -95,8 +95,8 @@ STEPS = [
     step("A good line meets a good rule", [
         beat("Three more stages protect the shop: backup, signature and rules.", None, ["felix"], [], [("felix", "14 pass, 0 fail", "mint")]),
         beat("Felix gives Redis a limit for its memory, and pushes.", None, ["git"], [("push", "mine")], [("git", "a limit for Redis", "violet")]),
-        beat("The cluster refuses it, because Redis has no team name.", None, ["shop"], [("bring", "msg")], [("shop", "refused: no team", "danger"), ("argo", "OutOfSync", "danger")]),
-        beat("He adds the name, and the change goes in.", None, ["git", "shop"], [("push", "mine"), ("bring", "msg", 900)], [("git", "team: felix", "mint"), ("shop", "limit is active", "mint"), ("argo", "Synced", "mint")]),
+        beat("The cluster refuses it, because Redis has no team name.", None, ["shop"], [("bring", "msg")], [("shop", "refused: no team", "danger"), ("argo", "OutOfSync", "danger"), ("felix", "13 pass, 1 fail", "danger")]),
+        beat("He adds the name, and the change goes in.", None, ["git", "shop"], [("push", "mine"), ("bring", "msg", 900)], [("git", "team: felix", "mint"), ("shop", "limit is active", "mint"), ("argo", "Synced", "mint"), ("felix", "14 pass, 0 fail", "mint")]),
     ], ("insight", "Key idea", "Run all checks after each change. The fault is often in an old part."), git=OLDT, shop=node(B, B, G)),
 
     step("One greeting goes the full way", [
@@ -108,7 +108,7 @@ STEPS = [
 
     step("Redis stops, two times", [
         beat("Felix stops Redis by hand, and Argo CD brings it back.", "Felix stops Redis by hand, and Argo C D brings it back.", ["argo", "shop"], [("bring", "msg")], [("argo", "Git says 1", "mint"), ("phone", "silent", "sand")]),
-        beat("Then the same fault comes through Git: zero copies.", None, ["git", "shop"], [("push", "mine"), ("bring", "msg", 900)], [("git", "a wrong plan", "danger"), ("argo", "Synced, Healthy", "sand"), ("shop", "orders fail", "danger")], git=plan("new greeting", "Redis: 0"), shop=node(P, P, X)),
+        beat("Then the same fault comes through Git: zero copies.", None, ["git", "shop"], [("push", "mine"), ("bring", "msg", 900)], [("git", "a wrong plan", "danger"), ("argo", "Synced, Healthy", "sand"), ("shop", "orders fail", "danger")], git=plan("new text", "Redis 0"), shop=node(P, P, X)),
         beat("After more than one minute of failed orders, the phone rings.", None, ["phone"], [("ring", "req")], [("phone", "orders fail", "danger")], phone={"state": "ring"}),
         beat("He takes the commit back, and the visitors can buy again.", None, ["git", "shop"], [("push", "mine"), ("bring", "msg", 900)], [("git", "git revert", "mint"), ("argo", "Synced, Healthy", "mint"), ("shop", "orders are good", "mint"), ("phone", "over", "mint")], git=NEWT, shop=node(P, P, G), phone={"state": "down"}),
     ], ("warn", "The trap", "Equal to Git is not the same as right."), git=NEWT, shop=node(P, P, G), phone={"state": "down"}),

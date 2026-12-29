@@ -86,7 +86,7 @@
     9
    ],
    "still": "9.96",
-   "body": "Write down your stages, and one question for each. Then make a check out of each question.\n\nHow do you find the stages? Follow one small thing, here the greeting, from your laptop to a visitor. At each place where one part gives a result to the next part, make a cut. Ask: what can I look at here?\n\nA check is a command that ends with an [exit code](#d07): 0 for pass, each other number for fail. Four rules make it honest:\n\n| Rule | Because |\n|---|---|\n| It asks the running system, not a file of notes | A note says what was true when you wrote it |\n| It says only pass or fail | \"Almost\" is different for each person |\n| It said fail at least one time | If not, you do not know that it can |\n| No answer is a fail | If a check cannot ask, it knows nothing |\n\nThis is the check of stage five. Its last line is for people, and its exit code is for the script:\n\n```bash checks/05-run-cluster.sh\n#!/bin/bash\n# The shop answers a visitor, through the door in front of the cluster.\n. checks/lib.sh\npage=$(ask http://localhost:8068/) ||\n  stop \"the front page does not answer\"\necho \"the front page says: $page\"\n```\n\n`ask` is a short name for `curl` with two options. It ends with an error when the answer is an error, and it waits for ten seconds at most. `stop` prints a line and ends with 1. Both are in `checks/lib.sh`.\n\nThe script `check.sh` runs all files in `checks/` in the order of their names. It prints the last line of each one, and counts.",
+   "body": "Write down your stages, and one question for each. Then make a check out of each question.\n\nHow do you find the stages? Follow one small thing, here the greeting, from your laptop to a visitor. At each place where one part gives a result to the next part, make a cut. Ask: what can I look at here?\n\nA check is a command that ends with an [exit code](#d07): 0 for pass, each other number for fail. Four rules make it honest:\n\n| Rule | Because |\n|---|---|\n| It asks the running system, not a file of notes | A note says what was true when you wrote it |\n| It says only pass or fail | \"Almost\" is different for each person |\n| It said fail at least one time | If not, you do not know that it can |\n| No answer is a fail | If a check cannot ask, it knows nothing |\n\nThis is the check of stage five. Its last line is for people, and its exit code is for the script:\n\n```bash checks/05-run-cluster.sh\n#!/bin/bash\n# A visitor gets an answer through the door.\n. checks/lib.sh\npage=$(ask http://localhost:8068/) ||\n  stop \"the front page does not answer\"\necho \"the front page says: $page\"\n```\n\n`ask` is a short name for `curl` with two options. It ends with an error when the answer is an error, and it waits for ten seconds at most. `stop` prints a line and ends with 1. Both are in `checks/lib.sh`.\n\nThe script `check.sh` runs all files in `checks/` in the order of their names. It prints the last line of each one, and counts.",
    "try": {
     "title": "Run fourteen checks on nothing",
     "minutes": 6,
@@ -133,7 +133,7 @@
     "title": "Make the group build green",
     "minutes": 8,
     "steps": [
-     "Run the first line of the box. It starts the Git server and the registry.",
+     "Run the first two lines of the box in the folder of the lab. They start the Git server and the registry.",
      "Run the next six lines. They go into your project, and make the first commit and the first push.",
      "Run the next two lines. The first one starts the runner. The second one waits until the pipeline is ready, and gets its commit.",
      "Run the last two lines. Read what the runner did, and check the group."
@@ -142,7 +142,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./start.sh\ncd ~/bookshop-final\ngit init -b main\ngit add .\ngit commit -qm \"The Bookshop and 14 checks\"\ngit remote add origin http://localhost:8069/bookshop.git\ngit push -qu origin main\n./pipeline/start.sh\n./wait.sh\ncat .runner/log\n./check.sh build",
+     "src": "cd ~/code/devops-from-zero/labs/bookshop-final\n./start.sh\ncd ~/bookshop-final\ngit init -b main\ngit add .\ngit commit -qm \"The Bookshop and 14 checks\"\ngit remote add origin http://localhost:8069/bookshop.git\ngit push -qu origin main\n./pipeline/start.sh\n./wait.sh\ncat .runner/log\n./check.sh build",
      "terminal": {
       "dir": "bookshop-final",
       "branch": ""
@@ -173,7 +173,7 @@
     "minutes": 15,
     "steps": [
      "Run the first two lines of the box in the folder of the lab. They make the cluster with Argo CD, in two minutes or more. Two lines with `WARNING` are normal here.",
-     "Run the next five lines. Terraform makes the two servers beside the cluster, and its lock file goes into Git.",
+     "Run the next six lines. Terraform makes the two servers beside the cluster, and its lock file goes into Git.",
      "Run the next three lines. Argo CD brings the shop, and the script checks the group run.",
      "Run the next three lines. Argo CD brings the tools for the group watch. The minute of `sleep` gives them time to collect some numbers.",
      "Run the last line. Then open `http://localhost:8068` and `http://localhost:3068/d/bookshop` in your browser."
@@ -203,15 +203,15 @@
     17
    ],
    "still": "17.96",
-   "body": "Protect the system now, and then see how a new rule stops an old part.\n\n| Stage | Its check asks | Lessons |\n|---|---|---|\n| 12 Backup | Is the newest copy from today, and does it come back? | [Backup](#d74), [data of a container](#d20) |\n| 13 Signature | Does each running image have our signature? | [Supply chain](#d63) |\n| 14 Rules | Is a part with no team refused? Can the helper only look? | [Policies](#d64), [team label](#d67), [AI agents](#d66), [rights](#d81) |\n\n`backup.sh` brings one file out of the cluster. A [timetable](#d07) can start it each night. The check then takes the newest file, starts an empty Redis with it, and reads the number of orders. So it finds two faults: no copy, and a copy that does not come back.\n\nThen comes the small change that turned a green system red. A limit for the memory of Redis is good, and the rule for the team is good too. Argo CD showed this message:\n\n```text\n$ ./why.sh\nredis: error when patching \"/dev/shm/...\": admission webhook\n\"vpol.validate.kyverno.svc-fail\" denied the request: Policy team-label\nfailed: Write the label \"team\" into the part that makes the Pods.\n```\n\nRead it from the back. The last part is the text of our own rule. `team-label` is its name. The word `denied` comes from the cluster: it asked Kyverno before it stored the change, and Kyverno said no.\n\nTwo things did not break. The old Redis goes on, because the rule looks only at a change or at a new part. And the visitors can still buy. But the system now has a hidden fault: Redis cannot get any change. Without the check, Felix finds this on the day when he needs one.\n\nAfter this day, the rule for the work is: run the full list after each change. All fourteen checks needed 25 seconds.",
+   "body": "Protect the system now, and then see how a new rule stops an old part.\n\n| Stage | Its check asks | Lessons |\n|---|---|---|\n| 12 Backup | Is the newest copy from today, and does it come back? | [Backup](#d74), [data of a container](#d20) |\n| 13 Signature | Does each running image have our signature? | [Supply chain](#d63) |\n| 14 Rules | Is a part with no team refused? Can the helper only look? | [Policies](#d64), [team label](#d67), [AI agents](#d66), [rights](#d81) |\n\nTwo tools do the work here. `cosign` makes the signature of an image. Kyverno is a guard at the entrance of the cluster: it reads each new part, and refuses the ones that break a rule.\n\n`backup.sh` brings one file out of the cluster. A [timetable](#d07) can start it each night. The check then takes the newest file, starts an empty Redis with it, and reads the number of orders. So it finds two faults: no copy, and a copy that does not come back.\n\nThen comes the small change that turned a green system red. A limit for the memory of Redis is good, and the rule for the team is good too. Argo CD showed this message:\n\n```text\n$ ./why.sh\nredis: error when patching \"/dev/shm/...\": admission webhook\n\"vpol.validate.kyverno.svc-fail\" denied the request: Policy team-label\nfailed: Write the label \"team\" into the part that makes the Pods.\n```\n\nRead it from the back. The last part is the text of our own rule. `team-label` is its name. The word `denied` comes from the cluster: it asked Kyverno before it stored the change, and Kyverno said no.\n\nTwo things did not break. The old Redis goes on, because the rule looks only at a change or at a new part. And the visitors can still buy. But the system now has a hidden fault: Redis cannot get any change. Without the check, Felix finds this on the day when he needs one.\n\nAfter this day, the rule for the work is: run the full list after each change. All fourteen checks needed 25 seconds.",
    "try": {
     "title": "Protect it, and break a joint",
     "minutes": 12,
     "steps": [
      "Run the first four lines of the box. They make a key pair, install Kyverno, and make the first backup.",
-     "Run the next five lines. The pipeline signs the image now. Then Argo CD brings the rules.",
+     "Run the next six lines. The pipeline signs the image now. Then Argo CD brings the rules.",
      "Run the next line. All fourteen stages are green.",
-     "Run the next five lines. They give Redis a limit for its memory. Read the message at the end.",
+     "Run the next seven lines. They give Redis a limit for its memory. Read the message at the end.",
      "Run the last five lines. They add the label, and check again."
     ],
     "expect": "First `14 pass, 0 fail`. Then stage 06 says fail, and the message ends with `Write the label \"team\" into the part that makes the Pods.` At the end, the group run is green again.",
@@ -239,7 +239,7 @@
     20
    ],
    "still": "19.96",
-   "body": "Change one line, push it, and measure the time until a visitor can read it.\n\nThis is one of our runs, from the moment of `git push`:\n\n```text\n  15.6 s  the pipeline is green, and its commit is in Git\n 229.4 s  Argo CD has this commit\n 236.6 s  the first visitor sees the new text\n 244.4 s  ten answers in a row are new (244 answers, 0 failed)\n```\n\nThe longest piece is the wait for Argo CD. It asks Git each 120 seconds, plus a random time of 0 to 60 seconds. The answer can also be some minutes old. [GitOps with Argo CD](#d47) explains this. In six runs, the full way needed 91 to 349 seconds.\n\nIs the wait a fault? No, it is a price. The pipeline has no key for the cluster, so a stolen pipeline cannot change it directly. If you wait for one change, `./now.sh` asks Argo CD to read Git at once.\n\nHow do you find this change later? The pipeline puts the first seven signs of the commit into the image, and the app writes them into each line and each number:\n\n```text\n$ curl -sG localhost:3168/loki/api/v1/query_range \\\n    --data-urlencode 'query={app=\"bookshop\"}' \\\n    --data-urlencode limit=1 | jq -r '.data.result[].values[][1]'\n{\"version\": \"bb5c0ca\", \"event\": \"order paid\", \"order\": 983, ...\n```\n\nThe dashboard has one line for each version. When a graph becomes bad at ten o'clock, you see which version came at ten o'clock. `git show` with these seven signs then shows the change, the person and the reason.\n\nAnd a bad change? A test stops it before all other parts. We wrote the greeting `Hello.`, and the test wants the name of the shop:\n\n```text\nFAILED test_app.py::test_front_page_has_the_name_of_the_shop - ...\n1 failed, 2 passed in 4.61s\n```\n\nThe cluster heard nothing about it, and the visitors saw the old greeting.",
+   "body": "Change one line, push it, and measure the time until a visitor can read it.\n\nThis is one of our runs, from the moment of `git push`:\n\n```text\n  15.6 s  the pipeline is green, and its commit is in Git\n 229.4 s  Argo CD has this commit\n 236.6 s  the first visitor sees the new text\n 244.4 s  ten answers in a row are new (244 answers, 0 failed)\n```\n\nThe longest piece is the wait for Argo CD. It asks Git each 120 seconds, plus a random time of 0 to 60 seconds. It also keeps the answer for up to three minutes, so the answer can be old. [GitOps with Argo CD](#d47) explains this. In six runs, the full way needed 91 to 349 seconds.\n\nIs the wait a fault? No, it is a price. The pipeline has no key for the cluster, so a stolen pipeline cannot change it directly. If you wait for one change, `./now.sh` asks Argo CD to read Git at once.\n\nHow do you find this change later? The pipeline puts the first seven signs of the commit into the image, and the app writes them into each line and each number:\n\n```text\n$ curl -sG localhost:3168/loki/api/v1/query_range \\\n    --data-urlencode 'query={app=\"bookshop\"}' \\\n    --data-urlencode limit=1 | jq -r '.data.result[].values[][1]'\n{\"version\": \"bb5c0ca\", \"event\": \"order paid\", \"order\": 983, ...\n```\n\nThe dashboard has one line for each version. When a graph becomes bad at ten o'clock, you see which version came at ten o'clock. `git show` with these seven signs then shows the change, the person and the reason.\n\nAnd a bad change? A test stops it before all other parts. We wrote the greeting `Hello.`, and the test wants the name of the shop:\n\n```text\nFAILED test_app.py::test_front_page_has_the_name_of_the_shop - ...\n1 failed, 2 passed in 4.61s\n```\n\nThe cluster heard nothing about it, and the visitors saw the old greeting.",
    "figure": {
     "title": "Nearly all of the way is a wait",
     "lead": "The time from git push to the first visitor who reads the new greeting, in three pieces, in seconds.",
@@ -287,13 +287,13 @@
     "minutes": 15,
     "steps": [
      "Write one sentence: what do you expect when Redis stops? Then run the first four lines of the box. They stop Redis by hand and check the store again.",
-     "Run the next five lines. They bring the same fault through Git, and wait for two minutes. Read the messages of the phone.",
+     "Run the next six lines. They bring the same fault through Git, and wait for two minutes. Read the messages of the phone.",
      "Run the next line, and find the check that is green and blind.",
      "Run the next two lines. They bring the better check of stage five, and it says fail.",
-     "Run the next five lines. They take the fault back, and wait for two minutes.",
-     "Run the last four lines. They keep the better check in Git, and run all checks."
+     "Run the next six lines. They take the fault back, and wait for two minutes.",
+     "Run the last five lines. They keep the better check in Git, and run all checks."
     ],
-    "expect": "By hand, Redis is back after some seconds, and the phone is silent. Through Git, the phone says `RINGS OrdersFail`. After the repair it says `OVER`, and the last line is `14 pass, 0 fail`.",
+    "expect": "By hand, Redis is back in less than 20 seconds (in our runs, 2 and 11), and the phone is silent. Through Git, the phone says `RINGS OrdersFail`. After the repair it says `OVER`, and the last line is `14 pass, 0 fail`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -318,7 +318,7 @@
     32
    ],
    "still": "28.96",
-   "body": "Write three short texts, so that a stranger can use your project without you.\n\nThe first page, `README.md`. What is it, how do you start it, how do you know that it is well, and what is it not?\n\nOne runbook for each fault that you saw. This is the one from the game day:\n\n```md runbooks/orders-fail.md\n# Orders fail\n\n## How you see it\n\nThe phone rings with OrdersFail. The front page can still\nwork.\n\n## What you check\n\n1. The log: `kubectl -n shop logs deployment/bookshop\n   --tail=5`. Which part gives no answer?\n2. The parts: `kubectl -n shop get deployments`. Which one\n   has `0/0` or `0/1`?\n3. The last changes: `git --no-pager log --oneline -5 --\n   deploy/shop`.\n\n## What helps\n\nIf a commit is the cause, take it back: `git revert COMMIT`,\n`git push`, `./now.sh`.\n\n## How you know that it is over\n\n`./check.sh run` buys a book, and the phone says OVER, about\none minute later.\n\n## It does not help here?\n\nThen it is a new fault. Look at the trace of one order, and\nwrite a new page after it.\n```\n\nA runbook is for a known fault. If it does not help, stop, and look at the system as in [the first 30 minutes of an incident](#d73).\n\nOne decision record for each choice that somebody will ask about:\n\n```md decisions/1-argo-asks-git.md\n# 1. Argo CD asks Git\n\n## Decision\n\nThe pipeline writes the new image into Git. Argo CD in the\ncluster reads it from there.\n\n## Why\n\nThe pipeline needs no key for the cluster. Each state of the\ncluster is a commit, so the way back is `git revert`.\n\n## Price\n\nA change waits some minutes for the next question of Argo\nCD.\n\n## Look again when\n\nA team waits for changes many times each day. Then the Git\nserver can send a message (webhook).\n```\n\nThe line with the price is the important one. It shows that you saw the other way too.\n\nWhat did we leave out of this project, and when do you add it?\n\n| Part of the course | Add it when |\n|---|---|\n| [A real cloud](#d35), [accounts](#d83) | You want to show it to people outside, and you have a [limit for the bill](#d13) |\n| [Java and Gradle](#d28) | Your app is in Java |\n| [Ansible](#d36) | You have servers with no cluster |\n| [Release to a few](#d76), [load test](#d77) | You have visitors who can lose something |\n| [Change a database](#d75) | Your app has tables |\n| [Service mesh](#d60) | Many services call each other |\n| [AI app](#d72), [help at night](#d70) | You have the numbers to test its answers |\n\nWhat can you do after this course? You can bring a change to users, prove each stage, find a fault and take it back, on a small system. What can you not do yet? You did not work with many users, with a large bill, with old systems, or with a team on call. No project on a laptop shows this, so do not say it in an interview. Say what you built, what broke, and what you changed after it.\n\nOne good next step: give the folder to one person, and say nothing. Each question of this person is a line that is missing in your `README.md`.",
+   "body": "Write three short texts, so that a stranger can use your project without you.\n\nThe first page, `README.md`. What is it, how do you start it, how do you know that it is well, and what is it not?\n\nOne runbook for each fault that you saw. This is the one from the game day:\n\n```md runbooks/orders-fail.md\n# Orders fail\n\n## How you see it\n\nThe phone rings with OrdersFail. The front page can still\nwork.\n\n## What you check\n\n1. The log: `kubectl -n shop logs deployment/bookshop\n   --tail=5`. Which part gives no answer?\n2. The parts: `kubectl -n shop get deployments`. Which one\n   has `0/0` or `0/1`?\n3. The last changes: `git --no-pager log --oneline -5 --\n   deploy/shop`.\n\n## What helps\n\nIf a commit is the cause, take it back: `git revert COMMIT`,\n`git push`, `./now.sh`.\n\n## How you know that it is over\n\n`./check.sh run` buys a book, and the phone says OVER, about\none minute later.\n\n## It does not help here?\n\nThen it is a new fault. Look at the trace of one order, and\nwrite a new page after it.\n```\n\nA runbook is for a known fault. If it does not help, stop, and look at the system as in [the first 30 minutes of an incident](#d73).\n\nOne decision record for each choice that somebody will ask about:\n\n```md decisions/1-argo-asks-git.md\n# 1. Argo CD asks Git\n\n## Decision\n\nThe pipeline writes the new image into Git. Argo CD in the\ncluster reads it from there.\n\n## Why\n\nThe pipeline needs no key for the cluster. Each state of the\ncluster is a commit, so the way back is `git revert`.\n\n## Price\n\nA change waits for the next question of Argo CD. In our\nruns, this took about one to six minutes.\n\n## Look again when\n\nA team waits for changes many times each day. Then the Git\nserver can send a message (webhook).\n```\n\nThe line with the price is the important one. It shows that you saw the other way too.\n\nWhat did we leave out of this project, and when do you add it?\n\n| Part of the course | Add it when |\n|---|---|\n| [A real cloud](#d35), [accounts](#d83) | You want to show it to people outside, and you have a [limit for the bill](#d13) |\n| [Java and Gradle](#d28) | Your app is in Java |\n| [Ansible](#d36) | You have servers with no cluster |\n| [Release to a few](#d76), [load test](#d77) | You have visitors who can lose something |\n| [Change a database](#d75) | Your app has tables |\n| [Service mesh](#d60) | Many services call each other |\n| [AI app](#d72), [help at night](#d70) | You have the numbers to test its answers |\n\nWhat can you do after this course? You can bring a change to users, prove each stage, find a fault and take it back, on a small system. What can you not do yet? You did not work with many users, with a large bill, with old systems, or with a team on call. No project on a laptop shows this, so do not say it in an interview. Say what you built, what broke, and what you changed after it.\n\nOne good next step: give the folder to one person, and say nothing. Each question of this person is a line that is missing in your `README.md`.",
    "try": {
     "title": "Be the stranger",
     "minutes": 6,
@@ -428,7 +428,7 @@
    "Begin the file with `. checks/lib.sh`, and use `k` for `kubectl`. Make it a program with `chmod +x`, and run it. It must say fail one time, with the name of a part.",
    "Give this part a limit of `50Mi`, through Git. Then run the check again.",
    "Compare your check with the file `task/15-protect-limits.sh` of the lab.",
-   "Clean up: `labs/bookshop-final/stop.sh`, then `rm -rf ~/bookshop-final ~/final-keys`."
+   "Clean up: `~/code/devops-from-zero/labs/bookshop-final/stop.sh`, then `rm -rf ~/bookshop-final ~/final-keys`."
   ],
   "hints": [
    "`k -n shop get deployments -o json` gives all parts. The limit is in `.spec.template.spec.containers[].resources.limits.memory`.",
@@ -478,7 +478,7 @@
    "why": "The check is true, but it looks at a part that nobody misses now. A good check does what the visitor wants to do. If the front page also needs Redis, one fault closes more pages than before."
   },
   {
-   "q": "On your game day, you stop a part by hand. It comes back after some seconds, and no alarm rings. You expected an alarm. What is the result?",
+   "q": "On your game day, you stop a part by hand. It comes back after eleven seconds, and no alarm rings. You expected an alarm. What is the result?",
    "options": [
     "The game day failed",
     "The alarm is broken",
@@ -587,7 +587,7 @@
   },
   {
    "q": "Why does Argo CD get the changes from Git? Your pipeline can use kubectl.",
-   "a": "Then the pipeline needs a key for the cluster, and a stolen pipeline can change all. With Argo CD, the key does not leave the cluster, and each state is a commit that I can take back. The price is a wait of some minutes for each change. For a small shop, this is fine. A team with many changes a day can add a webhook."
+   "a": "Then the pipeline needs a key for the cluster, and a stolen pipeline can change all. With Argo CD, the key does not leave the cluster, and each state is a commit that I can take back. The price is a wait for each change. I measured it: about one to six minutes. For a small shop, this is fine. A team with many changes a day can add a webhook."
   },
   {
    "q": "What is missing in your project?",
@@ -1041,7 +1041,7 @@
        "git": {
         "rows": [
          {
-          "label": "greeting"
+          "label": "text"
          },
          {}
         ]
@@ -1179,7 +1179,7 @@
       "notes": [
        [
         "git",
-        "1 code",
+        "code",
         "violet"
        ]
       ],
@@ -1187,10 +1187,10 @@
        "git": {
         "rows": [
          {
-          "label": "greeting"
+          "label": "text"
          },
          {
-          "label": "Redis: 1"
+          "label": "Redis 1"
          }
         ]
        }
@@ -1217,7 +1217,7 @@
       "notes": [
        [
         "pipe",
-        "3 pipeline",
+        "pipeline",
         "violet"
        ]
       ],
@@ -1246,7 +1246,7 @@
       "notes": [
        [
         "pipe",
-        "2 image",
+        "image",
         "violet"
        ],
        [
@@ -1305,10 +1305,10 @@
      "git": {
       "rows": [
        {
-        "label": "greeting"
+        "label": "text"
        },
        {
-        "label": "Redis: 1"
+        "label": "Redis 1"
        }
       ]
      },
@@ -1461,10 +1461,10 @@
      "git": {
       "rows": [
        {
-        "label": "greeting"
+        "label": "text"
        },
        {
-        "label": "Redis: 1"
+        "label": "Redis 1"
        }
       ]
      },
@@ -1546,6 +1546,11 @@
         "argo",
         "OutOfSync",
         "danger"
+       ],
+       [
+        "felix",
+        "13 pass, 1 fail",
+        "danger"
        ]
       ],
       "links": {
@@ -1588,6 +1593,11 @@
         "argo",
         "Synced",
         "mint"
+       ],
+       [
+        "felix",
+        "14 pass, 0 fail",
+        "mint"
        ]
       ],
       "links": {
@@ -1620,10 +1630,10 @@
      "git": {
       "rows": [
        {
-        "label": "greeting"
+        "label": "text"
        },
        {
-        "label": "Redis: 1"
+        "label": "Redis 1"
        }
       ]
      },
@@ -1661,10 +1671,10 @@
        "git": {
         "rows": [
          {
-          "label": "new greeting"
+          "label": "new text"
          },
          {
-          "label": "Redis: 1"
+          "label": "Redis 1"
          }
         ]
        }
@@ -1794,10 +1804,10 @@
      "git": {
       "rows": [
        {
-        "label": "new greeting"
+        "label": "new text"
        },
        {
-        "label": "Redis: 1"
+        "label": "Redis 1"
        }
       ]
      },
@@ -1886,10 +1896,10 @@
        "git": {
         "rows": [
          {
-          "label": "new greeting"
+          "label": "new text"
          },
          {
-          "label": "Redis: 0"
+          "label": "Redis 0"
          }
         ]
        },
@@ -1984,10 +1994,10 @@
        "git": {
         "rows": [
          {
-          "label": "new greeting"
+          "label": "new text"
          },
          {
-          "label": "Redis: 1"
+          "label": "Redis 1"
          }
         ]
        },
@@ -2033,10 +2043,10 @@
      "git": {
       "rows": [
        {
-        "label": "new greeting"
+        "label": "new text"
        },
        {
-        "label": "Redis: 1"
+        "label": "Redis 1"
        }
       ]
      },

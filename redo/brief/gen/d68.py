@@ -127,6 +127,8 @@ S5 = """Protect the system now, and then see how a new rule stops an old part.
 | 13 Signature | Does each running image have our signature? | [Supply chain](#d63) |
 | 14 Rules | Is a part with no team refused? Can the helper only look? | [Policies](#d64), [team label](#d67), [AI agents](#d66), [rights](#d81) |
 
+Two tools do the work here. `cosign` makes the signature of an image. Kyverno is a guard at the entrance of the cluster: it reads each new part, and refuses the ones that break a rule.
+
 `backup.sh` brings one file out of the cluster. A [timetable](#d07) can start it each night. The check then takes the newest file, starts an empty Redis with it, and reads the number of orders. So it finds two faults: no copy, and a copy that does not come back.
 
 Then comes the small change that turned a green system red. A limit for the memory of Redis is good, and the rule for the team is good too. Argo CD showed this message:
@@ -149,7 +151,7 @@ This is one of our runs, from the moment of `git push`:
 """ + T["WAY"] + """
 ```
 
-The longest piece is the wait for Argo CD. It asks Git each 120 seconds, plus a random time of 0 to 60 seconds. The answer can also be some minutes old. [GitOps with Argo CD](#d47) explains this. In """ + V["RUNS"] + """ runs, the full way needed """ + V["WAYS"] + """.
+The longest piece is the wait for Argo CD. It asks Git each 120 seconds, plus a random time of 0 to 60 seconds. It also keeps the answer for up to three minutes, so the answer can be old. [GitOps with Argo CD](#d47) explains this. In """ + V["RUNS"] + """ runs, the full way needed """ + V["WAYS"] + """.
 
 Is the wait a fault? No, it is a price. The pipeline has no key for the cluster, so a stolen pipeline cannot change it directly. If you wait for one change, `./now.sh` asks Argo CD to read Git at once.
 
@@ -269,15 +271,15 @@ T2 = step("Run fourteen checks on nothing", 6,
     "`0 pass, 14 fail`. No line says pass, so each check can say fail.",
     "cp -R project ~/bookshop-final\ncd ~/bookshop-final\n./check.sh", "bookshop-final")
 T3 = step("Make the group build green", 8,
-    ["Run the first line of the box. It starts the Git server and the registry.",
+    ["Run the first two lines of the box in the folder of the lab. They start the Git server and the registry.",
      "Run the next six lines. They go into your project, and make the first commit and the first push.",
      "Run the next two lines. The first one starts the runner. The second one waits until the pipeline is ready, and gets its commit.",
      "Run the last two lines. Read what the runner did, and check the group."],
     "`3 pass, 0 fail`. The log of the runner has a line with `GREEN`.",
-    "./start.sh\ncd ~/bookshop-final\ngit init -b main\ngit add .\ngit commit -qm \"The Bookshop and 14 checks\"\ngit remote add origin http://localhost:8069/bookshop.git\ngit push -qu origin main\n./pipeline/start.sh\n./wait.sh\ncat .runner/log\n./check.sh build", "bookshop-final")
+    "cd ~/code/devops-from-zero/labs/bookshop-final\n./start.sh\ncd ~/bookshop-final\ngit init -b main\ngit add .\ngit commit -qm \"The Bookshop and 14 checks\"\ngit remote add origin http://localhost:8069/bookshop.git\ngit push -qu origin main\n./pipeline/start.sh\n./wait.sh\ncat .runner/log\n./check.sh build", "bookshop-final")
 T4 = step("Run it, then watch it", 15,
     ["Run the first two lines of the box in the folder of the lab. They make the cluster with Argo CD, in two minutes or more. Two lines with `WARNING` are normal here.",
-     "Run the next five lines. Terraform makes the two servers beside the cluster, and its lock file goes into Git.",
+     "Run the next six lines. Terraform makes the two servers beside the cluster, and its lock file goes into Git.",
      "Run the next three lines. Argo CD brings the shop, and the script checks the group run.",
      "Run the next three lines. Argo CD brings the tools for the group watch. The minute of `sleep` gives them time to collect some numbers.",
      "Run the last line. Then open `http://localhost:8068` and `http://localhost:3068/d/bookshop` in your browser."],
@@ -285,9 +287,9 @@ T4 = step("Run it, then watch it", 15,
     "cd ~/code/devops-from-zero/labs/bookshop-final\n./groups/run.sh\ncd ~/bookshop-final\nterraform -chdir=infra init\nterraform -chdir=infra apply -auto-approve\ngit add infra\ngit commit -qm \"The lock file of Terraform\"\ngit push -q\nkubectl apply -f apps/shop.yaml\n./wait.sh\n./check.sh run\nkubectl apply -f apps/watch.yaml\n./wait.sh\nsleep 60\n./check.sh watch")
 T5 = step("Protect it, and break a joint", 12,
     ["Run the first four lines of the box. They make a key pair, install Kyverno, and make the first backup.",
-     "Run the next five lines. The pipeline signs the image now. Then Argo CD brings the rules.",
+     "Run the next six lines. The pipeline signs the image now. Then Argo CD brings the rules.",
      "Run the next line. All fourteen stages are green.",
-     "Run the next five lines. They give Redis a limit for its memory. Read the message at the end.",
+     "Run the next seven lines. They give Redis a limit for its memory. Read the message at the end.",
      "Run the last five lines. They add the label, and check again."],
     "First `14 pass, 0 fail`. Then stage 06 says fail, and the message ends with `Write the label \"team\" into the part that makes the Pods.` At the end, the group run is green again.",
     "cd ~/code/devops-from-zero/labs/bookshop-final\n./groups/protect.sh\ncd ~/bookshop-final\n./backup.sh\ngit add .\ngit commit -qm \"Sign each image, and two rules\"\ngit push -q\n./wait.sh\nkubectl apply -f apps/rules.yaml\n./wait.sh\n./check.sh\ncp steps/redis-limit.yaml deploy/shop/redis.yaml\ngit commit -qam \"A memory limit for Redis\"\ngit push -q\n./now.sh\nsleep 30\n./check.sh run\n./why.sh\ncp steps/redis-team.yaml deploy/shop/redis.yaml\ngit commit -qam \"Redis belongs to a team\"\ngit push -q\n./wait.sh\n./check.sh run")
@@ -301,12 +303,12 @@ T6 = step("Bring one change to a visitor", 8,
     "git --no-pager diff\ngit commit -qam \"A new greeting\"\ngit push -q\npython3 way.py\ngit pull -q\ngit --no-pager log --oneline -2")
 T7 = step("Hold your own game day", 15,
     ["Write one sentence: what do you expect when Redis stops? Then run the first four lines of the box. They stop Redis by hand and check the store again.",
-     "Run the next five lines. They bring the same fault through Git, and wait for two minutes. Read the messages of the phone.",
+     "Run the next six lines. They bring the same fault through Git, and wait for two minutes. Read the messages of the phone.",
      "Run the next line, and find the check that is green and blind.",
      "Run the next two lines. They bring the better check of stage five, and it says fail.",
-     "Run the next five lines. They take the fault back, and wait for two minutes.",
-     "Run the last four lines. They keep the better check in Git, and run all checks."],
-    "By hand, Redis is back after some seconds, and the phone is silent. Through Git, the phone says `RINGS OrdersFail`. After the repair it says `OVER`, and the last line is `14 pass, 0 fail`.",
+     "Run the next six lines. They take the fault back, and wait for two minutes.",
+     "Run the last five lines. They keep the better check in Git, and run all checks."],
+    "By hand, Redis is back in less than 20 seconds (in our runs, 2 and 11), and the phone is silent. Through Git, the phone says `RINGS OrdersFail`. After the repair it says `OVER`, and the last line is `14 pass, 0 fail`.",
     "kubectl -n shop scale deployment/redis --replicas=0\nsleep 20\nkubectl -n shop get deployment redis\nkubectl -n watch logs deployment/phone\ncp steps/redis-zero.yaml deploy/shop/redis.yaml\ngit commit -qam \"Save memory\"\ngit push -q\n./wait.sh\nsleep 120\nkubectl -n watch logs deployment/phone\n./check.sh\ncp steps/05-run-cluster.sh checks/\n./check.sh run\ngit checkout checks\ngit revert --no-edit HEAD\ngit push -q\n./wait.sh\nsleep 120\nkubectl -n watch logs deployment/phone\ncp steps/05-run-cluster.sh checks/\ngit commit -qam \"The check buys a book\"\ngit push -q\n./wait.sh\n./check.sh")
 T8 = step("Be the stranger", 6,
     ["Run the box. It gets your project from the Git server into an empty folder, as another person does.",
@@ -388,7 +390,7 @@ L = {
                   "Begin the file with `. checks/lib.sh`, and use `k` for `kubectl`. Make it a program with `chmod +x`, and run it. It must say fail one time, with the name of a part.",
                   "Give this part a limit of `50Mi`, through Git. Then run the check again.",
                   "Compare your check with the file `task/15-protect-limits.sh` of the lab.",
-                  "Clean up: `labs/bookshop-final/stop.sh`, then `rm -rf ~/bookshop-final ~/final-keys`."],
+                  "Clean up: `~/code/devops-from-zero/labs/bookshop-final/stop.sh`, then `rm -rf ~/bookshop-final ~/final-keys`."],
         "hints": ["`k -n shop get deployments -o json` gives all parts. The limit is in `.spec.template.spec.containers[].resources.limits.memory`.",
                   "The part with no limit is in `deploy/shop/visitors.yaml`. `bookshop.yaml` shows how a limit is written.",
                   "What does your check say when the cluster does not answer? Test it with a wrong name for the cluster in `checks/lib.sh`, and then set the name back."],
@@ -410,7 +412,7 @@ L = {
         {"q": "Redis stops, and no visitor can buy. Your check of the front page says pass. What do you do?",
          "options": ["Change the check, so that it buys a book", "Take the check away", "Make the front page need Redis", "Nothing, because the check is green"],
          "answer": 0, "why": "The check is true, but it looks at a part that nobody misses now. A good check does what the visitor wants to do. If the front page also needs Redis, one fault closes more pages than before."},
-        {"q": "On your game day, you stop a part by hand. It comes back after some seconds, and no alarm rings. You expected an alarm. What is the result?",
+        {"q": "On your game day, you stop a part by hand. It comes back after eleven seconds, and no alarm rings. You expected an alarm. What is the result?",
          "options": ["The game day failed", "The alarm is broken", "You must turn off Argo CD", "You learned something, and the bell is still not tested"],
          "answer": 3, "why": "The difference to your expectation is the result. The fault was too short for the alarm, so you still do not know if the bell works. Choose a second fault that stays."},
         {"q": "Why does a decision record have a line for the price?",
@@ -444,7 +446,7 @@ L = {
         {"q": "How do you know that your alarm works?",
          "a": "I broke a part on purpose. I set the store to zero copies with a commit, so that Argo CD did not repair it. The alarm came after about a minute of failed orders, as the rule says. On the same day I found that one of my checks was green while no visitor was able to buy. Now this check buys a book."},
         {"q": "Why does Argo CD get the changes from Git? Your pipeline can use kubectl.",
-         "a": "Then the pipeline needs a key for the cluster, and a stolen pipeline can change all. With Argo CD, the key does not leave the cluster, and each state is a commit that I can take back. The price is a wait of some minutes for each change. For a small shop, this is fine. A team with many changes a day can add a webhook."},
+         "a": "Then the pipeline needs a key for the cluster, and a stolen pipeline can change all. With Argo CD, the key does not leave the cluster, and each state is a commit that I can take back. The price is a wait for each change. I measured it: about one to six minutes. For a small shop, this is fine. A team with many changes a day can add a webhook."},
         {"q": "What is missing in your project?",
          "a": "It has no second server, no test environment, no real users and no team on call. The orders of the last minute can be lost when the server stops hard, because Redis writes to its disk only each minute. I wrote this into a decision record, with the point at which I want a database."}],
     "deeper": {"minutes": 6, "body": """How do you make this project your own? Do not start from an empty folder, and do not only rename the Bookshop. Take the list of checks, and change it from the left to the right.

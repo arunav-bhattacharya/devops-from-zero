@@ -12,8 +12,8 @@ cluster is a commit, so the way back is `git revert`.
 
 ## Price
 
-A change waits some minutes for the next question of Argo
-CD.
+A change waits for the next question of Argo CD. In our
+runs, this took about one to six minutes.
 
 ## Look again when
 

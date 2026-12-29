@@ -36,8 +36,9 @@
     ['A file', 'A line in Git', 'An image', 'A page'].forEach(function (q, i) { s += part('<path class="own" d="M' + (X[i] + 6) + ',502 v10 q0,8 8,8 h' + (w - 28) + ' q8,0 8,-8 v-10" fill="none" stroke="' + C.BLUE + '" stroke-width="3"/>', o({ on: 6, wait: '@piece' })) + F.tx(X[i] + w / 2, 550, q, 24, { on: 6, wait: L(6, '@result', 0) + i * 120 }, 'middle', INK, 700); });
     s += F.one(96, 578, 1088, 'Stage: a piece of the way that leaves a result', { on: 6, off: 7, now: ['6@stage'], wait: '@stage' }, 'look', { h: 62, z: 28 });
     [361, 639, 917].forEach(function (x, i) { s += part('<circle class="own" cx="' + x + '" cy="452" r="33" fill="#fff"/>' + k.known('find', x, 452, 52), o({ on: 7, now: ['7@look'], wait: L(7, '@there', 0) + i * 140 })); });
-    s += F.one(96, 578, 1088, 'Cut where a result goes from one part to the next: there you can look', { on: 7, now: ['7@look'], wait: '@cut' }, 'look', { h: 62, z: 27 });
-    return { s: s, dy: 0, go: F.go(7, { t7: { start: null, 2: [['@line', [223, 446]]], 3: [['@brings', [501, 446], 800]], 4: [['@packs', [779, 446], 800]], 5: [['@starts', [1057, 446], 800]] } }) };
+    s += F.one(96, 578, 1088, 'Cut where a result goes from one part to the next: there you can look', { on: 7, off: 8, now: ['7@look'], wait: '@cut' }, 'look', { h: 62, z: 27 });
+    s += F.one(96, 578, 1088, 'In his full system: 14 such places, so 14 stages', { on: 8, now: ['8@fourteen', '8@stages'], wait: 0 }, 'look', { h: 62, z: 28 });
+    return { s: s, dy: 0, go: F.go(8, { t7: { start: null, 2: [['@line', [223, 446]]], 3: [['@brings', [501, 446], 800]], 4: [['@packs', [779, 446], 800]], 5: [['@starts', [1057, 446], 800]] } }) };
   };
 
   S[8] = function () {
@@ -64,7 +65,7 @@
     F.GR.forEach(function (g) { var a = 157 + g[2][0] * R, H = g[2].length * R; s += part('<rect class="own" x="' + (lx + 12) + '" y="' + (a + 2) + '" width="' + (lw - 24) + '" height="' + (H - 4) + '" rx="10" fill="' + g[1] + '" fill-opacity=".09"/>' + X0(lx + lw - 26, a + H / 2 + 8, g[0], 22, 'end', 700, g[1]), o({ on: 1, wait: '@stage' })); });
     s += part(F.N14.slice(0, 14).map(function (i) { return F.lamp('l9', i, lx + 40, 157 + (i + .5) * R, 13.5) + X0(lx + 70, 157 + (i + .5) * R + 7.5, F.NAMES[i], 22, 'start', 600); }).join(''), o({ on: 1, wait: '@one' }));
     s += F.ide(96, 104, w, 1, 'checks/05-run-cluster.sh', { on: 1, off: 2, wait: '@small' }, [[1, 'curl -f localhost:8068', { on: 1, off: 2, now: ['1@file'], wait: '@file' }]]) + F.tx(421, 260, 'One small file for one stage', 27, { on: 1, off: 2, wait: '@each' }, 'middle', INK, 700);
-    s += F.term(96, 104, w, 6, { on: 2, now: [], wait: 0 }) + F.typ('ty9', 96, 104, w, 0, '$ ./check.sh', { on: 2, now: ['2@check'], wait: 0 }, L(2, '@check', 0), 48);
+    s += F.term(96, 104, w, 6, { on: 2, now: [], wait: 0 }) + F.typ('ty9', 96, 104, w, 0, '$ ./check.sh', { on: 2, now: ['2@checksh'], wait: 0 }, L(2, '@checksh', 0), 48);
     s += F.box(96, 380, w, 150, { on: 3, off: 4, now: ['3@guess'], wait: '@what' }, { c: '#F4F7FC' }) + F.tx(421, 474, '? of 14 pass', 52, { on: 3, off: 4, wait: '@what' }, 'middle', INK, 750);
     [['FAIL  01 code       the Git server does not answer', 0], ['FAIL  02 image      deploy/ names no image yet', 90], ['FAIL  03 pipeline   the pipeline never ran', 180], ['...', 270], ['0 pass, 14 fail', 360]].forEach(function (q, i) { s += F.cmd(96, 104, w, i + 1, i === 3 ? q[0] : i === 4 ? F.R(q[0]) : q[0].replace('FAIL', F.R('FAIL')), { on: 4, now: i === 4 ? ['4@zero'] : [], wait: L(4, '@zero', 0) + q[1] - 100 }, i !== 3); });
     s += F.one(96, 380, w, 'First: he has his list of work', { on: 5, now: ['5@first'], wait: '@first' }, 'ok', { h: 58, z: 26 }) + F.one(96, 452, w, 'Second: each check can say fail', { on: 6, now: ['6@second'], wait: '@second' }, 'ok', { h: 58, z: 26 });
