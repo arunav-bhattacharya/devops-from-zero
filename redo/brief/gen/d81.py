@@ -403,7 +403,7 @@ L = {
          "options": ["The file goes, because it is in this bucket", "The bucket goes", "Access denied, because this resource is the bucket and not its files", "The command to save the policy gives an error"], "answer": 2,
          "why": "A delete is an order for a file, and the name of a file has a slash after the bucket. The policy is a correct text, so you see the mistake only at the request."},
         {"q": "The answer of AWS ends with: `with an explicit deny in an identity-based policy`. You add one more Allow for this action. What changes?",
-         "options": ["Nothing, because a written no wins", "The request works", "It works after a few seconds", "Only the root user can use it"], "answer": 0,
+         "options": ["Nothing, because a written no wins", "The request works", "It works after ten seconds", "Only the root user can use it"], "answer": 0,
          "why": "AWS looks for a no first. As long as the Deny fits the request, no Allow can open it. Look for the policy with the Deny, and ask why it is there."},
         {"q": "The page of a role shows the last use of S3: yesterday. What do you know now?",
          "options": ["The role deleted a file yesterday", "The role read a file yesterday", "The role needs `s3:*`", "The role sent a request to S3 yesterday, but not which one for files"], "answer": 3,

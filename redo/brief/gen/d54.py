@@ -128,7 +128,7 @@ What happens when a part stops?
 |---|---|---|
 | Alloy | Nothing | Nothing at first. Docker keeps the lines, and Alloy goes on where it stopped |
 | Alloy, and then you delete a container | Nothing | The lines that Alloy did not read |
-| Loki | Nothing | Alloy tries again for some minutes. After that, it gives up on these lines |
+| Loki | Nothing | Alloy tries again up to 10 times. After that, it gives up on these lines |
 
 **Take care with one line of `compose.loki.yaml`:** `/var/run/docker.sock` is the door of Docker. Who can use this door can start each container, and so has all rights on the computer. The `:ro` behind it does not change this. So give it only to a program that you trust, and never open the port of Alloy to the internet."""
 
@@ -302,7 +302,7 @@ T5 = step("Let both alarms ring", 12,
      "Start the store again.",
      "Before you run the next command, say what `StoreAway` does when Alloy is stopped. Then run it, and wait for the message, for about four minutes.",
      "Start Alloy again, and look at all messages. If a message does not come after six minutes, press Ctrl+C. Then look at the state of the two rules on `localhost:3000/alerting/list`."],
-    "First `FIRING StoreAway`. While Alloy is stopped, `StoreAway` stays silent, and `FIRING NoLines` comes. Some minutes later, both say `RESOLVED`.",
+    "First `FIRING StoreAway`. While Alloy is stopped, `StoreAway` stays silent, and `FIRING NoLines` comes. At the end, both say `RESOLVED`.",
     "docker compose stop store\nuntil docker logs campus-logs-messages-1 | grep 'FIRING StoreAway'; do sleep 5; done\ndocker compose start --wait store\ndocker stop campus-logs-alloy-1\nuntil docker logs campus-logs-messages-1 | grep 'FIRING NoLines'; do sleep 5; done\ndocker start campus-logs-alloy-1\ndocker logs campus-logs-messages-1")
 T6 = step("Let Loki read a full day", 6,
     ["Run the first command. It brings an invented day with 864,000 lines to Loki. This needs less than a minute.",
@@ -403,7 +403,7 @@ L = {
          "why": "A counter is one number that grows. A log line is text about one event. This is why you need both."}],
     "terms": [
         {"term": "Log line", "plain": "One line of text that a program writes about one event."},
-        {"term": "UTC (world time)", "plain": "One clock for all places. Each time zone is some hours ahead of it or behind it."},
+        {"term": "UTC (world time)", "plain": "One clock for all places. A time zone is ahead of it or behind it, for example one hour ahead in Berlin in winter."},
         {"term": "Loki", "plain": "A store for log lines. It finds them by a few labels, and reads the text when you ask."},
         {"term": "Stream", "plain": "All log lines in Loki that have exactly the same labels."},
         {"term": "Alloy", "plain": "A collector: it reads the log lines of the containers, puts labels on them, and sends them to Loki."},

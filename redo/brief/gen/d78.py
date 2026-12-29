@@ -197,7 +197,7 @@ The rule answers only evictions. So it does not help each time:
 
 We switched one of two machines off, with one copy on each. The other copy worked all the time. But in the first @@DEADSEC@@ seconds, @@DEADLOST@@ of the orders were lost, because the cluster still sent them to the dead machine. The new copy was ready after @@DEADNEW@@ seconds, so after about six minutes.
 
-Kubernetes waits like this on purpose: 50 seconds after the last sign of a machine, it calls the machine lost. The last sign came a few seconds before we switched it off, so we counted only @@DEADSEC@@. Then it waits five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
+Kubernetes waits like this on purpose: 50 seconds after the last sign of a machine, it calls the machine lost. The last sign came about nine seconds before we switched it off, so we counted only @@DEADSEC@@. Then it waits five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
 
 S6 = """Compare two versions before you update anything: the one of the control plane, and the one of each machine.
 
@@ -334,7 +334,7 @@ T3 = step("Noon, and the first cure", 6,
      "Run the next two lines. They wait five seconds and empty the machine with both copies.",
      "Run the line with `wait`. It ends together with the guests. Read the last line of the counter.",
      "Run the last four lines. They open the machine, send the spread rule and show the copies."],
-    "Some seconds with `X`, and about 25 to 45 lost orders. Both programs write into one window, so their lines mix. After the spread rule, each machine has one copy. An old copy can still say `Terminating` for some seconds.",
+    "About 6 to 10 seconds with `X`, and about 25 to 45 lost orders. Both programs write into one window, so their lines mix. After the spread rule, each machine has one copy. An old copy can still say `Terminating` for up to 30 seconds.",
     f"python3 guests.py 60 &\nsleep 5\nkubectl drain tabletop-worker {D}\nwait\nkubectl uncordon tabletop-worker\nkubectl apply -f orders-spread.yaml\nkubectl rollout status deployment/orders\nkubectl get pods -o wide")
 T4 = step("Noon with the budget", 6,
     ["Run the first two lines of the box. They send the rule and show its number.",
@@ -410,7 +410,7 @@ L = {
         {"id": "d46", "idea": "Look at the state and the events first, and then change one thing."}],
     "warmup": {
         "q": "An app has two copies, and both are ready. You restart one machine of the cluster. When does the app stop for all customers?",
-        "options": ["Never, because it has two copies", "When both copies stand on this machine", "Always, for some seconds", "When the machine is too full"],
+        "options": ["Never, because it has two copies", "When both copies stand on this machine", "Always, for 30 seconds", "When the machine is too full"],
         "answer": 1,
         "why": "A restart stops each program on the machine. Two copies help only when they stand on two machines. The first part shows how to see this."},
     "sections": SECTIONS,

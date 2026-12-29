@@ -169,7 +169,7 @@ S4 = """Read the error before you change something. Each text names one part of 
 | `Timeout was reached` (28) | connect: no answer | the address, the firewall, the network |
 | A page, but the wrong one | none of them | the address in the cache, and the server that answered |
 
-The number is the exit code of curl. A script can read it. The refusal came after some milliseconds, and the timeout only after the three seconds that we permitted. So the time to the error is a clue too.
+The number is the exit code of curl. A script can read it. The refusal came after 24 milliseconds, and the timeout only after the three seconds that we permitted. So the time to the error is a clue too.
 
 If a firewall answers with a refusal, you see `refused` and not a timeout. And if a server is off, a timeout can come. So the text shows you where to look first, and it is not a proof.
 
@@ -200,10 +200,10 @@ This is the full plan for a move. In the example, the old time to live is one da
 |---|---|---|
 | One day before, or earlier | Set the time to live to 60 | The resolvers learn the short time only with their next answer |
 | Before the move | Test the new server with `curl --resolve` | You see the page before a customer does |
-| The move, 1 | Stop new orders for some minutes, and copy the data | Then only one list of orders grows |
+| The move, 1 | Stop new orders, and copy the data | Then only one list of orders grows |
 | The move, 2 | The old server sends all on | Old addresses lose no order |
 | The move, 3 | Change the record | New customers go to the new server |
-| After the move | Read the log of the old server. If it stays empty for some days, stop the server | Some programs keep an address for longer |
+| After the move | Read the log of the old server. If it stays empty for one day, stop the server | Some programs keep an address for longer |
 | At the end | Set the time to live back to a higher number | The name server gets fewer questions |
 
 How fast is the short time? We changed the record directly after the resolver asked, so this is the slowest case. The new address came after 61, 61 and 62 seconds in three runs.

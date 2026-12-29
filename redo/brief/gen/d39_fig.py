@@ -42,7 +42,7 @@ def chart(wide):
 
 F5 = figure("Each pause is about two times as long", "The height is the pause between a stop of the app and its next start. The last one is the maximum, five minutes.",
             chart(True), chart(False),
-            "Measured on the test Mac, one Pod for 11 minutes. The settings behind it are 10, 20, 40, 80, 160 and 300 s. The kubelet looks only now and then, so the real pauses are some seconds longer.")
+            "Measured on the test Mac, one Pod for 11 minutes. The settings behind it are 10, 20, 40, 80, 160 and 300 s. The kubelet looks only now and then, so the real pauses are up to 7 s longer.")
 
 
 def helpers(wide):

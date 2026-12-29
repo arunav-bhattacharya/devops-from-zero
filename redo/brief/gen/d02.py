@@ -361,7 +361,7 @@ T2 = step("Ask all tools at one time", 3,
     "cd ~/code/devops-from-zero/labs/laptop\ncat check.sh\nbash check.sh; echo $?")
 T3 = step("Give Docker one real job", 4,
     ["Run the first line of the box. It asks the engine for its version.",
-     "Run the second line. The first time, Docker gets the image, so it needs some seconds.",
+     "Run the second line. The first time, Docker gets the image, so it needs more time.",
      "Run the last three lines. Compare the two names, and look for a container that stayed."],
     "The engine gives a version, for example `29.5.3`. Redis gives `v=8.10.3`. Your Mac says `Darwin`, and the container says `Linux`. The last line shows no container with Redis, because of `--rm`.",
     "docker version --format '{{.Server.Version}}'\ndocker run --rm redis:8.10.3 redis-server --version\nuname -s\ndocker run --rm redis:8.10.3 uname -s\ndocker ps -a --filter ancestor=redis:8.10.3")

@@ -273,7 +273,7 @@ T0 = step("Get the model, and see green two times", 6,
      "Open the folder `labs/shoehouse` in the terminal, and run the first line of the box. The file has 1.9 GB.",
      "Run the two checks.",
      "Is your disk or your memory too small? Skip this box. From the box \"How long, and what does it cost?\" on, our recorded answers are enough."],
-    "`success` at the end of the first command. Then two times `200 healthy`. The first check can need a few seconds, because Ollama loads the model.",
+    "`success` at the end of the first command. Then two times `200 healthy`. The first check takes longer, because Ollama loads the model.",
     "ollama pull qwen3.5:2b-q4_K_M\npython3 health.py old.txt\npython3 health.py new.txt")
 T2 = step("Look into the next piece", 5,
     ["Run the first line of the box. Read the three pieces and their chances.",

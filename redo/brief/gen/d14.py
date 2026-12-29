@@ -145,7 +145,7 @@ $ docker exec practice-desk-rehearsal \\
 E: Unable to locate package gunicron
 ```
 
-What does the container not show? The role on a real server, the agent, and the time of a real first start. AWS says only: allow some minutes."""
+What does the container not show? The role on a real server, the agent, and the time of a real first start. AWS says only that the script needs extra time."""
 
 S4 = """Open a session with the ID of the server. This needs a real account and the plugin on your laptop. **A real server costs money** until you terminate it. So run `./cleanup.sh` on the same day.
 
@@ -212,7 +212,7 @@ fixed addresses: 0
 buckets: 0
 ```
 
-The real alarm goes back to its true state after the test, often in some seconds. The practice AWS keeps the state `ALARM`."""
+The real alarm goes back to its true state after the test, often within seconds. The practice AWS keeps the state `ALARM`."""
 
 S6 = """Take the simplest thing that can run your app. A server is the choice with the most work.
 
@@ -438,7 +438,7 @@ The script of this lesson needs three things from outside each time: the package
 | | Install on the first start | An image with the app in it |
 |---|---|---|
 | Work before | None | Build a new image for each version |
-| Time to the first answer | Some minutes | Less, because the app is there already |
+| Time to the first answer | Longer, because the installs run first | Less, because the app is there already |
 | Can fail at the start | Yes, at each download | Only at the settings |
 | Good for | One server, tests | Groups that grow alone |
 

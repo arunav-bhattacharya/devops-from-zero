@@ -545,7 +545,7 @@ L = {
         {"q": "How does a login with an SSH key work?",
          "a": "The private part stays with the client, and the public part is in `authorized_keys` on the server. The client signs data of this connection with the private part, and the server checks the signature with the public part. So the private part never goes over the network. The client also checks the server with `known_hosts`."},
         {"q": "How do you know that a backup is good?",
-         "a": "I restore it. A regular job makes a test database from the newest copy and compares some numbers, for example the count of the orders. The copy is on a different server, and old versions stay for some days. An alarm comes when the last good backup is too old."}],
+         "a": "I restore it. A regular job makes a test database from the newest copy and compares some numbers, for example the count of the orders. The copy is on a different server, and old versions stay for seven days. An alarm comes when the last good backup is too old."}],
     "deeper": {"minutes": 5, "body": """What occurs when one night takes longer than a day, or when somebody starts the script by hand at two in the morning? Two copies of the script then write into `shop.new` at the same time.
 
 The command `flock` prevents this. It holds a lock file while your command runs, and with `-n` a second start stops at once:

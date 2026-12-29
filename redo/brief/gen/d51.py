@@ -117,7 +117,7 @@ And after a restart? When a value is smaller than the one before it, `rate()` ta
 
 """ + term(ask("shop_orders_total", 4), ask("rate(shop_orders_total[5m]) * 60", 2), ask("resets(shop_orders_total[5m])")) + """
 
-The answer is a little under 300. Orders between the last visit and the stop are lost, and the shop was away for some seconds. `resets()` counts the restarts in the window."""
+The answer is a little under 300. Orders between the last visit and the stop are lost, and the shop was away during its new start. `resets()` counts the restarts in the window."""
 
 S3 = """Take the rate of each time series first, then add them. The word `by` names the labels that stay.
 

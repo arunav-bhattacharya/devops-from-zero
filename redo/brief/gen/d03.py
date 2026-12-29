@@ -253,7 +253,7 @@ T1 = step("Break the shop, and get it back", 6,
      "Copy the lines of `shop.sh` from this part, paste them after the prompt, and press Enter.",
      "Run the next three lines of the box. The third one is the mistake.",
      "Run the last three lines. They show the empty folder, bring the shop back, and list it."],
-    "Before the mistake, `ls` prints `app  config  logs  photos`. After it, `ls` prints nothing. After `shop`, the four names are there again. The first line needs some minutes if Docker must get the image. To leave the container, type `exit`: it is then deleted, with all that is in it.",
+    "Before the mistake, `ls` prints `app  config  logs  photos`. After it, `ls` prints nothing. After `shop`, the four names are there again. The first line needs more time if Docker must get the image. To leave the container, type `exit`: it is then deleted, with all that is in it.",
     "docker run -it --rm --network none --hostname bookshop python:3.13-slim bash\nshop\nls\nrm -rf logs/old *\nls\nshop\nls")
 T2 = step("See what a program gets", 5,
     ["Stay in the container, and type `shop`. Run the first line of the box. It makes a small program that prints each argument on a line of its own.",

@@ -30,7 +30,7 @@ Line 3 is only for your safety. It stops the script in a window that is not conn
 | Lines | What it asks | In the test | At the live shop |
 |---|---|---|---|
 | 5 to 8 | Make the table, size 1 | makes it, or it is there | error: it is there |
-| 9 | Wait until it is ready | a few seconds | nothing to do |
+| 9 | Wait until it is ready | waits | nothing to do |
 | 10 to 11 | How large is it? | 1 | 500 |
 | 12 to 16 | If not 1, make it 1 | nothing to do | 500 becomes 1 |
 | 17 | Three small tests | good | good |
@@ -39,7 +39,7 @@ Two lines together make the damage. Line 5 has an error that the script does not
 
 The size has two numbers. `ReadCapacityUnits` is the number of reads in a second, and `WriteCapacityUnits` is the number of writes. One read unit is one row of up to 4 kilobytes in each second, when the shop asks for the newest value. If a value can be one second old, one unit gives two reads.
 
-Above this number, the table answers with an error: `ProvisionedThroughputExceededException`. The table also keeps up to five minutes of unused reads. So the first people in the evening still get in, and the errors begin a few minutes later. All this is from the documentation: moto counts no reads."""
+Above this number, the table answers with an error: `ProvisionedThroughputExceededException`. The table also keeps up to five minutes of unused reads. So the first people in the evening still get in, and the errors begin up to five minutes later. All this is from the documentation: moto counts no reads."""
 
 S1 = """Before you repair a script, ask which words decide where a command goes. For AWS, these are two: the profile and the region.
 
@@ -396,7 +396,7 @@ L = {
     "lead": "A test script of Teashop makes the customer table of the live shop so small that almost nobody can sign in. Test and production stood in one account. Here you build a wall between them, and a rule above it.",
     "goal": "By the end, you can plan three accounts with one rule above them. You can explain why this rule also stops an administrator, and find a way around it before somebody else does.",
     "before": [
-        {"id": "d13", "idea": "A role is a name with rights, and a person or a program takes it for some hours. A profile is a set of settings with a name."},
+        {"id": "d13", "idea": "A role is a name with rights, and a person or a program takes it for a limited time. A profile is a set of settings with a name."},
         {"id": "d34", "idea": "Test and production are two full copies of one system."},
         {"id": "d81", "idea": "What no sentence permits, AWS refuses. A written no wins against each yes."}],
     "warmup": {
@@ -457,7 +457,7 @@ L = {
          "options": ["Access denied, because the rule stands at the top", "AWS asks a second person", "The table goes, because no such rule holds in the management account", "The rule deletes itself"], "answer": 2,
          "why": "Service control policies hold only for the member accounts. This is why no shop belongs in the management account."},
         {"q": "The refusal ends with: `with an explicit deny in a service control policy`. What do you do?",
-         "options": ["Give the role `Allow *`", "Wait a few seconds, and try again", "Sign in as the root user of this account", "Ask the people of the top account, or take the way that the rule leaves open"], "answer": 3,
+         "options": ["Give the role `Allow *`", "Wait ten seconds, and try again", "Sign in as the root user of this account", "Ask the people of the top account, or take the way that the rule leaves open"], "answer": 3,
          "why": "The no does not lie in this account. No yes inside can reach it, and the root user of a member account is bound by it too."},
         {"q": "A rule says no to all roles whose name is not `pipeline`. What must you check next?",
          "options": ["If the pipeline is fast", "Who can take or change the role `pipeline`", "If the name is long enough", "If the account has a budget"], "answer": 1,

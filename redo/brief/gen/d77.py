@@ -374,7 +374,7 @@ L = {
             {"say": "The codes come. You write them, and give the lines back. The next four guests take them at once. This happens five times in the second: 5 x 4 = 20 guests."},
             {"say": "The second is over. 33 guests came, and 20 have their ticket. So 13 stand in the queue when the next second begins.",
              "code": "33 come, 20 can go, 13 stay", "lang": "text"},
-            {"say": "Now do it again with version 2. After the write of the seat, you give the line back. The next guest takes it a few milliseconds later, while the first one waits for the hall with no line. Nobody stands in your queue."}]},
+            {"say": "Now do it again with version 2. After the write of the seat, you give the line back. The next guest takes it at once, while the first one waits for the hall with no line. Nobody stands in your queue."}]},
     "lab": {
         "title": "How many lines does the old version need?", "minutes": 20,
         "files": ["labs/ticketline-load/compose.yaml", "labs/ticketline-load/swap1.py", "labs/ticketline-load/load/crowd.js"],

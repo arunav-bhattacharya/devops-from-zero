@@ -119,7 +119,7 @@ $ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booki
 @TIMEOUT@
 ```
 
-Why two seconds? The customers wait as long as your command waits. Two seconds are slow, but most people stay. The change itself needs only a few milliseconds, so it needs no more time than this.
+Why two seconds? The customers wait as long as your command waits. Two seconds are slow, but most people stay. The change itself needed 6.8 milliseconds in our run, so it needs no more time than this.
 
 After this error, nothing in the table is different. Run the command again later. With no setting, the value is 0, and this means: wait with no end."""
 
@@ -279,7 +279,7 @@ T1 = step("Ask the table", 5,
      "Run the fourth line. It asks for a name that is not there.",
      "Ask the app with the last line. It sends the same question as your third line.",
      "In the boxes, `-T` and `< /dev/null` say: this command gets no input. Without them, it takes the next line of the box as its input."],
-    "The table has three rows. Then `4417`, then `ERROR:  column \"key_code\" does not exist`, and `4417` from the app. The first start needs a few minutes, because Docker gets the images.", box(1))
+    "The table has three rows. Then `4417`, then `ERROR:  column \"key_code\" does not exist`, and `4417` from the app. The first start takes longer, because Docker gets the images.", box(1))
 T2 = step("Make the error, and take it back", 6,
     ["Rename the column with the first line of the box.",
      "Start the new version in one copy with the second line. `OLD` and `NEW` give each copy its version.",
@@ -298,7 +298,7 @@ T4 = step("See who waits", 10,
      "Read the slowest answer in the last two lines.",
      "Run the next four lines, to `wait`. The report starts behind the others, and your `ALTER TABLE` gives up after two seconds.",
      "The report is over. Run the last two lines, and remove the two test columns."],
-    "The empty column needs a few milliseconds. The random one needs a few seconds, and the slowest answer is about as long. Beside the report: `ERROR:  canceling statement due to lock timeout`. After the report: `ALTER TABLE`, two times.", box(4))
+    "The empty column needs less than 0.1 seconds. The random one needs 2 to 24 seconds, and the slowest answer is about as long. Beside the report: `ERROR:  canceling statement due to lock timeout`. After the report: `ALTER TABLE`, two times.", box(4))
 T5 = step("Add, and write to both", 6,
     ["Add the new column with the first line of the box.",
      "Start version 2 in one copy.",
@@ -377,7 +377,7 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 3,
     "analogy": "The film compares the change with a street that gets a new name: for one year, both signs hang there. The picture stops at one place. A sign only shows a name. Two columns hold two values, and they become different when one version of the app does not write both.",
-    "in_your_world": "In Kubernetes, a rollout with ten Pods has two versions for a few minutes, and a canary has them for days. The same rule is true for all other things that two versions share. Examples are a message in a queue and a JSON answer between two services. Add the new field, use it, and remove the old field later.",
+    "in_your_world": "In Kubernetes, a rollout with ten Pods has two versions until the last Pod is new, and a canary has them for days. The same rule is true for all other things that two versions share. Examples are a message in a queue and a JSON answer between two services. Add the new field, use it, and remove the old field later.",
     "mistake": "The usual mistake is one migration file with add, copy and remove together. It is green in each test, because the test table is small and only one version runs. In production, the old copies fail, and the copy locks all rows. Make one file for each step, and one release between them.",
     "compare": {
         "title": "Which change needs what?",
@@ -482,7 +482,7 @@ $ docker compose exec db psql -c '\\timing on' \\
 @CONSTRAINT@
 ```
 
-`NOT VALID` means: check each new row from now on, and do not look at the old ones. This needs the strong lock, but only for a few milliseconds. `VALIDATE CONSTRAINT` then reads the old rows with a weaker lock, and readers and writers go on.
+`NOT VALID` means: check each new row from now on, and do not look at the old ones. This needs the strong lock, but only for 2 milliseconds in our run. `VALIDATE CONSTRAINT` then reads the old rows with a weaker lock, and readers and writers go on.
 
 Do it only when no running version leaves the column empty.
 

@@ -288,7 +288,7 @@ This also answers the question "why 5 percent?". You want 100 customers in the n
 
 A canary does not replace a test. An old phone on the desk finds this fault in one minute, before any customer sees it. The canary is for the faults that nobody thought of.
 
-Some faults need more than a few minutes. A page that slowly fills the memory looks good in the first hour. A fault in the monthly bill comes at the end of the month. So keep the old version ready for a time that fits your change."""
+Some faults need more than ten minutes. A page that slowly fills the memory looks good in the first hour. A fault in the monthly bill comes at the end of the month. So keep the old version ready for a time that fits your change."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -400,7 +400,7 @@ L = {
     "analogy_part": 2,
     "analogy": "The film compares the new version with a new soup. The cook gives it to one table first, and she looks at the plates that come back. This picture stops at one place: the cook can ask the guests. A customer with a dead button says nothing and leaves, so in a shop, the numbers must speak.",
     "in_your_world": "You meet this in the plan of a release: \"5 percent on Tuesday, all on Thursday\". You meet flags in code reviews, as an `if` with a name such as `new-checkout`. And you meet the two groups in a meeting, when somebody says that the new page is better. Then ask: how many customers were in each group, and in which hours?",
-    "mistake": "The usual mistake is to look too early. After some hours, the new group has 20 customers, and all of them paid. The team is happy and gives the page to all. But with 20 customers, our rule missed the bad page in 39 of 100 releases. Write down the size of the group first, and wait for it.",
+    "mistake": "The usual mistake is to look too early. The new group has only 20 customers, and all of them paid. The team is happy and gives the page to all. But with 20 customers, our rule missed the bad page in 39 of 100 releases. Write down the size of the group first, and wait for it.",
     "compare": {
         "title": "Which question does each tool ask?",
         "head": ["Tool", "It asks", "It finds", "It misses"],

@@ -279,7 +279,7 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 
 Without `ref`, we got the second version at once, and no line in our files said it. The lock file `.terraform.lock.hcl` does not help here. It has the versions of the providers, and not of the modules.
 
-So bring a new version in this order: one pull request for `envs/test`, then a look at the result, then one for `envs/prod`. For some days, the two folders have different versions, and each reader can see it in the file.
+So bring a new version in this order: one pull request for `envs/test`, then a look at the result, then one for `envs/prod`. Until the last step, the two folders have different versions, and each reader can see it in the file.
 
 A module runs with your rights. Before you use one from outside, read its files, and read the first plan."""
 
@@ -442,7 +442,7 @@ L = {
             {"say": "`container_name` and `database` always follow from `env`. As inputs, they can be wrong. So the module makes them.",
              "code": "name = \"shop-${var.env}\"", "lang": "hcl"},
             {"say": "`network` is always `tea-shop`. It is a fixed value in the module."},
-            {"say": "`image` is special. Test must get a new version before production does. So it differs for some days, and it is an input.",
+            {"say": "`image` is special. Test must get a new version before production does. So it differs until production follows, and it is an input.",
              "code": "variable \"image\" {\n  type = string\n}", "lang": "hcl"},
             {"say": "Three inputs stay. For the two names, you write a test, because no caller sees them now."}]},
     "lab": {

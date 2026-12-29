@@ -51,7 +51,7 @@
      "Open Docker Desktop, and open the folder `labs/bookshop-broken` in the terminal. If you have a cluster `bookshop` from before, delete it.",
      "Run the first three lines of the box. They make a cluster with one server, and an image for all apps of this lesson.",
      "Run the next three lines. The last one sends the bad order 1042, and the program stops.",
-     "Run the next three lines. The first one waits ten seconds, because the container needs some seconds to start again. Find the reason.",
+     "Run the next three lines. The first one waits ten seconds, because the container must start again first. Find the reason.",
      "Run the last three lines. They delete the Pod, wait for the new one, and ask again."
     ],
     "expect": "The command with the order ends with an error, because its container stops. Then `RESTARTS` is 1, and the old log ends with `letters stops: order 1042 has no address`. After the delete, the answer is `previous terminated container ... not found`.",
@@ -316,7 +316,7 @@
      "Run the last four lines. They go back, wait, show the Pods and search the saved file for the cause.",
      "Then think of your own team: who types a restart first? Give this person your card with the five words."
     ],
-    "expect": "One new Pod with `ErrImagePull` or `ImagePullBackOff`, and the old one with `1/1`. After the `undo`, only the good one stays. The other one can still say `Terminating` for some seconds. The file still names `bookshop:9.9`.",
+    "expect": "One new Pod with `ErrImagePull` or `ImagePullBackOff`, and the old one with `1/1`. After the `undo`, only the good one stays. The other one can still say `Terminating` for up to 30 seconds. The file still names `bookshop:9.9`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -583,7 +583,7 @@
   },
   {
    "q": "`kubectl get pods` shows all Pods as `Running`, but a third of the requests fail. What do you think of?",
-   "a": "First the READY column, because `Running` only says that the process started. Then `kubectl get nodes`: when a node dies, its Pods can keep the status `Running` for some minutes, because its kubelet no longer reports. Then I look at the EndpointSlice: is a wrong Pod on the list, for example one with the same label from a different app? After that, the log of each copy, to see if only one of them gives errors."
+   "a": "First the READY column, because `Running` only says that the process started. Then `kubectl get nodes`: when a node dies, its Pods can keep the status `Running` for about five minutes, because its kubelet no longer reports. Then I look at the EndpointSlice: is a wrong Pod on the list, for example one with the same label from a different app? After that, the log of each copy, to see if only one of them gives errors."
   },
   {
    "q": "How do you debug a container that has no shell?",

@@ -403,7 +403,7 @@
   ],
   "run": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml\nexport METRICS=./customer_metrics.py PROM_MEMORY=64m\ndocker compose down -v\ndocker compose up -d --wait\npython3 customers.py 1 60000\nsleep 20\ndocker compose ps -a --format 'table {{.Service}}\\t{{.Status}}'",
   "steps": [
-   "If the line `sample_limit: 500` is in `prometheus/prometheus.yml`, remove it. Then run the commands above. They need some minutes.",
+   "If the line `sample_limit: 500` is in `prometheus/prometheus.yml`, remove it. Then run the commands above. Wait until the last one is ready.",
    "Find the code of the dead container. Then run `docker compose start prometheus`, wait 40 seconds, and look again.",
    "Write one sentence: why does a new start not help?",
    "Add the line `sample_limit: 500` again. Run the commands above one more time, all of them.",
@@ -469,7 +469,7 @@
    "why": "A status has a few fixed values. An email, an order or a minute gets a new value all the time, so the number of time series has no end. Prometheus writes the time itself."
   },
   {
-   "q": "Prometheus is `Exited (137)`. You start it again with the same memory, and after some seconds it is dead again. What is the most probable reason?",
+   "q": "Prometheus is `Exited (137)`. You start it again with the same memory, and less than 40 seconds later it is dead again. What is the most probable reason?",
    "options": [
     "Port 9090 is in use",
     "The file prometheus.yml has a fault",
@@ -1707,7 +1707,7 @@
       }
      },
      {
-      "say": "The memory gets free some hours later.",
+      "say": "The memory gets free later: Prometheus clears it about every two hours.",
       "mark": [
        "mem"
       ],

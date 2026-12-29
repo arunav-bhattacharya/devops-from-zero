@@ -219,7 +219,7 @@ These parts cost money after you stop your servers too:
 
 A stopped database of AWS costs no hours, but its storage costs money. After seven days, AWS starts it again.
 
-A budget sends an email when the cost comes near an amount. AWS updates the numbers up to three times a day, so the email is some hours late. A budget can also have an action: it takes rights away, or it stops servers and databases that you name. The documentation names no action that deletes a load balancer or a NAT gateway. So a delete by you stays necessary."""
+A budget sends an email when the cost comes near an amount. AWS updates the numbers up to three times a day, so the email can be 12 hours late. A budget can also have an action: it takes rights away, or it stops servers and databases that you name. The documentation names no action that deletes a load balancer or a NAT gateway. So a delete by you stays necessary."""
 
 S6 = """Turn off each zone in the plan, one after the other, and read what is left. This test costs nothing, and you can do it before you build.
 
@@ -242,7 +242,7 @@ Do you need all this? It depends on how long the app can be closed:
 
 | Your case | Enough |
 |---|---|
-| Some hours are no problem | One server in one zone, and a backup in a different place that you tested |
+| Five hours are no problem | One server in one zone, and a backup in a different place that you tested |
 | People need it at each hour | Two zones, for the app and for its data |
 | It must work when a region fails | Two regions, and a team that tests the change |
 | One small app, and no wish to plan a network | A container service of a cloud |

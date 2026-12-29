@@ -297,7 +297,7 @@ T1 = step("Put a proxy beside each app", 5,
      "Run the next two commands. Look at the column READY.",
      "Run the next two commands. They start all apps again, and they wait for the new Pods.",
      "Run the last command, and compare the column READY."],
-    "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For some seconds, you can also see old Pods that end.",
+    "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For up to 30 seconds, you can also see old Pods that end.",
     "istioctl install --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s\nkubectl get pods")
 T2 = step("Read a certificate, and listen again", 5,
     ["Run the first command of the box. It lists the certificates in the proxy of the newsletter.",
@@ -489,7 +489,7 @@ kubectl exec deploy/payments -c istio-proxy -- \\
   pilot-agent request GET stats/prometheus | grep '^istio_requests_total'
 ```
 
-Look at `source_principal` and `response_code`. A line with `source_principal="unknown"` is a caller with no certificate. When you see no new call with `unknown` for some days, you can change to strict.
+Look at `source_principal` and `response_code`. A line with `source_principal="unknown"` is a caller with no certificate. When you see no new call with `unknown` for one week, you can change to strict.
 
 **Refuse all callers at first.** A policy with the empty line `spec: {}` allows nobody. We tried it, and the checkout got `403` too. Some teams begin a new namespace in this way, and then add one list for each service.
 

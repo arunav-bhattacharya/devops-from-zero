@@ -312,7 +312,7 @@ SECTIONS = [
 
 L = {
     "id": "d19", "format": 2, "title": "A Dockerfile that builds in seconds", "minutes": 80, "film": "d19-concept", "terminal": {"dir": "nailbox-build", "branch": ""},
-    "lead": "Ines changes one word in her online shop, and the build takes eleven minutes. It installs all libraries again each time. She wants the same image, but in some seconds.",
+    "lead": "Ines changes one word in her online shop, and the build takes eleven minutes. It installs all libraries again each time. She wants the same image, but in less than ten seconds.",
     "goal": "By the end, you can write a Dockerfile, find its slow step, put the steps in the right order, and keep secrets out.",
     "before": [
         {"id": "d17", "idea": "`docker run` starts a container, one running copy of an image."},

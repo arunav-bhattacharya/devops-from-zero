@@ -129,7 +129,7 @@ STEPS = [
              ["leo"], [ASK, ANSWER], [("leo", "customer: 30,000", "danger")], mem={"value": 0.9}),
         beat("He takes the label out, and the next visit brings only some lines.", None,
              ["shop"], [VISIT, PAGE], [("shop", "about 50 lines", "mint"), ("leo", "label removed", "mint")]),
-        beat("The memory gets free some hours later.", None,
+        beat("The memory gets free later: Prometheus clears it about every two hours.", None,
              ["mem"], [("mem", "mine")], [("post", "old rows go away", "sand")], mem={"value": 0.1}),
         beat("A limit of 500 lines now protects the graphs of all others.", "A limit of five hundred lines now protects the graphs of all others.",
              ["post"], [VISIT, PAGE, VISIT2, PAGE2], [("post", "sample_limit: 500", "mint"), ("node", "its graphs are safe", "mint")]),

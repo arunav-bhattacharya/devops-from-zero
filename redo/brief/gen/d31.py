@@ -121,7 +121,7 @@ Plan: 2 to add, 0 to change, 0 to destroy.
 
 The lines that you did not write, such as `restart = "no"`, are normal values of the provider.
 
-`terraform apply` makes a new plan. It does not use the plan that you read some minutes ago. On your own computer, this is no problem. In a team, the world can change between the two. For this case, save the plan and apply exactly this one:
+`terraform apply` makes a new plan. It does not use the plan that you read before. On your own computer, this is no problem. In a team, the world can change between the two. For this case, save the plan and apply exactly this one:
 
 ```text
 $ terraform plan -out=tfplan

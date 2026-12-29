@@ -36,7 +36,7 @@ This is the script for step 2. It asks each region for its servers:
 
 AWS looks for leaked keys too. When it finds one, it can put the policy `AWSCompromisedKeyQuarantineV3` on the user of the key. This policy refuses some actions, for example the start of a server. It does not delete the key, and it does not stop the servers that run already. So do not wait for it.
 
-How fast are strangers? In a study of 2024, a security company put keys on public pages. On GitHub and Docker Hub, strangers used them after some minutes. On Pastebin, they needed some hours.
+How fast are strangers? In a study of 2024, a security company put keys on public pages. On GitHub and Docker Hub, strangers used them within minutes. On Pastebin, they needed hours.
 
 You need no account for the boxes of this lesson. The script `practice.sh` starts moto, a free program that answers like AWS on your computer. It has one user, kate, and it checks each call against the policies."""
 
@@ -377,7 +377,7 @@ L = {
          "options": ["The link ends with the short keys that signed it", "A signed link works only one time", "The bucket has versions", "The colleague has no account"],
          "answer": 0, "why": "A link never lives longer than the keys that made it. The short keys of a sign-in are gone on the next day. A role with a longer time or a copy of the file in a different place can help."},
         {"q": "Your budget is 5 dollars, and a test server runs all night. What occurs at 5 dollars?", "from": "d12",
-         "options": ["AWS stops the server", "AWS deletes the server and keeps the disk", "The region closes", "An email comes some hours later, and the server runs"],
+         "options": ["AWS stops the server", "AWS deletes the server and keeps the disk", "The region closes", "An email comes up to 12 hours later, and the server runs"],
          "answer": 3, "why": "A budget with an email only tells you, and its numbers come up to three times a day. Only you stop the server."}],
     "terms": [
         {"term": "Access key", "plain": "An ID and a secret for programs. It has no end, until somebody deletes it."},
@@ -412,7 +412,7 @@ L = {
 1. Look when the key was used the last time, and for which service.
 2. Give the program its role, or a second key if a role is not possible. Test it.
 3. Make the old key inactive. This is a switch, and you can turn it back.
-4. Wait some days. If nothing fails, delete the key.
+4. Wait one week. If nothing fails, delete the key.
 
 These are the commands for the steps 1, 3 and 4. Put your own user and ID into them:
 

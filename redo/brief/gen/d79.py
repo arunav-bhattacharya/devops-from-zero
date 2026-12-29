@@ -103,7 +103,7 @@ Now read the plan with care. For three settings it says only this:
 
 This means: your text says nothing about it, so somebody else decides. Ask after the apply, and you see the decision. The practice cloud gave 0 days of backup, one zone, no protection, and a window on Wednesday morning.
 
-moto answers like AWS, but it starts no database. So you cannot connect to the address `teashop.aaaaaaaaaa...`. A real one has other letters at this place, and AWS needs a few minutes to build it."""
+moto answers like AWS, but it starts no database. So you cannot connect to the address `teashop.aaaaaaaaaa...`. A real one has other letters at this place, and it is not ready at once."""
 
 S4 = """A second copy follows the journal of the first one, line by line. Ask db1 who listens to it:
 
@@ -168,7 +168,7 @@ Your app needs three things:
 | A limit for silence | It waits for many minutes | `tcp_user_timeout=5000` |
 | A number for each order | Two orders in place of one | `ON CONFLICT (number) DO NOTHING` |
 
-Why five seconds for the limit? A good answer comes in less than one second, so five leave room for a slow one. With sixty, each customer waits a full minute. This limit is for one try. The shop must go on with new tries for a few minutes, because the failover of AWS needs one to two.
+Why five seconds for the limit? A good answer comes in less than one second, so five leave room for a slow one. With sixty, each customer waits a full minute. This limit is for one try. The shop must go on with new tries for more than two minutes, because the failover of AWS needs one to two.
 
 The limit is the part that is easy to forget. When a program ends, its computer sends a last message, so the other side gets an error. When a machine loses its power or its network, nobody sends this message. In our test, a shop with no limit still waited after 40 seconds, although db2 was ready long before.
 
@@ -264,7 +264,7 @@ T1 = step("Make a split brain", 7,
      "The next two commands cut the line between them, and tell db1 not to wait for db2.",
      "Tell db2 to be a main copy too. This is what an unsure person does on a bad Sunday.",
      "Save order 5004 in each of the two, and compare them."],
-    "Two times `INSERT 0 1`, and no error. db1 says `Sencha`, and db2 says `Rooibos`. The first start gets the images and needs a few minutes.",
+    "Two times `INSERT 0 1`, and no error. db1 says `Sencha`, and db2 says `Rooibos`. The first start gets the images, so it takes longer than the next ones.",
     '''./again.sh
 docker network disconnect teashop-inside teashop-db2
 docker exec teashop-db1 psql -q -c "ALTER SYSTEM
@@ -354,7 +354,7 @@ T6 = step("What the shop feels", 10,
      "In the third try, db1 loses its network, and the shop has no limit. In the fourth one, it has a limit.",
      "The last try stops db1 between the saving and the answer.",
      "Did the watcher write `db1 is off` before the 5 seconds were over? Then your computer was too slow for this moment. Run this line again."],
-    "First, most orders are lost. After that, `0 lost`, with a longest wait of a few seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
+    "First, most orders are lost. After that, `0 lost`, with a longest wait of 3 to 6 seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
     '''./try.sh dead --keep
 ./try.sh dead
 ./try.sh silent --no-limit
@@ -528,7 +528,7 @@ And who watches the watcher? If it stands beside the first copy, both can lose t
 
 RDS has a second form with two standbys, the Multi-AZ DB cluster. There, the two copies answer queries that only read. It costs more, and it is not the form of this lesson.
 
-A read replica is again something else. It is a copy that gets the changes a little later, with no wait. It is good for many readers, but it can be a few seconds behind. Do not confuse it with a standby."""},
+A read replica is again something else. It is a copy that gets the changes a little later, with no wait. It is good for many readers, but its data can be old. Do not confuse it with a standby."""},
     "sources": [
         {"title": "AWS: Multi-AZ with one standby", "url": A + "Concepts.MultiAZSingleStandby.html"},
         {"title": "AWS: failover, its reasons and its time", "url": A + "Concepts.MultiAZ.Failover.html"},

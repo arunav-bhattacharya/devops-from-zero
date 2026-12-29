@@ -196,7 +196,7 @@ The Pod "reader" is invalid: spec: Forbidden: pod updates may not change
 fields other than `spec.containers[*].image`, ...
 ```
 
-You can change the image of a Pod, its labels and a small number of other fields. `kubectl explain` tells you more: under `env` you read "Cannot be updated." So replace the Pod: `kubectl replace --force -f reader.yaml`. The command deletes the Pod first, so the app is away for some seconds. The new Pod had the count of restarts at 0.
+You can change the image of a Pod, its labels and a small number of other fields. `kubectl explain` tells you more: under `env` you read "Cannot be updated." So replace the Pod: `kubectl replace --force -f reader.yaml`. The command deletes the Pod first, so the app is away until the new Pod runs. The new Pod had the count of restarts at 0.
 
 `kubectl port-forward pod/reader 8000:8000` opens a way to the page. It connects your laptop to this one Pod, and it ends with the Pod or with Ctrl+C."""
 
@@ -251,7 +251,7 @@ T1 = step("Make the cluster and start the reader", 8,
      "Run the first three lines of the box. They make the cluster `bookshop`, wait until its node is ready, build the image, and copy it into the node.",
      "Run the next two lines. The first one starts the Pod with the correct file. The second one waits until the Pod is ready, for 60 seconds at most.",
      "Run the last line. It shows the Pod with its address and its node."],
-    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. If the line with `kubectl wait` ends with `timed out`, run it one more time. The first line needs some minutes when Docker must get the image of the node.",
+    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. If the line with `kubectl wait` ends with `timed out`, run it one more time. The first line needs more time when Docker must get the image of the node.",
     "kind create cluster --name bookshop --wait 90s\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl wait --for=condition=Ready pod/reader --timeout=60s\nkubectl get pods -o wide")
 T2 = step("Write a file with kubectl", 5,
     ["Run the first line of the box. It writes a draft into `draft.yaml`. Open this file, and find the four parts.",

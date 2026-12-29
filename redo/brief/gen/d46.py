@@ -286,7 +286,7 @@ T1 = step("Lose a trace on purpose", 9,
     ["Open Docker Desktop, and open the folder `labs/bookshop-broken` in the terminal. If you have a cluster `bookshop` from before, delete it.",
      "Run the first three lines of the box. They make a cluster with one server, and an image for all apps of this lesson.",
      "Run the next three lines. The last one sends the bad order 1042, and the program stops.",
-     "Run the next three lines. The first one waits ten seconds, because the container needs some seconds to start again. Find the reason.",
+     "Run the next three lines. The first one waits ten seconds, because the container must start again first. Find the reason.",
      "Run the last three lines. They delete the Pod, wait for the new one, and ask again."],
     "The command with the order ends with an error, because its container stops. Then `RESTARTS` is 1, and the old log ends with `letters stops: order 1042 has no address`. After the delete, the answer is `previous terminated container ... not found`.",
     "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:3.0 .\nkind load docker-image bookshop:3.0 --name bookshop\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042\nsleep 10\nkubectl get pods\nkubectl logs deployment/letters --previous\nkubectl delete pod -l app=letters\nkubectl rollout status deployment/letters\nkubectl logs deployment/letters --previous")
@@ -338,7 +338,7 @@ T8 = step("Save the traces, then go back", 6,
      "Run the next line. It saves the events in a file.",
      "Run the last four lines. They go back, wait, show the Pods and search the saved file for the cause.",
      "Then think of your own team: who types a restart first? Give this person your card with the five words."],
-    "One new Pod with `ErrImagePull` or `ImagePullBackOff`, and the old one with `1/1`. After the `undo`, only the good one stays. The other one can still say `Terminating` for some seconds. The file still names `bookshop:9.9`.",
+    "One new Pod with `ErrImagePull` or `ImagePullBackOff`, and the old one with `1/1`. After the `undo`, only the good one stays. The other one can still say `Terminating` for up to 30 seconds. The file still names `bookshop:9.9`.",
     "kubectl set image deployment/catalog catalog=bookshop:9.9\nsleep 15\nkubectl get pods -l app=catalog\nkubectl get events --sort-by=.lastTimestamp > events.txt\nkubectl rollout undo deployment/catalog\nkubectl rollout status deployment/catalog\nkubectl get pods -l app=catalog\ngrep 'bookshop:9.9' events.txt")
 
 FILMED = "The film and the lesson diagram show this picture already. "
@@ -475,7 +475,7 @@ L = {
         {"q": "What does exit code 137 tell you?",
          "a": "It is 128 + 9, so signal 9 ended the process. With the reason `OOMKilled`, the container went over its memory limit. Then I measure the real peak and look at how the memory grows. If it grows for ever, it is a leak, and a larger limit only gives time.\n\nWithout `OOMKilled`, somebody else sent the signal. Often a liveness check failed, and the process did not end in its grace period. The events show this."},
         {"q": "`kubectl get pods` shows all Pods as `Running`, but a third of the requests fail. What do you think of?",
-         "a": f"First the READY column, because `Running` only says that the process started. Then `kubectl get nodes`: when a node dies, its Pods can keep the status `Running` for some minutes, because its kubelet no longer reports. Then I look at the EndpointSlice: is a wrong Pod on the list, for example one with the same label from a different app? After that, the log of each copy, to see if only one of them gives errors."},
+         "a": f"First the READY column, because `Running` only says that the process started. Then `kubectl get nodes`: when a node dies, its Pods can keep the status `Running` for about five minutes, because its kubelet no longer reports. Then I look at the EndpointSlice: is a wrong Pod on the list, for example one with the same label from a different app? After that, the log of each copy, to see if only one of them gives errors."},
         {"q": "How do you debug a container that has no shell?",
          "a": "With an ephemeral container: `kubectl debug`, an image with tools, and `--target` for the process namespace. It shares the network of the Pod, so I can call the app on localhost. The app does not restart. If the container stops at its start, I make a copy of the Pod with `--copy-to` and change its command or image there."}],
     "deeper": {"minutes": 6, "body": "@@DEEPER@@"},

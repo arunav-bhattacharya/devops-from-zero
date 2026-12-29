@@ -30,4 +30,4 @@ def one(wide):
 
 
 F7 = figure("The wait for the hall needs no line", "One guest, from left to right. Below: when this guest has a line to the database.", one(True), one(False),
-            "The two writes are drawn wider than they are: they need only a few milliseconds.")
+            "The two writes are drawn wider than they are: the full order needs 206 ms, and 200 of them are the wait.")

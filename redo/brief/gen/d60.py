@@ -177,7 +177,7 @@ S5 = """Write down the problem before you look at a tool. If no line of this tab
 | A new version for a few customers | Your entrance can share the calls | The new version is deep inside |
 | Nobody sees slow calls | Metrics and traces from the app | Many apps that nobody can change |
 
-Rowboat needs the first two. The time limit was there already, and it is two seconds. A good call needs some milliseconds, so the limit stops only calls that hang. A longer limit lets Nora wait longer for the same error. The network policy is this file:
+Rowboat needs the first two. The time limit was there already, and it is two seconds. A good call needs less than two milliseconds, so the limit stops only calls that hang. A longer limit lets Nora wait longer for the same error. The network policy is this file:
 
 ```yaml networkpolicy.yaml:7
 """ + f("networkpolicy.yaml") + """
@@ -199,7 +199,7 @@ S6 = """Begin with one namespace, and add one thing at a time. Then each number 
 | 4 | Put one namespace into the mesh | The slow end is still fine for you |
 | 5 | Add rules, one after the other | Each rule has a test that must fail |
 
-What if the number does not get better? Then take the mesh out again. This is a good result: you know it now, and it cost you some days and not some years.
+What if the number does not get better? Then take the mesh out again. This is a good result: you know it now, and it cost you days and not years.
 
 A mesh also cannot do some things. It does not make a slow database fast. It does not see a wrong price in an order. And it does not know if a caller with a good name has a good reason."""
 
@@ -337,7 +337,7 @@ L = {
                   "Give Linkerd the new issuer with its key, and the same bundle. Start the programs again, and wait for the six new Pods.",
                   "Give Linkerd only `new/ca.crt` as its anchor, and start the programs again. Count the errors in the second terminal. Then remove the cluster with `kind delete cluster --name rowboat`, and delete the folders `old`, `new` and `certs`."],
         "hints": ["For step 4, give `linkerd upgrade` three files: `both.crt` with `--identity-trust-anchors-file`, and the two new issuer files with the names of the box.",
-                  "You need no `--force`. When Linkerd refuses, some old Pods are still there. They stay for some seconds after a restart, so wait and try again.",
+                  "You need no `--force`. When Linkerd refuses, some old Pods are still there. They do not end at once after a restart, so wait ten seconds and try again.",
                   "Ctrl+C stops the second terminal. After each upgrade, wait with `linkerd check` before you start the programs again.",
                   "Two copies are necessary, because a program with one copy can have a short gap at each restart."],
         "done_when": "`linkerd check --proxy` has no line about a wrong anchor, and the new end date is in one year. Also, @ROTDONE@"},
@@ -408,7 +408,7 @@ linkerd diagnostics proxy-metrics deploy/boats \\
   | grep ^control_identity_cert_expiration
 ```
 
-The value is a time in seconds since the start of 1970. In a healthy mesh, it is always some hours in the future. When it comes near to the present, Linkerd does not renew the names any more. An alarm on this number rings before the customers feel it.
+The value is a time in seconds since the start of 1970. In a healthy mesh, it is always in the future, by 24 hours at most. When it comes near to the present, Linkerd does not renew the names any more. An alarm on this number rings before the customers feel it.
 
 For a test, we also installed Linkerd with no files of our own. Its one certificate, which is anchor and issuer, and the papers of its three webhooks, had an end 365 days later. So a team that never looks loses all of them on the same day.
 

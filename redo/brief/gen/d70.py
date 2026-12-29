@@ -114,7 +114,7 @@ Can the model write the list itself? We added one sentence to the order, and com
 
 (We read each answer ourselves, because some lists stand in the middle of a sentence.) The first model is good at this, but not always. The program is always right, and it costs nothing.
 
-With the option `--all`, the program also sends the model back: `First use these tools: read_log database.log, ...`. It does this two times at most, because each time costs a few seconds, and a person waits for the answer. In our test with other evenings, 26 of 60 answers still had a closed log after that. So the last line stays important."""
+With the option `--all`, the program also sends the model back: `First use these tools: read_log database.log, ...`. It does this two times at most, because a person waits: the middle answer took 17 seconds in place of 3 for the answer. In our test with other evenings, 26 of 60 answers still had a closed log after that. So the last line stays important."""
 
 S3 = """Give the assistant a number that no log line has: who holds the connections at this moment. PostgreSQL has a view for this, `pg_stat_activity`. A view looks like a table, but the database makes its rows at the moment when you ask. It has one row for each connection:
 
@@ -455,7 +455,7 @@ L = {
     "quiz": [
         {"q": "The error says that the last connections are reserved for a special role. All fifteen others are taken. What do you do first?",
          "options": ["Set the limit to 100", "Take the right away from this role", "Count the connections of each program", "Start the database again"],
-         "answer": 2, "why": "The error says that the places are gone, and not who holds them. The count names the program. A higher limit or a new start gives only a few minutes when a program has a leak."},
+         "answer": 2, "why": "The error says that the places are gone, and not who holds them. The count names the program. A higher limit or a new start only gives time when a program has a leak: less than six minutes in our run."},
         {"q": "An answer names a cause, all its quotes are `same`, and `NOT READ` says nothing. What do you know?",
          "options": ["The logs were open, and the lines exist", "The cause is right", "The model is sure", "No other cause is possible"],
          "answer": 0, "why": "The check compares words with files. In our runs with a smaller model, 20 answers passed it, and only 12 of them named the right cause."},

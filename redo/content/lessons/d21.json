@@ -43,7 +43,7 @@
     3
    ],
    "still": "3.96",
-   "body": "Two commands find this fault: `docker compose ps -a` shows who ended, and `docker compose logs` shows why.\n\nThe option `-a` is necessary. Without it, the list has only the containers that run, so the dead app is not in it. This is the list of the bad start, with three of its columns:\n\n```text\n$ docker compose ps -a\nNAME              SERVICE   STATUS\nnailbox-redis-1   redis     Up 1 second\nnailbox-web-1     web       Exited (1) Less than a second ago\n```\n\nThe number after `Exited` is the exit code of the program. `0` means that it ended with no error. Then ask the service for its words:\n\n```text\n$ docker compose logs web\nweb-1  | Nailbox reads the catalogue\nweb-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory\n```\n\nNow you know the reason: Redis got the question, and it was not ready.\n\nWhich start helps? We tried two ways:\n\n| What you type | What Redis does | The app |\n|---|---|---|\n| `docker compose down`, then `docker compose up -d` | It reads all orders again | It ends again |\n| Only `docker compose up -d`, some seconds later | It runs already, and it is ready | It starts |\n\nSo the habit \"stop all and start all\" makes this fault come back each time. The second way opens the shop, but the next full start has the same fault.",
+   "body": "Two commands find this fault: `docker compose ps -a` shows who ended, and `docker compose logs` shows why.\n\nThe option `-a` is necessary. Without it, the list has only the containers that run, so the dead app is not in it. This is the list of the bad start, with three of its columns:\n\n```text\n$ docker compose ps -a\nNAME              SERVICE   STATUS\nnailbox-redis-1   redis     Up 1 second\nnailbox-web-1     web       Exited (1) Less than a second ago\n```\n\nThe number after `Exited` is the exit code of the program. `0` means that it ended with no error. Then ask the service for its words:\n\n```text\n$ docker compose logs web\nweb-1  | Nailbox reads the catalogue\nweb-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory\n```\n\nNow you know the reason: Redis got the question, and it was not ready.\n\nWhich start helps? We tried two ways:\n\n| What you type | What Redis does | The app |\n|---|---|---|\n| `docker compose down`, then `docker compose up -d` | It reads all orders again | It ends again |\n| Only `docker compose up -d`, when Redis is ready | It runs already, and it is ready | It starts |\n\nSo the habit \"stop all and start all\" makes this fault come back each time. The second way opens the shop, but the next full start has the same fault.",
    "try": {
     "title": "Make the fault of Kate",
     "minutes": 8,
@@ -211,7 +211,7 @@
      "Remove the containers, and start all with one command. Look at the line of Redis.",
      "Look at the list, and open the page."
     ],
-    "expect": "The command `up` waits some seconds at Redis. Then it shows `Healthy`, and after it `Started` for the app. The page shows `orders: 2000000`.",
+    "expect": "The command `up` waits at Redis, 9 seconds in our run. Then it shows `Healthy`, and after it `Started` for the app. The page shows `orders: 2000000`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -250,7 +250,7 @@
      "Look how often Docker started Redis again.",
      "Remove the project, start it, and ask for the page one more time."
     ],
-    "expect": "First `no database at redis`. Some seconds later, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
+    "expect": "First `no database at redis`. After Redis is ready, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
     "code": {
      "lang": "bash",
      "title": "Terminal",

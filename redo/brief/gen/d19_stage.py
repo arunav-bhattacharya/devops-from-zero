@@ -112,7 +112,7 @@ STEPS = [
              ["image"], [("cmd", "req")], [("image", "files on top", "violet")], image=tower(FAST, [NEW] * 4)),
         beat("Now she changes one word, and only the top layer is new.", None,
              ["image"], [("cmd", "req")], [("image", "1 new layer", "mint")], image=tower(FAST, [NEW, OK, OK, OK])),
-        beat("The libraries come from the cache, so the build takes some seconds at most.", None,
+        beat("The libraries come from the cache, so the build takes about one second.", None,
              ["cache"], [("keep", "back", 0, "back")], [("cache", "the libraries", "mint"), ("image", "1 new layer", "mint")], cache={"open": 2}),
         beat("A new library changes the list, so the install runs again, and this is correct.", None,
              ["image"], [("cmd", "req")], [("image", "the list is new", "sand")], image=tower(FAST, [NEW, NEW, NEW, OK])),
@@ -136,7 +136,7 @@ STEPS = [
              ["image"], [("cmd", "req")], [("image", "one Dockerfile", "mint"), ("ines", "her own shop", "sand")]),
         beat("Each change of the page makes only the top layer new.", None,
              ["image"], [("cmd", "req"), ("keep", "back", 900, "back")], [("image", "1 new layer", "mint")], image=tower(FAST, [NEW, OK, OK, OK])),
-        beat("So twenty changes in a day cost her some seconds each.", None,
+        beat("So twenty changes in a day cost her about one second each.", None,
              ["ines"], [("cmd", "back", 0, "back")], [("ines", "no long wait", "mint")]),
     ], ("insight", "Key idea", "The things that change often come last."), image=tower(FAST, [OK] * 4)),
 ]

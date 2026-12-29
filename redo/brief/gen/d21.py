@@ -41,7 +41,7 @@ Which start helps? We tried two ways:
 | What you type | What Redis does | The app |
 |---|---|---|
 | `docker compose down`, then `docker compose up -d` | It reads all orders again | It ends again |
-| Only `docker compose up -d`, some seconds later | It runs already, and it is ready | It starts |
+| Only `docker compose up -d`, when Redis is ready | It runs already, and it is ready | It starts |
 
 So the habit "stop all and start all" makes this fault come back each time. The second way opens the shop, but the next full start has the same fault."""
 
@@ -276,14 +276,14 @@ T5 = step("Make the app wait", 8,
      "Run the next line. It copies the correct file, so you continue with the same text.",
      "Remove the containers, and start all with one command. Look at the line of Redis.",
      "Look at the list, and open the page."],
-    "The command `up` waits some seconds at Redis. Then it shows `Healthy`, and after it `Started` for the app. The page shows `orders: 2000000`.",
+    "The command `up` waits at Redis, 9 seconds in our run. Then it shows `Healthy`, and after it `Started` for the app. The page shows `orders: 2000000`.",
     "diff compose.yaml compose.right.yaml\ncp compose.right.yaml compose.yaml\ndocker compose down\ndocker compose up -d\ndocker compose ps\nsleep 1\ncurl localhost:8000")
 T6 = step("Stop the database, and type nothing", 6,
     ["Run the first two lines of the box. They shut Redis down and ask for the page.",
      "Run the third line. It asks each second until the page has the orders.",
      "Look how often Docker started Redis again.",
      "Remove the project, start it, and ask for the page one more time."],
-    "First `no database at redis`. Some seconds later, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
+    "First `no database at redis`. After Redis is ready, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
     f"docker compose exec redis redis-cli shutdown\ncurl localhost:8000\n{READY}\ndocker inspect nailbox-redis-1 --format '{{{{.RestartCount}}}}'\ndocker compose down\ndocker compose up -d\n{READY}")
 T7 = step("Look for the short form", 4,
     ["Go to a folder with your own projects, and run the first line of the box. It finds each `depends_on` in a Compose file.",

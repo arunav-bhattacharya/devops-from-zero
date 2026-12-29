@@ -241,7 +241,7 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("See the failure, and repair line 2", 5,
-    ["Open the folder `labs/cloudbird` in the terminal. Run the first two lines of the box: they use the old build script with Gradle 9.8.2. The first command with `./gradlew` gets Gradle, so it can take some minutes.",
+    ["Open the folder `labs/cloudbird` in the terminal. Run the first two lines of the box: they use the old build script with Gradle 9.8.2. The first command with `./gradlew` gets Gradle, so it takes longer than the next ones.",
      "Find `Where` and `What went wrong` in the output.",
      "Run the next two lines. They show the difference between the two scripts, and copy the repaired one.",
      "Run the last line."],

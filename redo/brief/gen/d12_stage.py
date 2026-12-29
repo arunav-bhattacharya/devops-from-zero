@@ -115,7 +115,7 @@ STEPS = [
         beat("The load balancer gets no answer from zone a, so it uses only zone b.", None, ["lb"], [("in_b", "req")], [("lb", "after about one minute", "sand")], ("appa", "dba"), off=["in_a", "db_a", "copy1", "copy2", "db_b"]),
         beat("The standby has the same data, and it becomes the database.", None, ["dbb"], [("db_b", "req")], [("low", "after one to two minutes", "sand")], ("appa", "dba"), off=["in_a", "db_a", "copy1", "copy2"]),
         beat("Then the doctor opens the patient file, and it comes from zone b.", None, ["appb"], [("in_b", "req"), ("db_b", "req", 900), ("db_b", "back", 1900, "back"), ("in_b", "back", 2700, "back")], [("b", "the app is open", "mint")], ("appa", "dba"), off=["in_a", "db_a", "copy1", "copy2"]),
-    ], ("insight", "Key idea", "If some hours closed are no problem, one zone and a good backup are enough.")),
+    ], ("insight", "Key idea", "If five hours closed are no problem, one zone and a good backup are enough.")),
 ]
 for i, s in enumerate(STEPS):
     s["part"] = i

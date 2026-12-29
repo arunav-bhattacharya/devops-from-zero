@@ -449,7 +449,7 @@ L = {
         "answer": "It proves nothing. A step is grey when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay grey after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."},
     "interview": [
         {"q": "A cleanup step does not run when a test fails. What do you look at?",
-         "a": "First the condition of the step. With no `if`, it has the hidden `success()`, and after a failure this is false. For a cleanup I write `!cancelled()`, or `always()` with a limit of some minutes if it must also run after a stop. Then I make a test fail on purpose and look if the step has a tick."},
+         "a": "First the condition of the step. With no `if`, it has the hidden `success()`, and after a failure this is false. For a cleanup I write `!cancelled()`, or `always()` with a limit of five minutes if it must also run after a stop. Then I make a test fail on purpose and look if the step has a tick."},
         {"q": "How do you pass a value from one job to another in GitHub Actions?",
          "a": "The step gets an id and writes `name=value` into the file `GITHUB_OUTPUT`. The job has `outputs`, which takes the value from the step. The other job names the first one in `needs` and reads `needs.job.outputs.name`. The value is text. For a file I use an artifact, and for a password I use a secret."},
         {"q": "What is the risk of an expression in a `run` line?",

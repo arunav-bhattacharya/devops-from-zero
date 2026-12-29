@@ -28,7 +28,7 @@
   "q": "Argo CD follows a repository, and a new commit starts a sync. All other options are off. A colleague changes the running app by hand with `kubectl`. What happens?",
   "options": [
    "Kubernetes refuses the change",
-   "Argo CD takes it back after some seconds",
+   "Argo CD takes it back after 1 to 5 seconds",
    "It stays until the next sync, and the state is `OutOfSync`",
    "Argo CD writes the change into Git"
   ],
@@ -212,7 +212,7 @@
     "title": "Test the page, and open Argo CD",
     "minutes": 8,
     "steps": [
-     "Run the first two lines of the box. Compare the two words with the answer of the page. If the page says `no answer`, wait some seconds and run the line again.",
+     "Run the first two lines of the box. Compare the two words with the answer of the page. If the page says `no answer`, wait five seconds and run the line again.",
      "You need the tool `argocd` for the next lines: `brew install argocd`. Run the next three lines. They connect the tool with your cluster, with no password.",
      "Run the last line. It prints the password for the web page.",
      "Open a second terminal, and run `kubectl port-forward -n argocd service/argocd-server 8443:443` there.",
@@ -254,7 +254,7 @@
      "Run the next two lines. The first one is the patch again, and the second one waits again. How long does it take?",
      "Run the last two lines."
     ],
-    "expect": "First `OutOfSync` and `Visit booked`. With self-heal on, both waits end with `condition met` after some seconds. At the end, the state is `Synced`.",
+    "expect": "First `OutOfSync` and `Visit booked`. With self-heal on, both waits end with `condition met`. At the end, the state is `Synced`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -326,7 +326,7 @@
     31
    ],
    "still": "28.96",
-   "body": "Go back with a new commit, and not with a command in the cluster:\n\n```text\n$ git revert --no-edit HEAD\n[main 5fdc148] Revert \"Booking page 1.4\"\n Date: Mon Dec 28 08:54:35 2026 -0700\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\n...\n```\n\nThe word `HEAD` means: the last commit. `--no-edit` takes the message that Git writes. The mistake stays in the history, and this is useful: next month, somebody can read what went wrong and when.\n\nA bad version does not close the page at once. The [Deployment](#d40) starts one new copy first, and it waits. This is our run:\n\n| Moment | Argo CD says | A patient sees |\n|---|---|---|\n| Some seconds after the bad commit | `Synced`, `Progressing` | Visit booked |\n| About one minute later | `Synced`, `Degraded` | Visit booked |\n| 1 second after the push of the revert and a refresh | `Synced`, `Healthy` | Visit booked |\n\nThe file says `progressDeadlineSeconds: 60`, so the word changes after one minute. This page starts in some seconds, so one minute is enough. A shorter limit calls a slow download of the image a fault, and a longer one hides a real fault from you. Without this line, Kubernetes waits for ten minutes.\n\n`git revert` brings files back, and no data. If the new version changed a database, the old version can have a problem with it.\n\nDo you need Argo CD? It is worth its work when more than one person changes the cluster, or when you have more than one cluster. For one person with one small cluster, do this instead: keep the files in Git, run `kubectl diff`, and then `kubectl apply`.\n\nDo this:\n\n- Write each repair into Git on the same day. The next deploy knows only Git.\n- Protect the branch `main`, with a [pull request](#d23) for each change. Who can write to `main` can now change the cluster.\n- Read both words, and then test your app.\n\nDo not do this:\n\n- Do not turn on `prune` before you read the list of objects that it can delete.\n- Do not put a password into the repository. [Secrets, access and policies](#d64) shows a safe way.\n- Do not let two programs own the same field.",
+   "body": "Go back with a new commit, and not with a command in the cluster:\n\n```text\n$ git revert --no-edit HEAD\n[main 5fdc148] Revert \"Booking page 1.4\"\n Date: Mon Dec 28 08:54:35 2026 -0700\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\n...\n```\n\nThe word `HEAD` means: the last commit. `--no-edit` takes the message that Git writes. The mistake stays in the history, and this is useful: next month, somebody can read what went wrong and when.\n\nA bad version does not close the page at once. The [Deployment](#d40) starts one new copy first, and it waits. This is our run:\n\n| Moment | Argo CD says | A patient sees |\n|---|---|---|\n| Directly after the bad commit | `Synced`, `Progressing` | Visit booked |\n| About one minute later | `Synced`, `Degraded` | Visit booked |\n| 1 second after the push of the revert and a refresh | `Synced`, `Healthy` | Visit booked |\n\nThe file says `progressDeadlineSeconds: 60`, so the word changes after one minute. This page starts within seconds, so one minute is enough. A shorter limit calls a slow download of the image a fault, and a longer one hides a real fault from you. Without this line, Kubernetes waits for ten minutes.\n\n`git revert` brings files back, and no data. If the new version changed a database, the old version can have a problem with it.\n\nDo you need Argo CD? It is worth its work when more than one person changes the cluster, or when you have more than one cluster. For one person with one small cluster, do this instead: keep the files in Git, run `kubectl diff`, and then `kubectl apply`.\n\nDo this:\n\n- Write each repair into Git on the same day. The next deploy knows only Git.\n- Protect the branch `main`, with a [pull request](#d23) for each change. Who can write to `main` can now change the cluster.\n- Read both words, and then test your app.\n\nDo not do this:\n\n- Do not turn on `prune` before you read the list of objects that it can delete.\n- Do not put a password into the repository. [Secrets, access and policies](#d64) shows a safe way.\n- Do not let two programs own the same field.",
    "try": {
     "title": "Send a bad version, and go back",
     "minutes": 7,
@@ -336,7 +336,7 @@
      "Run the next four lines. They take the last commit back, and wait until the state is good again.",
      "Run the last four lines. Read the words and the history."
     ],
-    "expect": "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The bad Pod can still stand there for some seconds, as `Terminating`. The history has six commits, and the mistake is one of them.",
+    "expect": "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The bad Pod can still stand there for up to 30 seconds, as `Terminating`. The history has six commits, and the mistake is one of them.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -378,7 +378,7 @@
     "Who sees a change by hand?",
     "Nobody",
     "Who runs `kubectl diff`",
-    "Argo CD, after some seconds"
+    "Argo CD, after 1 to 5 seconds"
    ],
    [
     "How do you go back?",
@@ -489,7 +489,7 @@
    "why": "The cluster is equal to Git, and the copies answer their check. So the plan itself can be wrong, as the address of the calendar was."
   },
   {
-   "q": "Self-heal is on. At night, you repair a value with `kubectl patch`, and the page works for some seconds. Then the fault is back. What must you do?",
+   "q": "Self-heal is on. At night, you repair a value with `kubectl patch`, and the page works for five seconds. Then the fault is back. What must you do?",
    "options": [
     "Write the value into Git and push it",
     "Patch it again, until it stays",
@@ -1746,8 +1746,8 @@
       }
      },
      {
-      "say": "Argo CD sees it after some seconds, and the state is OutOfSync.",
-      "voice": "Argo C D sees it after some seconds, and the state is out of sync.",
+      "say": "Argo CD sees it after two seconds, and the state is OutOfSync.",
+      "voice": "Argo C D sees it after two seconds, and the state is out of sync.",
       "mark": [
        "post"
       ],

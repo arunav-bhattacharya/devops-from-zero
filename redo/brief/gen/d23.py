@@ -232,9 +232,9 @@ The Friday of Olivia in the three ways:
 |---|---|
 | Only CI | It is on main, and it waits for the next release |
 | Continuous delivery | It waits for the person who clicks. This person can still see it |
-| Continuous deployment | It is live after some minutes |
+| Continuous deployment | It goes live with no more wait for a person |
 
-No way is better in each case. With continuous deployment, a repair also goes live after some minutes. On Monday, this helped Olivia.
+No way is better in each case. With continuous deployment, a repair also goes live with no wait. On Monday, this helped Olivia.
 
 What makes a change small? Google gives its developers two numbers: 100 lines is usually a good size, and 1,000 lines is usually too large. A small change is also easy to undo: one commit, one `git revert`."""
 
@@ -406,7 +406,7 @@ L = {
         "why": "In our run, the test said `OK`, and a book of 20 euros cost 10 euros. The code and the test read the same line, so they always agree. The part \"One line on a Friday\" has this run."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares a pull request with the list that two pilots read before a flight. One pilot sets the switches, and the other one looks at each switch and answers. This picture stops at one place: the pilots sit side by side and look at the same time. A reviewer often reads some hours later, so the pull request must say why the change is there.",
+    "analogy": "The film compares a pull request with the list that two pilots read before a flight. One pilot sets the switches, and the other one looks at each switch and answers. This picture stops at one place: the pilots sit side by side and look at the same time. A reviewer often reads later and alone, so the pull request must say why the change is there.",
     "in_your_world": "You meet pull requests in each team that uses GitHub. GitLab has the same thing with the name merge request. You also read them before you use a program of other people: the pull requests of an open project show why a line is there. If an AI tool writes a change for you, it comes to you as a diff, and you are the reviewer.",
     "mistake": "The usual mistake is an approval from politeness: the check is green, the author is good, so you click \"Approve\" after ten seconds. Then two people signed, and nobody looked. Say what you read, for example: \"I read prices.py and tried 20 euros, but not the test.\" The author then knows what is still open.",
     "compare": {
@@ -489,7 +489,7 @@ L = {
         "answer": "The test calculated its answer with the same line as the shop, so it was green with 0.5 and with 0.05. Tom read the title, 5 percent off, and then the line. One minus 0.5 is one half, so the two do not agree. A person knows what the change must do, and the test knew only the code. After the review, the team has a second test with a real price, and this test finds the fault from now on."},
     "interview": [
         {"q": "What makes a pull request easy to review?",
-         "a": "It is small, and it does one thing. The title says what it must do, and the text says why and how I tried it. I read my own diff first and remove what does not belong there. Then the reviewer needs some minutes, and not an afternoon."},
+         "a": "It is small, and it does one thing. The title says what it must do, and the text says why and how I tried it. I read my own diff first and remove what does not belong there. Then the reviewer needs less than 15 minutes, and not an afternoon."},
         {"q": "What is the difference between continuous delivery and continuous deployment?",
          "a": "In both, each change on main is tested and ready to go live. With continuous delivery, a person decides when. With continuous deployment, it goes live with no person. Then the checks and the review are the last stop, so they must be good."},
         {"q": "Two pull requests were green, and main is red after both merges. How is this possible?",

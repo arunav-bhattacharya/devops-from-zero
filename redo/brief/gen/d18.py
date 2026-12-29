@@ -200,7 +200,7 @@ The exit code was 125 each time, so no container started. A wrong digest gives a
 
 You can write the tag and the digest together: `nailbox:1.1@sha256:cce9...`. The tag is then only a note for people, and Docker takes the content of the digest. We gave the tag `1.2` with the digest of version 1.1. The shop of 1.1 started, and `docker ps` showed `nailbox:1.2`. So change the two parts together, or let a tool do it.
 
-A way back needs two things: the digest of the old version, and the image in the registry. Many teams tell their registry to delete images with no tag after some days. A build that moved a tag away from the old image also puts the old image in danger. With one tag for each version, this does not occur."""
+A way back needs two things: the digest of the old version, and the image in the registry. Many teams tell their registry to delete images with no tag, for example after 14 days. A build that moved a tag away from the old image also puts the old image in danger. With one tag for each version, this does not occur."""
 
 S6 = """A tag that moves is not bad. The question is who depends on it.
 

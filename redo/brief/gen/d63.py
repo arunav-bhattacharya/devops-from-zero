@@ -182,7 +182,7 @@ What does `verify` say in the other cases? We tested them:
 
 The last line is important. A signature does not look into the image.
 
-A stored private key is one more secret. In a pipeline of GitHub, cosign can sign without one. The pipeline proves its name to a public service, and it gets a certificate that ends after a few minutes. This is keyless signing. We did not run it, because it needs an account."""
+A stored private key is one more secret. In a pipeline of GitHub, cosign can sign without one. The pipeline proves its name to a public service, and it gets a certificate that ends after ten minutes. This is keyless signing. We did not run it, because it needs an account."""
 
 S6 = """The policy is an object in the cluster. The script `policy.sh` writes your public key into it. These are its important lines:
 
@@ -451,12 +451,12 @@ L = {
         {"cmd": "kubectl get imagevalidatingpolicies", "what": "Show the policies for images in the cluster."}],
     "explain_back": {
         "prompt": "A manager says: \"We sign all our images now, so nobody can poison our app.\" Explain what the signature proves, and which step helps against a poisoned part.",
-        "answer": "The signature proves that the owner of our key signed exactly this image, and that nobody changed it after that. If our own build takes a poisoned part, we sign the poison too. Against this, we fix each version with its hash, and we wait some days before we take a new one. The list of parts for each image shows us fast where a bad part is. The signature stops a different thing: an image that is not ours."},
+        "answer": "The signature proves that the owner of our key signed exactly this image, and that nobody changed it after that. If our own build takes a poisoned part, we sign the poison too. Against this, we fix each version with its hash, and we wait seven days before we take a new one. The list of parts for each image shows us fast where a bad part is. The signature stops a different thing: an image that is not ours."},
     "interview": [
         {"q": "What is an SBOM, and when do you use it?",
          "a": "It is a file with each part of an image and its version, in a standard form such as SPDX or CycloneDX. I make it in the pipeline for each release and store it. When a warning names a library, I search the stored files, and I know in seconds which releases have it. I also scan the old files again, because new faults come each day."},
         {"q": "How do you protect a build against a poisoned dependency?",
-         "a": "I use a lock file with exact versions and hashes, so no new version comes in by itself. A bot opens a pull request for each update, and it waits some days before it takes a new version. I keep the number of parts small. No step is perfect, so I also keep a list of parts, and the build gets only the secrets that it needs."},
+         "a": "I use a lock file with exact versions and hashes, so no new version comes in by itself. A bot opens a pull request for each update, and it waits seven days before it takes a new version. I keep the number of parts small. No step is perfect, so I also keep a list of parts, and the build gets only the secrets that it needs."},
         {"q": "What does an image signature prove?",
          "a": "It proves that the owner of a key, or a named pipeline, signed this digest, and that the content did not change. It does not say that the image is free of faults. It helps only if somebody checks it, for example an admission policy in the cluster."}],
     "deeper": {"minutes": 7, "body": """How does the list of parts travel with the image?

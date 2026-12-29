@@ -145,7 +145,7 @@ STEPS = [
              ["action"], [("act", "msg")], [("action", "4.8.0", "sand")], action={**OLDWAY, "name": "login-action"}),
         beat("It opens a pull request, and Mia reads the change in the morning.", None,
              ["mia"], [("mia", "write", 0, "back")], [("action", "4.8.0", "sand"), ("post", "a pull request", "mint")]),
-    ], ("tip", "Do this", "Let a new version get some days old before you take it."), hide=["keys", "max", "store", "push"], action={"name": "login-action"}),
+    ], ("tip", "Do this", "Let a new version get seven days old before you take it."), hide=["keys", "max", "store", "push"], action={"name": "login-action"}),
 
     step("How much of this do you need?", [
         beat("You want a private image for a test? Push it from your laptop.", None,

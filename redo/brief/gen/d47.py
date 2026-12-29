@@ -270,11 +270,11 @@ A bad version does not close the page at once. The [Deployment](#d40) starts one
 
 | Moment | Argo CD says | A patient sees |
 |---|---|---|
-| Some seconds after the bad commit | `Synced`, `Progressing` | Visit booked |
+| Directly after the bad commit | `Synced`, `Progressing` | Visit booked |
 | @@DEGR@@ later | `Synced`, `Degraded` | Visit booked |
 | @@BACK@@ after the push of the revert and a refresh | `Synced`, `Healthy` | Visit booked |
 
-The file says `progressDeadlineSeconds: 60`, so the word changes after one minute. This page starts in some seconds, so one minute is enough. A shorter limit calls a slow download of the image a fault, and a longer one hides a real fault from you. Without this line, Kubernetes waits for ten minutes.
+The file says `progressDeadlineSeconds: 60`, so the word changes after one minute. This page starts within seconds, so one minute is enough. A shorter limit calls a slow download of the image a fault, and a longer one hides a real fault from you. Without this line, Kubernetes waits for ten minutes.
 
 `git revert` brings files back, and no data. If the new version changed a database, the old version can have a problem with it.
 
@@ -333,7 +333,7 @@ T4 = step("Let Argo CD deploy the page", 6,
     "The Deployment `clinic` with `2/2`, the Service `clinic` and the ConfigMap `clinic-config`. You did not apply them yourself. The calendar and `kube-root-ca.crt` were there before.",
     "docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1\nsleep 3\ngit init -b main\ngit add .\ngit commit -m \"Booking page 1.3\"\ngit remote add origin http://localhost:8047/booking.git\ngit push -u origin main\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.sync.status}'=Synced --timeout=180s\n" + ROLL + "\nkubectl get -n clinic deployment,service,configmap")
 T5 = step("Test the page, and open Argo CD", 8,
-    ["Run the first two lines of the box. Compare the two words with the answer of the page. If the page says `no answer`, wait some seconds and run the line again.",
+    ["Run the first two lines of the box. Compare the two words with the answer of the page. If the page says `no answer`, wait five seconds and run the line again.",
      "You need the tool `argocd` for the next lines: `brew install argocd`. Run the next three lines. They connect the tool with your cluster, with no password.",
      "Run the last line. It prints the password for the web page.",
      "Open a second terminal, and run `kubectl port-forward -n argocd service/argocd-server 8443:443` there.",
@@ -346,7 +346,7 @@ T6 = step("Change the address by hand, two times", 7,
      "Run the next four lines. They turn self-heal on, and wait until the old address is back. The commit keeps your file and the cluster equal here too.",
      "Run the next two lines. The first one is the patch again, and the second one waits again. How long does it take?",
      "Run the last two lines."],
-    "First `OutOfSync` and `Visit booked`. With self-heal on, both waits end with `condition met` after some seconds. At the end, the state is `Synced`.",
+    "First `OutOfSync` and `Visit booked`. With self-heal on, both waits end with `condition met`. At the end, the state is `Synced`.",
     PATCH + "\nsleep 5\n" + APP + "\nargocd app diff clinic\nkubectl rollout restart -n clinic deployment/clinic\n" + ROLL + "\nsleep 5\n" + BOOK + "\ncp steps/heal/application.yaml .\ngit commit -am \"Turn self-heal on\"\nkubectl apply -n argocd -f application.yaml\n" + OLD + "\n" + PATCH + "\n" + OLD + "\nsleep 5\n" + APP)
 T7 = step("Repair the page in Git", 8,
     ["Run the first two lines of the box. The first one writes the repair into the two files. Read the diff.",
@@ -361,7 +361,7 @@ T8 = step("Send a bad version, and go back", 7,
      "Run the next four lines. They wait ten seconds. Read both words, find the Pod that does not start, and book a visit.",
      "Run the next four lines. They take the last commit back, and wait until the state is good again.",
      "Run the last four lines. Read the words and the history."],
-    "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The bad Pod can still stand there for some seconds, as `Terminating`. The history has six commits, and the mistake is one of them.",
+    "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The bad Pod can still stand there for up to 30 seconds, as `Terminating`. The history has six commits, and the mistake is one of them.",
     "cp steps/wrong-name/deployment.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Booking page 1.4\"\ngit push\nargocd app get clinic --refresh\n" + STATE("Progressing") + "\nsleep 10\n" + APP + "\nkubectl get pods -n clinic -l app=clinic\n" + BOOK + "\ngit revert --no-edit HEAD\ngit push\nargocd app get clinic --refresh\n" + STATE("Healthy") + "\nsleep 5\n" + APP + "\nkubectl get pods -n clinic -l app=clinic\ngit --no-pager log --oneline")
 
 FILM = "The film and the lesson diagram show this picture already. "
@@ -404,7 +404,7 @@ L = {
         {"id": "d08", "idea": "Git keeps each old state. A revert makes a new commit that does the opposite of an old one."}],
     "warmup": {
         "q": "Argo CD follows a repository, and a new commit starts a sync. All other options are off. A colleague changes the running app by hand with `kubectl`. What happens?",
-        "options": ["Kubernetes refuses the change", "Argo CD takes it back after some seconds", "It stays until the next sync, and the state is `OutOfSync`", "Argo CD writes the change into Git"],
+        "options": ["Kubernetes refuses the change", "Argo CD takes it back after 1 to 5 seconds", "It stays until the next sync, and the state is `OutOfSync`", "Argo CD writes the change into Git"],
         "answer": 2,
         "why": "Without self-heal, Argo CD only reports the difference. The next commit starts a sync, and this takes the change away. The part \"A change by hand\" shows both."},
     "sections": SECTIONS,
@@ -416,7 +416,7 @@ L = {
         "title": "Three ways to change a cluster",
         "head": ["Question", "By hand", "Files and kubectl", "GitOps"],
         "rows": [["Where is the truth?", "In the cluster", "In the files, if all people use them", "In Git"],
-                 ["Who sees a change by hand?", "Nobody", "Who runs `kubectl diff`", "Argo CD, after some seconds"],
+                 ["Who sees a change by hand?", "Nobody", "Who runs `kubectl diff`", "Argo CD, after 1 to 5 seconds"],
                  ["How do you go back?", "You must remember the old value", "Old files, then apply", "`git revert`"],
                  ["Good for", "A test on your laptop", "One person, one cluster", "A team, or many clusters"]],
         "note": "The second way needs discipline each day. The third way needs one more system, and somebody must update it."},
@@ -460,7 +460,7 @@ L = {
         {"q": "Argo CD shows `Synced` and `Healthy`, but customers see an error. What is a possible cause?",
          "options": ["Argo CD is too slow", "A setting in Git is wrong", "Somebody changed the cluster by hand", "Prune is off"],
          "answer": 1, "why": "The cluster is equal to Git, and the copies answer their check. So the plan itself can be wrong, as the address of the calendar was."},
-        {"q": "Self-heal is on. At night, you repair a value with `kubectl patch`, and the page works for some seconds. Then the fault is back. What must you do?",
+        {"q": "Self-heal is on. At night, you repair a value with `kubectl patch`, and the page works for five seconds. Then the fault is back. What must you do?",
          "options": ["Write the value into Git and push it", "Patch it again, until it stays", "Delete the Pods", "Install Argo CD again"],
          "answer": 0, "why": "Self-heal sets the value of Git back each time. The only place where a repair stays is Git."},
         {"q": "You delete the file `service.yaml` from the folder in Git and push. Prune is off. What do you see?",

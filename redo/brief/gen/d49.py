@@ -142,7 +142,7 @@ Why 14.4? The team wants to know it when one hour uses 2 percent of the budget. 
 
 In failed payments: this shop has 300 for the month, and 2 percent of them are 6. So more than 6 failed payments in one hour are a page. This is right for an equal stream of 10,000 payments in a day, about 417 in an hour.
 
-The short window makes the alarm stop. After the repair, the last hour is still bad, but the last five minutes are good. The two windows must be above the value, so the phone is silent again some minutes after the repair.
+The short window makes the alarm stop. After the repair, the last hour is still bad, but the last five minutes are good. The two windows must be above the value, so the phone is silent again at most five minutes after the repair.
 
 Each page has a note. Keep it short, and write the command into it:
 
@@ -344,7 +344,7 @@ L = {
          "options": ["The name of the file sli.txt", "The number 500", "Only the lines whose first field is below 500", "All lines, with a mark on the good ones"], "answer": 2,
          "why": "`awk` with a condition and no action prints each line where the condition is true. The pipe gives these lines to `wc`, which counts them."}],
     "terms": [
-        {"term": "On call", "plain": "One person gets the alarms for some days, also at night, and acts on them."},
+        {"term": "On call", "plain": "One person gets the alarms for one week, also at night, and acts on them."},
         {"term": "Symptom", "plain": "What the customers feel: an error, a slow page or no answer. The thing behind it is a cause."},
         {"term": "SLI", "plain": "Service level indicator: the measured share of good requests."},
         {"term": "SLO", "plain": "Service level objective: the target for an SLI in a time, for example 99.9 percent in 30 days."},
@@ -370,7 +370,7 @@ L = {
         {"q": "What does a team do when the error budget is empty?",
          "a": "It follows a rule that all agreed on before. Usually it stops new features and works on the faults until the SLI is good again. Repairs still go out. Without such a rule, an SLO is only a number on a page."},
         {"q": "Why does an alarm on the burn rate have two time windows?",
-         "a": "The long window shows that the fault is large enough, for example 2 percent of the budget in one hour. The short window shows that it still continues. So a small blip does not ring, and the alarm stops some minutes after the repair."}],
+         "a": "The long window shows that the fault is large enough, for example 2 percent of the budget in one hour. The short window shows that it still continues. So a small blip does not ring, and the alarm stops at most five minutes after the repair."}],
     "deeper": {"minutes": 6, "body": """What happens with a simple rule: "page when the share of failures in the last 5 minutes is above 0.1 percent"?
 
 It rings too frequently. Our shop gets about 35 payments in 5 minutes. One failure is already 2.9 percent, so each failed payment wakes Frida. And if exactly this one payment fails in a day, the shop uses one of its 300 allowed failures.

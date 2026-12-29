@@ -84,7 +84,7 @@ S4 = """Postgres writes each change two times: first one line into the journal, 
 
 Why not directly into the table? The rows of ten patients are at ten places of a large file, and their index entries are at ten more places. The journal needs only one place: its end. Postgres keeps the other changes in the memory of the computer, which is quick but empty after a stop. Later, it writes them to the files together. This moment is called a checkpoint, and with the standard settings it comes after five minutes at the latest.
 
-So for a few minutes, a new row is only in two places: in the memory, and in the journal. The script `look.sh` of the lab shows it. It counts a word in the files on the disk:
+So for up to five minutes, a new row is only in two places: in the memory, and in the journal. The script `look.sh` of the lab shows it. It counts a word in the files on the disk:
 
 ```text
 $ ./look.sh Magnesium
@@ -110,7 +110,7 @@ S5 = """Two things go to the second place: a copy of all files, and each piece o
 | Has | All files: tables, indexes, all databases of this Postgres | Each change, with the time of its transaction |
 | Alone | One moment: the end of the copy | Nothing, because it needs a start |
 
-In the command of the base copy, `-D /base/monday` is the folder for the copy. `-c fast` says: write the changes from the memory to the files now. Without it, the copy can wait a few minutes before it begins.
+In the command of the base copy, `-D /base/monday` is the folder for the copy. `-c fast` says: write the changes from the memory to the files now. Without it, the copy can wait up to five minutes before it begins.
 
 These lines of `compose.yaml` turn the archive on:
 
@@ -131,7 +131,7 @@ Look at the archive one time a day, because the app does not feel a fault here:
 @@STAT@@
 ```
 
-`failed_count` grows when the second place is full or closed. Here we closed it for a few seconds. Postgres keeps all these pieces on the live disk. After some days, that disk is full, and the database stops.
+`failed_count` grows when the second place is full or closed. Here we closed it for a test. Postgres keeps all these pieces on the live disk. When that disk is full, the database stops.
 
 What does the minute cost? A piece always has 16 MB, also when it is nearly empty. One piece in each minute is 1,440 × 16 MB, about 23 GB in a day. A nearly empty piece packs well: @@GZ@@.
 
@@ -241,7 +241,7 @@ Start the script from a timetable, for example with `cron`. It ends with the exi
 
 A follower is not a backup. We gave the live database a second one that copies the journal all the time. After the wrong UPDATE, it also had one medicine for all patients. Such a follower takes over when a computer breaks. Against a wrong command, you need a copy that waits.
 
-A managed database in a cloud does the base copies and the journal for you, usually with a limit of some days. The test is still your work, because the cloud does not know your tables. The lesson [A database that the cloud runs](#d79) shows it."""
+A managed database in a cloud does the base copies and the journal for you, with a limit: at Amazon RDS, 35 days at most. The test is still your work, because the cloud does not know your tables. The lesson [A database that the cloud runs](#d79) shows it."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -482,7 +482,7 @@ L = {
          "a": "I need a base copy from pg_basebackup and each piece of the write-ahead log after it. I build a second database from the base copy, and set restore_command and recovery_target_time. The file recovery.signal tells Postgres to do the log first. It stops before the first transaction that is later than my target. I look at the result, and then I decide if the full database or only one table goes back."},
         {"q": "Why is a replica not a backup?",
          "a": "A replica does each change of the main database, also a wrong one, usually in less than a second. It protects me from a dead computer. A backup protects me from a mistake, because it keeps an older moment."}],
-    "deeper": {"minutes": 7, "body": """Why can Postgres copy its files while the app writes? The copy of a large file takes a few seconds, and in this time a part of the file changes. So the files in the copy do not fit together at first.
+    "deeper": {"minutes": 7, "body": """Why can Postgres copy its files while the app writes? The copy of a large file is not ready at once, and in this time a part of the file changes. So the files in the copy do not fit together at first.
 
 But the journal of these seconds has each change. `pg_basebackup` puts this journal into the copy, and at its first start, Postgres does these lines again. After that, all files are at one moment: the end of the copy. A normal `cp` of the folder of a live database does not have this help. Do not use it.
 

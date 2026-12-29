@@ -151,7 +151,7 @@ When is the incident over? Not after the first good payment. In this shop, the g
 
 `kubectl rollout undo` changes only the cluster. The file in the repository still says 2.4, and the next run of the pipeline brings it back. So the next task of the worker is to repair the file. If Argo CD runs your cluster, go back with a new commit in Git, as in [GitOps with Argo CD](#d47)."""
 
-S5 = """Hold the review some days after the incident, when people still remember. Start with the timeline, and not with an opinion.
+S5 = """Hold the review less than one week after the incident, when people still remember. Start with the timeline, and not with an opinion.
 
 First measure three lengths:
 
@@ -224,7 +224,7 @@ S7 = """Use as many roles as the fault needs. The page with the times is useful 
 | One person repairs a small fault in ten minutes | None. Write the times |
 | Two people | One is the worker. The other one leads, speaks and writes |
 | Four people or more | One role for each. All others look, and give ideas to the lead |
-| Many teams, some hours | The lead gets a helper, and each team has one worker with its own part |
+| Many teams, more than one hour | The lead gets a helper, and each team has one worker with its own part |
 
 A lead gets tired. Give the role away with two sentences: "You lead now." And the answer: "Yes, I lead." Then tell all others. The SRE book asks for this clear yes, because without it two people lead, or nobody.
 
@@ -344,7 +344,7 @@ L = {
         "rows": [["What is the aim?", "Customers can work again", "The same evening does not come again"],
                  ["Which question?", "What changed last?", "Why was this possible, and why so long?"],
                  ["Who decides?", "One person, the lead", "The team together"],
-                 ["How quick?", "Minutes", "One hour, some days later"],
+                 ["How quick?", "Minutes", "One hour, in the same week"],
                  ["What stays?", "The page with the times", "Tasks with a name, a date and a check"]],
         "note": "Do not mix the two. \"Why did you do this?\" costs minutes in the incident, and \"quick, next change\" costs the lesson in the review."},
     "worked": {
@@ -383,7 +383,7 @@ L = {
               "If another person makes the same mistake, the person is not the cause. A task has a name, a date and a check."],
     "quiz": [
         {"q": "You lead an incident. You know the payment service better than all others, and the worker is slow. What do you do?",
-         "options": ["You take over the keyboard for a few minutes", "You give the lead to another person by name, and then you work", "You do both, because you are quick", "You ask a second person to make changes too"], "answer": 1,
+         "options": ["You take over the keyboard for five minutes", "You give the lead to another person by name, and then you work", "You do both, because you are quick", "You ask a second person to make changes too"], "answer": 1,
          "why": "You can change your role, but you cannot have both. When you type, nobody sees the full picture. First another person must say yes to the lead."},
         {"q": "A colleague writes: \"I have a repair for the cause, it needs five minutes. The rollback needs one.\" Customers cannot buy. What comes first?",
          "options": ["The repair, because then the fault is gone", "Both at the same time, because the quicker one wins", "The rollback. The repair waits on the page", "Nothing, until the cause is proved"], "answer": 2,

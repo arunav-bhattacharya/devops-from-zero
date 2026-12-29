@@ -164,7 +164,7 @@ The time in the store is world time, UTC. Kibana shows it in the time of your co
 
 Look at these things before you believe an empty page:
 
-- The last seconds. A new line needs some seconds before a search finds it.
+- The last seconds. A new line is not there at once. We searched 25 seconds later, and it was there.
 - The time at the top right. It begins with "Last 15 minutes".
 - The data view at the left. It must be `tickets-logs-*`."""
 
@@ -276,7 +276,7 @@ T5 = step("Find all orders with two payments", 4,
 T6 = step("Lose a line again, with the store", 4,
     ["Run the first two commands of the box. They stop Fluent Bit and buy a ticket.",
      "Wait until the order is complete. Then remove the container of the shop, and start all parts again.",
-     "Wait some seconds, and count the lines of this order.",
+     "Wait 20 seconds, and count the lines of this order.",
      "Run the last command when you do not need the lab any more. The option `-v` deletes the stored logs too."],
     "The count is 0. The three lines were in the memory of Docker, and they went away with the container.",
     "docker compose stop fluent-bit\ncurl -d amount=48 localhost:8000/orders/4720\nsleep 24\ndocker compose rm -sf app\ndocker compose up -d\nsleep 20\ncurl 'localhost:9200/tickets-logs-*/_count?q=order:4720' | jq .count\ndocker compose down -v")
@@ -440,7 +440,7 @@ The list of the payment service has the order only one time. Three rules make su
 - Read how long the service keeps a key. Stripe removes a key when it is at least 24 hours old. After this, the same key is a new payment.
 - Also stop in a clean way. When Docker says stop, a good program takes no new order and ends the open ones. Docker waits 10 seconds, and then it kills the program.
 
-What does the store cost in a real system? Each line is on the disk two times: as text, and in the list of words. Take 200 bytes as the size of a line. A shop with 500 lines each second then writes about 8.6 GB in a day, before the list of words. These are example numbers. So choose what you keep: a line for each payment for some weeks, and lines for the search of a fault for some days."""},
+What does the store cost in a real system? Each line is on the disk two times: as text, and in the list of words. Take 200 bytes as the size of a line. A shop with 500 lines each second then writes about 8.6 GB in a day, before the list of words. These are example numbers. So choose what you keep, for example 30 days for each payment, and 7 days for the lines that help with a fault."""},
     "sources": [
         {"title": "Docker: logging drivers and their settings", "url": DOCK + "configure/"},
         {"title": "Docker: the fluentd logging driver", "url": DOCK + "drivers/fluentd/"},

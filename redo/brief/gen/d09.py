@@ -254,7 +254,7 @@ Which way is right for your case?
 | Two people work on this branch | `git merge`, and never a rebase |
 | A wrong commit is on the shared branch | `git revert`, and a normal push |
 
-Keep a branch short: some hours or some days. Two branches that live for a month change more of the same lines, so the conflicts get larger.
+Keep a branch short: less than one week. Two branches that live for a month change more of the same lines, so the conflicts get larger.
 
 In most teams, a branch does not go into the shared branch with a merge on a laptop. A person reads it first, in a pull request. The lesson [Pull requests and code review](#d23) shows this."""
 

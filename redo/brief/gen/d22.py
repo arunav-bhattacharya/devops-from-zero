@@ -321,7 +321,7 @@ T5 = step("Try to change the code", 3,
     "docker run --rm nailbox:1.1 id\ndocker run --rm nailbox:1.2 id\ndocker run --rm nailbox:1.1 sh -c \"echo test >> app.py\"\ndocker run --rm nailbox:1.2 sh -c \"echo test >> app.py\"")
 T6 = step("Scan, repair, scan again", 8,
     ["Install trivy, for example with `brew install trivy`.",
-     "Run the first line. The first scan can take some minutes, because trivy downloads its list.",
+     "Run the first line. The first scan takes longer than the next ones, because trivy downloads its list.",
      "Run the next two lines. They write the new version into the list, and build again.",
      "Run the last line."],
     "First three faults in Jinja2. After the new version: no faults. Trivy can show new ones that people found after our run.",

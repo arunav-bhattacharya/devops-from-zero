@@ -50,7 +50,7 @@
     "steps": [
      "Open the folder `labs/train-tickets/cluster-logs`. Give Docker at least 4 GB of memory.",
      "Run the first three commands. They build the shop, make a cluster with three nodes, and load the shop into it.",
-     "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal can say `Waiting for deployment` for some minutes (six on a busy computer).",
+     "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal says `Waiting for deployment`: 41 seconds in one run, and six minutes on a busy computer.",
      "If the command ends with \"timed out\", run it one more time. Go on only when it says `successfully rolled out`.",
      "Ask the store how full its disk is."
     ],
@@ -161,7 +161,7 @@
      "Wait again with `sleep 20`. Then count the documents with the word `KeyError`.",
      "Read the full text of the document."
     ],
-    "expect": "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`. If the count is 0, the line is still on its way: wait some seconds, and ask again.",
+    "expect": "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`. If the count is 0, the line is still on its way: wait ten seconds, and ask again.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -198,7 +198,7 @@
     "title": "Fill the disk, and open the store again",
     "minutes": 8,
     "steps": [
-     "Run `fill.py`. It writes ten old days and today. This needs about one minute, and some minutes on a busy computer.",
+     "Run `fill.py`. It writes ten old days and today. This needs about one minute, and more on a busy computer.",
      "The line `sleep 30` waits, because the store must look at its disk first. Then send one line to the index of today: the answer is 429. If it is `null`, the store still took the line, so run `sleep 30` and the command one more time.",
      "Buy the seat 10C, and look for the order. It is not in the store.",
      "Read the name of the oldest index. It must be ten days old. Then run the next command, which deletes it.",
@@ -243,7 +243,7 @@
      "Send `old-indices.json` to all indices. The line `sleep 60` waits one minute, because the store needs some steps for a deletion.",
      "List them again, and look at the disk."
     ],
-    "expect": "First ten indices, then seven: today and the six days before it. The disk falls to about 61 percent. If the list still has ten, wait some seconds and list them again.",
+    "expect": "First ten indices, then seven: today and the six days before it. The disk falls to about 61 percent. If the list still has ten, wait 30 seconds and list them again.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -273,7 +273,7 @@
     32
    ],
    "still": "31.96",
-   "body": "Take the smallest thing that does your job:\n\n| Your case | Use |\n|---|---|\n| One server | The journal of the server, with a limit for its size |\n| A small cluster | The log service of your cloud, or Loki, with seven days |\n| Many teams search for words and numbers | Elasticsearch or OpenSearch, with a person who looks after it |\n\nThe way of the logs needs its own alarms, because the shop does not feel a fault there:\n\n| Alarm | Why |\n|---|---|\n| The disk is over 80 percent | You have time before the first mark at 85 |\n| No new line for ten minutes | It finds each fault: a full disk, a wrong password, no collector. Choose a time in which your programs always write a line |\n| The health of the store is red | An index has no place. In our test, this came with the first new day |\n| Fluent Bit repeats many tries | The store is slow, or it refuses lines |\n\nAn end date alone is not enough. A busy week, or one program that writes too much, can fill the disk in less than seven days. The lesson [Alarms with Prometheus and Alertmanager](#d52) shows how to write an alarm.\n\nTwo questions tell you in one minute if a store is healthy: the oldest line and the newest line.\n\n```text\n$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\n2026-05-09T12:00:00Z\n$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\n2026-05-15T14:15:30.192Z\n```\n\nThe oldest one is six days old, so the end date works. The newest one is some seconds old, so the store takes lines.",
+   "body": "Take the smallest thing that does your job:\n\n| Your case | Use |\n|---|---|\n| One server | The journal of the server, with a limit for its size |\n| A small cluster | The log service of your cloud, or Loki, with seven days |\n| Many teams search for words and numbers | Elasticsearch or OpenSearch, with a person who looks after it |\n\nThe way of the logs needs its own alarms, because the shop does not feel a fault there:\n\n| Alarm | Why |\n|---|---|\n| The disk is over 80 percent | You have time before the first mark at 85 |\n| No new line for ten minutes | It finds each fault: a full disk, a wrong password, no collector. Choose a time in which your programs always write a line |\n| The health of the store is red | An index has no place. In our test, this came with the first new day |\n| Fluent Bit repeats many tries | The store is slow, or it refuses lines |\n\nAn end date alone is not enough. A busy week, or one program that writes too much, can fill the disk in less than seven days. The lesson [Alarms with Prometheus and Alertmanager](#d52) shows how to write an alarm.\n\nTwo questions tell you in one minute if a store is healthy: the oldest line and the newest line.\n\n```text\n$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\n2026-05-09T12:00:00Z\n$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\n2026-05-15T14:15:30.192Z\n```\n\nThe oldest one is six days old, so the end date works. The newest one is less than one minute old, so the store takes lines.",
    "try": {
     "title": "Ask for the oldest and the newest line",
     "minutes": 2,
@@ -281,7 +281,7 @@
      "Run the two commands. The first one sorts from old to new, and the second one from new to old.",
      "Compare the two times with your clock. The store writes world time (UTC)."
     ],
-    "expect": "The oldest line is six days old. The newest one is less than some minutes old.",
+    "expect": "The oldest line is six days old. The newest one is less than one minute old.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -338,7 +338,7 @@
     "Yes"
    ]
   ],
-  "note": "The first two places are only a wait. Plan them for some minutes, not for days."
+  "note": "The first two places are only a wait. Plan them for less than one hour, not for days."
  },
  "worked": {
   "title": "Be the disk for ten days",
@@ -432,7 +432,7 @@
    "why": "The store closes at 95 percent, and it opens under 90 percent. Delete one more old index. A new start is not necessary."
   },
   {
-   "q": "You send the policy and the template. Ten old indices are in the store, and some days later they are all still there. What is missing?",
+   "q": "You send the policy and the template. Ten old indices are in the store, and one week later they are all still there. What is missing?",
    "options": [
     "The old indices do not have the rule",
     "The policy needs a phase `hot`",
@@ -532,7 +532,7 @@
  ],
  "explain_back": {
   "prompt": "A teammate says: \"The log store is fine. I searched for a line one minute ago, and it was there.\" Explain why this is no proof, and what you ask the store.",
-  "answer": "A full store still answers a search in the old days. It refuses only the new lines, and the shop does not feel it. So I ask for the newest line, and I compare its time with my clock. When it is some minutes old, the store takes lines. I also ask for the oldest line, because it shows if we have an end date. And I look at the disk: over 80 percent, we must act before the store closes at 95."
+  "answer": "A full store still answers a search in the old days. It refuses only the new lines, and the shop does not feel it. So I ask for the newest line, and I compare its time with my clock. When it is less than five minutes old, the store takes lines. I also ask for the oldest line, because it shows if we have an end date. And I look at the disk: over 80 percent, we must act before the store closes at 95."
  },
  "interview": [
   {

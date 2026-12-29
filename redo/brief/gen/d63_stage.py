@@ -109,7 +109,7 @@ STEPS = [
              ["scan"], [], [("right", "Flask: take 3.1.3", "mint")]),
         beat("It says nothing about textfix, although this part is poisoned.", None,
              ["image"], [], [("image", "textfix: no message", "danger"), ("right", "Flask: take 3.1.3", "mint")]),
-        beat("So Helen waits some days before she takes a new version.", None,
+        beat("So Helen waits seven days before she takes a new version.", None,
              ["helen"], [("cmd", "req")], [("helen", "wait 7 days", "violet")]),
     ], ("warn", "The limit", "A clean scan means: no known fault."), image=POISON),
 

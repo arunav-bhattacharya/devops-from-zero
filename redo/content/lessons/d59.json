@@ -89,7 +89,7 @@
      "Run the next two commands. They start all apps again, and they wait for the new Pods.",
      "Run the last command, and compare the column READY."
     ],
-    "expect": "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For some seconds, you can also see old Pods that end.",
+    "expect": "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For up to 30 seconds, you can also see old Pods that end.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -586,7 +586,7 @@
  ],
  "deeper": {
   "minutes": 8,
-  "body": "How do you test a list before it refuses real callers? Add one annotation to the policy:\n\n```yaml authorizationpolicy.yaml:5\nmetadata:\n  name: payments-callers\n  namespace: shop\n  annotations:\n    istio.io/dry-run: \"true\"\n```\n\nNow the proxy counts the calls that the list refuses, but it lets them in. In our test, the newsletter still got `200`, and the counter `shadow_denied` of the proxy went from 0 to 1. The documentation calls this annotation experimental.\n\n**See the counters.** Each proxy counts its calls with the name of the caller. This command shows them for the payments:\n\n```bash\nkubectl exec deploy/payments -c istio-proxy -- \\\n  pilot-agent request GET stats/prometheus | grep '^istio_requests_total'\n```\n\nLook at `source_principal` and `response_code`. A line with `source_principal=\"unknown\"` is a caller with no certificate. When you see no new call with `unknown` for some days, you can change to strict.\n\n**Refuse all callers at first.** A policy with the empty line `spec: {}` allows nobody. We tried it, and the checkout got `403` too. Some teams begin a new namespace in this way, and then add one list for each service.\n\nWhose certificates are these? Istiod makes its own authority at the first install. If you lose it, all names must get new certificates. For a real cluster, you can give istiod a certificate of the authority of your company."
+  "body": "How do you test a list before it refuses real callers? Add one annotation to the policy:\n\n```yaml authorizationpolicy.yaml:5\nmetadata:\n  name: payments-callers\n  namespace: shop\n  annotations:\n    istio.io/dry-run: \"true\"\n```\n\nNow the proxy counts the calls that the list refuses, but it lets them in. In our test, the newsletter still got `200`, and the counter `shadow_denied` of the proxy went from 0 to 1. The documentation calls this annotation experimental.\n\n**See the counters.** Each proxy counts its calls with the name of the caller. This command shows them for the payments:\n\n```bash\nkubectl exec deploy/payments -c istio-proxy -- \\\n  pilot-agent request GET stats/prometheus | grep '^istio_requests_total'\n```\n\nLook at `source_principal` and `response_code`. A line with `source_principal=\"unknown\"` is a caller with no certificate. When you see no new call with `unknown` for one week, you can change to strict.\n\n**Refuse all callers at first.** A policy with the empty line `spec: {}` allows nobody. We tried it, and the checkout got `403` too. Some teams begin a new namespace in this way, and then add one list for each service.\n\nWhose certificates are these? Istiod makes its own authority at the first install. If you lose it, all names must get new certificates. For a real cluster, you can give istiod a certificate of the authority of your company."
  },
  "sources": [
   {

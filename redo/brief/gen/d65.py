@@ -264,7 +264,7 @@ T1 = step("Read ten real answers", 4,
     "Two times `5`. Then `0` and `0`: no answer has the address. Then `local report_tool_cidr = \"0.0.0.0/0\"`, with a note to replace it. The last line shows `port` one time and `protocol` three times.",
     "grep -c '^########' answers/short-question-*.txt\ngrep -c '203.0.113.25' answers/short-question-*.txt\ngrep -B 2 'local report_tool_cidr =' answers/short-question-4b.txt\ngrep -E '^ +(port|protocol) ' answers/with-context-9b.txt")
 T2 = step("Make the scanner green and red", 5,
-    ["Run the first line of the box. The first run of `uvx` gets checkov, and this takes a few seconds.",
+    ["Run the first line of the box. The first run of `uvx` gets checkov, so it takes longer than the next ones.",
      "Run the second line, and read the names of the five checks.",
      "Run the third line. The file opens port 22 for all addresses.",
      "Run the last line. The file has a wrong name of a field."],

@@ -287,7 +287,7 @@ SMK = lambda p: f"kubectl exec -n {p} deployment/bookshop -- python smoke.py"
 RUNS_IN_TEST = "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)"
 T1 = step("Monday: build, push and test", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-promote` in the terminal. You need `kind`, `kubectl` and `python3`.",
-     "Run the first line of the box. It starts a cluster with three servers, a small registry and a small Git server. This takes some minutes.",
+     "Run the first line of the box. It starts a cluster with three servers, a small registry and a small Git server. Wait until the prompt comes back.",
      "Run the next five lines. They copy the files of the shop into your home folder, and make a repository there. All next boxes work in this folder.",
      "Run the next five lines. They build version 1.4.2, push it, start the test shop, and wait five seconds. The shop gets its address in this time.",
      "Run the last line. It orders one book with a voucher."],
@@ -317,7 +317,7 @@ T4 = step("Give production the tested image", 6,
     "The diff shows `newTag` with a minus and `digest` with a plus, two times. At the end, all image IDs are equal, and production says `Voucher counted: 18 euros`.",
     RUNS_IN_TEST + "\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\n" + ROLL("test") + "\n" + ROLL("prod") + "\nsleep 5\n./ids.sh\n" + SMK("prod") + "\ngit commit -am \"Both places run the tested 1.4.2\"")
 T5 = step("One file for two places", 10,
-    ["You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it, for some minutes.",
+    ["You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it (60 seconds in our run).",
      "Run the next two lines. They connect the tool with your cluster.",
      "Run the next two lines. They push your repository to the small Git server.",
      "Run the next line. It gives Argo CD the ApplicationSet.",

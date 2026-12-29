@@ -303,7 +303,7 @@ $ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \\
 2026-05-15T14:15:30.192Z
 ```
 
-The oldest one is six days old, so the end date works. The newest one is some seconds old, so the store takes lines."""
+The oldest one is six days old, so the end date works. The newest one is less than one minute old, so the store takes lines."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -314,7 +314,7 @@ J = "-H 'Content-Type: application/json'"
 T0 = step("Start the small cluster", 10,
     ["Open the folder `labs/train-tickets/cluster-logs`. Give Docker at least 4 GB of memory.",
      "Run the first three commands. They build the shop, make a cluster with three nodes, and load the shop into it.",
-     "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal can say `Waiting for deployment` for some minutes (six on a busy computer).",
+     "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal says `Waiting for deployment`: 41 seconds in one run, and six minutes on a busy computer.",
      "If the command ends with \"timed out\", run it one more time. Go on only when it says `successfully rolled out`.",
      "Ask the store how full its disk is."],
     "Three nodes, two Pods of the shop, and one store. The disk of the store is at 0 or 1 percent.",
@@ -335,10 +335,10 @@ T3 = step("Read an error in one piece", 3,
     ["Buy a seat that does not exist.",
      "Wait again with `sleep 20`. Then count the documents with the word `KeyError`.",
      "Read the full text of the document."],
-    "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`. If the count is 0, the line is still on its way: wait some seconds, and ask again.",
+    "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`. If the count is 0, the line is still on its way: wait ten seconds, and ask again.",
     "curl -d seat=99Z localhost:8000/orders/4830\nsleep 20\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError' | jq .count\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=log:KeyError' \\\n    | jq -r '.hits.hits[0]._source.log'")
 T4 = step("Fill the disk, and open the store again", 8,
-    ["Run `fill.py`. It writes ten old days and today. This needs about one minute, and some minutes on a busy computer.",
+    ["Run `fill.py`. It writes ten old days and today. This needs about one minute, and more on a busy computer.",
      "The line `sleep 30` waits, because the store must look at its disk first. Then send one line to the index of today: the answer is 429. If it is `null`, the store still took the line, so run `sleep 30` and the command one more time.",
      "Buy the seat 10C, and look for the order. It is not in the store.",
      "Read the name of the oldest index. It must be ten days old. Then run the next command, which deletes it.",
@@ -350,12 +350,12 @@ T5 = step("Give each day an end", 5,
      "List the indices. The old days are all there, because the template came after them.",
      "Send `old-indices.json` to all indices. The line `sleep 60` waits one minute, because the store needs some steps for a deletion.",
      "List them again, and look at the disk."],
-    "First ten indices, then seven: today and the six days before it. The disk falls to about 61 percent. If the list still has ten, wait some seconds and list them again.",
+    "First ten indices, then seven: today and the six days before it. The disk falls to about 61 percent. If the list still has ten, wait 30 seconds and list them again.",
     "curl -s -X PUT localhost:9200/_ilm/policy/seven-days \\\n    " + J + " -d @seven-days.json\ncurl -s -X PUT localhost:9200/_index_template/k8s-logs \\\n    " + J + " -d @template.json\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'\ncurl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \\\n    " + J + " -d @old-indices.json\nsleep 60\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
 T6 = step("Ask for the oldest and the newest line", 2,
     ["Run the two commands. The first one sorts from old to new, and the second one from new to old.",
      "Compare the two times with your clock. The store writes world time (UTC)."],
-    "The oldest line is six days old. The newest one is less than some minutes old.",
+    "The oldest line is six days old. The newest one is less than one minute old.",
     "curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\ncurl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \\\n    | jq -r '.hits.hits[0]._source.\"@timestamp\"'\ndate -u")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds the files, the tables and the exceptions."
@@ -418,7 +418,7 @@ L = {
                  ["After a new version of the shop?", "The file goes away with the Pod", "The lines are still there", "The lines are there"],
                  ["Who deletes it?", "The node", "Nobody: it goes on to the store", "Your rule"],
                  ["Search in all nodes?", "No", "No", "Yes"]],
-        "note": "The first two places are only a wait. Plan them for some minutes, not for days."},
+        "note": "The first two places are only a wait. Plan them for less than one hour, not for days."},
     "worked": {
         "title": "Be the disk for ten days",
         "steps": [
@@ -460,7 +460,7 @@ L = {
         {"q": "The store had 96 percent. You deleted one index, and now it has 92 percent. It still answers 429. Why?",
          "options": ["The store opens only after a new start", "The deletion was not successful", "The store opens under the mark `high`, at 90 percent", "Fluent Bit must start again"],
          "answer": 2, "why": "The store closes at 95 percent, and it opens under 90 percent. Delete one more old index. A new start is not necessary."},
-        {"q": "You send the policy and the template. Ten old indices are in the store, and some days later they are all still there. What is missing?",
+        {"q": "You send the policy and the template. Ten old indices are in the store, and one week later they are all still there. What is missing?",
          "options": ["The old indices do not have the rule", "The policy needs a phase `hot`", "The store is over 85 percent", "The template has a wrong priority"],
          "answer": 0, "why": "A template works only when an index is made. Send the two lifecycle settings one time to `k8s-logs-*/_settings`."},
         {"q": "The store was closed for two hours. After it, all lines of the shop are there, but the first hour of a loud Pod is not. What occurred?",
@@ -488,7 +488,7 @@ L = {
         {"cmd": "curl -s 'localhost:9200/k8s-logs-*/_ilm/explain'", "what": "Show which index has a rule, and its age."}],
     "explain_back": {
         "prompt": "A teammate says: \"The log store is fine. I searched for a line one minute ago, and it was there.\" Explain why this is no proof, and what you ask the store.",
-        "answer": "A full store still answers a search in the old days. It refuses only the new lines, and the shop does not feel it. So I ask for the newest line, and I compare its time with my clock. When it is some minutes old, the store takes lines. I also ask for the oldest line, because it shows if we have an end date. And I look at the disk: over 80 percent, we must act before the store closes at 95."},
+        "answer": "A full store still answers a search in the old days. It refuses only the new lines, and the shop does not feel it. So I ask for the newest line, and I compare its time with my clock. When it is less than five minutes old, the store takes lines. I also ask for the oldest line, because it shows if we have an end date. And I look at the disk: over 80 percent, we must act before the store closes at 95."},
     "interview": [
         {"q": "Why does a log collector run as a DaemonSet, and not as a Deployment?",
          "a": "The log files are on the disk of each node, so a collector must be on each node. A Deployment has a number of copies, and two of them can stand on one node while another node has none. A DaemonSet gives exactly one for each node, and a new node gets its Pod by itself. I also check the tolerations, or the control plane has no collector."},

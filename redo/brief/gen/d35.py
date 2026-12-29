@@ -544,7 +544,7 @@ But a block of the account has a price: no bucket in this account can be public,
 
 And the right to change the block? In the story, a person who wanted to help a customer had it. Ask which people need `s3:PutBucketPublicAccessBlock` and `s3:PutBucketPolicy`. In a team with a pipeline, this is one role, and perhaps two people for an emergency. All others read.
 
-The customer still needs help with a download. A signed link does it: it opens one file, for some minutes, and it changes no setting. The lesson [An AWS account with no stored key](#d13) shows the command."""},
+The customer still needs help with a download. A signed link does it: it opens one file, for five minutes in our example, and it changes no setting. The lesson [An AWS account with no stored key](#d13) shows the command."""},
     "sources": [
         {"title": "Amazon S3: block public access", "url": AWS + "AmazonS3/latest/userguide/access-control-block-public-access.html"},
         {"title": "Terraform: the backend s3", "url": TF + "language/backend/s3"},

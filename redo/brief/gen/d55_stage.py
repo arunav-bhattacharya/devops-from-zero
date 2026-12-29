@@ -95,7 +95,7 @@ STEPS = [
              ["store"], [("bit", "write")], [("store", "one line, one document", "violet")]),
         beat("Elasticsearch keeps the document in the index of this day.", None,
              ["store"], [], [("store", "the index of today", "sand")]),
-        beat("Max buys a ticket, and some seconds later he finds its line in the store.", None,
+        beat("Max buys a ticket, and 25 seconds later he finds its line in the store.", "Max buys a ticket, and twenty-five seconds later he finds its line in the store.",
              ["store"], [L1, IN], [("old", "order 4710", "violet"), ("store", "order 4710 is here", "mint")]),
     ], ("insight", "Key idea", "The line leaves the container at once, not when somebody asks for it."), hide=["new", "kib"], off=["new", "kib", "max"]),
 

@@ -77,7 +77,7 @@ STEPS = [
     ], ("insight", "Key idea", "Go one version at a time. Versions 1 and 4 never run together.")),
 
     step("Which change makes others wait", [
-        beat("A new, empty column needs a strong lock, but only for a few milliseconds.", None, ["grace"], [("gt", "req")], [("new", "ADD COLUMN", "violet"), ("c1", "strong lock: short", "mint")]),
+        beat("A new, empty column needs a strong lock, but only for 7 milliseconds.", None, ["grace"], [("gt", "req")], [("new", "ADD COLUMN", "violet"), ("c1", "strong lock: short", "mint")]),
         beat("Now a long report reads the table, and it holds a weak lock.", None, ["report"], [], [("c1", "weak lock", "sand")], ("report",)),
         beat("The command of Grace must wait for it, and Frank waits behind her command.", None, ["grace", "frank"], [("gt", "req"), ("fo", "req", 900)], [("new", "waits", "danger"), ("frank", "waits too", "danger")]),
         beat("With a lock timeout, her command gives up after two seconds, and Frank goes on.", None, ["frank"], OLD, [("new", "lock_timeout: 2 s", "mint"), ("frank", "4417", "mint")]),
