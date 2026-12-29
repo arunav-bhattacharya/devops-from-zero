@@ -40,7 +40,11 @@
  "say": {
   "db-test": "D B test",
   "db-prod": "D B prod",
-  "db": "D B"
+  "db": "D B",
+  "modules/mailer": "modules slash mailer",
+  "envs/test": "envs slash test",
+  "docker_container.mail": "docker container dot mail",
+  "module.mailer": "module dot mailer"
  },
  "view": {
   "open": [
@@ -217,7 +221,7 @@
    "picture": "The tree of the folder mailer. At “folder” the new folder modules/mailer comes, empty. At “moves” the two blocks resource \"docker_image\" \"mail\" and resource \"docker_container\" \"mail\" go from envs/test/main.tf into modules/mailer/main.tf. At “program itself” the file mailer.pl goes into the folder too. Then the editor with modules/mailer/main.tf: resource \"docker_container\" \"mail\" { name = \"mailer-test\" ... env = [\"SHOP_ENV=test\", \"DB_HOST=db-test\"] ... external = 8201 }. At “still” a blue mark on the four values with test and 8201.",
    "lines": [
     "A module is a folder with Terraform files that another folder can use.",
-    "Peter makes a new folder with the name modules slash mailer.",
+    "Peter makes a new folder with the name modules/mailer.",
     "He moves two blocks into it: the image, and the container of the mail program.",
     "The program itself is one small file, and it goes into this folder too.",
     "Now the shape stands in one place. But the values of the test are still in it.",
@@ -236,7 +240,7 @@
     "The values from outside are the inputs. In the module, each input is a variable block.",
     "Peter asks only for what really differs: env, the word for the environment, and the port.",
     "The module makes all other values from these two. The name is mailer, and then the word env.",
-    "The database gets its name in the same way: D B, and then the word env.",
+    "The database gets its name in the same way: db, and then the word env.",
     "Give it the word prod, and the program reads the database of production.",
     "So nobody types the name of the database again, and nobody can forget to change it."
    ],
@@ -269,7 +273,7 @@
    "lines": [
     "The folder where you type terraform has a name too: it is the root module.",
     "Peter has two of them, one for test and one for production. He makes both files short.",
-    "First, the provider. Then one module block: source is the way to the folder of the module.",
+    "First, the provider. Then one module block: source is the path to the folder of the module.",
     "Below it stand the two inputs. In test, env is test. In production, env is prod.",
     "The last block passes on the address. Now only two lines differ, and he can read them at a glance.",
     "Each folder keeps a state of its own. So a plan for test never touches production."
@@ -286,10 +290,10 @@
    "title": "Terraform must find the module first",
    "picture": "The terminal, folder mailer: cd envs/test. Then terraform plan, output “Error: Module not installed” and “This module is not yet installed. Run \"terraform init\" to install all modules”, red. The terminal gets clear. typed: terraform init. Output: “Initializing modules...”, “- mailer in ../../modules/mailer”, “Terraform has been successfully initialized!”. At “writes down” a line goes from envs/test to modules/mailer in a small tree of the folders, green.",
    "lines": [
-    "Peter begins with test. He goes into the folder envs slash test, and types terraform plan.",
+    "Peter begins with test. He goes into the folder envs/test, and types terraform plan.",
     "It stops with an error: module not installed.",
     "After each new module block, Terraform needs an init, also when the provider is there already.",
-    "He types terraform init. It finds the folder of the module, and writes down the way to it."
+    "He types terraform init. It finds the folder of the module, and writes down the path to it."
    ],
    "more": {
     "2": 0.6,
@@ -319,8 +323,8 @@
    "lines": [
     "He types terraform plan again. Two to add, and two to destroy: the image, and the container.",
     "But the container runs already, and all its settings are the same. Why must it go?",
-    "In the state, its address is docker container dot mail. In a module, the address gets longer.",
-    "Now it begins with the words module dot mailer. For Terraform, this is another thing.",
+    "In the state, its address is docker_container.mail. In a module, the address gets longer.",
+    "Now it begins with the words module.mailer. For Terraform, this is another thing.",
     "A moved block says that the old address and the new address are the same thing.",
     "Peter writes one for the container, and one for the image. Then he plans again: three zeros."
    ],
@@ -354,7 +358,7 @@
    "lines": [
     "In production, the short file is there. Peter adds the moved blocks, and types terraform init.",
     "Then he types terraform plan, and reads it: one to add, and one to destroy.",
-    "This time, the plan is right. It shows the old mistake: D B test goes, and D B prod comes.",
+    "This time, the plan is right. It shows the old mistake: db-test goes, and db-prod comes.",
     "Docker cannot change this setting in a container that runs, so Terraform replaces it.",
     "Peter types apply, and yes. The mail program is away for some seconds, and it has no data to lose.",
     "He asks for order twelve fifty again. Thank you, Frank Weber, for your order: Earl Grey tea."
@@ -374,7 +378,7 @@
     "Terraform has a tool for this: terraform test. It runs the module, and checks the result.",
     "Peter writes a test file into the folder of the module. A run block is one test.",
     "It gives the module two inputs: env is prod, and a port.",
-    "The assert block says what must be true: in the container, the database is D B prod.",
+    "The assert block says what must be true: in the container, the database is db-prod.",
     "For Terraform, these settings are a set: a group with no order. The word toset makes such a set.",
     "A second run gives a wrong word on purpose. There, the test passes only if the rule says no."
    ],
@@ -408,9 +412,9 @@
    "picture": "The editor with modules/mailer/main.tf: \"DB_HOST=db-${var.env}\" becomes \"DB_HOST=db-test\", red. The terminal, folder mailer: terraform test, output “run \"prod_reads_the_prod_database\"... fail”, “Error: Test assertion failed”, “- \"DB_HOST=db-test\",”, “+ \"DB_HOST=db-prod\",”, “Production must read db-prod.”, “Failure! 1 passed, 1 failed.” At “beside each other” the two lines large, red and green, with the words “actual” and “expected”. At “back” the editor has db-${var.env} again, and the terminal says “Success! 2 passed, 0 failed.” At “pipeline” a pipeline with the box “terraform test” before the merge.",
    "lines": [
     "Does the test really find the fault? Peter writes the old mistake into the module.",
-    "The database is D B test again, for each environment. He types terraform test.",
+    "The database is db-test again, for each environment. He types terraform test.",
     "One failed. It shows the wrong name and the right name, one below the other.",
-    "And his own message stands there too: production must read D B prod.",
+    "And his own message stands there too: production must read db-prod.",
     "He puts the right line back, and the test passes.",
     "In a pipeline, this test runs before each merge. So the mistake does not get to a customer."
    ],

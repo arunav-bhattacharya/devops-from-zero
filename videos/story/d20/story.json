@@ -37,6 +37,11 @@
   "swimming",
   "running"
  ],
+ "say": {
+  "orders.txt": "orders dot text",
+  "orders.tgz": "orders dot T G Z",
+  "/data": "slash data"
+ },
  "view": {
   "open": [
    1
@@ -198,7 +203,7 @@
     "Each file that the app writes goes into this layer, also the list of orders.",
     "Two containers can use the same image, but each one has a writable layer of its own.",
     "When Docker removes a container, it deletes this layer too.",
-    "The command docker diff shows what is in the layer: here, one new file, orders dot t x t."
+    "The command docker diff shows what is in the layer: here, one new file, orders.txt."
    ],
    "more": {
     "3": 0.8,
@@ -230,9 +235,9 @@
    "picture": "A container, open at the side, with its folders /app and /data. The volume nailbox-data stands outside. At \"mount\" a line joins the volume with the folder /data, and the folder gets the colour of the volume. A paper goes into /data and comes out in the volume. A second paper goes into /app and stays in the writable layer: red. At the end the text nailbox-data:/data, with its two halves in two colours.",
    "lines": [
     "But how does an app reach a folder that is outside of its container?",
-    "The volume gets a place in the container: a folder, for example slash data.",
+    "The volume gets a place in the container: a folder, for example /data.",
     "This connection is a mount.",
-    "The app writes into slash data as into each other folder, and the file lands in the volume.",
+    "The app writes into /data as into each other folder, and the file lands in the volume.",
     "A file in a different folder still lands in the writable layer.",
     "In a command, you write two names: first the volume, then a colon, then the folder."
    ],
@@ -253,7 +258,7 @@
     "She takes Redis, a small and fast database. Many real shops take Postgres.",
     "First she makes the volume. It gets the name nailbox data.",
     "Then she starts Redis in a container of its own.",
-    "The option minus v mounts the volume at slash data, because Redis writes its files there.",
+    "The option minus v mounts the volume at /data, because Redis writes its files there.",
     "The last words of the command tell Redis to write each change to its file at once.",
     "Without them, Redis keeps new orders in memory first, and a sudden stop loses them."
    ],
@@ -339,8 +344,8 @@
     "Now order ten forty-two comes again. Follow it.",
     "Nina sends it to Nailbox, through the open port of the laptop.",
     "Nailbox sends it over the network to the name redis.",
-    "Redis takes the order and writes it to slash data.",
-    "And slash data is the mount, so the order lands in the volume.",
+    "Redis takes the order and writes it to /data.",
+    "And /data is the mount, so the order lands in the volume.",
     "The two containers keep nothing that the shop must not lose."
    ],
    "more": {
@@ -390,7 +395,7 @@
     "And a wrong delete in the app deletes the orders in the volume too.",
     "So Nina makes a backup. She stops Redis first, so that no file changes.",
     "Then a small helper container mounts two things: the volume, and her own folder.",
-    "It packs the volume into one file, orders dot t g z, and then it goes away.",
+    "It packs the volume into one file, orders.tgz, and then it goes away.",
     "This file belongs on a different computer."
    ],
    "more": {
@@ -422,7 +427,7 @@
    "lines": [
     "Do you need all this for each app? Ask three questions.",
     "Does the app write nothing that you must keep? A page or a calculator is like this.",
-    "Then you need no volume, and you can throw the container away at each time.",
+    "Then you need no volume, and you can throw the container away at any time.",
     "Does it write files or run a database, on one computer?",
     "Then use a volume. For a small app, a volume with one file is enough.",
     "Does a company live from this data?",
@@ -465,7 +470,7 @@
     "The command docker volume ls shows your volumes.",
     "Then take one container that writes data, and look at it with docker inspect.",
     "Nailbox shows an empty list: no mount. This is correct, because it keeps nothing.",
-    "Redis shows its volume and the folder slash data.",
+    "Redis shows its volume and the folder /data.",
     "If your database shows an empty list, copy its data out before you remove the container."
    ],
    "more": {

@@ -15,5 +15,5 @@ KIT.cues = {"2": [[6, "zero", "look", "failed=0", 0], [7, "changed", "bad", "A n
  "16": [[5, "three", "good", "3 emails", 0]],
  "17": [[2, "read#2", "bad", "Each one can read the password", 0], [5, "screen", "good", "The secret is not on the screen", 0], [6, "can", "good", "This text can go into Git", 0], [7, "finds", "good", "grep finds mail_password", 0]],
  "18": [[1, "ignores", "good", "Git ignores this file", 0], [5, "protects", "good", "Vault protects the value here", 0], [5, "open", "bad", "On the server: open text", 0]],
- "19": [[4, "each", "bad", "Each user can read", 0], [5, "root", "good", "Only root can read it", 0], [7, "not", "bad", "The lint says nothing about the two values", 0]],
+ "19": [[4, "each", "bad", "Each user can read", 0], [5, "root", "good", "Only root can read it", 0], [7, "not", "bad", "The linter says nothing about the two values", 0]],
  "22": [[3, "home", "good", "So give each value one home", 0]]};

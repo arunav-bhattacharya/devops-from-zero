@@ -28,7 +28,7 @@
 | 3 | Two rules in one office |  | 40 s |
 | 4 | The rank counts, not the date |  | 28 s |
 | 5 | What is a variable? |  | 29 s |
-| 6 | What is a template? |  | 32 s |
+| 6 | What is a template? |  | 31 s |
 | 7 | What is a fact? |  | 27 s |
 | 8 | Where can a value live? |  | 37 s |
 | 9 | What is precedence? |  | 36 s |
@@ -41,12 +41,12 @@
 | 16 | The emails go out |  | 28 s |
 | 17 | What is Vault? |  | 43 s |
 | 18 | The run opens the lock |  | 30 s |
-| 19 | What is a lint? |  | 42 s |
+| 19 | What is a linter? |  | 41 s |
 | 20 | When do you need a role? |  | 26 s |
 | 21 | Dos and don’ts |  | 44 s |
 | 22 | The email comes, and your turn |  | 30 s |
 
-Total: about 12:41.
+Total: about 12:39.
 
 ### 1. Nobody gets an email
 
@@ -109,7 +109,7 @@ Total: about 12:41.
 
 **Picture:** At the left the file mail.env.j2, five lines, large: “MAIL_HOST={{ mail_host }}”, “MAIL_PASSWORD={{ mail_password }}”, “MAIL_PORT={{ mail_port }}”, “MAIL_TIMEOUT={{ mail_timeout }}”, “MAIL_SENDER={{ ansible_facts['hostname'] }}”. At “curly brackets” the brackets of the first field get a mark. At “puts the values” the fields fill one after the other, and the finished file mail.env moves to the rack web1: port 25, time limit 5, sender web1; the password is only dots. At “web three” a second finished file at the rack web3, equal, only “MAIL_TIMEOUT=20” has a mark. Do not show the address as a problem yet: the first line may stand there as “mail-old...” in grey.
 
-1. The mail service reads its settings from a file on each server: mail dot env.
+1. The mail service reads its settings from a file on each server: mail.env.
 2. Grace does not write this file three times. She writes one template.
 3. A template is a file with empty fields. A field has curly brackets, with a name between them.
 4. For each server, Ansible puts the values into the fields, and writes the finished file there.
@@ -252,17 +252,17 @@ Total: about 12:41.
 4. So the task gets one more line: diff false. Now the screen shows only the word changed.
 5. Vault protects the value in Git. On the server, the password stands in open text.
 
-### 19. What is a lint?
+### 19. What is a linter?
 
 **Picture:** The rack web1 with the open file mail.env, and two users beside it who look at it. Then a card “lint”: a magnifying glass goes over the files of the folder, and no server is in the picture. The terminal: ansible-lint, with the two lines “risky-file-permissions: File permissions unset or incorrect.” and “roles/mail/tasks/main.yml:1”. At “mode” the task in the editor gets the line “mode: "0600"”; on the rack a lock comes on the file, and only root can look into it. At “pipeline” a pull request with a green tick at “ansible-lint”. At the last sentence the door with the two notes: the magnifying glass passes it and says nothing.
 
 1. Who can read this file on the server? Grace did not think about it, but a program does.
-2. A lint is a program that reads your files and looks for known mistakes. It needs no server.
+2. A linter is a program that reads your files and looks for known mistakes. It needs no server.
 3. She starts Ansible lint, and it finds one problem: no file permissions.
 4. Her task does not say who can read the file. So each user of the server can read the password.
-5. She adds the mode zero six zero zero. After the next run, only root can read the file.
+5. She adds the mode 0600. After the next run, only root can read the file.
 6. From now on, the pipeline runs this check for each pull request.
-7. But the lint did not find the two values. For them, you need the search and the plan.
+7. But the linter did not find the two values. For them, you need the search and the plan.
 
 ### 20. When do you need a role?
 

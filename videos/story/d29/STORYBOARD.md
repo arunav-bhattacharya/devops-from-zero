@@ -28,18 +28,18 @@
 | 2 | The log names a function |  | 36 s |
 | 3 | One new line this morning |  | 28 s |
 | 4 | Two recipes, each one good |  | 20 s |
-| 5 | The kitchen has room for one |  | 24 s |
+| 5 | The kitchen has room for one |  | 23 s |
 | 6 | What is a dependency? |  | 32 s |
 | 7 | What is a transitive dependency? |  | 31 s |
 | 8 | The highest version wins |  | 34 s |
 | 9 | The report shows the arrow |  | 30 s |
 | 10 | Who brought it? |  | 28 s |
 | 11 | Gradle keeps two lists |  | 32 s |
-| 12 | Why was the build green? |  | 31 s |
-| 13 | One version on purpose |  | 31 s |
+| 12 | Why was the build green? |  | 30 s |
+| 13 | One version on purpose |  | 32 s |
 | 14 | A new call and a new test |  | 33 s |
 | 15 | The app gets a second project |  | 35 s |
-| 16 | What is a version catalog? |  | 32 s |
+| 16 | What is a version catalog? |  | 31 s |
 | 17 | What is a platform? |  | 31 s |
 | 18 | The catalog does not force |  | 36 s |
 | 19 | When do you need this? |  | 29 s |
@@ -89,7 +89,7 @@ Total: about 11:00.
 **Picture:** Soft 3D: a small kitchen with a table. At “cake” a recipe card stands at the left with a cake under it, at “pie” a second card at the right with a pie. At “old kind” a yellow piece of soft butter with the sign “old kind” beside the cake; at “new kind” a piece of hard, pale butter with the sign “new kind” beside the pie. At “alone” each of the two gets a small green tick.
 
 1. Think of a dinner with two recipes: a cake and a pie.
-2. The two need butter, but not the same butter.
+2. Both need butter, but not the same butter.
 3. The cake needs the old kind, which is soft.
 4. The pie needs the new kind, which is hard.
 5. Each recipe is good, when you make it alone.
@@ -98,7 +98,7 @@ Total: about 11:00.
 
 **Picture:** The same kitchen. A small refrigerator opens at “room”: one empty place for butter. A helper with a shopping bag comes at “helper” and puts the new, hard butter into it; the old kind goes away at “newest”. The pie comes out of the oven good, green tick, at “pie”. The cake stays flat, red cross, at “cake”. At “tastes” the cook tries the cake and shakes the head. At “Gradle” two flat numbers come in front of the kitchen: 2.0.35 and 3.0.5, with a sign “higher” over the second one.
 
-1. Now you make the two for one dinner, and the kitchen has room for only one kind of butter.
+1. Now you make both for one dinner, and the kitchen has room for only one kind of butter.
 2. A helper goes to the shop, and always buys the newest kind.
 3. The pie is good. The cake stays flat.
 4. A cook tastes this fault at once.
@@ -157,7 +157,7 @@ Total: about 11:00.
 1. In a large project, this tree has hundreds of lines.
 2. So Emma asks about one library, with the task dependency insight and the name PDFBox.
 3. The report gives the reason: a conflict between version three and version two.
-4. Under it stands the way: version three comes from the library for bag labels.
+4. Under it stands the path: version three comes from the library for bag labels.
 5. This is the line from this morning.
 6. The first report shows what you get. The second one shows who asked for it.
 
@@ -176,7 +176,7 @@ Total: about 11:00.
 
 **Picture:** A line of time from the left to the right with three places: “compile”, “start”, “invoice”. The word “load” goes along it. At “compiler” it stands under a page of version 2.0.35, load is there, green tick. At “tests” a small card FareTest: “price: green”, and an empty dashed card “invoice: no test”. At “starts” the app starts, green, and the pages / and /label get ticks. At “Hanna” the word load comes to a page of version 3.0.5: no such line, red cross, and the error page.
 
-1. Look at the way of the function load.
+1. Follow the path of the function load.
 2. The compiler looks into version two. The function is there, so it finds no fault.
 3. The team has a test for the price, but no test makes an invoice.
 4. Then the app starts, because Java looks for a function only when the code calls it.
@@ -193,7 +193,7 @@ Total: about 11:00.
 4. She builds the app with gradlew build, and the build fails.
 5. The compiler names line thirteen: it cannot find the function load.
 6. This is good news. The fault was silent, and now it is loud.
-7. Emma sees it in seconds, and not Hanna on the last day.
+7. Emma sees it in seconds, so Hanna does not see it on the last day.
 
 ### 14. A new call and a new test
 
@@ -227,7 +227,7 @@ Total: about 11:00.
 2. This place is the version catalog: one file in the folder gradle.
 3. Its first part has the version, one time.
 4. Its second part gives the library a short name.
-5. In the two build files, Emma writes only the short name: libs dot PDFBox.
+5. In the two build files, Emma writes only the short name: libs.pdfbox.
 6. She builds the two projects with one gradlew build, and all is green.
 7. The next version of PDFBox is a change in one line.
 
@@ -272,7 +272,7 @@ Total: about 11:00.
 1. Some rules help you with each new library.
 2. Read the report, because an arrow shows a version that nobody chose.
 3. Test each important function one time in the app, because only the call shows the fault.
-4. Write the version that you run into the build file, because then the compiler checks it.
+4. In the build file, write the version that you run, because then the compiler checks it.
 5. Do not write a range, such as three point plus. The next build can get a different version.
 6. Do not force the old version. Then the invoices work, and the bag labels fail.
 7. And do not trust a green build alone. The compiler knows only the first list.

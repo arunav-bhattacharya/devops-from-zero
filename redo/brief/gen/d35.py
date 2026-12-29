@@ -517,7 +517,7 @@ L = {
         {"cmd": f"aws s3api get-public-access-block --bucket {B}", "what": "Show the four switches of one bucket."}],
     "explain_back": {
         "prompt": "A teammate says: \"All our buckets are in Terraform, and each change has a review. So nobody can open a bucket without us.\" What do you answer?",
-        "answer": "A review sees only changes that go through the code. A person with rights can still change a bucket on the website of AWS, and Terraform does not see it until the next plan. So a job must run a plan each night and get red when something is different. The plan also checks only what stands in the files: if no file has a policy, it does not see a policy by hand. So write the settings into the code, turn on the block for the full account, and give fewer people the right to change things by hand."},
+        "answer": "A review sees only changes that go through the code. A person with rights can still change a bucket on the website of AWS, and Terraform does not see it until the next plan. So a job must run a plan each night and turn red when something is different. The plan also checks only what stands in the files: if no file has a policy, it does not see a policy by hand. So write the settings into the code, turn on the block for the full account, and give fewer people the right to change things by hand."},
     "interview": [
         {"q": "How does your pipeline sign in to AWS?",
          "a": "With OIDC. The job gets a signed pass from GitHub, and AWS compares it with the trust policy of a role. The policy names our repository and the environment. The job gets keys for one hour, and no key is stored. The plan has a role that only reads, and the apply has another one."},

@@ -14,7 +14,7 @@
     // the switch
     var sw = function (x, on) { return '<g class="own"><rect x="' + x + '" y="' + (Y[1] + 124) + '" width="52" height="30" rx="15" fill="' + (on ? '#3F8F5F' : '#AEB8CB') + '"/><circle cx="' + (x + (on ? 37 : 15)) + '" cy="' + (Y[1] + 139) + '" r="11" fill="#fff"/></g>'; };
     s += part(sw(800, 1) + text(862, Y[1] + 147, '1 = on', B), KP(o(4, '@one'))) + part(sw(990, 0) + text(1052, Y[1] + 147, '0 = off', B), KP(o(4, '@zero')));
-    H.KEY.forEach(function (q, i) { s += H.item(836, Y[2] + 12 + i * 50, '["' + q + '"]', o(5, L(5, '@name', 0) + i * 160, ['5@city']), { w: 220, h: 42, c: 'ok' }); }); s += t.ok(1120, Y[2] + 84, o(5, '@each#2'));
+    H.KEY.forEach(function (q, i) { s += H.item(836, Y[2] + 12 + i * 50, '["' + q + '"]', o(5, L(5, '@name', 0) + i * 160, ['5@city']), { w: 220, h: 42, c: 'ok' }); }); s += t.ok(1120, Y[2] + 84, o(5, '@use'));
     return { s: s, dy: 0 };
   };
 
@@ -47,9 +47,9 @@
     [0, 1, 2].forEach(function (i) { s += part('<g id="s24' + i + '"><rect class="hl" x="' + (X(i) - 10) + '" y="' + (y - 10) + '" width="128" height="268" rx="18"/>' + row(i) + '</g>', KP({ on: 0, now: i ? ['3@' + H.KEY[i], '3@open'] : ['1@berlin'] })); if (i) s += t.ok(X(i) + 104, y + 6, o(3, '@' + H.KEY[i])); });
     // the two kinds of copies, then the task
     var P = [96, 652];
-    [['count', 'A place in the list', ['[0]', '[1]', '[2]'], '@place', '@count'], ['for_each', 'A name', ['["berlin"]', '["oslo"]', '["rome"]'], '@name', '@each']].forEach(function (q, j) { s += H.box(P[j], 498, 532, 142, mono(P[j] + 24, 540, q[0], 26, { b: 700 }) + text(P[j] + 508, 540, q[1], { a: 'end', s: 'font-weight:650' }), o(4, q[4], ['4' + q[3]].concat(j ? ['5@names'] : []), 6)); q[2].forEach(function (a, i) { s += H.item(P[j] + 24 + i * 164, 564, a, o(4, L(4, q[3], 0) + i * 100, j ? ['5@name'] : [], 6), { w: 156, h: 54, z: 22, c: j ? 'ok' : '' }); }); });
+    [['count', 'A place in the list', ['[0]', '[1]', '[2]'], '@place', '@count'], ['for_each', 'A name', ['["berlin"]', '["oslo"]', '["rome"]'], '@name', '@list']].forEach(function (q, j) { s += H.box(P[j], 498, 532, 142, mono(P[j] + 24, 540, q[0], 26, { b: 700 }) + text(P[j] + 508, 540, q[1], { a: 'end', s: 'font-weight:650' }), o(4, q[4], ['4' + q[3]].concat(j ? ['5@names'] : []), 6)); q[2].forEach(function (a, i) { s += H.item(P[j] + 24 + i * 164, 564, a, o(4, L(4, q[3], 0) + i * 100, j ? ['5@name'] : [], 6), { w: 156, h: 54, z: 22, c: j ? 'ok' : '' }); }); });
     s += part('<rect class="own" x="96" y="498" width="1088" height="142" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.4"/>' + text(122, 544, 'Your turn', B), KP(o(6, 0))) + k.num(286, 536, 1, o(6, '@search')) + t.txt(314, 544, 'Search for', o(6, '@search', []), B) + part(mono(444, 544, 'count = length(', 24, { b: 700 }), KP(o(6, '@count', ['6@count']))) + t.txt(690, 544, 'Is it a list of names?', o(6, '@list'), { c: 'k' });
-    s += k.num(286, 600, 2, o(7, '@change')) + t.txt(314, 608, 'Change it to', o(7, '@change'), B) + part(mono(470, 608, 'for_each', 24, { b: 700 }), KP(o(7, '@each', ['7@each']))) + t.txt(620, 608, 'before the next name goes out', o(7, '@before'), { c: 'k' });
+    s += k.num(286, 600, 2, o(7, '@change')) + t.txt(314, 608, 'Change it to', o(7, '@change'), B) + part(mono(470, 608, 'for_each', 24, { b: 700 }), KP(o(7, '@it', ['7@it']))) + t.txt(620, 608, 'before the next name goes out', o(7, '@before'), { c: 'k' });
     return { s: s, dy: 0, go: each(7, function (n, mv) { if (n === 3 && mv) { var u = L(3, '@goes', 0); k.fly('s240', mv, [[0, [0, 0], 1], [u, [0, 0], 1, 'ease-in'], [u + 480, [0, 50], 0]]); } else k.see('s240', n < 3); }) };
   };
 })();

@@ -148,7 +148,7 @@ STEPS = [
         beat("Olivia has one that calls the old name, and it is green too.", None,
              ["olivia", "pr"], [("olivia", "mine"), ("pr", "mine", 1200)], [("olivia", "the old name", "sand"), ("pr", "both are green", "mint")], pr=rows("ok:name", "ok:cart")),
         beat("Both go into main, and there the test of the cart is red.", None,
-             ["main"], [("main", "mine")], [("main", "the old name is away", "danger")], main=rows("name", "x:cart")),
+             ["main"], [("main", "mine")], [("main", "the old name is gone", "danger")], main=rows("name", "x:cart")),
         beat("So a check on main runs the tests again after each merge.", None,
              ["post"], [("main", "req")], [("post", "1 of 3 tests is red", "danger")]),
     ], ("warn", "The limit", "Two green pull requests can break main together."), main=rows(), pr={"name": "Pull requests", **rows()}),

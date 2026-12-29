@@ -103,7 +103,7 @@
     // the two names, one above the other
     s += part('<rect class="sheet" x="' + X + '" y="' + PY + '" width="1088" height="152" rx="14"/>', KP({ on: 6, wait: 0 }));
     var nm = function (yy, a, b, c, o) { var i, q = ''; (a + b).split('').forEach(function (l, i) { q += '<text class="mono" x="' + (430 + i * 28) + '" y="' + yy + '" text-anchor="middle" style="font-size:42px;font-weight:700;fill:' + (i > 9 ? c : '#1F2A44') + '">' + l + '</text>'; }); return part(q, KP(o)); };
-    s += part(tx(X + 28, PY + 54, 'The app wants', 24), KP({ on: 6, wait: '@app' })) + nm(PY + 56, 'LIBRARY_HO', 'ST', '#2F7D55', { on: 6, wait: '@library' }) + part(tx(X + 28, PY + 124, 'The file says', 24), KP({ on: 6, wait: '@file' })) + nm(PY + 126, 'LIBRARY_HO', 'TS', '#B4553F', { on: 6, wait: '@library#2' });
+    s += part(tx(X + 28, PY + 54, 'The app wants', 24), KP({ on: 6, wait: '@app' })) + nm(PY + 56, 'LIBRARY_HO', 'ST', '#2F7D55', { on: 6, wait: '@wants' }) + part(tx(X + 28, PY + 124, 'The file says', 24), KP({ on: 6, wait: '@file' })) + nm(PY + 126, 'LIBRARY_HO', 'TS', '#B4553F', { on: 6, wait: '@says' });
     s += part('<g class="own"><path d="M' + (430 + 280) + ',' + (PY + 65) + ' L' + (430 + 308) + ',' + (PY + 89) + ' M' + (430 + 308) + ',' + (PY + 65) + ' L' + (430 + 280) + ',' + (PY + 89) + '" stroke="#B4553F" stroke-width="4" stroke-linecap="round"/></g>', KP({ on: 6, now: [], wait: '@two' })) + part(tx(780, PY + 54, 'Two letters changed places', 24, 'start', 650), KP({ on: 6, wait: '@two' })) + part(tx(780, PY + 124, 'Name not there: it stops', 24, 'start', 650, '#8E3A26') + k.xmark(1146, PY + 116), KP({ on: 7, now: [], wait: '@not' }));
     return k.typed({ s: s, dy: 0 }, 7);
   };

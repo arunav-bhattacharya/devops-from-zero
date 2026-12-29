@@ -171,7 +171,7 @@ Total: about 11:54.
 3. Line two says which Java version the app needs.
 4. Another line names the library for the tests, and Gradle gets it from the internet.
 5. Beside it is a settings file. It names the build, and says which folders belong to it.
-6. But no line says how to compile. Where does Gradle know this from?
+6. But no line says how to compile. So how does Gradle know it?
 
 ### 12. What is a plugin?
 

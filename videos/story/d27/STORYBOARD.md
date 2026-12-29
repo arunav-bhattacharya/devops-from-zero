@@ -39,7 +39,7 @@
 | 11 | What is the GITHUB_TOKEN? |  | 32 s |
 | 12 | What is least privilege? |  | 35 s |
 | 13 | A tag starts the release |  | 30 s |
-| 14 | What is an environment? |  | 43 s |
+| 14 | What is an environment? |  | 44 s |
 | 15 | From the code to the registry |  | 34 s |
 | 16 | The full way in one picture |  | 28 s |
 | 17 | Look at it from outside |  | 35 s |
@@ -50,7 +50,7 @@
 | 22 | Dos and don'ts |  | 32 s |
 | 23 | The name moves, your id does not |  | 35 s |
 
-Total: about 13:31.
+Total: about 13:32.
 
 ### 1. Nobody changed a line
 
@@ -216,7 +216,7 @@ Total: about 13:31.
 4. Mia made one rule in the settings of the project: Max must say yes.
 5. So the run waits, and the page asks Max for a review.
 6. He reads the changes behind the tag, and clicks approve and deploy.
-7. Only now the job starts, and only now GitHub makes its key.
+7. Only now does the job start, and only now does GitHub make its key.
 8. Without a rule in the settings, the gate is open. So make the rule before the first tag.
 
 ### 15. From the code to the registry
@@ -227,8 +227,8 @@ Total: about 13:31.
 2. It logs in with the key of this job.
 3. Then it builds the image one time, and pushes it to ghcr.io, the registry.
 4. The answer is a digest: a long number that comes from the content of the image.
-5. The digest is for an image what the commit id is for the code.
-6. Also here, the name can move, and the number cannot.
+5. The digest is to an image what the commit id is to the code.
+6. Here too, the name can move, and the number cannot.
 7. The last step writes the digest on the page of the run.
 
 ### 16. The full way in one picture
@@ -268,7 +268,7 @@ Total: about 13:31.
 
 **Picture:** The lockfile with `docker/login-action@v4.7.0`, and dust or a calendar on it at “old”. At “Dependabot” its sign and a card: “each week: is there a new version?”. At “pull request” a page of GitHub: the title “Bump docker/login-action from 4.7.0 to 4.8.0”, and under it a diff with two files: `release.yml`: - `@v4.7.0` red, + `@v4.8.0` green; `actions.lock`: - `sha1-81c6f93...` red, + `sha1-8aa5831...` green. At “seven days” the editor with `cooldown:`, `  default-days: 7`, and a row of seven days. At “after one day” the bad commit of the true story is found at day one, and it never gets to the project. At the last sentence Mia reads the pull request, green tick.
 
-1. Fixed steps have a price: they get old. A repair does not come alone.
+1. Fixed steps have a price: they get old. A repair does not come by itself.
 2. Dependabot is a helper of GitHub. Each week, it looks for new versions.
 3. If it finds one, it opens a pull request, with the new commit id and the new version.
 4. It changes the workflow and the lockfile together.

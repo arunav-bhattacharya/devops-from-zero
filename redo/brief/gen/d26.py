@@ -168,7 +168,7 @@ S4 = """Name the job in `needs` before you read its value. These are the two end
 
 `deploy` needs `build`, and `build` needs `version`. This is not enough: `needs` has only the jobs that you name yourself. So `version` stands in the list too.
 
-A break in this way is quiet, because GitHub reads a missing name as an empty text:
+A break in this path is quiet, because GitHub reads a missing name as an empty text:
 
 | What is missing | The value in `deploy` | `actionlint` |
 |---|---|---|
@@ -335,7 +335,7 @@ SECTIONS = [
      "q": "How does a step give a value to others?",
      "next": "The next job has another machine. How does the value get there?",
      "refs": [{"title": "GitHub: workflow commands and environment files", "url": CMD, "kind": "docs"}]},
-    {"h": "A value for the next job", "steps": [13, 16], "still": "16.96", "body": S4, "try": T4, "no_figure": "The film and the diagram show the way of the value. The part has the two ends of it and a table of breaks.",
+    {"h": "A value for the next job", "steps": [13, 16], "still": "16.96", "body": S4, "try": T4, "no_figure": "The film and the diagram show the path of the value. The part has the two ends of it and a table of breaks.",
      "q": "The next job has another machine. How does the value get there?",
      "next": "Three jobs have the same lines. Must each one keep its own copy?",
      "refs": [{"title": "GitHub: pass information between jobs", "url": GH + "how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs", "kind": "docs"},
@@ -395,7 +395,7 @@ L = {
         "files": ["labs/when-a-step-runs/task/deploy.yml", "labs/when-a-step-runs/task/solution.yml", "labs/when-a-step-runs/practice_runner.py"],
         "run": "git switch main\ncp ../task/deploy.yml .github/workflows/deploy.yml\ngit commit -am \"The deploy of another team\"\nuv run ../practice_runner.py . deploy.yml",
         "steps": ["Run the commands above in the folder `bookshop`. The code is good, but the deploy is red. Read the message of `tar`: which part of the name is missing?",
-                  "Run `actionlint`. It shows the way of the version. Repair the two faults that break this way, make a commit, and run the last command again.",
+                  "Run `actionlint`. It shows the path of the version. Repair the two faults that break this path, make a commit, and run the last command again.",
                   "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are grey, and `actionlint` says nothing about them.",
                   "Repair the two conditions. Make a commit, and run the broken deploy and the good deploy again."],
         "hints": ["The version leaves its job only through a job output. Compare the job `version` with the part about the next step.",

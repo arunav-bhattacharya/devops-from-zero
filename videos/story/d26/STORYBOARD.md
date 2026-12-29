@@ -43,11 +43,11 @@
 | 17 | What is a composite action? |  | 36 s |
 | 18 | What is a reusable workflow? |  | 36 s |
 | 19 | Some steps, or a full job? |  | 30 s |
-| 20 | Do you need all this? |  | 33 s |
+| 20 | Do you need all this? |  | 34 s |
 | 21 | Dos and don’ts |  | 37 s |
 | 22 | The night again, and your turn |  | 41 s |
 
-Total: about 13:00.
+Total: about 13:01.
 
 ### 1. The alarm that did not ring
 
@@ -279,7 +279,7 @@ Total: about 13:00.
 3. Somebody must get up at night? Then you need the alarm, with failure in its condition.
 4. Two jobs need the same value? Then give it from job to job with an output.
 5. The same lines stand there for the third time? Then make a shared file.
-6. For two times, leave the lines as they are. You see all of them in one place.
+6. When they stand there only two times, leave them as they are. You see all of them in one place.
 
 ### 21. Dos and don’ts
 
@@ -302,6 +302,6 @@ Total: about 13:00.
 3. At night, the new version does not start, and the deploy is red.
 4. The alarm asks its own question: did the deploy fail? Yes, so it runs.
 5. The phone rings and names the version. Sam gets up, and the shop is open again.
-6. A step runs only if all steps before it were good, until you write a different condition.
+6. A step runs only if all steps before it were good, unless you write a different condition.
 7. Now find each condition with the word failure in your workflows. Does it have its two brackets?
 8. Then make one run fail on purpose, and see if your alarm comes.

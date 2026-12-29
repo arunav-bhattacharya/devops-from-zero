@@ -35,8 +35,8 @@
 | 9 | One question to all servers |  | 32 s |
 | 10 | What is a module? |  | 45 s |
 | 11 | A step is not a state |  | 34 s |
-| 12 | What is a playbook? |  | 39 s |
-| 13 | What is a task? |  | 33 s |
+| 12 | What is a playbook? |  | 38 s |
+| 13 | What is a task? |  | 32 s |
 | 14 | What is a handler? |  | 36 s |
 | 15 | What is check mode? |  | 35 s |
 | 16 | The real run |  | 41 s |
@@ -46,9 +46,9 @@
 | 20 | One run in one picture |  | 29 s |
 | 21 | When do you need Ansible? |  | 30 s |
 | 22 | Dos and don’ts |  | 41 s |
-| 23 | Nine payments, and your turn |  | 34 s |
+| 23 | Nine payments, and your turn |  | 33 s |
 
-Total: about 13:27.
+Total: about 13:26.
 
 ### 1. Every third payment fails
 
@@ -82,7 +82,7 @@ Total: about 13:27.
 
 1. Before a server sends a payment, it asks: is this really the bank?
 2. The bank shows its identity card, the certificate. As with HTTPS, the card has a signature.
-3. Your browser knows the large offices that sign such cards, so it can check them alone.
+3. Your browser knows the large offices that sign such cards, so it can check them by itself.
 4. But this bank signs its cards itself, and at the start no computer knows its signature.
 5. So the bank gives one file to its customers. With this file, a server can check the signature.
 6. Web one and web two have the new file. They check the card, and the payment goes out.
@@ -182,7 +182,7 @@ Total: about 13:27.
 **Picture:** The editor with payments.yml. First the head: “- name: Payment servers”, “hosts: web”, “become: true”. Each line gets a mark at its words: “hosts” with the frame web around the three racks, “become” with a small key “root”. Then “tasks:” and the four names, one after the other, each beside a line of the clipboard: “The package is installed”, “The setting is correct”, “The certificate of the bank is there”, “The service runs”. The clipboard goes away, the file stays. At “Git” the sign of Git beside the file.
 
 1. Where does Grace write her states? In a playbook: a file with instructions for a group.
-2. Her file has the name payments dot yml. YAML is a text form with names and values.
+2. Her file has the name payments.yml. YAML is a text form with names and values.
 3. The line hosts says for whom: the group web.
 4. The line become gives Ansible the rights of root, because only root can write these files.
 5. Under tasks stand the four lines of Monday, each one as a state.
@@ -196,7 +196,7 @@ Total: about 13:27.
 1. Look at one of the four. A task is one state: a name, a module and its values.
 2. The name is for people. You read it again on the screen, in each run.
 3. Then comes the module, copy.
-4. S R C is the source: the certificate on the laptop.
+4. src is the source: the certificate on the laptop.
 5. Dest is the destination: the place of the file on the server.
 6. Mode says who can read the file, and who can write it.
 7. The last line, notify, rings a bell when this task changes something.
@@ -317,4 +317,4 @@ Total: about 13:27.
 4. Write how each server must be. Ansible checks all of them, and changes only what differs.
 5. Now write two of your own servers into an inventory, and ask them one question.
 6. Does the same file exist on both, with the same size?
-7. If the answers are different, you have found your first task.
+7. If the answers are different, you have your first task.

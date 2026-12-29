@@ -102,13 +102,13 @@ STEPS = [
     ], ("insight", "Key idea", "Started and ready are two moments. More data makes the gap larger.")),
 
     step("The health check", ["kate", "app", "redis", "vol", "check"], ["net", "mount"], [
-        beat("Docker runs a small check in the container of Redis, each two seconds.", None,
+        beat("Docker runs a small check in the container of Redis, every two seconds.", None,
              ["check"], [], [("redis", "ping, then grep", "sand")], ("app",), off=["net"]),
         beat("Redis still loads, so the check ends with 1, and the app must wait.", "Redis still loads, so the check ends with one, and the app must wait.",
              ["check"], [("mount", "mine", 0, "back")], [("mid", "1: starting", "danger")], ("app",), off=["net"], vol={"open": 2}),
         beat("Then Redis answers PONG, and the check ends with 0.", "Then Redis answers pong, and the check ends with zero.",
              ["check"], [], [("mid", "0: healthy", "mint")], ("app",), off=["net"], check={"state": "open"}),
-        beat("Only now Compose starts the app, and the app gets its catalogue.", None,
+        beat("Only now does Compose start the app, and the app gets its catalogue.", None,
              ["app"], [("net", "req"), ("net", "back", 1300, "back")], [("app", "tools: 3, orders: 2000000", "mint")]),
     ], ("tip", "Do this", "Write a check that reads the answer, and wait for service_healthy.")),
 

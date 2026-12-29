@@ -53,7 +53,7 @@
     a += I.lamp(1025, Y + 150, 1, o(6, '@account'), 'user/peter');
     s += '<g id="t8">' + a + '</g>';
     s += H.term(96, TY, 674, 294, o(3, '@signs')) + out(0, '$ aws login --profile teashop', o(3, '@aws', ['3@login'], F));
-    s += H.type('ty8', 0, '$ aws sts get-caller-identity', o(5, 0, ['5@identity']), L(5, '@aws', 0) - 100, 46) + ['{', '    "UserId": "...",', '    "Account": "' + T.account + '",', '    "Arn": "' + T.arn + '"', '}'].map(function (q, i) { return out(1 + i, q, o(6, 0, i === 2 ? ['6@number', '6@account'] : i === 3 ? ['6@user', '6@peter'] : [])); }).join('');
+    s += H.type('ty8', 0, '$ aws sts get-caller-identity', o(5, 0, ['5@asks']), L(5, '@is', 0) - 100, 46) + ['{', '    "UserId": "...",', '    "Account": "' + T.account + '",', '    "Arn": "' + T.arn + '"', '}'].map(function (q, i) { return out(1 + i, q, o(6, 0, i === 2 ? ['6@number', '6@account'] : i === 3 ? ['6@user', '6@peter'] : [])); }).join('');
     s += t.ide(794, TY, 390, 196, 'bucket/main.tf', o(4, 0, ['4@file'])) + H.code(794, TY, 390, [[D.k('provider') + ' ' + q3('aws') + ' {', o(4, 0)], ['  region = ' + q3('eu-central-1'), o(4, 0)], ['}', o(4, 0)]], 12);
     s += H.box(794, TY + 218, 390, 76, k.tick(828, TY + 256) + big(856, TY + 265, 'No key in the file', 27, 700, H.GOOD), o(4, '@no', ['4@no']), 'ok');
     return k.typed({ s: s, dy: 0, go: each(6, function (n, mv) { H.down('t8', 3, 150, n, mv); }) }, 6);

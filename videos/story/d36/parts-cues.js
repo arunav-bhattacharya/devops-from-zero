@@ -18,4 +18,4 @@ KIT.cues = {"2": [[8, "nothing", "bad", "No error, no message", 0]],
  "18": [[2, "nobody", "bad", "Nobody tells Grace", 0], [3, "drift", "bad", "A silent difference between servers", 0], [5, "back", "good", "50 goes out, 5 comes back", 0], [6, "found", "good", "The next run: found", 0], [7, "night", "good", "A timer: one run each night", 0]],
  "19": [[2, "still", "bad", "The file is still on all three", 0], [3, "nothing", "bad", "Nothing is removed from a server", 0], [5, "nobody", "bad", "Nobody needs it", 0], [7, "gone", "good", "The old file is gone", 0]],
  "21": [[4, "image", "good", "Image", 0]],
- "23": [[4, "changes", "good", "Ansible changes only what differs", 0], [7, "found", "look", "This is your first task", 0]]};
+ "23": [[4, "changes", "good", "Ansible changes only what differs", 0], [7, "have", "look", "This is your first task", 0]]};

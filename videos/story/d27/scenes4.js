@@ -23,8 +23,8 @@
   S[11] = function () {
     var s = '', gone = '5@job';
     s += D.place(96, 100, 260, 230, 'github', 'GitHub', A(0, 0, ['1@github', '2@github'])) + D.rack(440, 100, 340, 230, 'The job', A(2, '@job', ['2@starts', '5@job'], '5@ends')) + D.gap(440, 100, 340, A(5, '@ends'), '#9AA5B8', 230) + D.t(610, 208, 'The job is over', 26, A(5, '@ends'), D.GREYT, 'middle', 650);
-    s += D.arr(366, 215, 430, A(2, '@makes', [], 3)) + D.shelf(864, 100, 320, 230, A(3, 0, ['3@registry', '3@ghcrio'])) + D.lock(1150, 128, 1.15, '', A(3, 0)) + D.crate('', 940, 170, 170, 62, 'shop', A(3, 0), { fs: 20 }) + D.arr(790, 215, 852, A(3, '@takes', [], '5@ends'), '#3F8F5F') + D.flag(944, 372, 'The key fits', 'ok', A(3, '@takes', [], 4), 24);
-    s += D.jobKey('k11', 0, 0, 1.35, A(1, '@token', ['1@token', '2@key'], '5@key')) + D.jobKey('', 610, 262, 1.35, A(5, '@too', ['5@too'], 6), 'dead');
+    s += D.arr(366, 215, 430, A(2, '@makes', [], 3)) + D.shelf(864, 100, 320, 230, A(3, 0, ['3@registry', '3@takes'])) + D.lock(1150, 128, 1.15, '', A(3, 0)) + D.crate('', 940, 170, 170, 62, 'shop', A(3, 0), { fs: 20 }) + D.arr(790, 215, 852, A(3, '@takes', [], '5@ends'), '#3F8F5F') + D.flag(944, 372, 'The key fits', 'ok', A(3, '@takes', [], 4), 24);
+    s += D.jobKey('k11', 0, 0, 1.35, A(1, '@key', ['1@key', '2@key'], '5@key')) + D.jobKey('', 610, 262, 1.35, A(5, '@too', ['5@too'], 6), 'dead');
     s += D.say(96, 420, 532, 160, 'person', 'Nobody makes it', 'And nobody stores it', A(1, '@nobody', ['1@nobody'], 2), 'ok', 34) + D.say(96, 420, 532, 160, 'job', 'Only for this job', 'The next job gets a new key', A(2, '@only', ['2@only'], 4), '', 34) + D.say(652, 420, 532, 160, 'folder', 'Only for this project', 'It does not open another one', A(2, '@project', ['2@project'], 4), '', 34);
     // the file, and the old secret
     var e = [28, 29, 30].map(function (n, i) { return n < 30 ? D.src(96, 400, 700, i, n, D.yaml(D.RY[n].substr(8)), A(4, 0, [], 5)) : ''; }).join('');
@@ -32,7 +32,7 @@
     s += gsafe(830, 396, 354, 220, A(4, 0, ['4@old'], 5)) + white(D.oldKey('o11', 1007, 508, 1.4, A(4, 0, ['4@old'], 5), '', 'REGISTRY_KEY')) + D.flag(912, 520, 'Deleted', 'ok', A(4, '@deletes+500', [], 5), 25);
     s += D.say(96, 420, 1088, 160, 'schedule', 'The job ends, and the key ends too', 'No key is left', A(5, '@too', ['5@key'], 6), 'ok', 38);
     s += I.stranger(180, 500, 1.35, A(6, 0, ['6@stranger']), 'A stranger') + D.jobKey('', 430, 484, 1.6, A(6, '@finds', ['6@finds']), 'dead') + D.t(430, 590, 'The next morning', 25, A(6, '@morning'), 0, 'middle', 650) + D.svg('<path d="M552,480 H1020 V366" fill="none" stroke="#A9B3C4" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>', A(6, '@opens')) + D.flag(660, 554, 'It opens nothing', 'ok', A(6, '@nothing'), 32);
-    return { s: s, dy: 0, go: D.go(6, [G.track('k11', [226, 228, 0], [[1, '@token', [226, 228, 1], 240], [2, '@makes', [610, 230, 1], 800]]), function (n, mv) { if (n === 4) k.fade('o11', mv, L(4, '@deletes', 0), 0, 500); else k.see('o11', n < 4); }]) };
+    return { s: s, dy: 0, go: D.go(6, [G.track('k11', [226, 228, 0], [[1, '@key', [226, 228, 1], 240], [2, '@makes', [610, 230, 1], 800]]), function (n, mv) { if (n === 4) k.fade('o11', mv, L(4, '@deletes', 0), 0, 500); else k.see('o11', n < 4); }]) };
   };
 
   S[12] = function () {

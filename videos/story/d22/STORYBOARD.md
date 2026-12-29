@@ -36,7 +36,7 @@
 | 8 | Only the plate goes out | Restaurant | 29 s |
 | 9 | Why ARG does not help |  | 39 s |
 | 10 | What is a secret mount? |  | 31 s |
-| 11 | The token comes in, and nothing stays |  | 29 s |
+| 11 | The token comes in, and nothing stays |  | 28 s |
 | 12 | What is a build stage? |  | 32 s |
 | 13 | One folder goes over |  | 31 s |
 | 14 | What did the image lose? |  | 38 s |
@@ -45,12 +45,12 @@
 | 17 | She reads the result |  | 32 s |
 | 18 | What is a platform? |  | 35 s |
 | 19 | One name for two processors |  | 30 s |
-| 20 | The last look, as a stranger |  | 25 s |
+| 20 | The last look, as a stranger |  | 24 s |
 | 21 | When is one stage enough? |  | 32 s |
 | 22 | Dos and don’ts |  | 36 s |
 | 23 | Now he finds only the app |  | 31 s |
 
-Total: about 12:15.
+Total: about 12:12.
 
 ### 1. A stranger has the token
 
@@ -82,7 +82,7 @@ Total: about 12:15.
 **Picture:** The editor with the Dockerfile of nailbox:1.1, eight lines. In sentence 1 the line RUN pip install is bright. In sentence 2 a small second editor comes, pip.conf, with two lines: [global] and index-url = https://build:nbx-practice-4711@packages.nailbox.example/simple/. The token in it is marked. In sentence 3 the line COPY pip.conf /etc/pip.conf is marked, in sentence 4 the line RUN pip install, in sentence 5 the line RUN rm /etc/pip.conf. In sentence 6 a small page of a review with a green tick.
 
 1. She opens the Dockerfile. In the build, the tool pip installs the libraries.
-2. pip reads the address of the store and the token from a small file: pip dot conf.
+2. pip reads the address of the store and the token from a small file: pip.conf.
 3. So the first COPY brings this file into the image.
 4. Then pip installs the private library.
 5. And the next line deletes the file, because the app does not need it.
@@ -105,7 +105,7 @@ Total: about 12:15.
 1. Helen now does the same. The command docker save writes the full image into one file.
 2. In this file, each layer is a small archive with its own files.
 3. An archive is one file with many files in it. The tool tar opens it.
-4. A short script saves the image, opens all ten layers, and looks for pip dot conf.
+4. A short script saves the image, opens all ten layers, and looks for pip.conf.
 5. Layer six has the file.
 6. She prints this file from the layer, and she can read the token.
 7. She needed no password. Each person with the image can do this.
@@ -141,7 +141,7 @@ Total: about 12:15.
 3. The kitchen is the build stage, and the plate is the final stage.
 4. The last look at the plate is the scan.
 5. In one point, an image is different: a guest cannot see the kitchen from the plate.
-6. In an image with one stage everybody can, because each layer is still there.
+6. In an image with one stage, everybody can, because each layer is still there.
 
 ### 9. Why ARG does not help
 
@@ -171,10 +171,10 @@ Total: about 12:15.
 **Picture:** The terminal, folder nailbox. typed: docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 . In sentence 2 the two parts id=pipconf and src=pip.conf are marked. In sentence 3 the end of the output: Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0, and nailbox-prices is green. In sentence 4 ./open-layers.sh nailbox:1.2 pip.conf, in sentence 5 the answer 8 layers, and no pip.conf, green. Beside it the stack with eight green layers, and the key card lies outside.
 
 1. The build command gets an option too. She gives the secret with minus minus secret.
-2. It says: the secret pipconf is the file pip dot conf on my laptop.
+2. It says: the secret pipconf is the file pip.conf on my laptop.
 3. Docker builds Nailbox one dot two, and pip gets the private library. So the token works.
 4. Did the image keep it? She opens the layers again.
-5. Eight layers, and no pip dot conf.
+5. Eight layers, and no pip.conf.
 6. The secret is out. But the image still has more than the app needs.
 
 ### 12. What is a build stage?
@@ -228,7 +228,7 @@ Total: about 12:15.
 
 1. Only a small part of this image is the code of Helen. The other parts come from other people.
 2. People find faults in such parts, and each known fault gets a public number.
-3. It begins with C V E: common vulnerabilities and exposures. All people use the same number.
+3. It begins with CVE: common vulnerabilities and exposures. All people use the same number.
 4. A scan compares each part of the image with the list of known faults.
 5. Helen uses trivy, a free tool. It reads the image, and starts no container.
 6. A scan cannot find a fault that nobody reported.
@@ -273,7 +273,7 @@ Total: about 12:15.
 
 1. Before the world gets the image, Helen does what the stranger did.
 2. She downloads it from the test registry, and opens its layers.
-3. Nine layers with Python, the libraries and the app. No pip dot conf.
+3. Nine layers with Python, the libraries and the app. No pip.conf.
 4. She starts the shop from it, and asks for the page. The drill costs eighty-nine euros.
 5. All is well, so now the image goes to the public registry.
 

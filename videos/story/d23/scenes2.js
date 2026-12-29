@@ -33,6 +33,6 @@
     s += k.duoI('schedule', X, 504, W, 'One thing is different', 'A reviewer often reads later', A(6, '@different', ['6@hours'], 7), {}, A(6, '@hours', [], 7));
     s += k.duoI('pull-request', X, 504, W, 'Why is the change there?', 'The page must say it', A(7, '@must', ['7@why']), {}, A(7, '@say'));
     var R = X + 110;
-    return { s: s, dy: 0, go: D.go(7, [G.track('e6', [0, ry(0), 1], [[2, '@looks+400', [0, ry(1), 1], 350], [3, '@third-200', [0, ry(2), 1], 400], [4, '@right+500', [0, ry(3), 1], 250], [4, '@right+800', [0, ry(4), 1], 250]]), G.track('a6', [R, 0, 1], [[4, '@starts', [R + 280, 0, 1], 1300]])]) };
+    return { s: s, dy: 0, go: D.go(7, [G.track('e6', [0, ry(0), 1], [[2, '@looks+400', [0, ry(1), 1], 350], [3, '@third-200', [0, ry(2), 1], 400], [4, '@right+500', [0, ry(3), 1], 250], [4, '@right+800', [0, ry(4), 1], 250]]), G.track('a6', [R, 0, 1], [[4, '@start', [R + 280, 0, 1], 1300]])]) };
   };
 })();

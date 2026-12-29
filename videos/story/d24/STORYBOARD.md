@@ -28,7 +28,7 @@
 | 4 | The cupboard at home | Workshop | 23 s |
 | 5 | A stranger in an empty room | Workshop | 25 s |
 | 6 | What is GitHub Actions? |  | 32 s |
-| 7 | What is a workflow? |  | 40 s |
+| 7 | What is a workflow? |  | 39 s |
 | 8 | What is an event? |  | 33 s |
 | 9 | What is a runner? |  | 33 s |
 | 10 | What is a job, and what is a step? |  | 33 s |
@@ -43,7 +43,7 @@
 | 19 | Dos and don’ts |  | 37 s |
 | 20 | The café again, and your turn |  | 40 s |
 
-Total: about 11:22.
+Total: about 11:21.
 
 ### 1. The demo that did not start
 
@@ -62,7 +62,7 @@ Total: about 11:22.
 **Picture:** Victor at the left. At the right the folder bookshop with three files: app.py, test_app.py, and discount.py, which is new. The black terminal, folder bookshop. `pytest`, output (last line) “2 passed in 0.04s”. `git status --short`, output “ M app.py”, “ M test_app.py”, “?? discount.py”: a mark goes to the M at “M”, and to the two question marks at “question marks”. typed: git commit -am "Show the discount". Output “[main 275afff] Show the discount” and “2 files changed, 8 insertions(+), 2 deletions(-)”. The two known files move into a commit box, and discount.py stays outside, with a red cross at “third”. Then `git push` and `git status --short` with the one line “?? discount.py”. Old lines go away when the next command comes.
 
 1. This was the afternoon of Victor, a developer of the online shop Bookshop.
-2. His change has three files: the page, its test, and a new one with the discount, discount.py.
+2. His change has three files: the page, its test, and discount.py, a new one with the discount.
 3. The command pytest starts his tests: two passed.
 4. Then git status shows each change. An M means: Git knows this file, and it is different now.
 5. Two question marks mean: Git does not know this file. It is the discount file.
@@ -105,7 +105,7 @@ Total: about 11:22.
 
 **Picture:** Flat again. The known sign of GitHub. At the left the laptop of Victor, in the middle his repository on GitHub, at the right a row of machines (racks) of GitHub. At “push” an arrow goes from the laptop to the repository, and one machine gets light. At “box” the three files go from the repository to the machine; the laptop stays dark, and no arrow goes from it to the machine. At “paper” a small file with four lines. At “tick” the list of commits of GitHub with a green tick and a red cross. At “two places” the list of commits and the page of a pull request, each with the sign.
 
-1. GitHub Actions gives you this stranger: machines of GitHub that do your commands.
+1. GitHub Actions gives you this stranger: machines of GitHub that run your commands.
 2. They start when something happens in your repository, for example a push.
 3. The repository is the box. The machine gets what is in it, and nothing from your laptop.
 4. The steps are the paper. You write them one time, in a file.
@@ -119,7 +119,7 @@ Total: about 11:22.
 1. The paper has a name: a workflow. It is a text file in your repository.
 2. GitHub looks for it in only one place: the folder .github, and in it the folder workflows.
 3. Victor makes the two folders with one command, mkdir. The option p makes both at one time.
-4. Then he opens a new file there in his editor, with the name ci.yml.
+4. Then he opens a new file, ci.yml, there in his editor.
 5. CI is short for continuous integration: a machine tests each change when it arrives.
 6. The first line is the name of the workflow. GitHub shows it on its pages.
 7. The file is written in YAML: a name, a colon, a value. Spaces show what belongs together.

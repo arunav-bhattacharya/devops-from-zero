@@ -34,7 +34,7 @@
 | 5 | The guard is a plan |  | 32 s |
 | 6 | What is a bucket, and what is its block? |  | 33 s |
 | 7 | The private bucket as code |  | 46 s |
-| 8 | What are credentials? |  | 32 s |
+| 8 | What are credentials? |  | 31 s |
 | 9 | The door is closed |  | 26 s |
 | 10 | What is remote state? |  | 41 s |
 | 11 | What is the state lock? |  | 31 s |
@@ -139,8 +139,8 @@ Total: about 13:38.
 1. Terraform must change things in the cloud. So the cloud asks: who are you?
 2. The answer is the credentials: the proof of who you are.
 3. Peter signs in with aws login, and his terminal gets short keys that end the same day.
-4. Terraform finds these keys alone. No key stands in the file.
-5. Before he builds something, he asks who he is: aws, S T S, get caller identity.
+4. Terraform finds these keys by itself. No key stands in the file.
+5. Before he builds something, he asks who he is: aws sts get-caller-identity.
 6. The number of the account is right, and the user is peter. So he can start.
 
 ### 9. The door is closed
@@ -160,7 +160,7 @@ Total: about 13:38.
 1. Terraform writes down what it built. This notebook is the state, and it lies on Peter’s laptop.
 2. A pipeline runs on another computer. With no state, it wants to build all things a second time.
 3. Remote state means: the notebook lies in one place for all, here in a second bucket.
-4. Peter makes this bucket in a folder of its own, access. It is private too, with old versions.
+4. Peter makes this bucket in a folder with the name access. It is private too, with old versions.
 5. Then he writes a backend block. It says in which bucket the state lies.
 6. He types terraform init, with migrate state, and yes. Terraform copies the notebook.
 7. The next plan says: no changes. From now on, the laptop and the pipeline read the same state.
@@ -173,7 +173,7 @@ Total: about 13:38.
 2. One line in the backend block stops this: use lockfile.
 3. When a run starts, it puts a small file beside the state. This file is the lock.
 4. Peter types terraform apply, and reads the plan before he says yes.
-5. In this moment, a second run starts. It finds the lock, and stops with an error.
+5. At this moment, a second run starts. It finds the lock, and stops with an error.
 6. It changes nothing. When the first run ends, the lock goes away.
 
 ### 12. What is OIDC?
@@ -271,7 +271,7 @@ Total: about 13:38.
 1. Peter found it because he started a plan. Who starts one next month?
 2. A schedule does. Each night, a job borrows the role for the plan, and makes its round.
 3. One option makes the result clear: detailed exit code. Zero means no changes.
-4. Two means that something is different. So the job gets red, and GitHub sends an email to Peter.
+4. Two means that something is different. So the job turns red, and GitHub sends an email to Peter.
 5. The night job changes nothing. Peter looks first, and then the pipeline closes the door.
 6. A plan does not see a bucket that stands in no file. So write each bucket into the code.
 7. Now a door is open for about one day, and not for three months.
@@ -304,7 +304,7 @@ Total: about 13:38.
 1. Some rules keep your cloud closed.
 2. Write the four switches into the code, because a plan checks only what stands there.
 3. Give the plan a role that only reads, because it runs before a person looks at the change.
-4. Start a plan each night, because Terraform never looks alone.
+4. Start a plan each night, because Terraform never looks by itself.
 5. Do not store a key of the cloud in GitHub, because it works for a thief too.
 6. Do not trust each repository in the trust policy, because strangers get real passes too.
 7. Do not silence the scan without a written reason, because later nobody can check it.
@@ -313,7 +313,7 @@ Total: about 13:38.
 
 **Picture:** Paula in the entrance hall again, calm. The shop window of the opening beside her: the blind is down, with its lock, green; the sign says “private, written in the code”. At “three months” the red open blind for a moment, then it goes. At “scan” a small shield on the file, at “plan” a small lamp on the real bucket. At “Write” the claim, large. Below two steps for the viewer: “1. Open the settings of one bucket: Block public access” and “2. All four switches must be on. Then write them into the code.”
 
-1. Look at the shop window again. The blind is down, and nobody in the street can read.
+1. The bucket is like a shop window, and now the blind is down: nobody in the street can read.
 2. It was open for three months, because its lock stood in no file.
 3. Now the scan watches the file, and the plan watches the real bucket.
 4. Write the lock into the code, and let the pipeline close what somebody opened by hand.

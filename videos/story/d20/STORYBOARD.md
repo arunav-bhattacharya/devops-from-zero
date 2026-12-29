@@ -29,9 +29,9 @@
 | 4 | A new container has no orders |  | 33 s |
 | 5 | A locker for one day | Swimming pool | 28 s |
 | 6 | A safe at home | Swimming pool and home | 26 s |
-| 7 | Why the file was in the container |  | 36 s |
+| 7 | Why the file was in the container |  | 35 s |
 | 8 | What is a volume? |  | 27 s |
-| 9 | What is a mount? |  | 30 s |
+| 9 | What is a mount? |  | 29 s |
 | 10 | A database with a volume |  | 48 s |
 | 11 | Localhost is only the app itself |  | 30 s |
 | 12 | What is a container network? |  | 28 s |
@@ -40,14 +40,14 @@
 | 15 | The way of one order |  | 25 s |
 | 16 | She removes the database |  | 23 s |
 | 17 | A new database, the old order |  | 23 s |
-| 18 | A volume is not a backup |  | 37 s |
+| 18 | A volume is not a backup |  | 35 s |
 | 19 | She tests the backup |  | 27 s |
 | 20 | Do you need a volume? |  | 34 s |
 | 21 | Dos and don’ts |  | 36 s |
 | 22 | The update of Adam again |  | 27 s |
 | 23 | Your turn |  | 26 s |
 
-Total: about 11:45.
+Total: about 11:41.
 
 ### 1. The orders are gone
 
@@ -127,7 +127,7 @@ Total: about 11:45.
 4. Each file that the app writes goes into this layer, also the list of orders.
 5. Two containers can use the same image, but each one has a writable layer of its own.
 6. When Docker removes a container, it deletes this layer too.
-7. The command docker diff shows what is in the layer: here, one new file, orders dot t x t.
+7. The command docker diff shows what is in the layer: here, one new file, orders.txt.
 
 ### 8. What is a volume?
 
@@ -145,9 +145,9 @@ Total: about 11:45.
 **Picture:** A container, open at the side, with its folders /app and /data. The volume nailbox-data stands outside. At "mount" a line joins the volume with the folder /data, and the folder gets the colour of the volume. A paper goes into /data and comes out in the volume. A second paper goes into /app and stays in the writable layer: red. At the end the text nailbox-data:/data, with its two halves in two colours.
 
 1. But how does an app reach a folder that is outside of its container?
-2. The volume gets a place in the container: a folder, for example slash data.
+2. The volume gets a place in the container: a folder, for example /data.
 3. This connection is a mount.
-4. The app writes into slash data as into each other folder, and the file lands in the volume.
+4. The app writes into /data as into each other folder, and the file lands in the volume.
 5. A file in a different folder still lands in the writable layer.
 6. In a command, you write two names: first the volume, then a colon, then the folder.
 
@@ -161,7 +161,7 @@ Total: about 11:45.
 4. She takes Redis, a small and fast database. Many real shops take Postgres.
 5. First she makes the volume. It gets the name nailbox data.
 6. Then she starts Redis in a container of its own.
-7. The option minus v mounts the volume at slash data, because Redis writes its files there.
+7. The option minus v mounts the volume at /data, because Redis writes its files there.
 8. The last words of the command tell Redis to write each change to its file at once.
 9. Without them, Redis keeps new orders in memory first, and a sudden stop loses them.
 
@@ -217,8 +217,8 @@ Total: about 11:45.
 1. Now order ten forty-two comes again. Follow it.
 2. Nina sends it to Nailbox, through the open port of the laptop.
 3. Nailbox sends it over the network to the name redis.
-4. Redis takes the order and writes it to slash data.
-5. And slash data is the mount, so the order lands in the volume.
+4. Redis takes the order and writes it to /data.
+5. And /data is the mount, so the order lands in the volume.
 6. The two containers keep nothing that the shop must not lose.
 
 ### 16. She removes the database
@@ -250,7 +250,7 @@ Total: about 11:45.
 3. And a wrong delete in the app deletes the orders in the volume too.
 4. So Nina makes a backup. She stops Redis first, so that no file changes.
 5. Then a small helper container mounts two things: the volume, and her own folder.
-6. It packs the volume into one file, orders dot t g z, and then it goes away.
+6. It packs the volume into one file, orders.tgz, and then it goes away.
 7. This file belongs on a different computer.
 
 ### 19. She tests the backup
@@ -270,7 +270,7 @@ Total: about 11:45.
 
 1. Do you need all this for each app? Ask three questions.
 2. Does the app write nothing that you must keep? A page or a calculator is like this.
-3. Then you need no volume, and you can throw the container away at each time.
+3. Then you need no volume, and you can throw the container away at any time.
 4. Does it write files or run a database, on one computer?
 5. Then use a volume. For a small app, a volume with one file is enough.
 6. Does a company live from this data?
@@ -307,5 +307,5 @@ Total: about 11:45.
 2. The command docker volume ls shows your volumes.
 3. Then take one container that writes data, and look at it with docker inspect.
 4. Nailbox shows an empty list: no mount. This is correct, because it keeps nothing.
-5. Redis shows its volume and the folder slash data.
+5. Redis shows its volume and the folder /data.
 6. If your database shows an empty list, copy its data out before you remove the container.

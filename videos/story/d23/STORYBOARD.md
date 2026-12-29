@@ -39,7 +39,7 @@
 | 14 | What is CODEOWNERS? |  | 37 s |
 | 15 | A rule on main |  | 35 s |
 | 16 | What is a merge with squash? |  | 33 s |
-| 17 | What is C I? |  | 32 s |
+| 17 | What is CI? |  | 32 s |
 | 18 | Delivery and deployment |  | 31 s |
 | 19 | What is a version? |  | 35 s |
 | 20 | A tag: a name for one version |  | 33 s |
@@ -68,7 +68,7 @@ Total: about 14:10.
 **Picture:** Olivia at the left. The editor with the real prices.py (runs/d23/film.log). At “one line” the line DISCOUNT goes from 0 to 0.5. The terminal, one command at each word: python3 -m unittest, “Ran 1 test in 0.000s”, “OK” (green); git commit -am "5 percent off", “[main eda6352] 5 percent off”; git push, “d223b05..eda6352  main -> main”. At “machine” a path at the right: the branch main, a machine, the shop with customers; the commit eda6352 goes along it. At “ten euros” the terminal: python3 prices.py 20, “A book of 20.00 euros costs 10.00 euros.”, the 10.00 red, and a small 19.00 beside it in grey.
 
 1. This was the Friday of Olivia, a developer at Bookshop, an online shop for books.
-2. All prices of the shop come from one file, prices.py.
+2. One file, prices.py, has all prices of the shop.
 3. She changes one line: the discount goes from zero to zero point five.
 4. Then she runs the test, and it is green.
 5. She makes a commit with the text: five percent off.
@@ -115,7 +115,7 @@ Total: about 14:10.
 1. For this reason, two pilots read one list together before each flight.
 2. One pilot reads a line. The other one looks at the switch, and answers.
 3. At the third line, the answer does not come, because this switch is wrong.
-4. They set it right, and only then the aircraft starts.
+4. They set it right, and only then does the aircraft start.
 5. The list is the pull request, and the second pilot is the reviewer.
 6. One thing is different: two pilots sit side by side, but a reviewer often reads some hours later.
 7. So a pull request must also say why the change is there.
@@ -209,7 +209,7 @@ Total: about 14:10.
 **Picture:** The editor with the file .github/CODEOWNERS: “# prices.py goes to the people who know the prices”, “/prices.py  @bookshop/prices”. At “place” a mark on /prices.py, at “people” on @bookshop/prices. At “asks this team” a new pull request with prices.py; an arrow goes from it through the line of the file to the team, two people, with the word “review requested”. At “different file” a pull request with README.md goes past the line, and nobody lights up. At “Without” the file gets grey, and the pull request with prices.py goes to a person with a question mark (red).
 
 1. This time, Olivia knew whom to ask. But a new colleague does not know it.
-2. GitHub can ask the right people by itself. It needs one file, with the name code owners.
+2. GitHub can ask the right people by itself. It needs one file, with the name CODEOWNERS.
 3. Each line has a place in the project, and the people who look after it.
 4. Our line says: the file prices.py belongs to the team prices.
 5. Now each pull request that changes prices.py asks this team for a review.
@@ -239,11 +239,11 @@ Total: about 14:10.
 5. The option delete branch takes the old branch away, because its work is now in main.
 6. Some minutes later, the book costs nineteen euros. This is five percent off.
 
-### 17. What is C I?
+### 17. What is CI?
 
 **Picture:** One long path from the left to the right, used in the next step too: branch, pull request, check, review, main. Three people send small points along it, each point gets a tick at the check. At “integration” the points of the three people come together on main. At “each day” a week with many small points; before it, grey, a month with one large block. At “twenty lines” a small page with a lens on one line, green. At “two thousand” a page of long length, and the lens slides over it, red. At “cause” one red point among green ones.
 
-1. This path has a name that you hear in many teams: C I, or continuous integration.
+1. This path has a name that you hear in many teams: CI, or continuous integration.
 2. Integration means that the work of all people comes together in main.
 3. Continuous means that this occurs with each small change, many times in a week.
 4. And a machine tests each change on its way.
@@ -292,7 +292,7 @@ Total: about 14:10.
 2. Tom gives a function in prices.py a clear name.
 3. Olivia writes a cart for more than one book, and her code calls the function by its old name.
 4. The two branches change different files, so Git finds no conflict.
-5. Both go into main. Then the test of the cart is red, because the old name is away.
+5. Both go into main. Then the test of the cart is red, because the old name is gone.
 6. Each branch was good with the main of that morning, but nobody tested the two together.
 7. So run the checks on main too, after each merge.
 8. And a rule can ask for more: a branch must have the newest main before it goes in.

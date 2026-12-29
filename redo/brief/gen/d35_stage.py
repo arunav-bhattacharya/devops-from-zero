@@ -66,7 +66,7 @@ STEPS = [
         beat("With terraform plan, he compares them with the real bucket.", None, ["bucket"], [("sign", "req"), ("store", "req", 700)], [("bucket", "the real settings", "sand")], ("job",), off=["ask"], aws=OPEN),
         beat("With terraform apply, he makes the bucket equal to the files.", None, ["bucket"], [("sign", "req"), ("store", "req", 700)], [("bucket", "as the files say", "mint")], ("job",), off=["ask"], aws=OPEN),
         beat("Later, a job on GitHub does the same work for him.", None, ["job"], [("ask", "req")], [("back", "the same files", "sand")], aws=OPEN),
-    ], ("insight", "Key idea", "Terraform never looks alone. A person or a job must start it.")),
+    ], ("insight", "Key idea", "Terraform never looks by itself. A person or a job must start it.")),
 
     step("A new bucket, closed by the code", ["aws", "peter", "thief", "bucket"], ["sign", "steal", "store"], [
         beat("Peter signs in, and his terminal gets short keys.", None, ["peter"], [("sign", "back", 0, "back")], [("peter", "user/peter", "mint")], ("thief", "bucket"), off=["steal", "store"], aws=OPEN),
@@ -99,7 +99,7 @@ STEPS = [
     step("The night job finds the open door", ALL, FOUR, [
         beat("On the website, Peter turns the four switches off, as a test.", None, ["bucket"], [("sign", "req"), ("store", "req", 700)], [("bucket", "block off", "danger")], ("job", "state"), off=["ask", "book"], aws=OPEN),
         beat("At night, the job compares the real bucket with the files.", None, ["job"], [("ask", "req"), ("store", "req", 700)], [("back", "exit code 2", "danger")], aws=OPEN),
-        beat("The job gets red, and Peter gets an email.", None, ["peter"], [], [("peter", "email: night failed", "sand")], off=["ask", "store", "book"], aws=OPEN),
+        beat("The job turns red, and Peter gets an email.", None, ["peter"], [], [("peter", "email: night failed", "sand")], off=["ask", "store", "book"], aws=OPEN),
         beat("He reads the plan, and the next apply turns the block on.", None, ["bucket"], [("ask", "req"), ("store", "req", 700)], [("bucket", "1 changed: block on", "mint"), ("back", "apply", "mint")], aws=OPEN),
     ], ("warn", "The trap", "A plan does not see a rule or a bucket that stands in no file.")),
 

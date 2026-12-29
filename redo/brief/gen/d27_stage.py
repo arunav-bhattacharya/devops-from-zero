@@ -121,7 +121,7 @@ STEPS = [
              ["post"], [], [("post", "production: waiting", "violet")]),
         beat("GitHub asks Max, and he looks at the changes behind the tag.", None,
              ["max"], [("yes", "msg")], [("post", "production: waiting", "violet"), ("side", "reads the changes", "sand")]),
-        beat("He says yes, and only now the machine of the job starts.", None,
+        beat("He says yes, and only now does the machine of the job start.", None,
              ["max", "runner"], [("yes", "write", 0, "back"), ("job", "msg", 1300)], [("post", "production: open", "mint"), ("side", "yes", "mint"), ("runner", "the job starts", "mint")]),
     ], ("warn", "The trap", "An environment with no rule stops nobody."), hide=["keys", "cloud", "action", "act", "store", "push"]),
 

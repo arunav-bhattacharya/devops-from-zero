@@ -52,7 +52,7 @@
       ['The list of guests', 'Anna, Ben, Clara', '1@list', 'The list of the cities', '["berlin", "oslo", "rome"]', '1@cities'],
       ['A place at the table', 'A chair and a card', '1@place', 'A server', 'Here: a container', '1@server'],
       ['Cards with a number', '1&nbsp; 2&nbsp; 3', '2@cards', 'count', '[0]  [1]  [2]', '2@count'],
-      ['Cards with a name', 'Anna&nbsp; Ben&nbsp; Clara', '3@cards', 'for_each', '["berlin"]  ["oslo"]  ["rome"]', '3@each']];
+      ['Cards with a name', 'Anna&nbsp; Ben&nbsp; Clara', '3@cards', 'for_each', '["berlin"]  ["oslo"]  ["rome"]', '3@this']];
     var icon = [function (x, y) { return k.known('document', x, y, 68, { c: '#A9772A' }); }, function (x, y) { return seat(x, y); }, function (x, y) { return '<g class="own"><rect x="' + (x - 32) + '" y="' + (y - 28) + '" width="64" height="54" rx="7" fill="#fff" stroke="#A98F70" stroke-width="2.4"/></g>' + text(x, y + 11, '1', { a: 'middle', s: 'font-size:32px;font-weight:700' }); }, function (x, y) { return '<g class="own"><rect x="' + (x - 38) + '" y="' + (y - 28) + '" width="76" height="54" rx="7" fill="#fff" stroke="#A98F70" stroke-width="2.4"/></g>' + text(x, y + 8, 'Ben', { a: 'middle', s: 'font-size:27px;font-weight:700' }); }];
     R.forEach(function (q, i) { var y = 104 + i * 136, c = i > 1;
       s += part('<rect class="hl" x="90" y="' + (y - 6) + '" width="462" height="128" rx="18"/><rect class="own" x="96" y="' + y + '" width="450" height="116" rx="14" fill="#FBF6EC" stroke="#CDB88E" stroke-width="1.6"/>' + icon[i](160, y + 59) + text(226, y + 51, q[0], { s: 'font-size:27px;font-weight:650' }) + text(226, y + 87, q[1], { c: 'k' }), KP(Object.assign(ev(q[2]), { now: [q[2]] })));

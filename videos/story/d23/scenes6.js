@@ -11,7 +11,7 @@
     var s = '', Y = 146, i, now = [['1@path'], ['1@path'], ['1@path', '4@tests'], ['1@path'], ['1@path', '2@main']];
     for (i = 0; i < 4; i++) s += D.way(SX[i] + 48, SX[i + 1] - 48, Y, A(0, 0));
     s += ST.map(function (q, j) { return D.st(SX[j], Y, q[0], q[1], A(0, 0, now[j])); }).join('') + ['a17', 'b17', 'c17'].map(function (id, j) { return dots(id, ['#7A5FB4', '#2E8A8C', '#3F74C4'][j]); }).join('');
-    s += D.big(640, 380, 'CI', 120, A(1, '@c', [], 2), '#2F5FB0') + D.big(640, 460, 'continuous integration', 50, A(1, '@continuous', [], 2));
+    s += D.big(640, 380, 'CI', 120, A(1, '@teams', [], 2), '#2F5FB0') + D.big(640, 460, 'continuous integration', 50, A(1, '@continuous', [], 2));
     // three people, one main
     [['Olivia', 350, '#7A5FB4'], ['Tom', 470, '#2E8A8C'], ['Zoe', 590, '#3F74C4']].forEach(function (q, j) { var o = A(2, '@work', [], 3), y = q[1]; s += part('<g class="own">' + k.ink.portrait(170, y + 44, 1.05, q[0], 1, {}) + '</g>', KP(o)) + part('<path class="own" d="M240,' + (y - 1) + ' H480 C620,' + (y - 1) + ' 640,469 780,469" fill="none" stroke="' + q[2] + '" stroke-width="5" stroke-linecap="round"/><g class="own">' + [300, 380, 460].map(function (x) { return '<circle cx="' + x + '" cy="' + (y - 1) + '" r="13" fill="#fff"/><circle cx="' + x + '" cy="' + (y - 1) + '" r="10" fill="' + k.twoTone(q[2]) + '"/>'; }).join('') + '</g>', KP(o)); });
     s += D.st(860, 469, 'merge', 'main', A(2, '@together', ['2@together'], 3), 130);

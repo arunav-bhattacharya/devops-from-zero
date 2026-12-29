@@ -29,7 +29,7 @@
   var TX = 96, TW = 680, FIELD = ['mail_host', 'mail_password', 'mail_port', 'mail_timeout', "ansible_facts['hostname']"], VAR = ['MAIL_HOST', 'MAIL_PASSWORD', 'MAIL_PORT', 'MAIL_TIMEOUT', 'MAIL_SENDER'];
   S[6] = function () {
     var s = '', y = function (i) { return 190 + i * 36; }, i, V = function (w) { return ['mail-old...', '········', '25', w === 3 ? '20' : '5', 'web' + w]; }, PW = 330;
-    s += t.who('Grace', 146, 184, .95, { on: 0, off: '2@template', now: ['2@grace'] }) + t.txt(222, 176, 'One file for each server?', { on: 1, off: '2@template', wait: '@each' }, { s: 'font-size:27px;font-weight:650' }) + t.txt(222, 212, 'mail.env: the settings of the mail service', { on: 1, off: '2@template', wait: '@mail#2' }, { c: 'k' });
+    s += t.who('Grace', 146, 184, .95, { on: 0, off: '2@template', now: ['2@grace'] }) + t.txt(222, 176, 'One file for each server?', { on: 1, off: '2@template', wait: '@each' }, { s: 'font-size:27px;font-weight:650' }) + t.txt(222, 212, 'mail.env: the settings of the mail service', { on: 1, off: '2@template', wait: '@server' }, { c: 'k' });
     s += F.racks({ on: 0, now: ['1@each'] });
     for (i = 0; i < 3; i++) s += k.mailCell(i, 'Mail service', '', { on: 1, now: ['1@mail'], wait: '@mail' }) + k.envCell(i, 'mail.env', 'wait', { on: 1, off: '4@writes', now: ['1@file'], wait: '@file' }) + k.envCell(i, 'mail.env: finished', 'changed', { on: 4, off: i === 0 ? '5@five' : i === 2 ? '6@twenty' : undefined, wait: L(4, '@writes', 0) + 700 + i * 200 });
     s += k.envCell(0, 'mail.env: 5 seconds', 'changed', { on: 5, now: ['5@five'], wait: '@five' });

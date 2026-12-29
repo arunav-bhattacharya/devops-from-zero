@@ -12,7 +12,7 @@
     // both in main: the test
     s += R.state(PX[0], Y, 'Merged', A(5, '@both')) + R.state(PX[1], Y, 'Merged', A(5, '@main'));
     s += D.term(96, TY, TW, 3, 'main', A(5, 0, [], 6)) + c(0, '$ python3 -m unittest', A(5, '@test', ['5@test'], 6)) + c(1, D.RD("AttributeError: module 'prices' has no attribute 'to_pay'"), A(5, '@red', ['5@red'], 6), 1) + c(2, D.RD('FAILED (errors=1)'), A(5, '@red+400', ['5@old'], 6), 1);
-    s += k.duo(908, 470, 276, 'The old name', 'is away', A(5, '@old', ['5@away'], 6), D.CLAY, {}, A(5, '@away', [], 6));
+    s += k.duo(908, 470, 276, 'The old name', 'is gone', A(5, '@old', ['5@gone'], 6), D.CLAY, {}, A(5, '@gone', [], 6));
     // the history: each branch was tested with the old main
     var M = 560, q = function (on, w, now) { return A(on, w, now); };
     s += D.wire(420, M, 180, M, q(6, 0)) + D.wire(660, M, 420, M, q(6, 0)) + D.point(180, M, 'ok', q(6, 0, ['6@main']), { msg: 'main, morning' }) + D.point(420, M, 'tom', q(6, 0), { msg: '#14' }) + D.point(660, M, 'bad', q(6, 0, ['6@together']), { msg: '#14 and #15' });

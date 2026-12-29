@@ -31,14 +31,14 @@
 | 5 | A drawing, a notebook and the house | Building site | 34 s |
 | 6 | What is Infrastructure as Code? |  | 34 s |
 | 7 | Say what must exist |  | 28 s |
-| 8 | What is a provider? |  | 34 s |
+| 8 | What is a provider? |  | 33 s |
 | 9 | What is a resource? |  | 40 s |
 | 10 | Two checks that touch nothing |  | 26 s |
 | 11 | What is the plan? |  | 36 s |
 | 12 | Apply, and say yes |  | 26 s |
-| 13 | What is the state? |  | 33 s |
+| 13 | What is the state? |  | 32 s |
 | 14 | The same command again |  | 33 s |
-| 15 | The full way in one picture |  | 26 s |
+| 15 | The full way in one picture |  | 25 s |
 | 16 | A small change |  | 27 s |
 | 17 | A large change |  | 35 s |
 | 18 | The bad day, as a test |  | 34 s |
@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 40 s |
 | 22 | The garden gate again, and your turn |  | 34 s |
 
-Total: about 11:48.
+Total: about 11:45.
 
 ### 1. Forty settings in one head
 
@@ -55,7 +55,7 @@ Total: about 11:48.
 
 1. Your phone rings on holiday, and it is the office: the server of the tea shop is dead.
 2. The team has a new, empty server, but nobody knows how the old one was set up.
-3. Two years ago, you clicked its forty settings together by hand, and you wrote nothing down.
+3. Two years ago, you clicked through its forty settings by hand, and you wrote nothing down.
 4. Now you stand at a garden gate and try to remember each one. The shop is closed all day.
 5. A server that runs needs no plan, so for two years, nobody saw that no plan was there.
 6. With Terraform, you write the setup into a file, and the tool builds it from this file.
@@ -88,10 +88,10 @@ Total: about 11:48.
 **Picture:** Soft 3D: a building site in the sun. A builder with a helmet stands before a finished house with a red door and two windows. No paper in the hand; a thought with a question mark. At “second” a second plot beside it: the house there gets three windows and a door at the wrong side. A dashed line compares the two; the wrong window and the door are red.
 
 1. Think of a builder who builds a house, with no drawing.
-2. All is in the head of the builder: the walls, the door, the windows.
+2. Everything is in the head of the builder: the walls, the door, the windows.
 3. The house is good, and nobody asks a question.
 4. Two years later, somebody wants the same house one more time.
-5. The builder tries to remember, but the door is at another place, and one window is too many.
+5. The builder tries to remember, but the door is in another place, and one window is too many.
 
 ### 5. A drawing, a notebook and the house
 
@@ -131,7 +131,7 @@ Total: about 11:48.
 
 1. Terraform itself does not know Docker, or a cloud. For each platform, it needs a provider.
 2. A provider is a small program that translates between Terraform and one platform.
-3. Rosa makes a folder and a file, main dot T F. At the top, she names the provider for Docker.
+3. Rosa makes a folder and a file, main.tf. At the top, she names the provider for Docker.
 4. The source says where it comes from, and the version says which one.
 5. Then she types terraform init. Terraform gets the provider from the internet.
 6. It also writes a lock file with the exact version, so each teammate gets the same one.
@@ -183,7 +183,7 @@ Total: about 11:48.
 
 **Picture:** At the left the folder teashop with a new file: terraform.tfstate. It opens as a notebook page (flat) with two columns, “name in the file” and “real id”: docker_container.shop | 2b9a62a62049. At the right the terminal: docker ps, with “2b9a62a62049   tea-shop”. At “same” a line joins the two ids. Then main.tf, state and container stand in one row, with the state in the middle. At “password” a red mark on the state file, and a crossed line from it to Git.
 
-1. After apply, the folder has a new file: terraform dot T F state. This is the state.
+1. After apply, the folder has a new file: terraform.tfstate. This is the state.
 2. It is the notebook. It keeps the name from the file and the real id together.
 3. In the file, the container is docker container shop. In Docker, it has a long id.
 4. Rosa looks with docker ps, and finds the same id there.
@@ -198,7 +198,7 @@ Total: about 11:48.
 2. Terraform takes each id from the state and asks Docker for the real settings.
 3. The file, the state and the container agree. The answer: no changes.
 4. So she can run it as frequently as she wants, and the result is the same.
-5. One difference to the builder: Terraform never comes by itself. It looks only when you call it.
+5. One difference from the builder: Terraform never comes by itself. It looks only when you call it.
 6. If somebody changes the container by hand, nobody sees it until the next plan.
 
 ### 15. The full way in one picture
@@ -206,7 +206,7 @@ Total: about 11:48.
 **Picture:** One big picture with three fields from left to right: Write, Compare, Build. Write: main.tf with the provider and the two resources. Compare: Terraform with the plan, the state below it. Build: Docker with the container tea-shop. The camera goes from field to field with the voice. At “back” the id goes from the container back into the state. At the end all three fields are seen, and a round arrow leads from Build back to Write.
 
 1. This is the full way in one picture: write, compare, build.
-2. Rosa writes main dot T F. It names the provider and the things that must exist.
+2. Rosa writes main.tf. It names the provider and the things that must exist.
 3. Plan compares the file, the state and the real world, and shows the difference.
 4. Apply builds the difference through the provider, here in Docker.
 5. The new id goes back into the state, and the next change begins at the file again.

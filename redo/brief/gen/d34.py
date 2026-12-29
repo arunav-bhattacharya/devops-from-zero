@@ -487,7 +487,7 @@ L = {
         {"term": "Environment", "plain": "One full copy of a system for one purpose, for example test or production."},
         {"term": "Module", "plain": "A folder with Terraform files that another folder can use."},
         {"term": "Root module", "plain": "The folder where you type `terraform`. It has the state."},
-        {"term": "Module call", "plain": "A `module` block: the way to the module, and the values for its inputs."},
+        {"term": "Module call", "plain": "A `module` block: the path to the module, and the values for its inputs."},
         {"term": "Source", "plain": "The place of a module: a folder, a Git address, or a name in the registry."},
         {"term": "Workspace", "plain": "A second state for the same folder, with a name of its own."},
         {"term": "terraform test", "plain": "Runs a module with chosen inputs, and checks what must be true."},

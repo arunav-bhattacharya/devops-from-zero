@@ -233,7 +233,7 @@ Two lines repair the task:
   notify: Restart the mail service
 ```
 
-In a pipeline, the file `.vault_pass` does not exist, and then Ansible stops at once. The lint does not open a locked value, so any text in this file is enough:
+In a pipeline, the file `.vault_pass` does not exist, and then Ansible stops at once. The linter does not open a locked value, so any text in this file is enough:
 
 ```yaml .github/workflows/ansible.yml:9
 on: pull_request
@@ -249,7 +249,7 @@ jobs:
 
 This file is for a repository that has `ansible.cfg` and `site.yml` at its top. Add it after the two lines above, because without `mode` the job is red.
 
-We ran the last two commands on the test Mac, and not on GitHub. On the Mac, the lint read 13 files with this workflow file, and 12 without it."""
+We ran the last two commands on the test Mac, and not on GitHub. On the Mac, the linter read 13 files with this workflow file, and 12 without it."""
 
 S6 = """Begin with a playbook and three values. Add a place only when you have a reason for it.
 
@@ -314,10 +314,10 @@ T4 = step("Give the address one home", 7,
 T5 = step("Lock the password, and close the file", 10,
     ["Run the first line of the box. Type `mail_password` as the name and `practice-mail-two` as the secret. You do not see the secret.",
      "Open `group_vars/web.yml`. Replace the line of the open password with the new text, from `mail_password: !vault |` to the last number.",
-     "Run the next two lines. They install the lint and start it. It finds one problem, and it can also write some warnings about itself.",
+     "Run the next two lines. They install the linter and start it. It finds one problem, and it can also write some warnings about itself.",
      "Open `roles/mail/tasks/main.yml`, and add the two lines `mode: \"0600\"` and `diff: false` from the text above. Keep the indent.",
      "Run the last four lines."],
-    "The lint says `Passed: 0 failure(s)`. The run says only `changed` for the settings, with no line of the file. The last command shows `600 root` for each server.",
+    "The linter says `Passed: 0 failure(s)`. The run says only `changed` for the settings, with no line of the file. The last command shows `600 root` for each server.",
     "ansible-vault encrypt_string --prompt\nuv tool install ansible-lint\nansible-lint\nansible-lint\nansible-playbook site.yml --diff\n./parcels.sh\nansible web -b -a 'stat -c \"%a %U\" /etc/parcelpost/mail.env'")
 T6 = step("A repair that does not stay", 5,
     ["Run the first two lines of the box. The option `-e` gives all servers a time limit of 30 seconds.",

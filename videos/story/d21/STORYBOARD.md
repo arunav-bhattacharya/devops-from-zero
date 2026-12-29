@@ -28,18 +28,18 @@
 | 2 | One container has ended |  | 40 s |
 | 3 | The log tells the reason |  | 42 s |
 | 4 | One score for all players | Orchestra | 31 s |
-| 5 | The sign: I am ready | Orchestra | 38 s |
+| 5 | The sign: I am ready | Orchestra | 39 s |
 | 6 | Five commands by hand |  | 36 s |
 | 7 | How do you write it for a program? |  | 48 s |
-| 8 | What is a Compose file? |  | 35 s |
+| 8 | What is a Compose file? |  | 34 s |
 | 9 | What is a service? |  | 43 s |
 | 10 | The network comes by itself |  | 30 s |
 | 11 | One command starts all |  | 33 s |
 | 12 | What does depends_on do? |  | 33 s |
-| 13 | The evening before the demo |  | 32 s |
+| 13 | The evening before the demo |  | 31 s |
 | 14 | Started is not ready |  | 36 s |
 | 15 | What is a health check? |  | 31 s |
-| 16 | The answer must be PONG |  | 40 s |
+| 16 | The answer must be PONG |  | 39 s |
 | 17 | The app waits for healthy |  | 35 s |
 | 18 | First healthy, then the app |  | 30 s |
 | 19 | What is a restart policy? |  | 41 s |
@@ -50,7 +50,7 @@
 | 24 | Dos and don’ts |  | 36 s |
 | 25 | Ten o'clock again |  | 32 s |
 
-Total: about 14:58.
+Total: about 14:55.
 
 ### 1. Started, and not there
 
@@ -58,7 +58,7 @@ Total: about 14:58.
 
 1. It is ten o'clock, a customer looks at the screen of Kate, and the browser finds no page.
 2. Kate started her shop Nailbox with one command, and Docker answered: started.
-3. She stops all and starts all again, and the page is still not there.
+3. She stops everything and starts everything again, and the page is still not there.
 4. The app asked its database one time, got no good answer, and ended.
 5. On all other days, the database was ready in less than a second.
 6. For this demo, Kate loaded two years of orders, so now it needs eight seconds.
@@ -76,7 +76,7 @@ Total: about 14:58.
 5. The command docker compose ps, with the option minus a, lists the two containers.
 6. Redis runs. But the app, with the name web, has exited with code one.
 7. Code one means: the app ended with an error.
-8. So Docker did start the two containers, and the shop is closed.
+8. So Docker did start the two containers, but the shop is closed.
 
 ### 3. The log tells the reason
 
@@ -87,7 +87,7 @@ Total: about 14:58.
 3. Then it shows the answer of the database: Redis is loading the dataset in memory.
 4. In other words: I am here, but I still read my data from the disk.
 5. The app asked one time, got this answer, and ended.
-6. When Kate stopped all and started all, Redis had to read everything again.
+6. When Kate stopped and started everything, Redis had to read everything again.
 7. Now Redis is ready. She types docker compose up, and only the app starts.
 8. The demo goes on, five minutes late. But the next full start has the same fault.
 
@@ -100,7 +100,7 @@ Total: about 14:58.
 3. A violin plays from the first note, and a trumpet comes in much later.
 4. So one score lies on the desk. It says who plays, and what each one plays.
 5. The conductor reads it, and all begin from this one score.
-6. Without the score, the conductor must go to each player and tell the part, each evening.
+6. Without the score, the conductor must go to each player and explain the part, each evening.
 
 ### 5. The sign: I am ready
 
@@ -111,7 +111,7 @@ Total: about 14:58.
 3. If the conductor begins now, this player misses the first notes.
 4. Nobody stops the music for one player, so the full evening has a bad start.
 5. So the conductor looks at the players, and waits for a small sign: I am ready.
-6. Only then the music begins, and nobody plays alone.
+6. Only then does the music begin, and nobody plays alone.
 7. The score is the Compose file, and the players are the containers.
 8. The sign is the health check, and the file of Kate had no such sign.
 
@@ -145,7 +145,7 @@ Total: about 14:58.
 
 **Picture:** An editor with the file compose.yaml, still almost empty. At "services" the line "services:" comes, at "volumes" the lines "volumes:" and "  orders:". The second command of step 6 stands small at the side and gets a tick at "replaces". Then the file lies in a folder beside app.py and Dockerfile, with the sign of Git, and three laptops of the team get the same file. At the last sentence: the file, an arrow to the sign of Docker Compose, an arrow to Docker.
 
-1. Now the shop. All of it stands in one file, the Compose file: compose dot yaml.
+1. Now the shop. All of it stands in one file, the Compose file: compose.yaml.
 2. You do not write steps in it. You write what must be there.
 3. Kate begins with two large parts: services, and volumes.
 4. Under volumes stands one name: orders. This line replaces her second command.
@@ -163,7 +163,7 @@ Total: about 14:58.
 4. The first service is web, the app. The line build says: make the image from this folder.
 5. The line ports opens port eight thousand, so that a browser can reach the shop.
 6. The second service is redis. It takes a finished image, with an exact version.
-7. Its line volumes puts the volume orders at the folder slash data.
+7. Its line volumes puts the volume orders at the folder /data.
 8. So each option of the two long commands is a line in the file now.
 
 ### 10. The network comes by itself
@@ -206,7 +206,7 @@ Total: about 14:58.
 **Picture:** The office in the evening, the terminal. The command docker compose run --rm web python fill.py, and its answer orders: 2000000. At the right a third small container comes, writes a stream of papers into redis, and goes away. The volume gets full. The number grows from 0 to 2,000,000. The page: Nailbox, tools: 3, orders: 2000000, green. Then docker compose down: the containers and the frame go, the full volume stays.
 
 1. It is the evening before the demo, and Kate wants a shop that looks real.
-2. Her script fill dot p y writes two years of orders: two million.
+2. Her script fill.py writes two years of orders: two million.
 3. The command docker compose run starts it in one more container of the service web.
 4. The script ends, and this extra container goes away.
 5. Kate opens the page, and it shows two million orders.
@@ -231,7 +231,7 @@ Total: about 14:58.
 
 1. Docker cannot know when Redis is ready. Somebody must ask.
 2. This is the job of a health check: a small command that Docker runs in the container.
-3. Docker repeats it, here each two seconds.
+3. Docker repeats it, here every two seconds.
 4. The command ends with a number, the exit code. Zero means good, and one means bad.
 5. At first, the state of the container is starting.
 6. After the first zero, the state is healthy.
@@ -246,7 +246,7 @@ Total: about 14:58.
 3. But look at it while Redis still reads its data: an error, and no pong.
 4. And the exit code? It is zero, and for Docker, zero is good.
 5. With this check, Redis is healthy too early, and the app ends again.
-6. The program redis c l i got an answer, and it does not judge this answer.
+6. The program redis-cli got an answer, and it does not judge this answer.
 7. So Kate adds a second program: grep. It looks for the word pong.
 8. If the word is not there, grep ends with one, and Docker continues to ask.
 
@@ -270,7 +270,7 @@ Total: about 14:58.
 2. Compose starts Redis, and waits. The app does not start yet.
 3. The check says: bad, bad, bad. And then: pong.
 4. After nine seconds, Redis is healthy.
-5. Only now, Compose starts the app, and the app gets its catalogue.
+5. Only now does Compose start the app, and the app gets its catalogue.
 6. The page opens, with all two million orders.
 7. The start takes eight seconds longer, and it is a start that works.
 

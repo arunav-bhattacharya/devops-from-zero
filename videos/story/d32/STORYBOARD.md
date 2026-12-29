@@ -23,17 +23,17 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One name less, three servers gone |  | 43 s |
+| 1 | One name less, three servers gone |  | 45 s |
 | 2 | The plan that nobody read |  | 44 s |
-| 3 | The same case on a laptop |  | 31 s |
+| 3 | The same case on a laptop |  | 30 s |
 | 4 | Places with a number |  | 30 s |
 | 5 | Places with a name |  | 20 s |
 | 6 | Count and for_each |  | 33 s |
-| 7 | What is a variable? |  | 30 s |
+| 7 | What is a variable? |  | 29 s |
 | 8 | What is a type? |  | 34 s |
 | 9 | A rule of your own |  | 27 s |
-| 10 | What is an expression? |  | 32 s |
-| 11 | What is a local value? |  | 29 s |
+| 10 | What is an expression? |  | 31 s |
+| 11 | What is a local value? |  | 28 s |
 | 12 | What is an output? |  | 26 s |
 | 13 | What is count? |  | 33 s |
 | 14 | Three shops from one block |  | 25 s |
@@ -41,14 +41,14 @@
 | 16 | An order in Oslo |  | 29 s |
 | 17 | Berlin goes out of the list |  | 35 s |
 | 18 | The order is gone |  | 34 s |
-| 19 | What is for_each? |  | 35 s |
+| 19 | What is for_each? |  | 34 s |
 | 20 | From count to for_each |  | 35 s |
 | 21 | One goes, two stay |  | 32 s |
 | 22 | When do you need which one? |  | 28 s |
 | 23 | Dos and don’ts |  | 39 s |
 | 24 | The park again, and your turn |  | 38 s |
 
-Total: about 12:47.
+Total: about 12:44.
 
 ### 1. One name less, three servers gone
 
@@ -56,7 +56,7 @@ Total: about 12:47.
 
 1. Your shop has one server for each city: Berlin, Oslo and Rome.
 2. The shop in Berlin closes, so a colleague takes one name out of a list.
-3. Minutes later, your phone reports that Oslo and Rome are down too.
+3. Minutes later, you are in the park, and your phone reports that Oslo and Rome are down too.
 4. Terraform knew each server only by its place in the list, and the places moved.
 5. So it deleted all three servers and built two empty ones. The orders of the day are gone.
 6. The last line of the plan said: three to destroy. But nobody read it.
@@ -81,7 +81,7 @@ Total: about 12:47.
 
 1. Kate builds the case again on her laptop, so nothing real can break.
 2. In place of three servers, she uses three containers: closed boxes, each with one program.
-3. She makes a folder with the name cities. The file main dot T F comes into it.
+3. She makes a folder with the name cities. The file main.tf comes into it.
 4. Its top has the provider, which talks to Docker, and the image, the packed web server.
 5. She types terraform init, and Terraform gets the provider.
 6. Two things are still missing: the list of the cities, and the containers.
@@ -123,7 +123,7 @@ Total: about 12:47.
 1. Where does the list of the cities stand? If it is in many lines, each change has many places.
 2. So Kate writes it one time, as a variable. A variable is a setting with a name.
 3. The name is cities. The default is its normal value: berlin, oslo and rome.
-4. Each other line of the file can read the list with var dot cities.
+4. Each other line of the file can read the list with var.cities.
 5. And with the option var, a person can give another list from outside, and change no file.
 
 ### 8. What is a type?
@@ -153,8 +153,8 @@ Total: about 12:47.
 
 1. Some values stand in the file. Other values come from them, for example the next port.
 2. An expression is a small text that gives a value, like a formula in a spreadsheet.
-3. With terraform console, Kate can try one. She types the length of var dot cities, and gets three.
-4. Var dot cities with a zero gives berlin, because Terraform begins to count at zero.
+3. With terraform console, Kate can try one. She types the length of var.cities, and gets three.
+4. Now var.cities with a zero gives berlin, because Terraform begins to count at zero.
 5. And first port plus one gives eighty-one oh two.
 6. The console builds nothing, so it is a safe place to try.
 
@@ -166,7 +166,7 @@ Total: about 12:47.
 2. The last port is an expression: the first port, plus three cities, minus one.
 3. Kate gives this result a name, last port. Such a name for a result is a local value.
 4. A variable comes from outside. A local value is a result that Terraform calculates in the folder.
-5. In the console, local dot last port gives eighty-one oh three.
+5. In the console, local.last_port gives eighty-one oh three.
 
 ### 12. What is an output?
 
@@ -184,7 +184,7 @@ Total: about 12:47.
 
 1. Now the containers. Kate can write three blocks, but then she writes the same text three times.
 2. With count, one block makes many copies. Here, count is the length of the list, so three.
-3. Each copy has its own number, count dot index: zero, one or two.
+3. Each copy has its own number, count.index: zero, one or two.
 4. With this number, a copy finds its port: the first port plus the number.
 5. And it finds its city: the text at the same place in the list.
 6. The city goes into the environment, the settings that a container gets when it starts.
@@ -248,7 +248,7 @@ Total: about 12:47.
 1. Now the second way: names. Kate changes the list into a map.
 2. A map has pairs of a key and a value. Here, the key is the city, the value the port.
 3. In the block of the container, for_each takes the place of count. It makes one copy for each key.
-4. In a copy, each dot key is the city, and each dot value is the port.
+4. In a copy, each.key is the city, and each.value is the port.
 5. The address has the name now: shop berlin, shop oslo and shop rome.
 6. And each port stands beside its city, so it does not depend on the order.
 

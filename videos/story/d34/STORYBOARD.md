@@ -37,21 +37,21 @@
 | 9 | What does the module ask for? |  | 35 s |
 | 10 | What does the module give back? |  | 26 s |
 | 11 | Two short folders |  | 37 s |
-| 12 | Terraform must find the module first |  | 22 s |
+| 12 | Terraform must find the module first |  | 21 s |
 | 13 | What is a validation? |  | 31 s |
-| 14 | The plan wants to destroy both things |  | 36 s |
+| 14 | The plan wants to destroy both things |  | 34 s |
 | 15 | Test first |  | 27 s |
-| 16 | Then production |  | 37 s |
-| 17 | What is terraform test? |  | 42 s |
+| 16 | Then production |  | 36 s |
+| 17 | What is terraform test? |  | 41 s |
 | 18 | What is a mock provider? |  | 36 s |
-| 19 | The old mistake, on purpose |  | 32 s |
+| 19 | The old mistake, on purpose |  | 31 s |
 | 20 | One change for both |  | 35 s |
 | 21 | A module from another team |  | 30 s |
 | 22 | Do you need a module? |  | 27 s |
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | Thank you, Frank Weber, and your turn |  | 32 s |
 
-Total: about 13:03.
+Total: about 12:57.
 
 ### 1. Test Testman, thank you for your order
 
@@ -133,7 +133,7 @@ Total: about 13:03.
 **Picture:** The tree of the folder mailer. At “folder” the new folder modules/mailer comes, empty. At “moves” the two blocks resource "docker_image" "mail" and resource "docker_container" "mail" go from envs/test/main.tf into modules/mailer/main.tf. At “program itself” the file mailer.pl goes into the folder too. Then the editor with modules/mailer/main.tf: resource "docker_container" "mail" { name = "mailer-test" ... env = ["SHOP_ENV=test", "DB_HOST=db-test"] ... external = 8201 }. At “still” a blue mark on the four values with test and 8201.
 
 1. A module is a folder with Terraform files that another folder can use.
-2. Peter makes a new folder with the name modules slash mailer.
+2. Peter makes a new folder with the name modules/mailer.
 3. He moves two blocks into it: the image, and the container of the mail program.
 4. The program itself is one small file, and it goes into this folder too.
 5. Now the shape stands in one place. But the values of the test are still in it.
@@ -146,7 +146,7 @@ Total: about 13:03.
 1. The values from outside are the inputs. In the module, each input is a variable block.
 2. Peter asks only for what really differs: env, the word for the environment, and the port.
 3. The module makes all other values from these two. The name is mailer, and then the word env.
-4. The database gets its name in the same way: D B, and then the word env.
+4. The database gets its name in the same way: db, and then the word env.
 5. Give it the word prod, and the program reads the database of production.
 6. So nobody types the name of the database again, and nobody can forget to change it.
 
@@ -166,7 +166,7 @@ Total: about 13:03.
 
 1. The folder where you type terraform has a name too: it is the root module.
 2. Peter has two of them, one for test and one for production. He makes both files short.
-3. First, the provider. Then one module block: source is the way to the folder of the module.
+3. First, the provider. Then one module block: source is the path to the folder of the module.
 4. Below it stand the two inputs. In test, env is test. In production, env is prod.
 5. The last block passes on the address. Now only two lines differ, and he can read them at a glance.
 6. Each folder keeps a state of its own. So a plan for test never touches production.
@@ -175,10 +175,10 @@ Total: about 13:03.
 
 **Picture:** The terminal, folder mailer: cd envs/test. Then terraform plan, output “Error: Module not installed” and “This module is not yet installed. Run "terraform init" to install all modules”, red. The terminal gets clear. typed: terraform init. Output: “Initializing modules...”, “- mailer in ../../modules/mailer”, “Terraform has been successfully initialized!”. At “writes down” a line goes from envs/test to modules/mailer in a small tree of the folders, green.
 
-1. Peter begins with test. He goes into the folder envs slash test, and types terraform plan.
+1. Peter begins with test. He goes into the folder envs/test, and types terraform plan.
 2. It stops with an error: module not installed.
 3. After each new module block, Terraform needs an init, also when the provider is there already.
-4. He types terraform init. It finds the folder of the module, and writes down the way to it.
+4. He types terraform init. It finds the folder of the module, and writes down the path to it.
 
 ### 13. What is a validation?
 
@@ -197,8 +197,8 @@ Total: about 13:03.
 
 1. He types terraform plan again. Two to add, and two to destroy: the image, and the container.
 2. But the container runs already, and all its settings are the same. Why must it go?
-3. In the state, its address is docker container dot mail. In a module, the address gets longer.
-4. Now it begins with the words module dot mailer. For Terraform, this is another thing.
+3. In the state, its address is docker_container.mail. In a module, the address gets longer.
+4. Now it begins with the words module.mailer. For Terraform, this is another thing.
 5. A moved block says that the old address and the new address are the same thing.
 6. Peter writes one for the container, and one for the image. Then he plans again: three zeros.
 
@@ -218,7 +218,7 @@ Total: about 13:03.
 
 1. In production, the short file is there. Peter adds the moved blocks, and types terraform init.
 2. Then he types terraform plan, and reads it: one to add, and one to destroy.
-3. This time, the plan is right. It shows the old mistake: D B test goes, and D B prod comes.
+3. This time, the plan is right. It shows the old mistake: db-test goes, and db-prod comes.
 4. Docker cannot change this setting in a container that runs, so Terraform replaces it.
 5. Peter types apply, and yes. The mail program is away for some seconds, and it has no data to lose.
 6. He asks for order twelve fifty again. Thank you, Frank Weber, for your order: Earl Grey tea.
@@ -231,7 +231,7 @@ Total: about 13:03.
 2. Terraform has a tool for this: terraform test. It runs the module, and checks the result.
 3. Peter writes a test file into the folder of the module. A run block is one test.
 4. It gives the module two inputs: env is prod, and a port.
-5. The assert block says what must be true: in the container, the database is D B prod.
+5. The assert block says what must be true: in the container, the database is db-prod.
 6. For Terraform, these settings are a set: a group with no order. The word toset makes such a set.
 7. A second run gives a wrong word on purpose. There, the test passes only if the rule says no.
 
@@ -251,9 +251,9 @@ Total: about 13:03.
 **Picture:** The editor with modules/mailer/main.tf: "DB_HOST=db-${var.env}" becomes "DB_HOST=db-test", red. The terminal, folder mailer: terraform test, output “run "prod_reads_the_prod_database"... fail”, “Error: Test assertion failed”, “- "DB_HOST=db-test",”, “+ "DB_HOST=db-prod",”, “Production must read db-prod.”, “Failure! 1 passed, 1 failed.” At “beside each other” the two lines large, red and green, with the words “actual” and “expected”. At “back” the editor has db-${var.env} again, and the terminal says “Success! 2 passed, 0 failed.” At “pipeline” a pipeline with the box “terraform test” before the merge.
 
 1. Does the test really find the fault? Peter writes the old mistake into the module.
-2. The database is D B test again, for each environment. He types terraform test.
+2. The database is db-test again, for each environment. He types terraform test.
 3. One failed. It shows the wrong name and the right name, one below the other.
-4. And his own message stands there too: production must read D B prod.
+4. And his own message stands there too: production must read db-prod.
 5. He puts the right line back, and the test passes.
 6. In a pipeline, this test runs before each merge. So the mistake does not get to a customer.
 
