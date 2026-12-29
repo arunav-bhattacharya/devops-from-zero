@@ -63,7 +63,7 @@ Total: about 17:05.
 
 **Picture:** Oskar in his greenhouse, between the pots, with a phone in his hand. Beside him the phone, large: the page of the web shop Greenleaf with four rows: olive tree 1 euro, lemon tree 1 euro, lavender 1 euro, rosemary 1 euro. The first row is there from the first word. The other three come at "All" in sentence 2, and a small line "26 orders" at "twenty-six". The sign "Expected: Password deleted" (green, tick) at "deleted" in sentence 4, the sign "Wrong: Password still works" (red, cross) at "opened" in sentence 6. At "history" in sentence 5 the panel comes: a note pad, straight, from the front. Its first sheet is torn off and lies away. On the next sheet a pencil makes the pressed letters visible: olive-pot-7703. The letters turn red at "password" in sentence 5. At the title the same pad: a line goes through the letters, with the word "ended", and beside it stands a green key with the word "new".
 
-1. Between his plants, Oskar looks at his web shop. An olive tree costs one euro.
+1. Among his plants, Oskar looks at his web shop. An olive tree costs one euro.
 2. All prices are wrong, and twenty-six people already ordered.
 3. Somebody signed in with the password of the shop, and changed the prices.
 4. The team deleted this password from its code one year ago, so everybody felt safe.
@@ -80,7 +80,7 @@ Total: about 17:05.
 2. More than one program needs this list, so it does not lie in a file of the shop.
 3. It is in a database: a program that keeps lists and answers questions about them.
 4. A small question goes in: what does the olive tree cost? Eighty-nine, says the database.
-5. But an order can also change a number. So not each person can be let in.
+5. But an order can also change a number. So the database cannot let everybody in.
 6. That is why the database first asks for a name and a password. This is the sign-in.
 7. The shop has one name there, shop, and one password.
 
@@ -161,7 +161,7 @@ Total: about 17:05.
 2. So Daniel must change the password there. Then all copies of the old one are worth nothing.
 3. To end an old password and start a new one is to rotate it.
 4. The new one must not be a word, because a program can try all words very fast.
-5. The program openssl makes a random one, with twenty-four signs.
+5. The program openssl makes a random one, with twenty-four characters.
 6. It goes into a file outside of the project folder, so it never goes into Git.
 7. Then a small script gives it to the database.
 
@@ -195,7 +195,7 @@ Total: about 17:05.
 2. The shop runs in a cluster: some computers that Kubernetes manages as one.
 3. There, it still signs in with the old password. The database closes the door.
 4. The shop gets this password from a small box in the cluster, when it starts: a Secret.
-5. The text in it is written with other signs, base sixty-four. But it has no lock.
+5. The text in it is written with other characters, base sixty-four. But it has no lock.
 6. So the box is only as safe as the list of people who can open it.
 
 ### 13. The shop gets the new password
@@ -262,7 +262,7 @@ Total: about 17:05.
 1. Greenleaf has a new helper, who must start Pods for some tests.
 2. Daniel writes a role: make, list and delete Pods, and read their logs. It names no Secrets.
 3. Then he sends the role and its binding to the cluster.
-4. He asks again, now as the helper: the option as gives a different name. Create Pods? Yes.
+4. He asks again, now as the helper: the option “as” gives a different name. Create Pods? Yes.
 5. Get Secrets? No.
 6. And when the helper tries it, the cluster refuses: forbidden.
 7. So the password looks safe.
@@ -272,7 +272,7 @@ Total: about 17:05.
 **Picture:** In sentence 1 the helper, the closed box, and an open door with the word Pod. In sentence 2 the editor with look.yaml: secretRef, name: shop-db, marked. In sentence 3 the line command: [printenv, DB_PASSWORD], marked. In sentence 4 the terminal: kubectl create -f look.yaml --as=helper with pod/look created. In sentence 5 the cluster takes the value out of the box and carries it into the Pod look. In sentence 6: kubectl logs look -n shop --as=helper, and the new password stands there, red (only its first letters, then dots). In sentence 7 the role sheet with a green tick, and the open password beside it.
 
 1. The helper cannot open the box. But the helper can start a Pod.
-2. The Pod of the shop gets the Secret. So each other Pod can ask too. This file does it.
+2. The Pod of the shop gets the Secret. So any other Pod can ask for it. This file does it.
 3. The Pod has only one command: print the password. What a Pod prints goes into its log.
 4. The cluster asks: can the helper start a Pod? Yes. So the Pod starts.
 5. The cluster itself brings the password into the Pod.

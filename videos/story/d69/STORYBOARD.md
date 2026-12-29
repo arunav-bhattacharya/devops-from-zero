@@ -29,7 +29,7 @@
 | 1 | Three hundred alarms in four minutes |  | 43 s |
 | 2 | One box for twenty-four servers |  | 40 s |
 | 3 | Why the important alarm came late |  | 38 s |
-| 4 | What is an alarm storm? |  | 34 s |
+| 4 | What is an alarm storm? |  | 35 s |
 | 5 | Each flat calls the caretaker | House | 27 s |
 | 6 | The call that does not belong | House | 25 s |
 | 7 | What is an incident? |  | 28 s |
@@ -37,7 +37,7 @@
 | 9 | Ten alarms on one screen |  | 34 s |
 | 10 | The answers of a person |  | 35 s |
 | 11 | The first rule: near in time |  | 40 s |
-| 12 | Ten alarms, one group |  | 34 s |
+| 12 | Ten alarms, one group |  | 35 s |
 | 13 | What is a hidden alarm? |  | 34 s |
 | 14 | The full night by time |  | 29 s |
 | 15 | The second rule: the same place |  | 32 s |
@@ -55,13 +55,13 @@
 | 27 | Dos and don’ts |  | 40 s |
 | 28 | The night again, and your turn |  | 36 s |
 
-Total: about 16:04.
+Total: about 16:05.
 
 ### 1. Three hundred alarms in four minutes
 
 **Picture:** Max at his desk in the office at night (max-office), with a phone. The large phone shows the clock 01:40 and a list of alarms of the app “Bookshop”: at “three hundred” a counter runs from 0 to 300, and the lines come fast: “web-17 does not answer”, “web-31 does not answer”, “web-21 does not answer”, “web-14 does not answer”. At “forty minutes” the clock runs to 02:20. Signs: Expected “One incident” (green), Wrong “300 alarms” (red). Behind the scene, at “healthy”: a long row of dominoes that all lie down, in exact steps, each with the name of a server. At “network box” the first piece, far at the back, gets its name “network box rack-7”: red, small and far away. At “late” its small clock says 01:42:32. At the title (“The cure”) one green frame closes around the full row, with the words “one incident”, and the first piece stands large at the front, in green, with its name.
 
-1. At twenty to two in the night, your phone gets three hundred alarms in four minutes.
+1. At twenty to two in the morning, your phone gets three hundred alarms in four minutes.
 2. You read the first twenty, and each one names a different server.
 3. So you look for a fault in the servers, one after the other, for forty minutes.
 4. But all these servers are healthy. One small network box in front of them is dead.
@@ -102,7 +102,7 @@ Total: about 16:04.
 2. The program also asks each server for its disk, its memory and its programs.
 3. No answer comes to any of these questions, and each one sends an alarm of its own.
 4. The pages of the shop need these servers. So the checks of the pages fail too.
-5. One fault makes hundreds of alarms in some minutes. This is called an alarm storm.
+5. One fault makes hundreds of alarms in a few minutes. This is called an alarm storm.
 6. Each alarm in it is true. But with three seconds for a line, a person reads for fifteen minutes.
 
 ### 5. Each flat calls the caretaker
@@ -174,7 +174,7 @@ Total: about 16:04.
 **Picture:** A line of time. Three bells come on it, each at its word: 10:00:00, 10:00:20, 10:05:00. Between the first two “20 seconds”, green; between the second and the third “280 seconds”. At “same group” one frame closes around the first two; at “new group” a second frame comes around the third one. At “sixty” the rule stands over the line, large: “less than 60 seconds after the last one: same group”. At the last sentence a card: “In one minute, each check asks at least one time”. The small note “Example times”.
 
 1. Now the rules. What can a script see, when it reads two alarms? First, their times.
-2. One fault makes many alarms, and they come shortly one after the other.
+2. One fault makes many alarms, and they come quickly, one after the other.
 3. Take three alarms: one at ten o'clock, one twenty seconds later, and one at five past ten.
 4. The first two are near in time, so they go into the same group.
 5. The third one comes much later, so it starts a new group.
@@ -186,7 +186,7 @@ Total: about 16:04.
 **Picture:** The terminal, empty. typed: python3 group.py ten.csv --by time. Above it, at “forty”, the ten alarms on a line of time from 01:40:02 to 01:42:32, with the largest pause marked: 40 seconds. Then the output, three lines (notes): “10  web-17 does not answer”, “1 group”. The third line “hidden: 3, split: 0, right: 7” comes at “three of them”. The ten dots on the line have the three colours of step 10, and one frame closes around all of them.
 
 1. He writes this rule into a small script, group.py, and gives it the ten alarms.
-2. The option by names the rules that it uses. Here, it is only the time.
+2. With the option “by”, he names the rules that it uses. Here, it is only the time.
 3. The longest pause between two of these alarms is forty seconds. So no new group begins.
 4. The answer is one group with ten alarms. One line is easy to read.
 5. But Max knows the causes, and three of the ten do not belong to the box.
@@ -353,7 +353,7 @@ Total: about 16:04.
 1. Some rules help you with each storm.
 2. Write the true causes of one night by hand. Without them, you cannot count a mistake.
 3. Count the hidden alarms first, because a hidden alarm can be a second fault.
-4. Keep the list of places new. When a server moves, an old list puts it into the wrong group.
+4. Keep the list of places up to date. An old list puts a server that moved into the wrong group.
 5. Do not delete an alarm because it is in a group. You need it when the group is wrong.
 6. Do not test the rules only with the night that you made them for: they fit it already.
 7. Do not say that one thing caused another, only because both came at the same time.

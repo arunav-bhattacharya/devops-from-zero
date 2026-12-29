@@ -54,9 +54,9 @@ So one payment is two requests: open the page, and pay.""", {4: .5, 5: .5, 7: .5
  step("Why does no error come?", """The same picture: phone, server, two arrows. The program in the phone is large now, an editor with the real lines of pay-new.html: `pay.onclick = async () => {`, `const number = crypto.randomUUID();`, `const reply =
   await fetch("/pay", ...`. At “random” the second line is marked. At “stops” a red cross at this line, and the line fetch below it turns grey. At “never leaves” the arrow 2 is not there, only its empty place. At the
   server a counter: “200: 1”, “errors: 0”, green. At the last sentence the counter is marked blue.""", """
-The new page gives each payment a number. The command random U U I D makes this number.
-With such a number, the shop knows a payment again that comes two times.
-All large browsers know this command since the year twenty twenty-two.
+The new page gives each payment a number. The command randomUUID makes this number.
+With such a number, the shop recognizes a payment that comes two times.
+All large browsers know this command. The last one learned it in the year twenty twenty-two.
 The browser of Alice is older. It comes to the unknown word, and it stops the small program.
 So the second request never leaves her phone.
 The server got one request, and its answer was good. It has the status two hundred.
@@ -133,7 +133,7 @@ If the wheel turns for each request, a customer can open the new page and pay in
 The new page sends a payment number, and the old shop does not know what to do with it.
 And in which group do you count this customer? Nobody can say.
 So the wheel must turn one time for each customer, and the result must stay.
-For this, nginx must know a customer again. But a request has no name on it.""", {2: .6, 5: .5}),
+For this, nginx must recognize a customer. But a request has no name on it.""", {2: .6, 5: .5}),
 
  step("What is a cookie?", """Phone at the left, nginx at the right. At “first visit” a request with no number. nginx makes a small paper with the number 8c41…4703 (example). At “sends it” the paper goes back with the page. At “keeps it” it lies in the browser.
   At “next request” the request carries the paper to nginx. At the name the word “cookie”. At “who you are” a small sign: “no name, only a number”. At “another phone” a second phone with no paper.""", """
@@ -151,7 +151,7 @@ The rule is: below five, the new shop. All others go to the old shop.
 Customer forty-seven zero three ends with three, so this one is new. Forty-seven sixty-one is old.
 Ask again tomorrow, and the answer is the same. Nobody writes a list.
 And five of one hundred endings are new, so this rule does the work of the wheel.
-nginx uses all signs of the number, and mixes them. Such a calculation is called a hash.""", {3: .5, 4: .8, 7: .6}),
+nginx uses all characters of the number, and mixes them. Such a calculation is called a hash.""", {3: .5, 4: .8, 7: .6}),
 
  step("Two lines for nginx", """The editor with the real file nginx/groups.conf: `split_clients $visitor $group {`, `5%    new;`, `*     old;`, `}`. At “goes in” $visitor is marked, at “comes out” $group. At “Five percent” the second line, blue, and the way to
   shop-new in the big picture beside it. At “star” the third line and the way to shop-old. At “sends” the line `proxy_pass http://$group;` of shop.conf, small, below.""", """
@@ -182,7 +182,7 @@ So only two reasons are left: the new page, or chance.""", {3: .5, 4: .6, 7: .4}
 
  step("Is it only chance?", """A coin that is thrown ten times: seven heads, three tails, “the coin is good” (example). Then the terminal: python3 chance.py 20, with the real two lines. Beside it ten small groups of twenty points on a scale from 80 to 100: 100, 100, 95,
   90 and six times 100. At “only ninety” the point at 90 is marked blue, and beside it the words “same old page”. At “five points” one point of the group moves the mark by 5.""", """
-What does chance do? Throw a good coin ten times. Seven heads are nothing special.
+What does chance do? Toss a fair coin ten times. Seven heads are nothing special.
 Customers are like this too. Sometimes two of them go away in the same small group.
 Tom tests it. He plays ten groups of twenty customers, and all groups have the old page.
 Eight groups have one hundred. One has ninety-five, and one has only ninety.
@@ -216,9 +216,9 @@ With two hundred, it is nineteen of twenty. So he looks again at each larger ste
   reload. In the big picture the way to shop-new goes grey at “new settings”; the open requests on it still end, green. Then the customers all go to shop-old. The real table with one row, “old”.""", """
 The new group is almost eight points lower, and the limit is five. So Tom goes back now.
 He does not look for the cause yet. In a live shop, customers wait.
-He deletes the line with the five percent. The star stays, so all customers are old.
+He deletes the line with the five percent. The star stays, so all customers get the old shop.
 He tests the file. Then he gives the reload: nginx reads its settings again.
-Open requests go to their end, and each new request follows the new settings.
+Open requests run to their end, and each new request follows the new settings.
 So nobody loses the connection, and no container starts again.
 Two thousand more customers come, and all of them get the old page.""", {3: .5, 5: .6}),
 
@@ -254,7 +254,7 @@ You need an extra rule that keeps a customer in one group. Look for it in your t
  step("What is blue-green?", """Two complete shops, each with three containers: a blue one and a green one. A large switch before them stands at blue, and all customers go there. At “comes to the green” the green one gets the new version, and two people of the team test it. At “One switch”
   the switch turns, and all customers go to green. At “back” it turns to blue. At “same moment” a grid of 100 customers, 8 of them red. At “pay for” two coins, one at each shop.""", """
 A second way also has two versions. Its name is blue-green.
-Two complete copies of the shop run. All customers use the blue one, and nobody uses the green.
+Two complete copies of the shop run. All customers use the blue one, and nobody the green one.
 The new version comes to the green one. There, only the team tests it.
 Then one switch sends all customers to green. If something is wrong, the switch goes back to blue.
 The way back is short. But all customers change at one moment, also those with old phones.
@@ -341,7 +341,7 @@ S = {
   "The faster search and the new prices of steps 26 and 28 are only in the story. The lab has the button and its flag."],
  "poster": "1.96",
  "fine": ["nothing"],
- "say": {"nginx": "engine X", "UUID": "U U I D", "HTTPRoute": "H T T P route"},
+ "say": {"nginx": "engine X", "UUID": "U U I D", "HTTPRoute": "H T T P route", "randomUUID": "random U U I D"},
  "view": {"open": [1], "analogy": [7, 8], "back": [9], "job": [10, 23], "where": [3, 10, 17, 24, 27], "when": [30], "dos": [31],
   "hard": {"a dead button makes no error": [3, 4], "a rollout and a canary ask two questions": [5, 9], "one customer, one group": [11, 12, 13, 14], "a gap or only chance": [18, 19, 20], "the average hides a few": [22], "a flag against a canary": [26, 27, 29]}},
  "steps": STEPS,

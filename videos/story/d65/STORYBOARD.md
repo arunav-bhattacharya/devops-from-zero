@@ -30,12 +30,12 @@
 | 4 | Where does the answer come from? |  | 50 s |
 | 5 | Why the four zeros? |  | 41 s |
 | 6 | A fast trainee | Hotel | 26 s |
-| 7 | The list and the colleague | Hotel | 33 s |
+| 7 | The list and the colleague | Hotel | 32 s |
 | 8 | What does a check of the form prove? |  | 37 s |
 | 9 | Valid, and still open |  | 24 s |
 | 10 | What is a plan? |  | 35 s |
 | 11 | What is a security scan? |  | 27 s |
-| 12 | The door that is not on the list |  | 30 s |
+| 12 | The door that is not on the list |  | 31 s |
 | 13 | What is a team rule? |  | 37 s |
 | 14 | The team rule stops the draft |  | 32 s |
 | 15 | What is context? |  | 37 s |
@@ -53,7 +53,7 @@ Total: about 13:15.
 
 **Picture:** Zoe at her desk in the office with her laptop (zoe-office). Her screen is the dark terminal of a coding agent, with no brand. It shows her real words, “The report tool cannot reach the database on port 5432. Write a firewall rule in Terraform for AWS.”, then the file report.tf as written, and at “works” a line “sales report: full” with a green tick. At “three weeks later” the screen changes to the log of the database: lines “FATAL: password authentication failed for user "postgres"” run up, and a counter ends at 40,000 at “forty thousand” (small note: Example numbers). Signs: Expected “One tool gets in” (green), at “let” ; Wrong “Everybody gets in” (red), at “internet”. Behind the scene, at “rule” in sentence 4: a garden fence from the front, straight and large, with a small gate. A person with the sign “report” goes in through it. At “other” a bush at the side moves away, and a second gate stands open to the street, red, with 0.0.0.0/0 on it. At the title the cure: the bush is small, the second gate is closed, and the first gate has one address on it, 203.0.113.25, with a green tick.
 
-1. Your coding assistant writes one firewall rule, and the sales report works at the first try.
+1. Your coding assistant writes one firewall rule, and the sales report works on the first try.
 2. The check of the form is green, so the change goes live on the same day.
 3. Three weeks later, the log of the database shows forty thousand failed sign-ins from strangers.
 4. The rule let the report tool in, and also all other computers on the internet.
@@ -90,7 +90,7 @@ Total: about 13:15.
 
 **Picture:** Top: a card “You” with the sentence and an empty place; the word blue comes into it at “blue”, and below it some sentences with a blue sky. Bottom: a program with many texts, the same sentence, and the real chances of the next word as bars (blue 26, clear 7, bright 7, all others 60 of 100). Blue goes into the empty place, then “because”, then “of”. At “called”, the program gets its name: AI model. Then the other test: “The IP address of our report tool is” and the invented answer 192.168.1.100, with a red cross. Real output: redo/brief/runs/d65/next-word.log.
 
-1. Where does such an answer come from? First, do a small test with yourself.
+1. Where does such an answer come from? First, try a small test on yourself.
 2. Complete this sentence: on a sunny day, the sky is ...
 3. You thought: blue. You did not look out of the window. You know it from many sentences.
 4. A program can do this too. From many texts, it learned which word often comes next.
@@ -130,7 +130,7 @@ Total: about 13:15.
 2. The list is fast, but it finds only the faults that stand on it.
 3. Then the colleague asks one more question: who else can use this key?
 4. The trainee gets a tour of the hotel, and the next key opens one room.
-5. One thing is different: a trainee remembers a mistake, and the assistant starts new each time.
+5. One thing is different: a trainee remembers a mistake, but the assistant starts from zero.
 6. So your rule must stand in a file, or in a check.
 
 ### 8. What does a check of the form prove?
@@ -184,7 +184,7 @@ Total: about 13:15.
 1. How can this be? Zoe looks at the names of the five checks.
 2. Three of them look at one port each: twenty-two, thirty-three eighty-nine, and eighty.
 3. One looks for a rule with all ports. The last one looks for a missing description.
-4. No card has the port of her database.
+4. None of the five has the port of her database.
 5. She makes a test: the same open rule, but now for port twenty-two.
 6. The scan stops it. So the scanner works, but it knows only the doors on its list.
 
@@ -220,7 +220,7 @@ Total: about 13:15.
 3. Zoe adds three facts: the address of the report tool, the plan, and the message of her rule.
 4. She also writes a limit: change only this one rule.
 5. With the address in the text, the model does not need to invent it.
-6. And the rules that count each time go into a file with the name AGENTS.md, in the repository.
+6. And the rules for all tasks go into a file with the name AGENTS.md, in the repository.
 7. Many assistants read this file at the start of each task.
 
 ### 16. The second draft

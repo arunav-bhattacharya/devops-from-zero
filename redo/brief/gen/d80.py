@@ -289,7 +289,7 @@ T6 = step("A program that starts for a message", 6,
      "Send two orders, one directly after the other. Read how long the function needs for each one.",
      "Wait nine seconds, and send the third order.",
      "The last line waits for the end of the stand-in."],
-    "Two times `function started now`, with about 50 to 350 ms. One time `function ready already`, with some milliseconds. The times on your computer are different.",
+    "Two times `function started now`, with about 50 to 350 ms. One time `function ready already`, with a few milliseconds. The times on your computer are different.",
     "python empty.py\npython cloud.py &\nsleep 2\npython order.py ingrid\npython order.py otto@example.com\nsleep 9\npython order.py nina\nwait")
 T7 = step("The price of your own work", 4,
     ["Run the first line. It calculates 9,000 emails in a month, with one second and 128 megabytes for each.",
@@ -340,7 +340,7 @@ L = {
     "lead": "The Teashop says \"error\" to a customer who has paid, because the program for the email is down. She orders again and pays two times. A queue lets the email wait, and a number makes a second try harmless.",
     "goal": "By the end, you can put a queue between two programs. You can also write a worker that does no harm when a message comes two times, and say when a function is the right worker.",
     "before": [
-        {"id": "d58", "idea": "A second try can repair a call that failed, but not each call may run two times."},
+        {"id": "d58", "idea": "A second try can repair a call that failed, but not every call may run two times."},
         {"id": "d55", "idea": "A key for a payment is one number. The service remembers it, and takes the money one time."},
         {"id": "d81", "idea": "A role has exact rights: this action, on this one thing."}],
     "warmup": {

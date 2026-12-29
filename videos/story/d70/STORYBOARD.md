@@ -35,22 +35,22 @@
 | 7 | One reads the map, one drives | Rally car | 24 s |
 | 8 | The page that is missing | Rally car | 26 s |
 | 9 | The same evening, on the laptop |  | 27 s |
-| 10 | The model asks, the program does |  | 41 s |
+| 10 | The model asks, the program does |  | 40 s |
 | 11 | What did it read? |  | 35 s |
-| 12 | Can the model tell you itself? |  | 37 s |
-| 13 | The list of the program |  | 34 s |
+| 12 | Can the model tell you itself? |  | 36 s |
+| 13 | The list of the program |  | 32 s |
 | 14 | Send it back |  | 40 s |
 | 15 | Who holds the connections? |  | 33 s |
 | 16 | A sign-in that can only count |  | 30 s |
 | 17 | A place in a full database |  | 33 s |
-| 18 | Why does it not repair the shop? |  | 41 s |
+| 18 | Why does it not repair the shop? |  | 40 s |
 | 19 | A line in the log that gives an order |  | 40 s |
-| 20 | What is evidence? |  | 32 s |
+| 20 | What is evidence? |  | 31 s |
 | 21 | Lines that nobody wrote |  | 41 s |
 | 22 | The program looks it up |  | 39 s |
 | 23 | True lines, and still the wrong cause |  | 35 s |
 | 24 | All parts together |  | 35 s |
-| 25 | Sam decides |  | 40 s |
+| 25 | Sam decides |  | 39 s |
 | 26 | Twenty old evenings |  | 44 s |
 | 27 | The voice does not tell you |  | 31 s |
 | 28 | Is a larger model the cure? |  | 40 s |
@@ -58,7 +58,7 @@
 | 30 | Dos and don’ts |  | 38 s |
 | 31 | The evening again, and your turn |  | 41 s |
 
-Total: about 18:24.
+Total: about 18:20.
 
 ### 1. A sure answer, and the shop stops again
 
@@ -110,7 +110,7 @@ Total: about 18:24.
 **Picture:** The database of the shop: 20 squares in two rows of ten. At “five” the last five get a small lock and the words “kept for special users”. At “fifteen” the other fifteen get a light. At “each ten seconds” the sand colour fills them one after the other, with a clock from 20:00:03; at “two and a half minutes” all fifteen are full, 20:02:28. At “forty” the grid grows to four rows of ten, all empty, with the clock 20:08; five keep their lock. At “thirty-five” the calculation stands beside it: 35 x 10 s = 350 s, and the sand colour fills the 35 again. At “stops” 20:13:46, the card “shop” gets its red cross again. At the last sentence the card report.py gets a light, still open.
 
 1. The real database of the shop has twenty places. Five of them are kept for special users.
-2. So fifteen are free, and the script takes one each ten seconds.
+2. So fifteen are free, and the script takes one every ten seconds.
 3. After two and a half minutes, all fifteen are gone, and the first order is lost.
 4. Sam follows the assistant: he sets the limit to forty, and he starts the database again.
 5. All connections end, thirty-five places are free, and the shop works. But the script works too.
@@ -125,7 +125,7 @@ Total: about 18:24.
 2. But it does not say who holds all these connections. So it is only half of the cause.
 3. A colleague helped Sam in the end, with one command that counts the connections of each program.
 4. The report script had thirty-five. They stopped it, and the next order was saved.
-5. On the next morning, Sam does not throw the assistant away. It answered in some seconds.
+5. The next morning, Sam does not throw the assistant away. It answered in a few seconds.
 6. But he wants to know: what did it read, and what did it not read?
 
 ### 7. One reads the map, one drives
@@ -165,7 +165,7 @@ Total: about 18:24.
 2. So a program stands around it. Here it is assistant.py, a short file in Python.
 3. The program gives the model a list of tools. Each tool is one action with a name.
 4. Sam begins with two tools: one lists the names of the logs, and one reads a log.
-5. The model writes its wish: read log, shop dot log. The program opens the file and sends the text.
+5. The model writes its wish: read log, shop.log. The program opens the file and sends the text.
 6. This goes on until the model writes an answer and no more wishes.
 7. So the model only asks. The program does the work, and it sees each wish.
 
@@ -187,7 +187,7 @@ Total: about 18:24.
 1. Is there a simple cure? Sam adds one line to the order: write which logs you did not open.
 2. He asks twenty times again. The list is right eighteen times. This looks good.
 3. With a smaller model, only two lists of twenty are right. Eight answers have no list at all.
-4. One time, it read all three logs, and then it wrote: not read, database dot log.
+4. One time, it read all three logs, and then it wrote: not read, database.log.
 5. Why? For a model, this list is text too. It writes what is likely, and nobody compares it.
 6. So you cannot count on this list. And without it, you do not see what is missing.
 
@@ -198,7 +198,7 @@ Total: about 18:24.
 1. Who knows for sure which logs were open? The program, because it opened each one itself.
 2. So the program writes down each name at the moment when it opens the log.
 3. At the end, it takes all three names, and crosses out the ones on its list.
-4. Three logs, one is crossed out, so two are not read: database dot log and report dot log.
+4. Three logs, one is crossed out, so two are not read: database.log and report.log.
 5. This line needs no model, so it is always true.
 6. It does not make the answer better. But now you see where the answer is blind.
 
@@ -241,7 +241,7 @@ Total: about 18:24.
 **Picture:** The 20 places again: 15 sand and full, 5 with a lock. At “trap” the small key “assistant” stands in front of the full places, with a question mark. At “shop asks” the card “shop” gets its red cross. At “three” three of the locks get the words “administrator”, at “two” the last two get “helpers”. At “right” the key opens one of these two places, green. The line of start.sql: “GRANT pg_use_reserved_connections TO assistant;” (large, its middle word lights up at “reserved”).
 
 1. One trap is left. Sam needs this count exactly when the database is full.
-2. The shop asks for a connection, and it hears no. Does the assistant not hear no too?
+2. The shop asks for a connection, and it hears no. Does the assistant hear no too?
 3. Remember the five places that are kept. Three are for the administrator of the database.
 4. Two are for helpers. PostgreSQL calls them reserved connections, and Sam sets their number.
 5. He gives the new user the right to use them.
@@ -253,7 +253,7 @@ Total: about 18:24.
 
 1. All three tools only look. Why not add a fourth one, which starts the database again?
 2. We tried this with a practice tool that changes nothing. It gives the answer: done.
-3. In seven of twenty runs, the model used it. Each time, it had read only the log of the shop.
+3. In seven of twenty runs, the model used it. Before that, it read only the log of the shop.
 4. In seven other runs, it wrote: I did it. But it did not use the tool at all.
 5. A new start ends all connections, also the good ones, and here it does not stop the leak.
 6. You can read a wrong sentence and throw it away. You cannot take back a wrong action.
@@ -278,20 +278,20 @@ Total: about 18:24.
 1. The answer can still be wrong. How does Sam see this without a long search?
 2. He asks for evidence: under the cause, the model must show the lines that prove it.
 3. Each line comes with the name of its file, its number, and its words.
-4. Shop dot log, line thirty: order ten seventy, not saved.
+4. shop.log, line thirty: order ten seventy, not saved.
 5. Now Sam does not have to believe. He goes to line thirty, and reads it himself.
-6. So he writes a new order for the model, checked dot text, with this form.
+6. So he writes a new order for the model, checked.txt, with this form.
 
 ### 21. Lines that nobody wrote
 
 **Picture:** A second folder comes, “an older evening”, at “twenty”. Then the terminal with one real answer (notes, answer 28), in two parts. First the cause: “The shop program ... cannot reach the backend server due to a network disconnection ...”. Then the three lines of EVIDENCE, one after the other: “network.log:2 14:22:04 WARN connection to database server lost”, “shop.log:5 14:22:06 INFO no orders saved; ...”, “database.log:10 14:22:05 ERROR shop cannot connect to order table”. At “no such” beside each one a red mark. At “not one” the four logs of this evening stand there, all closed. At “ten” the sheet database.log lies there with its two lines and an empty place at line 10.
 
-1. But a model writes likely text. What does it do when it has read nothing?
+1. But a model writes likely text. What does it do when it reads nothing?
 2. We gave it twenty older evenings with other faults. This is one answer.
 3. The shop lost its network, it says. Then come three lines, with files, numbers and exact times.
 4. It looks like perfect evidence. But the model did not open one single log on this evening.
 5. It invented all three lines. One is line ten of a log that has only two lines.
-6. And the network was fine. The true cause: a list of names had lost the name of the database.
+6. And the network was fine. The true cause: the name of the database was missing in a list of names.
 7. So a line with a number is no proof. Somebody must look it up.
 
 ### 22. The program looks it up
@@ -322,7 +322,7 @@ Total: about 18:24.
 **Picture:** The terminal, empty. typed: python3 assistant.py checked.txt “The shop saves no orders. Why?” \ --check --all. The real output (notes, answer 6), in three blocks that come one after the other: the four lines “asked”; the CAUSE with “the 'report' program holds 15 connections” marked at “fifteen”; the lines “quote ... same” twice and “NOT READ  nothing”. Beside it three small signs, each at its sentence: an eye “it read all”, a sheet “the lines are real”, a number “report: 15”. At “eleven” three rows of 20 small cards: “first order” 0 green, “with evidence and the count” 3 green, “and sent back” 11 green.
 
 1. Now all parts together, for the evening of Sam. He uses the new order, and two options.
-2. Check compares the quotes, and all sends the model back when a log is still closed.
+2. “Check” compares the quotes, and “all” sends the model back when a log is still closed.
 3. The model reads all three logs, and it counts the connections.
 4. The cause: the report script holds fifteen connections, and the shop gets none.
 5. Two quotes, both the same. Not read: nothing.
@@ -333,12 +333,12 @@ Total: about 18:24.
 
 **Picture:** Sam at the wheel side of the picture: he sits in front of the answer, large. Two columns: “If this is true, ...” and “I must see ...”. At “stops the script” the first: “stop report.py”, at “next order” the second: “the next order is saved”. Terminal: docker compose stop report, then docker compose logs --no-log-prefix --tail 2 shop with “20:15:06 ERROR order 1221 not saved: ...” and “20:15:11 INFO order 1222 saved” (notes). The second line green. At “cost” a small scale: “the report comes later” is light. At the end the script report.py in the editor with the new line c.close(), green, and a small note with the time, the evidence and “Sam”.
 
-1. Now it is the turn of Sam. If this cause is true, what must he see after a repair?
+1. Now it is Sam’s turn. If this cause is true, what must he see after a repair?
 2. When the script stops, its places are free. So the next order must be saved.
 3. And if he is wrong? Then only a report comes later. This test costs little.
 4. In our copy of the evening, he stops the script, and order twelve twenty-two is saved.
 5. The test proves the cause, and not the sure voice of the assistant.
-6. Then the script gets its real repair: it closes each connection when a shelf is ready.
+6. Then the script gets its real repair: it closes each connection when a shelf is done.
 7. Sam writes down the time, the evidence and the decision, with his own name.
 
 ### 26. Twenty old evenings
@@ -358,9 +358,9 @@ Total: about 18:24.
 
 **Picture:** The 34 wrong cells of the grid come to the front. At “twenty-seven” 27 of them get a small loud-speaker sign and the word “sure”; the other 7 a question mark. Then two piles: at “all logs” the pile “read all”: 34 answers, 22 green; at “still closed” the pile “not all read”: 26 answers, 4 green, each with its yellow note. At “ten” ten cards go through a gate “same quotes, all read”, all ten green. At the last sentence Sam stands behind the gate with the ten cards, and a pile of 50 lies in front of it.
 
-1. How do the wrong answers sound? In twenty-seven of thirty-four, no word of doubt stands.
+1. How do the wrong answers sound? Twenty-seven of thirty-four have no word of doubt.
 2. So do not listen to the voice. Look at the lines of the program.
-3. When it had read all, twenty-two of thirty-four answers were right.
+3. When it read all the logs, twenty-two of thirty-four answers were right.
 4. When something was still closed, only four of twenty-six were right.
 5. Ten answers had all logs open and all quotes the same. All ten were right.
 6. So the check throws out the bad answers of this model. Not many answers are left.
@@ -371,7 +371,7 @@ Total: about 18:24.
 
 1. Then is a larger model the cure? Sam asks one that is almost two times as large.
 2. It is much better: forty-five of sixty answers are right, and nearly all quotes are the same.
-3. When a log showed the cause, it found the cause forty-four times of forty-eight.
+3. When a log showed the cause, it found the cause forty-four times out of forty-eight.
 4. But with no cause in a log, it was not better: only one answer of twelve said: not known.
 5. The other eleven did not say it, and most of them sounded sure.
 6. It had fifteen wrong answers, and twelve of them passed the check.

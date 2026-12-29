@@ -77,7 +77,7 @@ STEPS = [
     ], ("insight", "Key idea", "Go one version at a time. Versions 1 and 4 never run together.")),
 
     step("Which change makes others wait", [
-        beat("A new, empty column needs a strong lock, but only for some milliseconds.", None, ["grace"], [("gt", "req")], [("new", "ADD COLUMN", "violet"), ("c1", "strong lock: short", "mint")]),
+        beat("A new, empty column needs a strong lock, but only for a few milliseconds.", None, ["grace"], [("gt", "req")], [("new", "ADD COLUMN", "violet"), ("c1", "strong lock: short", "mint")]),
         beat("Now a long report reads the table, and it holds a weak lock.", None, ["report"], [], [("c1", "weak lock", "sand")], ("report",)),
         beat("The command of Grace must wait for it, and Frank waits behind her command.", None, ["grace", "frank"], [("gt", "req"), ("fo", "req", 900)], [("new", "waits", "danger"), ("frank", "waits too", "danger")]),
         beat("With a lock timeout, her command gives up after two seconds, and Frank goes on.", None, ["frank"], OLD, [("new", "lock_timeout: 2 s", "mint"), ("frank", "4417", "mint")]),
@@ -109,7 +109,7 @@ STEPS = [
         beat("Only a new column, and no old name? Add it first, then start the app.", None, ["table"], [], [("c1", "add, then the app", "sand")]),
         beat("When the app is always open, use all four steps for a new name.", None, ["old", "new"], [], [("c1", "code", "mint"), ("c2", "key_code", "mint")]),
         beat("Then Frank gets his code from each copy, also in the minutes of a release.", None, ["frank"], OLD + NEW, [("frank", "4417", "mint"), ("old", "works", "mint"), ("new", "works", "mint")]),
-    ], ("tip", "Do this", "Ask before each change: does the version of now still work after it?")),
+    ], ("tip", "Do this", "Ask before each change: does the version that runs now still work after it?")),
 ]
 for i, s in enumerate(STEPS):
     s["part"] = i

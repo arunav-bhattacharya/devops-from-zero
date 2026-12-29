@@ -33,7 +33,7 @@
     s += H.door(0, 'ok', o(4, '@opens', ['4@room'], G)) + t.ok(H.at(-104, 0)[0] + 8, H.at(-104, 0)[1] - 178, o(4, '@opens', [], G));
     // where the picture stops: the trainee remembers, the assistant does not
     s += '<g id="e6">' + H.box(96, 100, 530, 290, H.face(216, 300, 2, 'cu23') + big(340, 180, 'The trainee', 30, 700) + text(340, 222, 'remembers a mistake', { s: 'font-size:25px' }), o(5, 0, ['5@trainee'])) + t.ok(356, 270, o(5, '@remembers')) + t.txt(382, 278, 'The mistake of today', o(5, '@remembers'), { s: 'font-weight:650;fill:#2B6B49' });
-    s += H.box(654, 100, 530, 290, k.known('ai-agent', 762, 236, 130) + big(866, 180, 'The assistant', 30, 700) + text(866, 222, 'starts new each time', { s: 'font-size:25px' }), o(5, '@assistant', ['5@assistant'])) + t.no(882, 270, o(5, '@new')) + t.txt(908, 278, 'No memory of it', o(5, '@new'), { s: 'font-weight:650;fill:#8E3A26' }) + '</g>';
+    s += H.box(654, 100, 530, 290, k.known('ai-agent', 762, 236, 130) + big(866, 180, 'The assistant', 30, 700) + text(866, 222, 'starts new each time', { s: 'font-size:25px' }), o(5, '@assistant', ['5@assistant'])) + t.no(882, 270, o(5, '@zero')) + t.txt(908, 278, 'No memory of it', o(5, '@zero'), { s: 'font-weight:650;fill:#8E3A26' }) + '</g>';
     s += H.box(96, 414, 1088, 232, big(128, 468, 'So your rule stands here:', 28), o(6, 0, [])) + k.duoI('source', 128, 506, 490, 'In a file', 'The assistant reads it each time', o(6, '@file', ['6@file'])) + k.duoI('test', 662, 506, 490, 'In a check', 'It stops a bad change each time', o(6, '@check', ['6@check']));
     return { s: s, dy: 0, go: H.both(H.down('e6', 6, 120, 6), H.each(6, function (n, mv) { H.come('k6', n, mv, 1, L(1, '@key', 0), [90, 70], 600); })) };
   };

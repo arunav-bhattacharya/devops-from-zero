@@ -103,7 +103,7 @@ Now read the plan with care. For three settings it says only this:
 
 This means: your text says nothing about it, so somebody else decides. Ask after the apply, and you see the decision. The practice cloud gave 0 days of backup, one zone, no protection, and a window on Wednesday morning.
 
-moto answers like AWS, but it starts no database. So you cannot connect to the address `teashop.aaaaaaaaaa...`. A real one has other letters at this place, and AWS needs some minutes to build it."""
+moto answers like AWS, but it starts no database. So you cannot connect to the address `teashop.aaaaaaaaaa...`. A real one has other letters at this place, and AWS needs a few minutes to build it."""
 
 S4 = """A second copy follows the journal of the first one, line by line. Ask db1 who listens to it:
 
@@ -168,7 +168,7 @@ Your app needs three things:
 | A limit for silence | It waits for many minutes | `tcp_user_timeout=5000` |
 | A number for each order | Two orders in place of one | `ON CONFLICT (number) DO NOTHING` |
 
-Why five seconds for the limit? A good answer comes in less than one second, so five leave room for a slow one. With sixty, each customer waits a full minute. This limit is for one try. The shop must go on with new tries for some minutes, because the failover of AWS needs one to two.
+Why five seconds for the limit? A good answer comes in less than one second, so five leave room for a slow one. With sixty, each customer waits a full minute. This limit is for one try. The shop must go on with new tries for a few minutes, because the failover of AWS needs one to two.
 
 The limit is the part that is easy to forget. When a program ends, its computer sends a last message, so the other side gets an error. When a machine loses its power or its network, nobody sends this message. In our test, a shop with no limit still waited after 40 seconds, although db2 was ready long before.
 
@@ -201,7 +201,7 @@ The number of days depends on who asks:
 
 Zero means no backup. So write the number down. Kate takes 7, because some mistakes show only days later, and a week has each kind of day one time. The largest one is 35. More days need more space, and AWS takes money for the copies above the size of your disk.
 
-These five lines are missing in the first text:
+These five lines are missing from the first text:
 
 ```hcl main.tf
   multi_az                = true
@@ -231,11 +231,11 @@ S8 = """This is the card of Kate. Take it, and change the names in the second co
 | App: connection, limit, number | You | The date of the last test |
 | Failover and restore tested | You | The date and the minutes |
 
-The maintenance window is half an hour in each week, in UTC. If you write none, AWS takes a day by chance, and in Frankfurt an hour between 21:00 and 05:00 UTC. The practice cloud does not know this rule: it took 06:38. Three o'clock UTC is four in the winter and five in the summer in Germany.
+The maintenance window is half an hour in each week, in UTC. If you write none, AWS picks a day at random, and in Frankfurt an hour between 21:00 and 05:00 UTC. The practice cloud does not know this rule: it took 06:38. Three o'clock UTC is four in the winter and five in the summer in Germany.
 
 The window says when the work begins, and not when it ends. Two zones make the pause short for an update of the system, because AWS works on the standby first. But for a new version of Postgres, both copies stop at the same time. You also cannot move the window again and again to escape an important update.
 
-When is an own database better? Compare the money with the hours of people:
+When is a database of your own better? Compare the money with the hours of people:
 
 | One month | Two rented servers | Managed, two zones |
 |---|---|---|
@@ -264,7 +264,7 @@ T1 = step("Make a split brain", 7,
      "The next two commands cut the line between them, and tell db1 not to wait for db2.",
      "Tell db2 to be a main copy too. This is what an unsure person does on a bad Sunday.",
      "Save order 5004 in each of the two, and compare them."],
-    "Two times `INSERT 0 1`, and no error. db1 says `Sencha`, and db2 says `Rooibos`. The first start gets the images and needs some minutes.",
+    "Two times `INSERT 0 1`, and no error. db1 says `Sencha`, and db2 says `Rooibos`. The first start gets the images and needs a few minutes.",
     '''./again.sh
 docker network disconnect teashop-inside teashop-db2
 docker exec teashop-db1 psql -q -c "ALTER SYSTEM
@@ -354,7 +354,7 @@ T6 = step("What the shop feels", 10,
      "In the third try, db1 loses its network, and the shop has no limit. In the fourth one, it has a limit.",
      "The last try stops db1 between the saving and the answer.",
      "Did the watcher write `db1 is off` before the 5 seconds were over? Then your computer was too slow for this moment. Run this line again."],
-    "First, most orders are lost. After that, `0 lost`, with a longest wait of some seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
+    "First, most orders are lost. After that, `0 lost`, with a longest wait of a few seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
     '''./try.sh dead --keep
 ./try.sh dead
 ./try.sh silent --no-limit
@@ -524,11 +524,11 @@ So each watcher chooses between two mistakes. If it waits for one second, it som
 
 Turning the old one off has a name of its own: fencing. A fence keeps the old copy away from the customers, also when it wakes up later. In our lab, `docker kill` is the fence. With real servers, a program turns off the power, or closes the way to the disk. If the fence fails, a careful watcher does not change at all.
 
-And who watches the watcher? If it stands beside the first copy, both can lose their power together. If two watchers cannot see each other, each one can start a change. Large systems use three or more of them, and a change needs the yes of more than half. The tools for an own Postgres, for example Patroni, do this. It is one more line on your list if you run it yourself.
+And who watches the watcher? If it stands beside the first copy, both can lose their power together. If two watchers cannot see each other, each one can start a change. Large systems use three or more of them, and a change needs the yes of more than half. The tools for a Postgres of your own, for example Patroni, do this. It is one more line on your list if you run it yourself.
 
 RDS has a second form with two standbys, the Multi-AZ DB cluster. There, the two copies answer queries that only read. It costs more, and it is not the form of this lesson.
 
-A read replica is again something else. It is a copy that gets the changes a little later, with no wait. It is good for many readers, but it can be some seconds behind. Do not confuse it with a standby."""},
+A read replica is again something else. It is a copy that gets the changes a little later, with no wait. It is good for many readers, but it can be a few seconds behind. Do not confuse it with a standby."""},
     "sources": [
         {"title": "AWS: Multi-AZ with one standby", "url": A + "Concepts.MultiAZSingleStandby.html"},
         {"title": "AWS: failover, its reasons and its time", "url": A + "Concepts.MultiAZ.Failover.html"},

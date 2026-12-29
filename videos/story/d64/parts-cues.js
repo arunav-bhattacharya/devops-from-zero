@@ -2,7 +2,7 @@
 KIT.cues = {"3": [[1, "line", "look", "One line", 0]],
  "4": [[5, "versions", "look", "History", 0]],
  "5": [[6, "reader", "bad", "-DB_PASSWORD = \"olive-pot-7703\"", 0]],
- "9": [[5, "signs", "good", "24 signs", 0]],
+ "9": [[5, "characters", "good", "24 characters", 0]],
  "10": [[2, "door", "look", "The door", 0], [3, "inside", "bad", "Already inside", 0]],
  "11": [[5, "eighty", "good", "In the database", 0]],
  "12": [[1, "prices", "bad", "No price now.", 0], [3, "old", "bad", "olive-pot-7703", 0], [4, "small", "look", "Secret shop-db", 0]],

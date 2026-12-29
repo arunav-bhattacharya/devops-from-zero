@@ -273,7 +273,7 @@ T0 = step("Get the model, and see green two times", 6,
      "Open the folder `labs/shoehouse` in the terminal, and run the first line of the box. The file has 1.9 GB.",
      "Run the two checks.",
      "Is your disk or your memory too small? Skip this box. From the box \"How long, and what does it cost?\" on, our recorded answers are enough."],
-    "`success` at the end of the first command. Then two times `200 healthy`. The first check can need some seconds, because Ollama loads the model.",
+    "`success` at the end of the first command. Then two times `200 healthy`. The first check can need a few seconds, because Ollama loads the model.",
     "ollama pull qwen3.5:2b-q4_K_M\npython3 health.py old.txt\npython3 health.py new.txt")
 T2 = step("Look into the next piece", 5,
     ["Run the first line of the box. Read the three pieces and their chances.",
@@ -438,7 +438,7 @@ L = {
          "answer": 1, "why": "A program gives back a number at its end. 0 means good, and each other number is an error. The word STOP is only for people."}],
     "terms": [
         {"term": "Model", "plain": "A large file of numbers. A computer calculates with them which piece of text can come next."},
-        {"term": "Token (of a model)", "plain": "A small piece of text: a word, a part of a word, or one sign. It is not the secret token of an API."},
+        {"term": "Token (of a model)", "plain": "A small piece of text: a word, a part of a word, or one character. It is not the secret token of an API."},
         {"term": "Hallucination", "plain": "An invented fact that a model writes in a sure sentence."},
         {"term": "Instruction of the app", "plain": "The text that tells the model how to answer. The app sends it with each question. It is often called the system prompt."},
         {"term": "Middle value", "plain": "The value in the centre, when all values stand in order. Its usual name is median."},

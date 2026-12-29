@@ -1,6 +1,6 @@
 # Backup, and the way back: storyboard
 
-**Claim:** A backup is only good when you came back from it. Know how much you lose and how long it takes.
+**Claim:** A backup is good only after you bring a database back from it. Know how much you lose and how long it takes.
 
 **The idea:** A wrong command gives all patients of Practice Desk the same medicine. The backup was green for two years, and nobody ever brought it back. A spare wheel in a car shows the reason one time, in steps 3 and 4. After that, the story is only the work of Emma: she sets two limits, learns what the journal of a database is, brings a small database back to the second before the wrong command, puts one table back into the live one, and lets a script test this each week.
 
@@ -28,8 +28,8 @@
 | 2 | What did green mean? |  | 45 s |
 | 3 | The spare wheel in the car | Dark road at night | 25 s |
 | 4 | One try in daylight | In front of the house | 33 s |
-| 5 | How much may be lost? |  | 36 s |
-| 6 | How long may it take? |  | 36 s |
+| 5 | How much may be lost? |  | 35 s |
+| 6 | How long may it take? |  | 35 s |
 | 7 | What is in the file of the night? |  | 32 s |
 | 8 | What is an index? |  | 31 s |
 | 9 | The old way grows with the rows |  | 24 s |
@@ -45,7 +45,7 @@
 | 19 | She makes the accident again |  | 29 s |
 | 20 | The second copy is wrong too |  | 27 s |
 | 21 | When did it happen? |  | 34 s |
-| 22 | A second database beside it |  | 29 s |
+| 22 | A second database beside it |  | 28 s |
 | 23 | Stop before the accident |  | 29 s |
 | 24 | Is everything there? |  | 25 s |
 | 25 | Only one table goes back |  | 29 s |
@@ -55,9 +55,9 @@
 | 29 | Red, with a reason |  | 34 s |
 | 30 | When is a dump enough? |  | 29 s |
 | 31 | Dos and don’ts |  | 37 s |
-| 32 | Three in the afternoon again |  | 28 s |
+| 32 | Three in the afternoon again |  | 29 s |
 
-Total: about 17:53.
+Total: about 17:51.
 
 ### 1. Two years of green
 
@@ -68,7 +68,7 @@ Total: about 17:53.
 3. A wrong command wrote it into each list, and nobody knows all the old lists.
 4. The team is calm at first. A script makes a backup each night, and it was green for two years.
 5. But nobody ever brought one back. This needs eleven hours, and the work of today is not in it.
-6. Green only said that a file was written. Nobody looked if a database comes out of it.
+6. Green only said that a file was written. Nobody checked if a database comes out of it.
 7. The way back from a backup to a database that works is called a restore.
 8. In this video, you bring a database back to a second of your choice, and test this each week.
 
@@ -78,7 +78,7 @@ Total: about 17:53.
 
 1. Emma is an engineer of Practice Desk. The next day, she asks: what did the green sign test?
 2. The lists of medicines are in a database: the program that keeps the data of the app.
-3. At one in the night, a script starts. It lets the database write all its data into one file.
+3. At one in the morning, a script starts. It lets the database write all its data into one file.
 4. This file is the backup: a second copy of the data, for a bad day.
 5. The file is there, so the script ends with the code zero: no command failed. The sign is green.
 6. So green says: a file is there. It does not say what is in it, or how to come back.
@@ -110,10 +110,10 @@ Total: about 17:53.
 **Picture:** One long line of time (it comes back in step 6): marks 01:00 “backup” and 15:00 “wrong command” (red). At “fourteen hours” the piece between them fills with small papers in red. At “five minutes” the piece shrinks to a very short one before 15:00, green. At “called” the name over it: “RPO: how much may be lost”.
 
 1. So the first question is: what is missing? Look at one line of time.
-2. The backup is from one in the night. The wrong command comes at three in the afternoon.
+2. The backup is from one in the morning. The wrong command comes at three in the afternoon.
 3. The backup knows nothing of the fourteen hours between them, so this work is lost.
 4. Emma asks the doctors: how much can you write again from memory? They say: five minutes.
-5. Now she has a limit. This limit is called the R P O, the recovery point objective.
+5. Now she has a limit. This limit is called the RPO, the recovery point objective.
 6. An objective is a goal, and the point is a point in time: the last moment that comes back.
 
 ### 6. How long may it take?
@@ -122,10 +122,10 @@ Total: about 17:53.
 
 1. The second question is about the time after the wrong command.
 2. The team stops the app, because nobody can trust a list now. The doctors write on paper.
-3. After eleven hours, at two in the night, the app is back.
+3. After eleven hours, at two in the morning, the app is back.
 4. Emma asks the doctors again: how long can you work on paper? They say: one hour.
-5. After that, the sheets are so many that nobody finds the right one.
-6. This second limit is called the R T O, the recovery time objective.
+5. After that, there are so many sheets that nobody finds the right one.
+6. This second limit is called the RTO, the recovery time objective.
 7. So the RPO looks back from the accident, and the RTO looks forward.
 
 ### 7. What is in the file of the night?
@@ -200,7 +200,7 @@ Total: about 17:53.
 **Picture:** The database desk-live at the left with its files: tables, index, journal. The terminal at the top. typed: docker exec desk-live pg_basebackup -D /base/monday -c fast. At “copies all files” the files go one after the other into a box “/base/monday” at the right, and a small doctor goes on writing at the left. At “index” the index goes too, with a tick. At “one moment” the box gets a clock with one time.
 
 1. The journal saved one medicine. It has only the newest changes. For all lists, it needs a start.
-2. The start is a copy of all files of the database. The command for it is pg basebackup.
+2. The start is a copy of all files of the database. The command for it is pg_basebackup.
 3. The app goes on during the copy. So some files are a little newer than others.
 4. Postgres also copies the journal of these seconds, and with it the files fit together again.
 5. The indexes are files too, so nobody must build them again.
@@ -210,7 +210,7 @@ Total: about 17:53.
 
 **Picture:** Calm and large, an example with small numbers. At the left the base copy “10:00: Ines Holm, no medicine”. At the right three lines of the journal with their time: 11:00 Iron, 12:00 Insulin, 15:00 Vitamin D for all (red). At “half past eleven” the first line goes into the copy, a green stop sign stands after it: result Iron. Back to the start. At “one second before three” two lines go in, the stop stands before the third: Iron, Insulin. At “called” the name “point in time recovery”.
 
-1. Now put the two together, in a small example. The copy is from ten, with no medicine for Ines.
+1. Put the two together, in a small example. The copy is from ten o’clock, with no medicine for Ines.
 2. The journal has three lines. At eleven: iron. At twelve: insulin. At three: the wrong command.
 3. Each line in the journal has its time.
 4. You want the lists of half past eleven? Take the copy, do line one, and stop.
@@ -235,7 +235,7 @@ Total: about 17:53.
 
 **Picture:** One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”; at “ten seconds” “up to 138 GB”. Before it, at “four minutes”, the rest of the bar says “time to try again”.
 
-1. One hole is still open. In a quiet evening, few doctors write, so a piece needs hours to get full.
+1. One hole is still open. On a quiet evening, few doctors write, so a piece needs hours to get full.
 2. Until then, the newest medicines are only on the live disk.
 3. So Emma sets a third thing, the archive timeout, to sixty seconds.
 4. When a piece has something new, Postgres now closes it after one minute, also when nearly empty.
@@ -303,7 +303,7 @@ Total: about 17:53.
 1. Emma does not touch the live database. A wrong step there makes the damage larger.
 2. She builds a second database beside it, in a container with the name desk second.
 3. It gets a copy of the base copy. The base copy itself stays as it is, for the next try.
-4. Then she makes one empty file with the name recovery signal.
+4. Then she makes one empty file with the name recovery.signal.
 5. When Postgres sees this file at its start, it does the lines of the journal first.
 
 ### 23. Stop before the accident
@@ -322,7 +322,7 @@ Total: about 17:53.
 **Picture:** The terminal: the count in desk-second, 1003 and 9, green. Then the three newest rows: Iron, Ibuprofen, Insulin. Beside it the paper of step 17 with the two numbers, and a tick at each one. At the last sentence desk-live beside it, still 1003 and 1, red.
 
 1. Now Emma counts in the second database.
-2. One thousand and three rows, and nine different medicines. These are the two numbers of before.
+2. One thousand and three rows, and nine different medicines. These are the two numbers from before.
 3. She also looks at the newest rows: iron, ibuprofen, insulin. All three came out of the journal.
 4. So the second database is at the moment before the accident.
 5. But the app still uses the live one, and there each name is wrong.
@@ -334,7 +334,7 @@ Total: about 17:53.
 1. Can the second database take the place of the live one? Look at the other tables first.
 2. After the accident, two patients got an appointment. These two are only in the live database.
 3. If Emma changes the full database, both appointments are lost.
-4. So she copies the good medicines into a table of their own, with the name medicine good.
+4. So she copies the good medicines into a table of their own, with the name medicine_good.
 5. A dump of this one table goes into the live database. For one table, a dump is quick.
 
 ### 26. The names go back to their rows
@@ -365,7 +365,7 @@ Total: about 17:53.
 
 1. A backup that works today can break tomorrow, for example when a disk is full.
 2. With a test each week, such a fault hides for seven days at most, and not for two years.
-3. Emma will not do this by hand each week. So she writes the script restore test.
+3. Emma will not do this by hand each week. So she writes restore-test.sh, a script for it.
 4. First it writes a mark into the live database: one row with the time.
 5. Then it waits until this row is in the archive. This is the RPO: five minutes at most.
 6. It builds a new database from the copy and the journal. This is the RTO: one hour at most.
@@ -414,4 +414,4 @@ Total: about 17:53.
 3. After forty minutes, Ines Holm has her iron again, and no appointment is lost.
 4. Now it is your turn. Take the newest backup of one database.
 5. Bring it back beside the live one, and write down the minutes.
-6. A backup is only good when you came back from it.
+6. A backup is good only after you bring a database back from it.

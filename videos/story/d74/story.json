@@ -2,7 +2,7 @@
  "slug": "d74-concept",
  "lesson": "d74",
  "title": "Backup, and the way back",
- "claim": "A backup is only good when you came back from it. Know how much you lose and how long it takes.",
+ "claim": "A backup is good only after you bring a database back from it. Know how much you lose and how long it takes.",
  "idea": "A wrong command gives all patients of Practice Desk the same medicine. The backup was green for two years, and nobody ever brought it back. A spare wheel in a car shows the reason one time, in steps 3 and 4. After that, the story is only the work of Emma: she sets two limits, learns what the journal of a database is, brings a small database back to the second before the wrong command, puts one table back into the live one, and lets a script test this each week.",
  "map": [
   [
@@ -40,7 +40,11 @@
  "say": {
   "WAL": "W A L",
   "RPO": "R P O",
-  "RTO": "R T O"
+  "RTO": "R T O",
+  "pg_basebackup": "P G base backup",
+  "recovery.signal": "recovery dot signal",
+  "medicine_good": "medicine good",
+  "restore-test.sh": "restore test dot S H"
  },
  "view": {
   "open": [
@@ -122,7 +126,7 @@
     "A wrong command wrote it into each list, and nobody knows all the old lists.",
     "The team is calm at first. A script makes a backup each night, and it was green for two years.",
     "But nobody ever brought one back. This needs eleven hours, and the work of today is not in it.",
-    "Green only said that a file was written. Nobody looked if a database comes out of it.",
+    "Green only said that a file was written. Nobody checked if a database comes out of it.",
     "The way back from a backup to a database that works is called a restore.",
     "In this video, you bring a database back to a second of your choice, and test this each week."
    ],
@@ -137,7 +141,7 @@
    "lines": [
     "Emma is an engineer of Practice Desk. The next day, she asks: what did the green sign test?",
     "The lists of medicines are in a database: the program that keeps the data of the app.",
-    "At one in the night, a script starts. It lets the database write all its data into one file.",
+    "At one in the morning, a script starts. It lets the database write all its data into one file.",
     "This file is the backup: a second copy of the data, for a bad day.",
     "The file is there, so the script ends with the code zero: no command failed. The sign is green.",
     "So green says: a file is there. It does not say what is in it, or how to come back.",
@@ -187,10 +191,10 @@
    "picture": "One long line of time (it comes back in step 6): marks 01:00 “backup” and 15:00 “wrong command” (red). At “fourteen hours” the piece between them fills with small papers in red. At “five minutes” the piece shrinks to a very short one before 15:00, green. At “called” the name over it: “RPO: how much may be lost”.",
    "lines": [
     "So the first question is: what is missing? Look at one line of time.",
-    "The backup is from one in the night. The wrong command comes at three in the afternoon.",
+    "The backup is from one in the morning. The wrong command comes at three in the afternoon.",
     "The backup knows nothing of the fourteen hours between them, so this work is lost.",
     "Emma asks the doctors: how much can you write again from memory? They say: five minutes.",
-    "Now she has a limit. This limit is called the R P O, the recovery point objective.",
+    "Now she has a limit. This limit is called the RPO, the recovery point objective.",
     "An objective is a goal, and the point is a point in time: the last moment that comes back."
    ],
    "more": {
@@ -204,10 +208,10 @@
    "lines": [
     "The second question is about the time after the wrong command.",
     "The team stops the app, because nobody can trust a list now. The doctors write on paper.",
-    "After eleven hours, at two in the night, the app is back.",
+    "After eleven hours, at two in the morning, the app is back.",
     "Emma asks the doctors again: how long can you work on paper? They say: one hour.",
-    "After that, the sheets are so many that nobody finds the right one.",
-    "This second limit is called the R T O, the recovery time objective.",
+    "After that, there are so many sheets that nobody finds the right one.",
+    "This second limit is called the RTO, the recovery time objective.",
     "So the RPO looks back from the accident, and the RTO looks forward."
    ],
    "more": {
@@ -319,7 +323,7 @@
    "picture": "The database desk-live at the left with its files: tables, index, journal. The terminal at the top. typed: docker exec desk-live pg_basebackup -D /base/monday -c fast. At “copies all files” the files go one after the other into a box “/base/monday” at the right, and a small doctor goes on writing at the left. At “index” the index goes too, with a tick. At “one moment” the box gets a clock with one time.",
    "lines": [
     "The journal saved one medicine. It has only the newest changes. For all lists, it needs a start.",
-    "The start is a copy of all files of the database. The command for it is pg basebackup.",
+    "The start is a copy of all files of the database. The command for it is pg_basebackup.",
     "The app goes on during the copy. So some files are a little newer than others.",
     "Postgres also copies the journal of these seconds, and with it the files fit together again.",
     "The indexes are files too, so nobody must build them again.",
@@ -335,7 +339,7 @@
    "title": "The copy and the journal together",
    "picture": "Calm and large, an example with small numbers. At the left the base copy “10:00: Ines Holm, no medicine”. At the right three lines of the journal with their time: 11:00 Iron, 12:00 Insulin, 15:00 Vitamin D for all (red). At “half past eleven” the first line goes into the copy, a green stop sign stands after it: result Iron. Back to the start. At “one second before three” two lines go in, the stop stands before the third: Iron, Insulin. At “called” the name “point in time recovery”.",
    "lines": [
-    "Now put the two together, in a small example. The copy is from ten, with no medicine for Ines.",
+    "Put the two together, in a small example. The copy is from ten o’clock, with no medicine for Ines.",
     "The journal has three lines. At eleven: iron. At twelve: insulin. At three: the wrong command.",
     "Each line in the journal has its time.",
     "You want the lists of half past eleven? Take the copy, do line one, and stop.",
@@ -373,7 +377,7 @@
    "title": "One quiet evening",
    "picture": "One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”; at “ten seconds” “up to 138 GB”. Before it, at “four minutes”, the rest of the bar says “time to try again”.",
    "lines": [
-    "One hole is still open. In a quiet evening, few doctors write, so a piece needs hours to get full.",
+    "One hole is still open. On a quiet evening, few doctors write, so a piece needs hours to get full.",
     "Until then, the newest medicines are only on the live disk.",
     "So Emma sets a third thing, the archive timeout, to sixty seconds.",
     "When a piece has something new, Postgres now closes it after one minute, also when nearly empty.",
@@ -473,7 +477,7 @@
     "Emma does not touch the live database. A wrong step there makes the damage larger.",
     "She builds a second database beside it, in a container with the name desk second.",
     "It gets a copy of the base copy. The base copy itself stays as it is, for the next try.",
-    "Then she makes one empty file with the name recovery signal.",
+    "Then she makes one empty file with the name recovery.signal.",
     "When Postgres sees this file at its start, it does the lines of the journal first."
    ],
    "more": {
@@ -504,7 +508,7 @@
    "picture": "The terminal: the count in desk-second, 1003 and 9, green. Then the three newest rows: Iron, Ibuprofen, Insulin. Beside it the paper of step 17 with the two numbers, and a tick at each one. At the last sentence desk-live beside it, still 1003 and 1, red.",
    "lines": [
     "Now Emma counts in the second database.",
-    "One thousand and three rows, and nine different medicines. These are the two numbers of before.",
+    "One thousand and three rows, and nine different medicines. These are the two numbers from before.",
     "She also looks at the newest rows: iron, ibuprofen, insulin. All three came out of the journal.",
     "So the second database is at the moment before the accident.",
     "But the app still uses the live one, and there each name is wrong."
@@ -521,7 +525,7 @@
     "Can the second database take the place of the live one? Look at the other tables first.",
     "After the accident, two patients got an appointment. These two are only in the live database.",
     "If Emma changes the full database, both appointments are lost.",
-    "So she copies the good medicines into a table of their own, with the name medicine good.",
+    "So she copies the good medicines into a table of their own, with the name medicine_good.",
     "A dump of this one table goes into the live database. For one table, a dump is quick."
    ],
    "more": {
@@ -568,7 +572,7 @@
    "lines": [
     "A backup that works today can break tomorrow, for example when a disk is full.",
     "With a test each week, such a fault hides for seven days at most, and not for two years.",
-    "Emma will not do this by hand each week. So she writes the script restore test.",
+    "Emma will not do this by hand each week. So she writes restore-test.sh, a script for it.",
     "First it writes a mark into the live database: one row with the time.",
     "Then it waits until this row is in the archive. This is the RPO: five minutes at most.",
     "It builds a new database from the copy and the journal. This is the RTO: one hour at most.",
@@ -632,7 +636,7 @@
     "After forty minutes, Ines Holm has her iron again, and no appointment is lost.",
     "Now it is your turn. Take the newest backup of one database.",
     "Bring it back beside the live one, and write down the minutes.",
-    "A backup is only good when you came back from it."
+    "A backup is good only after you bring a database back from it."
    ],
    "more": {
     "3": 0.4,

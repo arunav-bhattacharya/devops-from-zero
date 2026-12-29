@@ -60,7 +60,7 @@ READ, SAVE, STOP, TAKE = ("read", "write", 900), ("save", "msg"), ("save", "kill
 STEPS = [
     step("Who holds the connections?", [
         beat("The shop opens a connection, saves an order, and gives the place back.", None, ["shop"], [SAVE], [("shop", "1 place, given back", "mint")]),
-        beat("The report script opens one each ten seconds, and it closes none.", None, ["report"], [("take", "msg"), ("take", "msg", 700)], [("report", "15 places, kept", "danger")]),
+        beat("The report script opens one every ten seconds, and it closes none.", None, ["report"], [("take", "msg"), ("take", "msg", 700)], [("report", "15 places, kept", "danger")]),
         beat("Now each free place is taken, and the shop hears no.", None, ["db"], [STOP], [("db", "15 of 15 taken", "danger"), ("shop", "order not saved", "danger")]),
         beat("With a higher limit, the same comes again after six minutes.", None, ["db"], [TAKE, STOP], [("db", "35 of 35 taken", "danger"), ("report", "35 places, kept", "danger")]),
     ], ("warn", "The trap", "The program with the error and the program with the fault can be two programs."), SHOP, ["save", "take"]),

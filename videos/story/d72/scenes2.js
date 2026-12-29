@@ -56,8 +56,8 @@
     s += br(0, 3, 'Four pieces', o(2, '@four', ['2@four'])) + br(4, 4, 'One', o(2, '@comma+300', [])) + br(9, 16, 'One piece for each sign', o(3, '@digit', []));
     s += t.txt(580, 412, 'About 20 pieces', o(3, '@twenty', []), { a: 'middle', s: 'font-size:26px;font-weight:700;fill:#1D4FA3' }) + '</g>';
     s += M.box(96, 446, 640, 200, k.known('llm-app', 0, 0, 0.01) + big(126, 500, 'Token', 38, 700, '#1D4FA3') + M.tokens(126, 548, ['know', 'Sho', 'eh', 'ouse', ','], { fs: 26, h: 52, gap: 8 }, function () { return { on: 0 }; }).s.replace(/class="part[^"]*"/g, 'class="own"'), o(4, '@called', ['4@token'])) + t.txt(262, 500, 'One piece of a text', o(4, '@called', []), { s: 'font-size:25px' });
-    s += t.txt(126, 630, 'A word,', o(4, '@word', []), { s: 'font-size:22px;font-weight:600' }) + t.txt(214, 630, 'a part of a word,', o(4, '@part', []), { s: 'font-size:22px;font-weight:600' }) + t.txt(392, 630, 'or one sign', o(4, '@sign', []), { s: 'font-size:22px;font-weight:600' });
-    s += M.box(760, 446, 424, 200, k.known('key', 806, 492, 52, { c: '#8794AE' }) + big(846, 500, 'Token of an API', 25) + text(786, 560, 'It is a key: it lets you in.', { s: 'font-size:23px' }), o(5, '@key', ['5@key'])) + t.txt(786, 606, 'The same name, another thing', o(5, '@another', []), { s: 'font-size:23px;font-weight:650' });
+    s += t.txt(126, 630, 'A word,', o(4, '@word', []), { s: 'font-size:22px;font-weight:600' }) + t.txt(214, 630, 'a part of a word,', o(4, '@part', []), { s: 'font-size:22px;font-weight:600' }) + t.txt(392, 630, 'or one character', o(4, '@character', []), { s: 'font-size:22px;font-weight:600' });
+    s += M.box(760, 446, 424, 200, k.known('key', 806, 492, 52, { c: '#8794AE' }) + big(846, 500, 'Token of an API', 25) + text(786, 560, 'It is a key: it lets you in.', { s: 'font-size:23px' }), o(5, '@key', ['5@key'])) + t.txt(786, 606, 'The same name, a different thing', o(5, '@different', []), { s: 'font-size:23px;font-weight:650' });
     return { s: s, dy: 0, go: M.down('a7', 4, 110, 6) };
   };
 

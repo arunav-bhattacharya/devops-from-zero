@@ -34,7 +34,7 @@
 | 8 | Where do thirty days come from? |  | 35 s |
 | 9 | The instruction of the app |  | 34 s |
 | 10 | The old instruction and the new one |  | 35 s |
-| 11 | One question, two versions |  | 34 s |
+| 11 | One question, two versions |  | 33 s |
 | 12 | The first number: time |  | 30 s |
 | 13 | Why is a long answer slow? |  | 26 s |
 | 14 | The middle and the slowest |  | 34 s |
@@ -43,7 +43,7 @@
 | 17 | The third number: quality |  | 37 s |
 | 18 | What does eighty percent say? |  | 26 s |
 | 19 | A program that judges |  | 33 s |
-| 20 | The old version gets its numbers |  | 29 s |
+| 20 | The old version gets its numbers |  | 28 s |
 | 21 | Read the wrong answers |  | 43 s |
 | 22 | The new version gets its numbers |  | 34 s |
 | 23 | The program makes mistakes too |  | 38 s |
@@ -56,7 +56,7 @@
 | 30 | Dos and don’ts |  | 36 s |
 | 31 | The bag again, and your turn |  | 37 s |
 
-Total: about 17:26.
+Total: about 17:24.
 
 ### 1. Thirty days that nobody decided
 
@@ -86,7 +86,7 @@ Total: about 17:26.
 
 **Picture:** Soft 3D: a call centre, some desks with headsets, a manager with a clipboard. At “pick up” a worker takes the phone, and a small green lamp lights on the desk. Then the three questions come beside the manager, each at its sentence: a clock (“the wait”), a coin (“the cost”), a page with a tick (“the answer”).
 
-1. Think of a call centre. Its workers answer the phone for a shop, the full day.
+1. Think of a call centre. Its workers answer the phone for a shop, all day.
 2. Its manager does not only ask: did somebody pick up the phone?
 3. She asks three things about a call. First: how long did the customer wait?
 4. Second: what did the call cost? The shop pays for each minute.
@@ -132,8 +132,8 @@ Total: about 17:26.
 1. What is such a piece? The helper of Tom can show them, with a dot after each one.
 2. I, do, not, know: these are four pieces. The comma is a piece too.
 3. The phone number has a piece for each digit. This short answer needs about twenty pieces.
-4. Such a piece is called a token: a word, a part of a word, or one sign.
-5. The key for an API is also called a token. It has the same name, but it is another thing.
+4. Such a piece is called a token: a word, a part of a word, or one character.
+5. The key for an API is also called a token. The name is the same, but the thing is different.
 6. From now on, Tom counts tokens, because the model makes its text token by token.
 
 ### 8. Where do thirty days come from?
@@ -176,7 +176,7 @@ Total: about 17:26.
 1. Tom asks both versions the question of the customer: how long can I send back a bag?
 2. The bags are new in the shop. All rules are for shoes, and nobody made a rule for bags yet.
 3. The old version says: I do not know, please call us. This is right.
-4. The new version writes a long letter. In it stands: fourteen days. But this rule is for shoes.
+4. The new version writes a long letter. It says: fourteen days. But this rule is for shoes.
 5. In another of our tries, the same version wrote: thirty days.
 6. So one try says little. Tom needs numbers, from many questions.
 
@@ -218,7 +218,7 @@ Total: about 17:26.
 
 1. The second number is the cost. A company that rents out a model counts tokens.
 2. It counts the tokens in: the rules, the instruction and the question.
-3. And the tokens out: the answer. One usually costs more, because the computer works longer for it.
+3. And the tokens out: the answer. A token out usually costs more, because it is more work.
 4. Tom takes example prices: one dollar for a million tokens in, five dollars for a million out.
 5. One answer costs much less than one cent, and nobody can feel such a number.
 6. So Tom calculates the price of one thousand answers.
@@ -262,7 +262,7 @@ Total: about 17:26.
 **Picture:** The page measure.py in the middle as a small gate with two signs. Rule 1 “the right words”: the answer “Delivery takes 3 days.” and the words “3 days” light up, green. Rule 2 “each promise stands in the rules”: the answer with “30 days” comes; the program looks through the sheet of the rules for 30, finds 14, 5 and 3, and stops it, red. At “not understand” two texts lie on top of each other, and only equal letters light up.
 
 1. Who reads twenty answers after each change? A program can do a part of it.
-2. Tom writes measure dot py. It asks all questions, and it judges each answer with two rules.
+2. Tom writes measure.py. It asks all questions, and it judges each answer with two rules.
 3. Rule one: the right words must stand in the answer, for example “three days”.
 4. Rule two: each number of days, dollars or percent must stand in the rules or in the question.
 5. Thirty days stands in no rule. So the program says: wrong.
@@ -273,7 +273,7 @@ Total: about 17:26.
 **Picture:** Terminal, typed: python3 measure.py old.txt. The 20 lines run through quickly (show some of them, see the notes), then the three lines stay: `time     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s`, `cost     251 tokens in, 30 out: 0.40 dollars for 1,000 answers`, `quality  13 of 20 right: 65 percent`. Each line lights up at its sentence. At “not perfect” the seven red cards.
 
 1. Tom begins with the old version, because he needs a number to compare with.
-2. He starts measure dot py with the old instruction. Twenty answers come in twelve seconds.
+2. He starts measure.py with the old instruction. Twenty answers come in twelve seconds.
 3. The time: the middle is zero point four seconds, and the slowest is three.
 4. The cost: forty cents for one thousand answers.
 5. The quality: thirteen of twenty answers are right. This is sixty-five percent.
@@ -369,7 +369,7 @@ Total: about 17:26.
 3. Quality is harder. For a new question, no list has the right answer.
 4. So each week, Tom reads some real questions with their answers, with no names in them.
 5. When he finds a wrong answer, this question becomes a new test case.
-6. So the list grows, and the same mistake cannot come back in silence.
+6. So the list grows, and the same mistake cannot come back unseen.
 
 ### 29. When is less enough?
 

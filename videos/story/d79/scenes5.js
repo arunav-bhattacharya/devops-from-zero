@@ -41,7 +41,7 @@
     k.dir = V.DIR; k.shell = 'zsh'; var s = '', T = {}, A = V.tt(96, 92, 560, 312, o(2, 0), { title: 'stand-in: two Postgres', step: 30 }), X = function (q) { return 130 + q * 78; }, Y = 548, DX = [676, 954], i;
     s += V.src('lap', o(1, 0, 7)) + V.src('doc', o(7));
     s += V.p(V.clockD(376, 250, 92, 11, 0) + text(376, 396, 'Sunday, 11:00', V.mid(28, 0, 700)) + text(376, 438, 'Nobody at the desk', V.mid(26, V.CLAY, 650)), o(1, 0, 2));
-    s += A.s + A.l(0, '$ ./takeover.sh', o(2, 0, 0, ['2@takeover'])) + A.l(1, '10:38:03 I ask db1 each second', o(2, '@asks', 0, ['2@asks']));
+    s += A.s + A.l(0, '$ ./takeover.sh', o(2, 0, 0, ['2@watcher'])) + A.l(1, '10:38:03 I ask db1 each second', o(2, '@asks', 0, ['2@asks']));
     [['10:38:10', 1, '@one'], ['10:38:11', 2, '@waits'], ['10:38:13', 3, '@three']].forEach(function (q, j) { s += A.l(2 + j, q[0] + ' db1 gives ' + V.rd('no answer (' + q[1] + ')'), o(3, q[2], 0, ['3' + q[2]])); });
     s += A.l(5, '10:38:13 ' + V.co('db1 is off'), o(4, '@turns', 0, ['4@off'])) + A.l(6, '10:38:13 ' + V.co('db2 takes orders'), o(5, '@tells', 0, ['5@tells'])) + A.l(7, '10:38:13 ' + V.co('the name teashop-db leads to db2'), o(5, '@name', 0, ['5@name']));
     var m = function (j, name, w, q, f) { return V.mini(DX[j], 100, 230, name, w, q, f); };
@@ -57,7 +57,7 @@
     s += V.cx(X(8.4), Y + 48, 'no answer, three times', o(3, '@three', 7), 23, V.CLAY);
     s += [['1. db1 off', 'look', 4, '@turns', 450], ['2. db2 on', 'ok', 5, '@tells', 498], ['3. the name', 'ok', 5, '@name', 598]].map(function (q, j) { return V.pill(1100, [484, 536, 588][j], q[0], q[1], o(q[2], q[3], 7, j < 2 ? ['6@' + (j ? 'on' : 'first')] : []), 23); }).join('');
     s += V.pill(X(4), 456, 'First off, then on: no split brain', 'ok', o(6, '@order', 7), 27);
-    s += V.sheet(96, 430, 1088, 200, k.known('cloud', 180, 530, 96) + k.known('w79eye', 292, 530, 84) + text(370, 516, 'AWS watches, day and night', V.fz(34, 0, 700)), o(7, '@aws')) + V.tx(370, 566, 'It does not tell how.', o(7, '@tell'), 28, V.MUT);
+    s += V.sheet(96, 430, 1088, 200, k.known('cloud', 180, 530, 96) + k.known('w79eye', 292, 530, 84) + text(370, 516, 'AWS watches, day and night', V.fz(34, 0, 700)), o(7, '@aws')) + V.tx(370, 566, 'It does not say how.', o(7, '@say'), 28, V.MUT);
     return { s: s, dy: 0, go: V.life(7, T) };
   };
 

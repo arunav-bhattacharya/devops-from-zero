@@ -20,7 +20,7 @@
     s += Z.sheet(96, 292, 1088, 138, tx(124, 330, 'No word: characters with no order', 25, 0, 700, C.OKT) + mn(124, 394, 'ae38d2' + '•'.repeat(18), 38, 0, 700, C.OKT), O(4, '@fast', { off: 5 }));
     s = '<g transform="translate(0 62)">' + s + '</g>';      // these sentences have the page alone
     // the folders
-    s += Z.sheet(96, 112, 1088, 300, k.known('key', 176, 206, 88) + tx(246, 198, 'openssl', 32, 0, 700) + tx(246, 236, 'makes a random password', 25, 0, 600), O(5, '@openssl', { h: 1, off: 6 })) + Z.p(mn(136, 326, 'ae38d2' + '•'.repeat(18), 50, 0, 700, C.OKT), O(5, '@random', { off: 6 })) + Z.p(tx(136, 378, '24 signs', 25, 0, 650) + tx(260, 378, 'The film shows only the first six', 22, 0, 600, C.MUT), O(5, '@twenty', { off: 6 }));
+    s += Z.sheet(96, 112, 1088, 300, k.known('key', 176, 206, 88) + tx(246, 198, 'openssl', 32, 0, 700) + tx(246, 236, 'makes a random password', 25, 0, 600), O(5, '@openssl', { h: 1, off: 6 })) + Z.p(mn(136, 326, 'ae38d2' + '•'.repeat(18), 50, 0, 700, C.OKT), O(5, '@random', { off: 6 })) + Z.p(tx(136, 378, '24 characters', 25, 0, 650) + tx(330, 378, 'The film shows only the first six', 22, 0, 600, C.MUT), O(5, '@twenty', { off: 6 }));
     s += k.folder(96, 112, 420, 230, 'keys', O(7, 0, {})) + Z.p(Z.pillArt(306, 262, NEW6, 'new', 24) + tx(306, 208, 'shop-db.env', 23, 'middle', 650), O(7, 0));
     s += k.folder(664, 112, 520, 230, 'keys', O(6, '@file', { h: 1, off: 7 })) + Z.p(tx(924, 208, 'shop-db.env', 23, 'middle', 650) + Z.pillArt(924, 262, NEW6, 'new', 24), O(6, '@file', { off: 7 }));
     s += k.folder(96, 112, 520, 230, 'access', O(6, '@project', { off: 7 })) + Z.p(k.known('git', 180, 236, 64) + tx(230, 232, 'The project folder', 24, 0, 650) + tx(230, 264, 'Git keeps all of it', 23, 0, 600, C.MUT), O(6, '@project', { off: 7 }));
@@ -75,7 +75,7 @@
     s += Z.room(CX, CY, CW, CH, 'cluster', 'Cluster', O(2, '@cluster', { h: 1 }));
     s += Z.db(DX, CY + 30, 284, 230, 'Database', O(2, 0), { r: 26 });
     [0, 1].forEach(function (i) { var y = CY + 74 + i * 146; s += Z.pod(PX, y, 310, 130, 'shop', O(2, L(2, '@computers', 0) + i * 300, { n: ['3@there'] }), '') + Z.p(Z.pillArt(PX + 155, y + 88, OLD, 'old', 21), O(3, '@old')); });
-    s += t.ar('M' + (PX + 320) + ',' + (CY + 138) + ' H' + (DX - 34), [DX - 22, CY + 138], O(3, '@characters'), C.BAD) + Z.p(k.xmark(DX - 6, CY + 138), O(3, '@closes')) + Z.p(Z.R(DX - 16, CY + 92, 14, 32, 4, '#8896AE') + Z.R(DX - 16, CY + 152, 14, 32, 4, '#8896AE') + tx(DX + 142, CY + 180, 'The door is closed', 23, 'middle', 650, C.BADT), O(3, '@closes'));
+    s += t.ar('M' + (PX + 320) + ',' + (CY + 138) + ' H' + (DX - 34), [DX - 22, CY + 138], O(3, '@signs'), C.BAD) + Z.p(k.xmark(DX - 6, CY + 138), O(3, '@closes')) + Z.p(Z.R(DX - 16, CY + 92, 14, 32, 4, '#8896AE') + Z.R(DX - 16, CY + 152, 14, 32, 4, '#8896AE') + tx(DX + 142, CY + 180, 'The door is closed', 23, 'middle', 650, C.BADT), O(3, '@closes'));
     s += Z.box(BX + 14, CY + 126, 250, 130, O(4, '@box', { h: 1, n: ['4@secret', '5@text', '6@box'] })) + Z.p(Z.pillArt(BX + 139, CY + 218, OLD, 'old', 20), O(4, '@password'));
     [0, 1].forEach(function (i) { var y = CY + 139 + i * 146; s += t.ar('M' + (BX + 272) + ',' + (CY + 190) + ' C' + (BX + 306) + ',' + (CY + 190) + ' ' + (PX - 50) + ',' + y + ' ' + (PX - 20) + ',' + y, [PX - 8, y], O(4, '@starts'), C.SEC); });
     s += Z.t(BX + 139, CY + 292, 'Read when it starts', O(4, '@starts'), 22, 'middle', 600);

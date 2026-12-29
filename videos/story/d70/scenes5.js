@@ -13,11 +13,11 @@
     s += z(0, 8, '', o(3, '@file'), '#3F74C4') + z(9, 2, '', o(3, '@number'), '#2A8280') + z(12, 39, '', o(3, '@words'), '#A8783C') + '</g>';
     [['1', 'The file', '@file', '#3F74C4'], ['2', 'The number of the line', '@number', '#2A8280'], ['3', 'The words', '@words', '#A8783C']].forEach(function (q, i) { s += part('<rect class="own" x="' + (X + i * 368) + '" y="306" width="352" height="66" rx="13" fill="#fff" stroke="' + q[3] + '" stroke-width="2.600"/>' + mid(X + 176 + i * 368, 348, q[1], 25, 700, q[3]), KP(o(3, q[2], [], 4))); });
     var R = ['20:02:18 INFO order 1068 saved', '20:02:23 INFO order 1069 saved', '20:02:28 ERROR order 1070 not saved: ...', '20:02:33 ERROR order 1071 not saved: ...', '20:02:38 ERROR order 1072 not saved: ...'];
-    s += t.ide(X, 346, 566, 300, 'shop.log', o(4, 0, ['4@log', '5@goes'])) + R.map(function (q, i) { return t.src(X + 10, 420 + i * 42, 546, 28 + i, i > 1 ? q.replace('ERROR', '<tspan fill="#F4A79A">ERROR</tspan>') : q, o(4, 0, i === 2 ? ['4@thirty', '5@thirty'] : [])); }).join('');
+    s += t.ide(X, 346, 566, 300, 'shop.log', o(4, 0, ['4@line', '5@goes'])) + R.map(function (q, i) { return t.src(X + 10, 420 + i * 42, 546, 28 + i, i > 1 ? q.replace('ERROR', '<tspan fill="#F4A79A">ERROR</tspan>') : q, o(4, 0, i === 2 ? ['4@thirty', '5@thirty'] : [])); }).join('');
     s += H.mark(X + 10, 486, 546, 36, 'ok', o(4, '@thirty')) + part('<g class="own"><path d="M' + (EX - 8) + ',' + (EY + 14) + ' C' + (EX - 8) + ',330 60,330 60,410 S60,504 98,504" fill="none" stroke="#3F8F5F" stroke-width="4.500" stroke-linecap="round"/><circle cx="' + (EX - 8) + '" cy="' + (EY + 14) + '" r="7" fill="#3F8F5F"/><circle cx="100" cy="504" r="7" fill="#3F8F5F"/></g>', KP(o(4, '@order')));
     s += M.box(682, 346, 502, 116, big(708, 394, 'He does not have to believe', 26, 700) + text(708, 434, 'He goes to line 30 and reads it', { s: 'font-size:24px' }), o(5, '@believe', ['5@believe']), 'ok');
     var F = ['Answer in this form:', K0('CAUSE:') + ' one sentence. ...', 'If nothing ...: not known.', K0('EVIDENCE:') + ' two or three lines, ...', '... name and number, ...'];
-    s += t.ide(682, 480, 502, 166, 'checked.txt', o(6, '@new', ['6@checked'])) + F.map(function (q, i) { return i === 2 || i === 4 ? '' : t.src(692, 548 + [0, 34, 0, 68][i], 482, 4 + i, q, o(6, '@new', i ? ['6@form'] : [])); }).join('');
+    s += t.ide(682, 480, 502, 166, 'checked.txt', o(6, '@new', ['6@model'])) + F.map(function (q, i) { return i === 2 || i === 4 ? '' : t.src(692, 548 + [0, 34, 0, 68][i], 482, 4 + i, q, o(6, '@new', i ? ['6@form'] : [])); }).join('');
     return { s: s, dy: 0, go: M.down('e20', 3, 130, 6) };
   };
 

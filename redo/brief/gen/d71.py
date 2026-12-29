@@ -315,7 +315,7 @@ SECTIONS = [
      "refs": [doc("Grafana Cloud: Holidays and seasonality", GR)]},
     {"h": "When you need it", "steps": [29, 32], "still": "30.96", "body": S7, "try": T7, "no_figure": "Four cases with one answer each are a table.",
      "q": "Do you need this script, a product, or something simpler?",
-     "next": "Now the phone rings at the right time. But who reads the logs at three in the night? The lesson [An AI assistant for the night alarm](#d70) builds a helper for this, and a person still decides.",
+     "next": "Now the phone rings at the right time. But who reads the logs at three in the morning? The lesson [An AI assistant for the night alarm](#d70) builds a helper for this, and a person still decides.",
      "refs": [doc("Prometheus: the offset modifier", PROM), doc("Datadog: Anomaly monitor", DD), doc("CloudWatch: Anomaly detection", CW), doc("Dynatrace: Seasonal baseline", DT)]},
 ]
 
@@ -412,7 +412,7 @@ L = {
         {"cmd": "sort -n numbers.txt | sed -n 3p", "what": "Print the middle of five numbers, with one number in each line."}],
     "explain_back": {
         "prompt": "A colleague says: \"Set the alarm to fewer than 5 orders in an hour, and we are safe.\" Explain in four sentences why this is not enough.",
-        "answer": "At ten on a Monday, 24 orders are usual, so five orders are already a large fault, and a loss of half gives no alarm. At three in the night, zero to two orders are usual, so the same limit rings each night. In our example, it gave 228 false alarms in four weeks, and after some nights nobody looks at the phone. So we compare each hour with the same hour of the last weeks."},
+        "answer": "At ten on a Monday, 24 orders are usual, so five orders are already a large fault, and a loss of half gives no alarm. At three in the morning, zero to two orders are usual, so the same limit rings each night. In our example, it gave 228 false alarms in four weeks, and after some nights nobody looks at the phone. So we compare each hour with the same hour of the last weeks."},
     "interview": [
         {"q": "How do you set an alarm for a number that follows the day and the week?",
          "a": "I compare the value with the same hour of the last weeks. The median of these values is the usual number, and the median of the distances says how much it moves. I ring when the value is some of these distances below the usual number for two hours. Before that, I run the rule over old weeks and count false alarms and missed faults."},

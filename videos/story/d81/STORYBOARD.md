@@ -36,7 +36,7 @@
 | 9 | What is a statement? |  | 35 s |
 | 10 | What is a policy? |  | 32 s |
 | 11 | What is an action? |  | 36 s |
-| 12 | What is a resource? |  | 38 s |
+| 12 | What is a resource? |  | 37 s |
 | 13 | How large is a star? |  | 32 s |
 | 14 | An AWS on the laptop |  | 35 s |
 | 15 | The night again |  | 32 s |
@@ -58,7 +58,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | Three buttons, and your turn |  | 37 s |
 
-Total: about 19:09.
+Total: about 19:08.
 
 ### 1. One wrong letter, and a year is gone
 
@@ -77,7 +77,7 @@ Total: about 19:09.
 **Picture:** Victor at the left. In the middle a bucket, large, with the name “bookshop-invoices”, open at the front, with two folders: “invoices” with twelve small files (2025-01 to 2025-12), and “lists”, empty. At the right the script as a card. At “names” twelve short names go from the folder invoices onto a paper “names.txt”. At “puts this list” the paper goes into the folder lists. At “counts” the number 12 comes on the card. At “deletes” the paper goes out of the folder lists; the twelve files stay. At the last sentence, for a moment, the card stops with a grey mark and the paper still lies in lists; the small words “what if it stops here?”.
 
 1. This is the story of Victor, an engineer at Bookshop. His script has a small job.
-2. The invoices lie in a bucket: a store with a name in S three, the service of AWS for files.
+2. The invoices lie in a bucket: a store with a name in S3, the service of AWS for files.
 3. First, the script asks for the names of all invoices, and writes them into a list.
 4. It puts this list into the same bucket, into a folder of its own: lists.
 5. Then it counts the lines of the list, and shows the number.
@@ -156,7 +156,7 @@ Total: about 19:09.
 
 1. The cloud reads JSON: a form of text in which each value has a name.
 2. Effect: Allow. This is the word may.
-3. Action: S three, delete object. This is the do what. An object is a file in a bucket.
+3. Action: S3, delete object. This is the do what. An object is a file in a bucket.
 4. Resource: a long name, and its end is lists, slash, star. This is the thing.
 5. These lines together are one statement. A statement is one sentence about a right.
 6. Where is the who? It does not stand in this text.
@@ -179,7 +179,7 @@ Total: about 19:09.
 
 1. What can stand at Action? Only a word from a fixed list, because AWS must know what it means.
 2. Each word has two parts with a colon between them: the service, and what to do there.
-3. S three is the service for files. List bucket gives you the names of the files.
+3. S3 is the service for files. List bucket gives you the names of the files.
 4. Get object reads one file. Put object writes one. Delete object deletes one.
 5. Each one is a right of its own. With list bucket, you see the names, but you open no file.
 6. Other services have other words. In the service for servers, one action deletes a server.
@@ -189,7 +189,7 @@ Total: about 19:09.
 **Picture:** The long name arn:aws:s3:::bookshop-invoices/lists/*, large, in parts. At “from the left” the parts light up one after the other: arn | aws | s3 | (two empty places between the three colons, with pale frames “region” and “account”) | bookshop-invoices | /lists/*. Then two rows. Upper row: arn:aws:s3:::bookshop-invoices with the bucket from outside, name “the bucket”. Lower row: arn:aws:s3:::bookshop-invoices/lists/* with files inside the folder lists, name “the files”. At “list bucket” the card s3:ListBucket goes to the upper row, at “delete object” the card s3:DeleteObject goes to the lower row. At the last sentence the two cards change places for a moment, and both get a red cross.
 
 1. At Resource stands an ARN, the full name of one thing in the cloud.
-2. Read it from the left: ARN, AWS, S three. Then come two empty places, for region and account.
+2. Read it from the left: ARN, AWS, S3. Then come two empty places, for region and account.
 3. A bucket does not need them, because its name is enough to find it.
 4. Up to the name bookshop invoices, it means the bucket itself.
 5. With slash, lists, slash, star, it means the files in the folder lists.
@@ -203,7 +203,7 @@ Total: about 19:09.
 1. The star means: any text fits here. After lists, slash, it takes each file in this folder.
 2. Make the name shorter: bookshop invoices, slash, star. Now each invoice fits too.
 3. And a star alone fits each thing in the account: all buckets, all servers, all users.
-4. The same at Action: S three, colon, star is each action for files. A star alone is all.
+4. The same at Action: S3, colon, star is each action for files. A star alone is all.
 5. Now Victor opens the policy of his script. Action: star. Resource: star.
 6. In English: the role counter may do everything, with everything.
 
@@ -374,7 +374,7 @@ Total: about 19:09.
 **Picture:** The folder invoices with twelve files, and two walls that come in front of it. At “guard” the first one: the paper guard, “may not delete”. At “versions” the second one: a stack behind each file. Then the test, title “practice (moto)”: the badge has the paper with the two stars and no guard. ./count-invoices.sh with “invoices: 12”; aws s3 ls s3://bookshop-invoices --recursive with no line. At “mark” each file has a grey cover with “deleted”, and the file lies below it. ./bring-back.sh with “invoices in the bucket: 12”: the covers go. At the last sentence the short policy and the guard stand on the badge again.
 
 1. Next year, a colleague in a hurry can give this role the two stars again. What then?
-2. First, the guard comes back. Its no wins, also against two stars.
+2. First, the guard comes back. Its no is stronger, also against two stars.
 3. Second, Victor switches on versions for the bucket. Then a delete destroys nothing.
 4. It only puts a mark on the file: deleted. The file stays below this mark.
 5. He tests it with all rights, no guard, and the missing letter. The list of files is empty.

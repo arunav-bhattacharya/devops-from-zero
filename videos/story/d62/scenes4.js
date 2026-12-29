@@ -42,7 +42,7 @@
   S[12] = function () {
     k.dir = 'ticketline-report';
     var s = '', w = 640, TY = 396, y = function (i) { return TY + 64 + i * 31; }, GX = 780, g = 17.4, gy = 122;
-    s += k.qed(X, 104, w, '2-errors.dql', [[q.fetch, { on: 0 }]], { on: 0, now: [] }, { g: 44, y0: 82, h: 206 }) + t.src(X + 12, 230, w - 24, 2, q.limit, { on: 0, off: '1@filter', now: [] }) + t.src(X + 12, 230, w - 24, 2, q.err, { on: 1, now: ['1@filter', '2@loglevel'], wait: '@filter+200' }) + t.src(X + 12, 274, w - 24, 3, q.fields, { on: 4, now: ['4@fields'], wait: '@fields' });
+    s += k.qed(X, 104, w, '2-errors.dql', [[q.fetch, { on: 0 }]], { on: 0, now: [] }, { g: 44, y0: 82, h: 206 }) + t.src(X + 12, 230, w - 24, 2, q.limit, { on: 0, off: '1@filter', now: [] }) + t.src(X + 12, 230, w - 24, 2, q.err, { on: 1, now: ['1@filter', '2@writes'], wait: '@filter+200' }) + t.src(X + 12, 274, w - 24, 3, q.fields, { on: 4, now: ['4@fields'], wait: '@fields' });
     // the sieve
     s += part('<rect class="sheet" x="760" y="104" width="424" height="276" rx="14"/>', KP({ on: 0, now: [] })) + k.grid(GX, gy, 22, 91, g, '#B9C9E3', { on: 1, now: [], wait: 0 }) + part('<g class="own"><rect x="776" y="218" width="392" height="30" rx="9" fill="#1F3A78"/>' + Array.from({ length: 24 }, function (_, i) { return '<circle cx="' + (790 + i * 15.8) + '" cy="233" r="4.600" fill="#fff"/>'; }).join('') + '</g>', KP({ on: 1, now: [], wait: '@filter+200' }));
     s += part(text(976, 278, 'loglevel is “ERROR”', { a: 'middle', s: 'font-weight:600' }), KP({ on: 2, wait: '@error' }));

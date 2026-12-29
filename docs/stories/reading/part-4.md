@@ -177,3 +177,6 @@ Lessons d62 d76 d75 d77 d74 d73 d81 d79 d80 d83 d84 d63 d64 d65 d66 d72 d69 d71 
 - "Of now", "of before", "of tonight" (d71, d74, d75, d77).
 - Names that were spelled out in the line (d63, d67, d70, d72, d74, d76, d77, d79, d81, d83, d84).
 - "Another" for "different" (d72, d84).
+
+## The check
+All 20 lessons: `text` 0 to check, no error, 0 too late. The last part of `check` still names small things of the drawing in eight lessons. No changed sentence made them, and nothing was repaired: d62 (5.6, 6.6, 14.6, 15.1, 17.6 outside the frame), d63 (10.4 to 10.6), d64 (small text in 19.1 and 26.5, 26.6), d67 (5.3 edge of a card), d73 (3.3 to 3.5), d75 (4.2 to 4.6 text on text, 8.4 and 9.2 edge), d79 (8.5 to 8.7), d84 (9.1 text on text).

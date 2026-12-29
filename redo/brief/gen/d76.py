@@ -112,8 +112,8 @@ A word with a dollar sign is a variable: a name for a value that is different fo
 | Variable | Its value |
 |---|---|
 | `$cookie_visitor` | The cookie `visitor` of this request. Empty at the first visit |
-| `$request_id` | 32 random signs that nginx makes for each request |
-| `$visitor` | The cookie, or at the first visit the new random signs |
+| `$request_id` | 32 random characters that nginx makes for each request |
+| `$visitor` | The cookie, or at the first visit the new random characters |
 | `$group` | `new` or `old`, from `split_clients` |
 
 The other half has the line `proxy_pass http://$group;`. It sends the request to the `upstream` with this name.
@@ -219,7 +219,7 @@ spec:
 
 The weights count requests, not customers. We played this with nginx: the wheel turned for each request. @@WHEEL@@
 
-To keep a customer in one group, the tool must know the customer again. The name of this is *session persistence* or *sticky sessions*. In the Gateway API, it is still an experiment, so each tool has its own way. If your tool cannot do it, give the choice to the app: use a feature flag.
+To keep a customer in one group, the tool must recognize the customer. The name of this is *session persistence* or *sticky sessions*. In the Gateway API, it is still an experiment, so each tool has its own way. If your tool cannot do it, give the choice to the app: use a feature flag.
 
 Blue-green is the other way with two versions. Compare the three ways that you know now:
 
@@ -288,7 +288,7 @@ This also answers the question "why 5 percent?". You want 100 customers in the n
 
 A canary does not replace a test. An old phone on the desk finds this fault in one minute, before any customer sees it. The canary is for the faults that nobody thought of.
 
-Some faults need more than some minutes. A page that slowly fills the memory looks good in the first hour. A fault in the monthly bill comes at the end of the month. So keep the old version ready for a time that fits your change."""
+Some faults need more than a few minutes. A page that slowly fills the memory looks good in the first hour. A fault in the monthly bill comes at the end of the month. So keep the old version ready for a time that fits your change."""
 
 
 def step(title, minutes, steps, expect, src):

@@ -26,7 +26,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Rain moves the concert |  | 45 s |
+| 1 | Rain moves the concert |  | 44 s |
 | 2 | The test that was green |  | 30 s |
 | 3 | Heavy sacks on a new stand | A grandstand | 29 s |
 | 4 | The stand and the shop | A grandstand | 37 s |
@@ -39,7 +39,7 @@
 | 11 | One guest, written down |  | 40 s |
 | 12 | What is a virtual user? |  | 32 s |
 | 13 | Guests who are too polite |  | 38 s |
-| 14 | Guests who come at a rate |  | 36 s |
+| 14 | Guests who come at a rate |  | 37 s |
 | 15 | Two people in the slow end |  | 48 s |
 | 16 | The limit comes before the test |  | 36 s |
 | 17 | Ten guests in each second |  | 34 s |
@@ -66,7 +66,7 @@ Total: about 19:35.
 
 **Picture:** Felix at the bus stop in the rain with his phone (cu4-bus). The large phone is the app Ticketline, the clock says 18:00: “Tonight: the hall, not the park”, and a button “Change my ticket”. At “loads” the page has only a loading ring. Signs: Expected “A ticket for the hall” (green), Wrong “The page loads and loads” (red). Behind the scene, at “same minute”: a lake with ice, cut from the side, straight, with a ruler for its thickness. At “one person” a single person stands on the ice, and all is well. Then a crowd comes from the shore, and at “loads and loads” the ice has a red crack under it. At the title the same ice carries green weights that the team put there, a mark says how much it holds, and the crowd stays below the mark.
 
-1. It rains, so the big concert of tonight moves from the park into a hall.
+1. It rains, so tonight's big concert moves from the park into a hall.
 2. The concert begins in one hour, and each guest must change the ticket in the app.
 3. Felix does it at the bus stop. But twenty thousand others do it in the same minute.
 4. The page loads and loads. All of them tap again and again, and the shop never gets free.
@@ -190,7 +190,7 @@ Total: about 19:35.
 
 1. One guest is no crowd. So she tells k6 to play ten guests for thirty seconds.
 2. Each one sends a ticket, waits for the answer, and sends the next one, again and again.
-3. Such an invented guest is a virtual user. In the command, V U S is the short form of it.
+3. Such an invented guest is a virtual user. In the command, vus is the short form of it.
 4. The report counts about twenty requests in each second, and an answer needs half a second.
 5. Alone, it was two tenths. But half a second is fine too. So is the shop ready for the evening?
 
@@ -212,7 +212,7 @@ Total: about 19:35.
 
 1. So Ingrid writes a second file with the same guest. But now, the clock decides when a guest comes.
 2. Rate is the number of new guests. Time unit is one second, and duration is thirty seconds.
-3. With a rate of thirty-three, thirty-three new guests come in each second.
+3. With a rate of thirty-three, this many new guests come in each second.
 4. They also come when the first ones wait. This is an arrival rate: real people come like this.
 5. k6 still needs a virtual user for each guest who waits. So she lets it keep two thousand ready.
 6. Why two thousand? Thirty-three guests for thirty seconds are one thousand. Later, she sends more.
@@ -235,7 +235,7 @@ Total: about 19:35.
 **Picture:** The editor with crowd.js, only the lines of thresholds: http_req_duration: ['p(95)<3000'] and http_req_failed: ['rate<0.01']; each one lights up at its sentence, and in plain words beside it: “95 of 100 guests: under 3 seconds”, “errors: fewer than 1 of 100”. At “threshold” the name, blue. At “after the test” two people look at a number “4 s”: one says “good”, one says “bad”. At the last sentence the mark of the grandstand, small, for one moment.
 
 1. And how long may a guest wait? Ingrid asks the team, and they agree on three seconds.
-2. Longer, and people tap again. Much shorter, and each small delay of the laptop stops the test.
+2. With a longer wait, people tap again. With a much shorter limit, each small delay stops the test.
 3. So she writes: p95 must stay below three thousand milliseconds.
 4. The second limit is for errors: fewer than one of one hundred. One alone can fail by chance.
 5. Such a limit in the test is a threshold. k6 compares it with its numbers, and says yes or no.

@@ -83,7 +83,7 @@ Total: about 12:44.
 3. For a full week, this is very little. So the owner thinks: nobody buys umbrellas here.
 4. Next week, hats can stand in their place.
 5. But his shift started today at two o’clock, and his list begins there.
-6. The number is correct. He only does not say which hours it has.
+6. The number is correct. But he does not say which hours it covers.
 
 ### 4. Ask for the days
 
@@ -113,7 +113,7 @@ Total: about 12:44.
 
 1. And why did her notebook give the correct number?
 2. A notebook is a page for queries. Above each query, it has a time picker.
-3. Nina had set the picker to seven days, and this range went into the query.
+3. Before, Nina set the picker to seven days, and this range went into the query.
 4. Her script can do the same. With the picker at seven days, it says four hundred and twelve.
 5. But the report runs alone, in a workflow: a list of steps that Dynatrace starts by itself.
 6. A workflow has no picker. So the rule of two hours is back, and nobody sees it.
@@ -259,7 +259,7 @@ Total: about 12:44.
 
 1. A report comes after the damage. A release check asks before, while only a test runs.
 2. The question is almost the same: what part of the payments failed, in percent?
-3. New is the limit. More than one percent stops the release.
+3. Only the limit is new. More than one percent stops the release.
 4. In Dynatrace, the name of this tool is Site Reliability Guardian.
 5. Look at the line with fetch: this query has no range, and here this is correct.
 6. The check itself gives the range: the time of the test, from the start to the end.

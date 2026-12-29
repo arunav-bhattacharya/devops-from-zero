@@ -37,7 +37,7 @@
 | 9 | What is a canary release? |  | 32 s |
 | 10 | Two versions side by side |  | 27 s |
 | 11 | What is a weight? |  | 35 s |
-| 12 | When does the wheel turn? |  | 36 s |
+| 12 | When does the wheel turn? |  | 35 s |
 | 13 | What is a cookie? |  | 30 s |
 | 14 | From a number to a group |  | 40 s |
 | 15 | Two lines for nginx |  | 31 s |
@@ -102,9 +102,9 @@ Total: about 18:36.
 
 **Picture:** The same picture: phone, server, two arrows. The program in the phone is large now, an editor with the real lines of pay-new.html: `pay.onclick = async () => {`, `const number = crypto.randomUUID();`, `const reply = await fetch("/pay", ...`. At “random” the second line is marked. At “stops” a red cross at this line, and the line fetch below it turns grey. At “never leaves” the arrow 2 is not there, only its empty place. At the server a counter: “200: 1”, “errors: 0”, green. At the last sentence the counter is marked blue.
 
-1. The new page gives each payment a number. The command random U U I D makes this number.
-2. With such a number, the shop knows a payment again that comes two times.
-3. All large browsers know this command since the year twenty twenty-two.
+1. The new page gives each payment a number. The command randomUUID makes this number.
+2. With such a number, the shop recognizes a payment that comes two times.
+3. All large browsers know this command. The last one learned it in the year twenty twenty-two.
 4. The browser of Alice is older. It comes to the unknown word, and it stops the small program.
 5. So the second request never leaves her phone.
 6. The server got one request, and its answer was good. It has the status two hundred.
@@ -194,7 +194,7 @@ Total: about 18:36.
 3. The new page sends a payment number, and the old shop does not know what to do with it.
 4. And in which group do you count this customer? Nobody can say.
 5. So the wheel must turn one time for each customer, and the result must stay.
-6. For this, nginx must know a customer again. But a request has no name on it.
+6. For this, nginx must recognize a customer. But a request has no name on it.
 
 ### 13. What is a cookie?
 
@@ -216,7 +216,7 @@ Total: about 18:36.
 4. Customer forty-seven zero three ends with three, so this one is new. Forty-seven sixty-one is old.
 5. Ask again tomorrow, and the answer is the same. Nobody writes a list.
 6. And five of one hundred endings are new, so this rule does the work of the wheel.
-7. nginx uses all signs of the number, and mixes them. Such a calculation is called a hash.
+7. nginx uses all characters of the number, and mixes them. Such a calculation is called a hash.
 
 ### 15. Two lines for nginx
 
@@ -255,7 +255,7 @@ Total: about 18:36.
 
 **Picture:** A coin that is thrown ten times: seven heads, three tails, “the coin is good” (example). Then the terminal: python3 chance.py 20, with the real two lines. Beside it ten small groups of twenty points on a scale from 80 to 100: 100, 100, 95, 90 and six times 100. At “only ninety” the point at 90 is marked blue, and beside it the words “same old page”. At “five points” one point of the group moves the mark by 5.
 
-1. What does chance do? Throw a good coin ten times. Seven heads are nothing special.
+1. What does chance do? Toss a fair coin ten times. Seven heads are nothing special.
 2. Customers are like this too. Sometimes two of them go away in the same small group.
 3. Tom tests it. He plays ten groups of twenty customers, and all groups have the old page.
 4. Eight groups have one hundred. One has ninety-five, and one has only ninety.
@@ -295,9 +295,9 @@ Total: about 18:36.
 
 1. The new group is almost eight points lower, and the limit is five. So Tom goes back now.
 2. He does not look for the cause yet. In a live shop, customers wait.
-3. He deletes the line with the five percent. The star stays, so all customers are old.
+3. He deletes the line with the five percent. The star stays, so all customers get the old shop.
 4. He tests the file. Then he gives the reload: nginx reads its settings again.
-5. Open requests go to their end, and each new request follows the new settings.
+5. Open requests run to their end, and each new request follows the new settings.
 6. So nobody loses the connection, and no container starts again.
 7. Two thousand more customers come, and all of them get the old page.
 
@@ -340,7 +340,7 @@ Total: about 18:36.
 **Picture:** Two complete shops, each with three containers: a blue one and a green one. A large switch before them stands at blue, and all customers go there. At “comes to the green” the green one gets the new version, and two people of the team test it. At “One switch” the switch turns, and all customers go to green. At “back” it turns to blue. At “same moment” a grid of 100 customers, 8 of them red. At “pay for” two coins, one at each shop.
 
 1. A second way also has two versions. Its name is blue-green.
-2. Two complete copies of the shop run. All customers use the blue one, and nobody uses the green.
+2. Two complete copies of the shop run. All customers use the blue one, and nobody the green one.
 3. The new version comes to the green one. There, only the team tests it.
 4. Then one switch sends all customers to green. If something is wrong, the switch goes back to blue.
 5. The way back is short. But all customers change at one moment, also those with old phones.

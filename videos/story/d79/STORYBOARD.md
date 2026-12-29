@@ -39,9 +39,9 @@
 | 11 | The second copy follows |  | 38 s |
 | 12 | Is the second copy late? |  | 38 s |
 | 13 | What is a standby? |  | 33 s |
-| 14 | One line, and a second zone |  | 35 s |
+| 14 | One line, and a second zone |  | 34 s |
 | 15 | What does the second copy cost? |  | 38 s |
-| 16 | What is a failover? |  | 37 s |
+| 16 | What is a failover? |  | 36 s |
 | 17 | The name stays |  | 37 s |
 | 18 | Who sees that the first one is dead? |  | 43 s |
 | 19 | The shop holds the old connection |  | 36 s |
@@ -52,14 +52,14 @@
 | 24 | The wrong command goes to both |  | 36 s |
 | 25 | For how many days? |  | 45 s |
 | 26 | The way back is a second database |  | 42 s |
-| 27 | The database that nobody can delete |  | 30 s |
+| 27 | The database that nobody can delete |  | 29 s |
 | 28 | The hour of the updates |  | 39 s |
 | 29 | The card with names |  | 38 s |
-| 30 | When do you run it yourself? |  | 41 s |
+| 30 | When do you run it yourself? |  | 42 s |
 | 31 | Dos and don’ts |  | 36 s |
 | 32 | A quiet Sunday |  | 34 s |
 
-Total: about 19:55.
+Total: about 19:54.
 
 ### 1. Five hours on a Sunday
 
@@ -84,7 +84,7 @@ Total: about 19:55.
 4. The team rents two servers. The first one takes the orders.
 5. The second one gets a copy of each order, and it waits.
 6. The disk of the first one died, but the shop still asked this server. No answer came.
-7. So the orders were safe in the second copy. The shop only did not know the way to it.
+7. So the orders were safe in the second copy. But the shop did not know the way to it.
 
 ### 3. Why not change it at once?
 
@@ -217,7 +217,7 @@ Total: about 19:55.
 
 1. Where must the standby stand? Not beside the first one, because one loss of power stops both.
 2. A zone is one or more data centres with their own power. So the standby needs a second zone.
-3. In the text of Kate, this is one line: multi A Z equals true. A Z means availability zone.
+3. In the text of Kate, this is one line: multi_az equals true. AZ means availability zone.
 4. Terraform plan says: one to change. This setting goes from false to true.
 5. She rents no second server, and she copies nothing. AWS does both.
 6. AWS also makes the first copy wait for the second one, as db1 waits for db2.
@@ -229,10 +229,10 @@ Total: about 19:55.
 1. The standby only waits, but Kate pays for it. How much is this?
 2. In Frankfurt, one hour of the small class costs three point seven cents.
 3. A month has seven hundred and twenty hours. This makes twenty-six dollars and sixty-four cents.
-4. With the disk, one zone costs about twenty-nine dollars a month. Two zones cost the double.
+4. With the disk, one zone costs about twenty-nine dollars a month. Two zones cost double.
 5. So the second copy costs about twenty-nine dollars a month. Is it worth this?
 6. Say the shop sells tea for two hundred dollars in an hour. Then the five hours cost one thousand.
-7. This money pays the second copy for thirty-four months, almost three years.
+7. This money pays for the second copy for thirty-four months, almost three years.
 
 ### 16. What is a failover?
 
@@ -240,7 +240,7 @@ Total: about 19:55.
 
 1. Now Kate plays the Sunday on her laptop. With docker kill, she stops db1 at once.
 2. Db2 has all orders, but it still only waits. Nobody told it that its day is here.
-3. The command for this is p g promote. It says: you are the main copy now.
+3. The command for this is pg_promote. It says: you are the main copy now.
 4. Postgres answers with a t, for true. Now Kate sends the new order again.
 5. This time, db2 saves it.
 6. Such a change is called a failover: the first one fails, and the second one takes over.
@@ -262,12 +262,12 @@ Total: about 19:55.
 **Picture:** The watcher as a small program between db1 and db2, with an eye and a clock. At “each second” small questions “are you there?” go to db1 and come back green. Then db1 goes dark, and three questions come back empty: (1), (2), (3). The terminal: ./takeover.sh with its real lines (notes), line by line at the words: no answer (1), (2), (3), “db1 is off”, “db2 takes orders”, “the name teashop-db leads to db2”. At “turns db1 off” a switch at db1 goes down, large. At “first off, then on” the two switches with the numbers 1 and 2.
 
 1. By hand, this needs a person at a desk. On a Sunday, a program must do it.
-2. Kate has a small watcher for this, takeover. It asks db1 each second: are you there?
+2. Kate has a small watcher for this, takeover.sh. It asks db1 each second: are you there?
 3. One missing answer can be chance, and with ten, customers wait too long. So it waits for three.
 4. Then it turns db1 off, also when db1 already looks dead. So db1 can never take an order again.
 5. Only after this, it tells db2 to take over, and gives it the name.
 6. First off, then on. This order prevents the split brain, and Peter had it only in his head.
-7. With two zones, AWS watches the database for you, day and night. It does not tell how.
+7. With two zones, AWS watches the database for you, day and night. It does not say how.
 
 ### 19. The shop holds the old connection
 
@@ -325,14 +325,14 @@ Total: about 19:55.
 4. Five seconds is the limit for one try. So the shop waits, and tries again for some minutes.
 5. Does it really do this? Kate can force a failover of the real one, with one command.
 6. She does this in a quiet hour, and looks at her shop.
-7. AWS changes to the second copy. If your program can live with it, only you can test.
+7. AWS changes to the second copy. Only you can test if your program can live with it.
 
 ### 24. The wrong command goes to both
 
 **Picture:** The laptop with db1 and db2 again, three rows each. The terminal: docker exec teashop-db1 psql -c "DELETE FROM orders;", “DELETE 3”. The three rows go out in db1. At “line” the line “delete all” goes through the journal way to db2, and the three rows go out there too. Then the question to db2: “count”, “0”. At “protects” two cards: “dead machine” with a green tick, “wrong command” with a red cross. At the last sentence a box with the sign “yesterday” stands apart from both.
 
 1. Is the data safe now? Kate makes a mistake on purpose. In db1, she types: delete from orders.
-2. She forgets the part with where, so this means all rows. Postgres deletes three orders.
+2. She forgets the part with WHERE, so this means all rows. Postgres deletes three orders.
 3. The standby is still good, she hopes. She counts the orders in db2: zero.
 4. Why? The delete is a line in the journal too, and db2 follows each line.
 5. It does not know which line is a mistake.
@@ -362,7 +362,7 @@ Total: about 19:55.
 4. So Kate can look at both, and nothing is lost while she looks.
 5. But the shop still asks the old address. This time, Kate must change it by hand.
 6. And the last minutes can be missing, because AWS saves the journal every five minutes.
-7. Moto brings no rows back. How long a real one needs, only a test of yours can say.
+7. Moto brings no rows back. Only a test of your own can say how long a real one needs.
 
 ### 27. The database that nobody can delete
 
@@ -371,7 +371,7 @@ Total: about 19:55.
 1. One command is still dangerous: the one that deletes the database itself.
 2. So Kate adds one more line, deletion protection equals true, and applies it.
 3. Then she tries to delete the database, in the practice cloud.
-4. The answer is no: cannot delete protected D B instance.
+4. The answer is no: cannot delete protected DB instance.
 5. Who really wants it must first take this line out of the text, and a colleague reads this change.
 6. So one wrong command in the wrong terminal is not enough any more.
 
@@ -379,11 +379,11 @@ Total: about 19:55.
 
 **Picture:** A week as seven columns with 24 hours, and the orders of the Teashop as a soft hill in each day (an example). At “chose one” a small red window at Wednesday 06:38 to 07:08, in the morning hill. At “nine” a second, dashed one at 21:00 on Thursday, in the evening hill, with the source “documentation of AWS”: 21:00 to 05:00 UTC in Frankfurt. At “quiet” the window moves to Monday 03:00 to 03:30, in the valley, green. The editor line maintenance_window = "mon:03:00-mon:03:30" and the plan line “"wed:06:38-wed:07:08" -> "mon:03:00-mon:03:30"”. A small note “UTC”. At the last sentence a bar that begins in the window and goes over its end.
 
-1. The cloud also puts the updates in, and some of them need a short stop of the database. When?
+1. The cloud also installs the updates, and some of them need a short stop of the database. When?
 2. You give it half an hour in each week. This is called the maintenance window.
 3. Kate chose none, so the practice cloud took one: Wednesday, at six thirty-eight.
-4. The real AWS takes one by chance. It can be nine in the evening, when customers still order tea.
-5. She looks at her orders. The quietest time is Monday, at three in the night.
+4. The real AWS picks one at random. It can be nine in the evening, when customers still order tea.
+5. She looks at her orders. The quietest time is Monday, at three in the morning.
 6. She writes this into the text. The clock is UTC, the world time.
 7. The window says when an update begins. A large one can take longer.
 
@@ -406,7 +406,7 @@ Total: about 19:55.
 1. Is a managed database always better? Look at the price of the other way.
 2. Two rented servers of this size, with two disks, cost about thirty-one dollars a month.
 3. The managed one costs less than thirty dollars more. For this money, the cloud does the list.
-4. In most teams, the work costs more than that. But there are good reasons for an own database.
+4. In most teams, the work costs more than that. But some teams have good reasons to run their own.
 5. You need an extension, an extra part for Postgres, or a right that the cloud does not give.
 6. Or you have many databases, and people who do this work each day.
 7. And for a test or a small tool, one Postgres in a container and a tested backup are enough.

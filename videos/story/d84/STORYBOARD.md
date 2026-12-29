@@ -47,8 +47,8 @@
 | 21 | First, a red test |  | 34 s |
 | 22 | The value goes on its own way |  | 41 s |
 | 23 | The strange word finds nothing |  | 40 s |
-| 24 | Write down why it is safe |  | 39 s |
-| 25 | Why does a key lie in the files? |  | 42 s |
+| 24 | Write down why it is safe |  | 38 s |
+| 25 | Why does a key lie in the files? |  | 41 s |
 | 26 | The scan finds a key |  | 41 s |
 | 27 | What do the tools not see? |  | 40 s |
 | 28 | The scans join the pipeline |  | 37 s |
@@ -56,7 +56,7 @@
 | 30 | Dos and don’ts |  | 38 s |
 | 31 | The long word again, and your turn |  | 40 s |
 
-Total: about 19:25.
+Total: about 19:23.
 
 ### 1. One very long search word
 
@@ -191,7 +191,7 @@ Total: about 19:25.
 
 **Picture:** The same house. The names come on the parts, each at its word: the clipboard = “list of threats”, the device = “scan of the code”, the beep at the steel plate = “false alarm”, the key under the doormat = “scan for keys”. At “grows” the house gets two new windows, one after the other, and the builder begins again.
 
-1. Nina does the same three things with her shop, and each one answers another question.
+1. Nina does the same three things with her shop, and each one answers a different question.
 2. The list of the builder is a list of threats. What can go wrong?
 3. The device is a scan of the code. Which line is dangerous?
 4. The look under the doormat is a scan for keys. Does a key lie in the files?
@@ -253,7 +253,7 @@ Total: about 19:25.
 1. Nina uses bandit, a free scanner for Python. The option minus r means: all files in this folder.
 2. The scan needs less than a second, and it shows two places.
 3. Each place is a finding: a line that fits a pattern.
-4. The number says which pattern: B six oh eight, a glued question. Then come the file and the line.
+4. The number says which pattern: B608, a glued question. Then come the file and the line.
 5. The word severity says how large the damage can be, if it is a hole. Here, it is medium.
 6. The exit code is one, because the scan found something. A pipeline can use this later.
 7. A finding is a question to you. The tool does not say: this is a hole.
@@ -335,7 +335,7 @@ Total: about 19:25.
 1. Nina scans again. The hole is gone, and the false alarm is still there.
 2. If it stays, each later scan is red, and soon nobody reads the scans any more.
 3. So she writes one sentence above this line: why it is safe.
-4. Then she adds a mark for the tool: no sec, and the number of the pattern.
+4. Then she adds a mark for the tool: nosec, and the number of the pattern.
 5. The mark is good only for this line and this pattern. All other lines stay under the scan.
 6. The next scan finds nothing, and its exit code is zero.
 7. Without the reason, the next person cannot know if this line is safe or if somebody was lazy.
@@ -349,14 +349,14 @@ Total: about 19:25.
 3. For a quick test, somebody wrote this key into the file with the settings.
 4. Now each copy of the project has the key, and each person who reads the file can use it.
 5. How can a program find it? A key of AWS has two parts, an ID and a secret.
-6. The ID has a fixed shape: A, K, I, A, then sixteen random signs. No normal word is like this.
+6. The ID has a fixed shape: AKIA, then sixteen random characters. No normal word is like this.
 7. A program that looks for such shapes is a secret scanner.
 
 ### 26. The scan finds a key
 
 **Picture:** Terminal, typed: betterleaks fs shop --redact. The finding as in the notes: aws-access-token, line 4, KEY_ID = "REDACTED", shop/settings.py, confidence HIGH, leaks found: 1. At “end” the page of AWS is not drawn as a real page: a flat card “Access key” with two states, Active -> Inactive (green tick). Only then, at “takes”, the lines with the key go out of the editor. Terminal again: no leaks found (green).
 
-1. Nina uses betterleaks, a free scanner for keys. The letters F S mean: look at the files here.
+1. Nina uses betterleaks, a free scanner for keys. The word fs means: look at the files here.
 2. The option redact hides the key in the output, so the log does not have a second copy of it.
 3. The scan finds one key, in the settings file, in line four.
 4. What does she do first? She does not begin with the file.

@@ -42,7 +42,7 @@
     s += A.fact(118, y(4), CW - 44, 'Limit', 'Change only this one rule', o(4, '@limit', ['4@change']));
     s += t.ar('M1034,336 V372', [1034, 384], o(5, 0, []), NAVY, { a: 90, w: 5 }) + H.box(884, 396, 300, 118, text(908, 438, 'The source', { c: 'k' }) + mono(908, 482, '203.0.113.25', 30, { b: 700, c: H.GOOD }), o(5, '@need', ['5@invent']), 'ok') + t.ok(1156, 424, o(5, '@invent'));
     // the file with the rules
-    s += H.box(118, y(5), CW - 44, 104, k.known('document', 156, y(5) + 52, 52) + mono(196, y(5) + 34, 'AGENTS.md', 22, { b: 700 }) + text(196, y(5) + 66, 'A firewall rule names one source.', { s: 'font-size:22px' }) + text(196, y(5) + 92, 'If you do not know an address, ask.', { s: 'font-size:22px' }), o(6, '@file', ['6@agentsmd', '7@file']));
+    s += H.box(118, y(5), CW - 44, 104, k.known('document', 156, y(5) + 52, 52) + mono(196, y(5) + 34, 'AGENTS.md', 22, { b: 700 }) + text(196, y(5) + 66, 'A firewall rule names one source.', { s: 'font-size:22px' }) + text(196, y(5) + 92, 'If you do not know an address, ask.', { s: 'font-size:22px' }), o(6, '@file', ['6@name', '7@file']));
     s += H.box(884, 532, 300, 114, k.known('github', 932, 589, 54) + text(972, 580, 'In the repository', { s: 'font-weight:650' }) + text(972, 614, 'Read at each start', { c: 'k' }), o(6, '@repository', ['6@repository', '7@start']));
     return { s: s, dy: 0, go: H.down('z14', 2, 140, 7) };
   };

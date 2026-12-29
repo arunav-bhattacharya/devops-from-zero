@@ -182,7 +182,7 @@ What does `verify` say in the other cases? We tested them:
 
 The last line is important. A signature does not look into the image.
 
-A stored private key is one more secret. In a pipeline of GitHub, cosign can sign without one. The pipeline proves its name to a public service, and it gets a certificate that ends after some minutes. This is keyless signing. We did not run it, because it needs an account."""
+A stored private key is one more secret. In a pipeline of GitHub, cosign can sign without one. The pipeline proves its name to a public service, and it gets a certificate that ends after a few minutes. This is keyless signing. We did not run it, because it needs an account."""
 
 S6 = """The policy is an object in the cluster. The script `policy.sh` writes your public key into it. These are its important lines:
 

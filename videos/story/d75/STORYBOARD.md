@@ -55,7 +55,7 @@
 | 28 | Dos and don’ts |  | 41 s |
 | 29 | Frank again, and your turn |  | 37 s |
 
-Total: about 19:13.
+Total: about 19:14.
 
 ### 1. The bus leaves without Frank
 
@@ -63,7 +63,7 @@ Total: about 19:13.
 
 1. Frank just landed, and the last bus to the rental cars leaves in three minutes.
 2. The driver wants to see the code of his booking. But the app shows only one word: error.
-3. In this minute, Wheelaway gets a new version, and in its database, the codes get a new name.
+3. At this moment, Wheelaway gets a new version, and in its database, the codes get a new name.
 4. But most copies of the app are still the old ones, and they ask for the old name.
 5. All tests were green, because each test had only one version. Nobody tested the two together.
 6. So the bus leaves, and Frank stands in the hall.
@@ -244,7 +244,7 @@ Total: about 19:13.
 3. Now Grace adds her column. The strong lock does not fit beside the report, so ALTER TABLE waits.
 4. Then Frank asks for his code. His question fits beside the report.
 5. But the locks have one line, and ALTER TABLE stands in front of him. So Frank waits too.
-6. The slowest answer needs more than sixteen seconds, for a change of some milliseconds.
+6. The slowest answer needs more than sixteen seconds, for a change of a few milliseconds.
 7. Without this line, new readers always go first, and ALTER TABLE never gets its turn.
 
 ### 17. Give up after two seconds
@@ -265,12 +265,12 @@ Total: about 19:13.
 **Picture:** The big picture (two copies of the app at the left, the table at the right), and the four words add, copy, change, remove at the top; “add” is on. Console: typed: ALTER TABLE booking ADD COLUMN key_code text; -> ALTER TABLE, Time: 1.7 ms. In the table the new head key_code comes, with three empty cells. look.py: both copies version 1, 5 of 5, green. At “never asks” the question of a copy goes to the head code, and the new head stays grey. At “rule” a small card “must have a value” wants to go to the head key_code, and it is refused (red cross).
 
 1. After the report, Grace tries again, and the lock timeout is still on. Now the real work begins.
-2. Step one is add. Grace adds the column key_code, for text, and she is ready in some milliseconds.
+2. Step one is add. Grace adds the column key_code, for text, and it takes only a few milliseconds.
 3. The table has the two columns side by side, and the new one is empty in each row.
 4. Both copies of the app are still version one. She runs look.py: five of five, two times.
 5. The old version never asks for the new column, so it does not see a difference.
 6. One thing is important: the new column must accept an empty place.
-7. The old version saves bookings and does not know this column. A strict rule stops each save.
+7. The old version saves bookings and does not know this column. With a strict rule, each save fails.
 
 ### 19. Write to both columns
 
@@ -304,7 +304,7 @@ Total: about 19:13.
 2. It takes no strong lock on the table, so the readers go on.
 3. But it puts a small lock on each row that it changes, so that no second writer comes in between.
 4. And you know the rule: a lock stays until its transaction ends.
-5. The UPDATE needs about thirteen seconds. All its rows are locked until the last one is ready.
+5. The UPDATE needs about thirteen seconds. All its rows are locked until the last one is done.
 6. In this time, Frank gets a different car. The app wants to write his new code, and it waits.
 7. The slowest write in her test needs about thirteen seconds.
 
@@ -352,7 +352,7 @@ Total: about 19:13.
 
 1. Now both copies are version four, and no copy uses the old column.
 2. Grace waits for a week, because a weekly report can still use the old name. So she looks.
-3. Then comes step four: drop column code. It needs only some milliseconds.
+3. Then comes step four: drop column code. It needs only a few milliseconds.
 4. Postgres touches no row here. It takes the column out of its list, and nobody sees it any more.
 5. This step has no simple way back, because the old column is gone. So it comes last.
 6. The table has two columns again: number and key_code. And look.py shows five of five.
@@ -374,7 +374,7 @@ Total: about 19:13.
 
 **Picture:** Three cases from top to bottom, each with its answer at the right, each one at its sentence. A moon and a closed shop: “stop, rename, start”. A file with the line SELECT code AS key_code: “only in the code”. A table with a plus and no old column: “add, then the new version”. At the last sentence the four steps, with three examples below: “new name”, “new type”, “remove”.
 
-1. Four versions for one new name are much work. Do you always need this? No.
+1. Four versions for one new name are a lot of work. Do you always need this? No.
 2. Nobody uses your app at night? Then stop it for two minutes, rename the column, and start.
 3. Is the old name only hard to understand? Keep it in the table, and use a better one in code.
 4. Do you only need one more column? Add it, and then start the version that uses it.
@@ -402,5 +402,5 @@ Total: about 19:13.
 3. He asks again, and a new copy answers: forty-four seventeen. So he gets his car.
 4. For some minutes, the old and the new version run together. So the table must fit both.
 5. Now it is your turn. Open the next change of your database, and ask one question.
-6. Does the version of now still work after this change?
+6. Does the version that runs now still work after this change?
 7. If the answer is no, make two changes out of it.

@@ -26,7 +26,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The test that made the live shop small |  | 47 s |
+| 1 | The test that made the live shop small |  | 48 s |
 | 2 | What the test script does |  | 35 s |
 | 3 | How large is a table? |  | 42 s |
 | 4 | A practice cloud on the laptop |  | 35 s |
@@ -41,7 +41,7 @@
 | 13 | Who moves out? |  | 36 s |
 | 14 | Leo makes the accounts |  | 33 s |
 | 15 | One person, two doors |  | 42 s |
-| 16 | Where am I now? |  | 37 s |
+| 16 | Where am I now? |  | 35 s |
 | 17 | The old script in the test account |  | 31 s |
 | 18 | The wall has a door |  | 34 s |
 | 19 | A rule that the admin can delete |  | 41 s |
@@ -58,14 +58,14 @@
 | 30 | Dos and don’ts |  | 40 s |
 | 31 | The ship with walls, and your turn |  | 36 s |
 
-Total: about 19:15.
+Total: about 19:13.
 
 ### 1. The test that made the live shop small
 
 **Picture:** Leo at his desk (leo-office), with a large screen. It shows the terminal with the last lines of a script: “test 1, new customer: good”, “test 2, sign in: good”, “test 3, customer leaves: good”. At “almost nobody” a phone page of the Teashop comes beside it: “Sign in”, and below it “Please try again later”. Signs: Expected “A small test table” (green), Wrong “Sign-in fails” (red). Behind the scene, at “pointed to the live shop”: a ship from the side, cut open, with no walls inside. Two signs stand in it: “test” at the left, “production” at the right. At “made the table of your real customers small” a small hole comes in the part with the sign test, and red water runs through the full ship, also under the sign production. At the title (“The cure”) the same ship has a wall between the two parts and a line above the part production: the water stays in the part test, and production is dry, in green.
 
 1. Almost nobody can sign in to your shop this evening, and your test script says: all good.
-2. You started it in the afternoon, as one hundred times before.
+2. You started it in the afternoon, as you did one hundred times before.
 3. It makes a table with the name customers, and gives it the smallest size: it is only for tests.
 4. But this time, your terminal pointed to the live shop, and a table customers was already there.
 5. So the script made the table of your real customers small. It showed one error, and went on.
@@ -94,7 +94,7 @@ Total: about 19:15.
 4. Ten people sign in at the same second. Ten reads, and all ten get in.
 5. Now give the table the size one. One person gets in, and nine get an error.
 6. Why not always take a large size? Because you pay for it, also when nobody comes.
-7. In a quiet afternoon, size one is enough. The errors come in the evening, with many people.
+7. On a quiet afternoon, size one is enough. The errors come in the evening, with many people.
 
 ### 4. A practice cloud on the laptop
 
@@ -113,7 +113,7 @@ Total: about 19:15.
 
 1. Leo sets the terminal as it was that afternoon, and starts the script.
 2. First comes an error: table already exists. The script wanted to make a table, and one is there.
-3. The script goes on. Leo wrote it so, because in the test, a table often stays from the last run.
+3. The script goes on. Leo wrote it this way, because a test table often stays from the last run.
 4. Then it gives the table the size one, as always. The size was five hundred, now it is one.
 5. No test table ever had five hundred. But Leo read only the end: three times good.
 6. And the tests are right, because one test customer needs only one read.
@@ -238,7 +238,7 @@ Total: about 19:15.
 **Picture:** The terminal, title “practice (moto)”: aws sts get-caller-identity --profile test --query Arn --output text with arn:aws:sts::444455556666:assumed-role/developer/leo; at “number” the number gets a blue mark, and the room test lights up; at “role” developer/leo gets a mark. Then the same with --profile production: 123456789012, reader/leo, and the room production. At “prompt” a prompt comes large: a green word “test”, then a red word “production”. At “not a proof” the red word is a sticker that comes off, and the number below it stays.
 
 1. Two rooms can look the same from inside. So before each change, Leo asks where he is.
-2. The question is: aws, S T S, get caller identity. In simple words: who am I?
+2. The question is: aws sts get-caller-identity. In simple words: who am I?
 3. A profile names a role and a region. Test answers with the number of its account, and developer.
 4. The profile production answers with a different number, and with the role reader.
 5. He also puts the name of the profile into his prompt: green for test, red for production.
@@ -264,7 +264,7 @@ Total: about 19:15.
 3. But one evening, he repairs something as admin, and forgets to leave the role.
 4. He starts the script in this window. The size was five hundred, now it is one.
 5. The wall is good, but it has a door, and behind it, the admin can do everything.
-6. Can Leo delete this role? No. In a bad night, somebody must be able to repair production.
+6. Can Leo delete this role? No. On a bad night, somebody must be able to repair production.
 
 ### 19. A rule that the admin can delete
 
@@ -286,7 +286,7 @@ Total: about 19:15.
 2. Leo takes the same file, guard. Not one letter in it is new. Only its place is new.
 3. With the first command, the top account stores the rule, and keeps its id in a variable.
 4. With the second one, it hangs the rule on an account: the number of production.
-5. A rule in this place is a service control policy, or S C P for short.
+5. A rule in this place is a service control policy, or SCP for short.
 6. The admin in production cannot delete it, because it does not lie in his account.
 
 ### 21. A yes from above, and a yes from inside
@@ -343,7 +343,7 @@ Total: about 19:15.
 2. Now somebody must remember to hang the same rule there too. And one day, somebody forgets it.
 3. So Leo makes a group, moves the live accounts into it, and hangs the rule on the group.
 4. It counts for each account in it, and also for each one that comes later.
-5. Such a group is an organizational unit, or O U for short.
+5. Such a group is an organizational unit, or OU for short.
 6. The test account stays outside. There, Leo must be able to change and delete tables all day.
 
 ### 26. Who stands above the rule?

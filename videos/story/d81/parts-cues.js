@@ -14,7 +14,7 @@ KIT.cues = {"10": [[2, "policy", "look", "A policy", 0]],
  "25": [[4, "still", "good", "12 invoices are still there", 0], [6, "silent", "bad", "silent, and 12 invoices lost", 0], [7, "loud", "good", "a loud error, and 0 lost", 0]],
  "26": [[3, "before", "good", "It stops before line nine deletes", 0], [7, "value", "good", "stops a wrong name with a value too", 0]],
  "27": [[2, "test", "look", "One more test", 0]],
- "28": [[1, "stars", "bad", "with everything", 0], [2, "wins", "good", "wins against two stars", 0], [3, "destroys", "good", "a delete destroys nothing", 0], [5, "empty", "look", "12 marks, 12 files below", 0], [6, "back", "good", "12 invoices are back", 0], [7, "costs", "bad", "Old versions cost money", 0]],
+ "28": [[1, "stars", "bad", "with everything", 0], [2, "stronger", "good", "stronger than two stars", 0], [3, "destroys", "good", "a delete destroys nothing", 0], [5, "empty", "look", "12 marks, 12 files below", 0], [6, "back", "good", "12 invoices are back", 0], [7, "costs", "bad", "Old versions cost money", 0]],
  "29": [[2, "enough", "bad", "one night", 0], [6, "knew", "good", "now you know this job", 0]],
  "30": [[2, "fine", "good", "A wide role is fine", 0]],
  "32": [[3, "still", "good", "One list is gone, 12 invoices stay", 0]]};

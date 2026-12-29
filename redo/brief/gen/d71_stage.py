@@ -134,7 +134,7 @@ STEPS = [
     ], ("warn", "The price", "Waiting for a second hour makes the alarm one hour later.")),
 
     step("Where it is blind", W, WORK, [
-        beat("At three in the night, the limit is below zero, so no alarm can ring.", None,
+        beat("At three in the morning, the limit is below zero, so no alarm can ring.", None,
              ["script"], [READ], [("script", "limit -5.5", "danger")]),
         beat("A new shop has too few old weeks, so the script checks no hour.", None,
              ["orders"], [READ], [("orders", "only 3 weeks", "danger"), ("script", "0 hours checked", "danger")], orders={"lines": 2}),
@@ -151,7 +151,7 @@ STEPS = [
              ["cust"], [BUY, ("buy", "kill", 900, "back")], [("cust", "a test purchase", "mint")]),
         beat("The band finds the faults that nobody thought of.", None,
              ["script"], [READ, RING], [("script", "a band for each hour", "violet")]),
-        beat("At nine, the phone of Nina shows the number of now beside the usual one.", None,
+        beat("At nine, the phone of Nina shows the current number beside the usual one.", None,
              ["nina"], [("ring", "ping")], [("nina", "3 orders, usual 21", "mint")]),
     ], ("tip", "Do this", "Write one number of your app, and the same hour of four old weeks.")),
 ]

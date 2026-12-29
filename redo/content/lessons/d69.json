@@ -439,7 +439,7 @@
   }
  },
  "recap": [
-  "One dead part can make hundreds of true alarms in some minutes. This is an alarm storm.",
+  "One dead part can make hundreds of true alarms in a few minutes. This is an alarm storm.",
   "The alarm that names the cause often comes late, because its check waits longer.",
   "First write the true causes of some alarms by hand. Without them, you cannot count a mistake.",
   "The same time is no proof of the same cause. Ask what stands in front of all these machines.",
@@ -507,7 +507,7 @@
  "terms": [
   {
    "term": "Alarm storm",
-   "plain": "Hundreds of alarms in some minutes, usually from one or a few faults."
+   "plain": "Hundreds of alarms in a few minutes, usually from one or a few faults."
   },
   {
    "term": "Incident",
@@ -588,7 +588,7 @@
  ],
  "deeper": {
   "minutes": 6,
-  "body": "How does the script choose the alarm that you read first? The first alarm in time is a bad choice, because the quick checks ring first. So the script looks for an alarm that names the place itself:\n\n```python group.py:2\n    # Read first: the alarm that names the place itself, or the oldest one\n    top = [x for x in g if \"place\" in a.by and x[\"place\"] in x[\"words\"]]\n    first = (top or g)[0]\n    print(f\"{len(g):4}  {first['text']}\")\n```\n\nFor the group of rack-7, `top` has one alarm: `network box rack-7 does not answer`. For the certificates, no alarm names `rack-2`, so `top` is empty and the oldest alarm stands there.\n\nThis is a guess with a reason: a fault of the whole place explains the faults of all machines in it. A fault of one machine does not explain the other 23.\n\nThe guess can be wrong. If the alarm of the box is itself a false alarm, it still goes to the top. And before this alarm comes, the name of the group is only its first server. The box \"The storm while it comes\" shows it: after 17 seconds, the line has 24 alarms and the name `web-17`. But one group with 24 servers from one rack already says enough.\n\nA better script prints the place in each line. The change is small: add `g[0][\"place\"]` to the `print`.\n\nOne more limit. The script reads a file after the night. A live tool must decide when each alarm comes, and it cannot take an alarm back out of a message that went out. So live tools wait for some seconds before the first message. In Alertmanager, this is `group_wait`."
+  "body": "How does the script choose the alarm that you read first? The first alarm in time is a bad choice, because the quick checks ring first. So the script looks for an alarm that names the place itself:\n\n```python group.py:2\n    # Read first: the alarm that names the place itself, or the oldest one\n    top = [x for x in g if \"place\" in a.by and x[\"place\"] in x[\"words\"]]\n    first = (top or g)[0]\n    print(f\"{len(g):4}  {first['text']}\")\n```\n\nFor the group of rack-7, `top` has one alarm: `network box rack-7 does not answer`. For the certificates, no alarm names `rack-2`, so `top` is empty and the oldest alarm stands there.\n\nThis is a guess with a reason: a fault of the whole place explains the faults of all machines in it. A fault of one machine does not explain the other 23.\n\nThe guess can be wrong. If the alarm of the box is itself a false alarm, it still goes to the top. And before this alarm comes, the name of the group is only its first server. The box \"The storm while it comes\" shows it: after 17 seconds, the line has 24 alarms and the name `web-17`. But one group with 24 servers from one rack already says enough.\n\nA better script prints the place in each line. The change is small: add `g[0][\"place\"]` to the `print`.\n\nOne more limit. The script reads a file after the night. A live tool must decide when each alarm comes, and it cannot take an alarm back out of a message that went out. So live tools wait for a few seconds before the first message. In Alertmanager, this is `group_wait`."
  },
  "sources": [
   {

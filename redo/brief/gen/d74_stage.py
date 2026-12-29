@@ -67,7 +67,7 @@ STEPS = [
     step("Two limits, before and after the accident", ["emma", "live", "store", "second", "paper"], ["save", "back"], [
         beat("The wrong command comes at three in the afternoon.", None,
              ["live"], [], [("top", "15:00", "danger")]),
-        beat("The backup is from one in the night, so fourteen hours of work are missing.", None,
+        beat("The backup is from one in the morning, so fourteen hours of work are missing.", None,
              ["store"], [("save", "msg")], [("right", "from 01:00", "sand"), ("mid", "lost: RPO", "violet")], paper=rows("RPO!", "RTO")),
         beat("Then the way back starts, and the doctors wait until the second database is ready.", None,
              ["second"], [("back", "mine")], [("low", "waiting time: RTO", "plain")], paper=rows("RPO", "RTO!")),

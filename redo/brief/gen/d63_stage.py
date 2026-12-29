@@ -81,7 +81,7 @@ STEPS = [
     ], ("warn", "The trap", "Your own code is clean, and the test says OK.")),
 
     step("Fixed versions close the way", ["image", "helen", "store", "lock"], ["cmd", "pkg", "ask"], [
-        beat("Only app.py belongs to Helen, and 99 parts come from other people.", "Only app dot py belongs to Helen, and ninety-nine parts come from other people.",
+        beat("Only app.py belongs to Helen, and 99 parts come from other people.", "Only app dot P Y belongs to Helen, and ninety-nine parts come from other people.",
              ["image"], [], [("image", "1 file and 99 parts", "sand")], image=GREY),
         beat("Her file says: any version 3, so the build takes the newest one.", "Her file says, any version three, so the build takes the newest one.",
              ["store"], [("ask", "req"), ("pkg", "poison", 700)], [("low", "textfix==3.*", "danger"), ("right", "3.2.0 is the newest", "danger")], image=POISON),

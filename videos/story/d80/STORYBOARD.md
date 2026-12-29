@@ -27,7 +27,7 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | One wish, two parcels |  | 48 s |
-| 2 | Three jobs for one order |  | 39 s |
+| 2 | Three jobs for one order |  | 38 s |
 | 3 | What if the mail program is down? |  | 38 s |
 | 4 | The second click |  | 36 s |
 | 5 | What can wait? |  | 37 s |
@@ -41,7 +41,7 @@
 | 13 | Why take and delete are two things |  | 32 s |
 | 14 | What is the visibility timeout? |  | 40 s |
 | 15 | The worker dies after the work |  | 34 s |
-| 16 | What does at least once mean? |  | 47 s |
+| 16 | What does at least once mean? |  | 48 s |
 | 17 | How long must a message hide? |  | 39 s |
 | 18 | What does idempotent mean? |  | 40 s |
 | 19 | A number that belongs to the order |  | 38 s |
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | One wish, one parcel, and your turn |  | 40 s |
 
-Total: about 20:12.
+Total: about 20:13.
 
 ### 1. One wish, two parcels
 
@@ -84,7 +84,7 @@ Total: about 20:12.
 4. Second, it reserves the tea, so that nobody else can buy this pack.
 5. Third comes the email: thank you for your order. This is the job of a different program.
 6. So the order page sends a request to the mail program, and stands still until the answer comes.
-7. Only after this, Ingrid gets an answer too.
+7. Ingrid gets an answer only after this.
 
 ### 3. What if the mail program is down?
 
@@ -218,7 +218,7 @@ Total: about 20:12.
 **Picture:** Left the tray with the paper under its cover, and over it a clock that counts down from 10. Right the terminal: ./take.sh and its line, with the number 1 at the front; at “second time” ./take.sh again and “no message”; at “ten seconds” sleep 10 while the clock goes to 0 and the cover opens; ./take.sh and its line with the number 2. At “visibility timeout” the name in blue over the clock. At “from one to two” both numbers get a mark, with the word “tries”.
 
 1. How long does the queue wait for the word of the worker? It needs a limit.
-2. This limit is the visibility timeout: so long does a taken message stay hidden.
+2. This limit is the visibility timeout: a taken message stays hidden for this time.
 3. Peter chose ten seconds, so that he can watch it. A new queue at AWS has thirty.
 4. He puts in an order. Then a small script takes its message, and does not delete it.
 5. He asks a second time, at once. No message, because it is hidden.
@@ -240,8 +240,8 @@ Total: about 20:12.
 
 **Picture:** Two rows, one below the other, on the same line of time. Upper row: “take”, a red cross, “email” pale. Lower row: “take”, “email” with a tick, a red cross. At “two times the same” a wall with a small window comes between the rows and the queue; through the window the queue sees in both rows only “took it” and “no answer”. At “choose” two cards: “forget it: maybe never done” (red) and “give it again: maybe done twice” (yellow). At “again” the second one gets the tick. At “at least once” the name in blue, with “1 time, or 2, or more”. At “copies” three small servers with a copy of the paper; one is dark for a moment; two copies are deleted, and then the dark one comes back with its paper.
 
-1. Compare two cases. Here, the worker died before the email. There, it died after the email.
-2. What does the queue see? Two times the same: a message went out, and no word came back.
+1. Two cases: in one, the worker died before the email. In the other, it died after the email.
+2. What does the queue see? The same thing two times: a message went out, and no word came back.
 3. So it must choose. It can forget the message. Then maybe the work is never done.
 4. Or it gives the message again. Then maybe the work is done two times.
 5. It gives it again, because an email that nobody knows about is lost for ever.
@@ -256,7 +256,7 @@ Total: about 20:12.
 1. A message can also come back while the first worker still works.
 2. Peter starts a slow worker: fifteen seconds for one email. But the message hides for only ten.
 3. So after ten seconds, a second worker gets the same message, and sends the email.
-4. Five seconds later, the slow worker is ready, and sends it too. Two emails, and nobody died.
+4. Five seconds later, the slow worker is done, and sends it too. Two emails, and nobody died.
 5. So the hidden time must be longer than the longest work.
 6. But not much too long, because after a crash, the next try waits until this time is over.
 7. A good number makes the second email rare, but not impossible. The worker itself needs a cure.
@@ -271,7 +271,7 @@ Total: about 20:12.
 4. Now this order: take one pack from the shelf. Do it two times, and two packs are gone.
 5. Work of the first kind is called idempotent: two times has the same result as one time.
 6. You saw this word with Ansible: the second run changes nothing.
-7. An email is work of the second kind. Peter must change the worker so that it becomes the first.
+7. An email is work of the second kind. Peter must change the worker so that it is the first kind.
 
 ### 19. A number that belongs to the order
 

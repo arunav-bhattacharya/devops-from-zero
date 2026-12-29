@@ -29,8 +29,8 @@
 | 2 | A part with a second job |  | 40 s |
 | 3 | What is a supply chain? |  | 29 s |
 | 4 | What is a dependency? |  | 27 s |
-| 5 | How did the poison come in? |  | 35 s |
-| 6 | What is a fixed version? |  | 33 s |
+| 5 | How did the poison come in? |  | 34 s |
+| 6 | What is a fixed version? |  | 32 s |
 | 7 | A fingerprint for each part |  | 33 s |
 | 8 | A jar with a label and a seal | Jar | 32 s |
 | 9 | The jar and the image | Jar | 31 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | A chain with names, and your turn |  | 36 s |
 
-Total: about 13:19.
+Total: about 13:17.
 
 ### 1. One poisoned part
 
@@ -82,7 +82,7 @@ Total: about 13:19.
 **Picture:** The image of the shop as an open box. In sentence 2 one small blue block app.py. In sentence 3 many small blocks fill the box around it, a counter goes up to 99. In sentence 4 the blocks sort into three groups with their numbers: Linux 87, Python packages 11, Python 1. In sentence 5 a way from the left to the right: other people, build, registry, server, customer, with the name software supply chain. In sentence 6 one place in the way gets a red cross, and app.py stays blue.
 
 1. How much of this shop did Helen write? She counts.
-2. Her own code is one file: app dot py.
+2. Only one file, app.py, is her own code.
 3. All other parts come from other people, and there are ninety-nine of them.
 4. Eighty-seven belong to Linux, eleven are Python packages, and one is Python itself.
 5. All parts, and all tools on the way to the customer, are the software supply chain.
@@ -103,7 +103,7 @@ Total: about 13:19.
 **Picture:** In sentence 2 the editor with requirements.in, three lines: flask==3.1.2, gunicorn==23.0.0, textfix==3.*, the last one marked. In sentence 3 a shelf, the package store, with textfix 3.1.0, and an arrow into the image greenleaf:1.3.0, green. In sentence 4 a second box comes onto the shelf: textfix 3.2.0, red. In sentence 5 a second build with the same file; a small sign "the same file". In sentence 6 the arrow takes the new box, and the image greenleaf:1.4.0 gets a red part.
 
 1. How did the poison come in? Nobody at Greenleaf chose the new version.
-2. The file requirements dot in has the names. For textfix, it says: any version three.
+2. The file requirements.in has the names. For textfix, it says: any version three.
 3. The shop one dot three got textfix three dot one. That was the newest one on that day.
 4. Then an attacker stole the account of the author, and put version three dot two into the store.
 5. Three days ago, the pipeline built the shop one dot four, from the same file.
@@ -117,7 +117,7 @@ Total: about 13:19.
 2. Helen goes back to the good version. She writes three dot one dot zero into her file.
 3. But seven other packages do not stand in this file, so they can still change.
 4. So a tool writes the complete list for her: uv pip compile.
-5. The new file, requirements dot txt, has all ten packages, each with its exact version.
+5. The new file, requirements.txt, has all ten packages, each with its exact version.
 6. Now two builds of this file get the same versions, today and next month.
 
 ### 7. A fingerprint for each part

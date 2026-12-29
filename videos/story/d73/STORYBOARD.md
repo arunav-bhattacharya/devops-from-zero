@@ -28,7 +28,7 @@
 |---|---|---|---|
 | 1 | A repair undoes a repair |  | 44 s |
 | 2 | The shop on that Monday evening |  | 39 s |
-| 3 | Twelve people in one call |  | 34 s |
+| 3 | Twelve people in one call |  | 35 s |
 | 4 | A page with holes |  | 37 s |
 | 5 | What does an average hide? |  | 38 s |
 | 6 | Zoe counts each minute alone |  | 34 s |
@@ -42,7 +42,7 @@
 | 14 | What is the worker? |  | 33 s |
 | 15 | Say it, do it, say what you see |  | 32 s |
 | 16 | What is the speaker? |  | 36 s |
-| 17 | What is the writer? |  | 40 s |
+| 17 | What is the writer? |  | 41 s |
 | 18 | The same evening as a game |  | 39 s |
 | 19 | Stop the damage first |  | 36 s |
 | 20 | What changed last? |  | 40 s |
@@ -51,7 +51,7 @@
 | 23 | Three lengths on one line |  | 46 s |
 | 24 | A person is not a cause |  | 39 s |
 | 25 | What does no blame mean? |  | 33 s |
-| 26 | Five times why |  | 38 s |
+| 26 | Five times why |  | 37 s |
 | 27 | One chain is not enough |  | 38 s |
 | 28 | A task with a name and a date |  | 41 s |
 | 29 | Did somebody do it? |  | 44 s |
@@ -96,7 +96,7 @@ Total: about 19:44.
 4. It has forty-three messages. She looks for three things in it.
 5. Who decided? Who changed what? And when?
 6. She finds guesses. She finds the boss, who asks four times: how long will it take?
-7. But she finds no decision, and not each change is there.
+7. But she finds no decision, and some of the changes are not there.
 
 ### 4. A page with holes
 
@@ -172,7 +172,7 @@ Total: about 19:44.
 
 **Picture:** At the left the clock 18:05 and the alarm. At “a normal day” three faces, each at an own desk with an own idea. Then three question cards, one below the other, each at its sentence: “Do customers feel it?”, “Does a second team have to help?”, “Is it still open after an hour?”. At “first ideas” a small label under the third card: “The first ideas are used up”. On Monday the first card gets a “yes” in blue. At “incident” the name comes in blue over the cards. At “say it early” two small sums side by side: “too early: 5 minutes of talk” and “too late: 10 payments each minute”.
 
-1. When do you need these roles? Not for each small fault. So the team needs a sign to start.
+1. When do you need these roles? Not for a small fault. So the team needs a sign to start.
 2. Zoe writes three questions. Do customers feel the fault?
 3. Must a second team help? Is the fault still there after one hour of work?
 4. After an hour, your first ideas are used up, so you need more people.
@@ -185,7 +185,7 @@ Total: about 19:44.
 
 **Picture:** Three rows, one below the other, each with a small picture, and each comes at its sentence. Level 1: the payment page with a cross, “nobody can pay”, and a phone that rings at night. Level 2: a page with a grey place where the search was, “search is broken”, and a calendar of today. Level 3: a page of the team with a wrong colour, and a ticket. At “because” the reason lights up in each row: “each minute costs orders”, “customers have another way”, “no customer sees it”. At “the higher one” an arrow goes from row 2 up to row 1.
 
-1. Not each incident is a reason to wake twelve people. So Zoe writes three levels.
+1. Not all incidents are a reason to wake twelve people. So Zoe writes three levels.
 2. Level one: customers cannot do the thing that they came for, for example pay.
 3. Call people now, also at night, because each minute costs orders.
 4. Level two: a part is broken, for example the search, but customers have another way.
@@ -257,7 +257,7 @@ Total: about 19:44.
 2. First the time, then what happened. These lines together are the timeline.
 3. Why not read the chat later? On Monday, Tom wrote first, and then Nina.
 4. But Nina made her change before Tom. A chat shows when people write, not when they act.
-5. The page also helps now: who comes late reads it, and need not ask.
+5. The page also helps now: a person who comes late reads it, and need not ask.
 6. In a small team, two people can share the four jobs: one works, and one does the rest.
 7. But the worker never leads at the same time. You counted aloud, so you know why.
 
@@ -317,7 +317,7 @@ Total: about 19:44.
 4. Zoe waits five minutes more, because a fault that comes back must have time to show itself.
 5. Why not an hour? Because the team waits too, and an alarm still watches the shop.
 6. At twenty-two past six, she says aloud: the incident is over.
-7. Leo tells the customers that they can pay again. Without the word over, some people go on.
+7. Leo tells the customers that they can pay again. Without the word “over”, some people go on.
 
 ### 23. Three lengths on one line
 
@@ -362,7 +362,7 @@ Total: about 19:44.
 1. How do you come from the damage to such a cause? Ask why, again and again.
 2. Why two hours? Because nobody saw that the old version helped.
 3. Why did nobody see it? Because after one minute, the version of Tom took its place.
-4. Why did Tom ship then? He did not know that Nina had made a change.
+4. Why did Tom ship then? He knew nothing about the change of Nina.
 5. Why did he not know? She said it in a loud call, and it stood nowhere.
 6. Why did it stand nowhere? Because nobody had the job to write it down.
 7. Stop here, because the team can change this: from now on, one person writes.
@@ -383,7 +383,7 @@ Total: about 19:44.
 
 **Picture:** At the top a pale card “We must be more careful”, with three empty places: name, date, check; it gets a red cross. Then a table with three rows, each at its sentence, and the columns “Task”, “Name”, “By”, “How do we see it?”. Row 1: “While an incident is open, only the worker ships”, “Tom”, “14 January”, “Tom tries to ship in a game: stop”. Row 2: “A test pays with a practice bank”, “Nina”, “14 January”, “Version 2.4 fails the test”. Row 3: “The graph also shows each minute alone”, “Sam”, “12 January”, “18:18 stands out”.
 
-1. Each cause gets a task. What is a good one? We must be more careful is not a task.
+1. Each cause gets a task. What is a good one? Not this one: we must be more careful.
 2. Nobody knows who does it, by when, and how the team sees that it is done.
 3. So each task gets three things: one name, one date and one check.
 4. In an incident, only the worker can ship. Tom builds this by the fourteenth of January.
@@ -398,7 +398,7 @@ Total: about 19:44.
 1. Tasks are easy to forget when the shop works again. So the review ends with one more date.
 2. Two weeks later, the team looks at the three tasks for ten minutes, and does each check.
 3. In a new game, Tom tries to ship. His small script is now the first step of the pipeline.
-4. It reads the page of the game. The worker is Nina, and the line over is still empty.
+4. It reads the page of the game. The worker is Nina, and the line “over” is still empty.
 5. So it says stop, and the pipeline ends there. If Zoe says yes, Nina can ship it.
 6. The test of Nina is ready too. The graph of Sam is not, so it gets a new date.
 7. A task is done when the check says so, not when somebody says so.

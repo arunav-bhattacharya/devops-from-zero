@@ -355,7 +355,7 @@ L = {
         "title": "Four alarms on paper", "minutes": 5,
         "prompt": "Close this page. Four alarms: `02:00:00 web-5 does not answer`, `02:00:30 db-1: disk is full`, `02:01:10 web-5: shop program does not answer`, `02:02:20 web-4 does not answer`. The disk is one fault, and the three others have the same cause. The limit is less than 60 seconds. Write the groups for the rule of the time, and count the hidden and the split alarms.",
         "answer": {"lang": "md", "src": "1. The pauses are 30, 40 and 70 seconds.\n2. 70 is more than the limit, so the last alarm starts a new group: 2 groups.\n3. The first group has web-5, db-1 and web-5. Most of it is the fault of the web servers, so the disk is hidden: 1.\n4. The last alarm has the same cause as the first group, but it stands alone: 1 split.\n5. Right: 4 - 1 - 1 = 2."}},
-    "recap": ["One dead part can make hundreds of true alarms in some minutes. This is an alarm storm.",
+    "recap": ["One dead part can make hundreds of true alarms in a few minutes. This is an alarm storm.",
               "The alarm that names the cause often comes late, because its check waits longer.",
               "First write the true causes of some alarms by hand. Without them, you cannot count a mistake.",
               "The same time is no proof of the same cause. Ask what stands in front of all these machines.",
@@ -378,7 +378,7 @@ L = {
          "options": ["1", "2", "24", "30"], "answer": 1,
          "why": "Each different value of the label makes one group, and each group is one message. Here, the label has two values."}],
     "terms": [
-        {"term": "Alarm storm", "plain": "Hundreds of alarms in some minutes, usually from one or a few faults."},
+        {"term": "Alarm storm", "plain": "Hundreds of alarms in a few minutes, usually from one or a few faults."},
         {"term": "Incident", "plain": "In this lesson: one cause together with all the alarms that it makes."},
         {"term": "Rack", "plain": "A tall cupboard for servers in a data centre. One network box connects its servers with all others."},
         {"term": "Hidden alarm", "plain": "An alarm in a group where most alarms have a different cause, so nobody looks at it."},
@@ -419,7 +419,7 @@ The guess can be wrong. If the alarm of the box is itself a false alarm, it stil
 
 A better script prints the place in each line. The change is small: add `g[0]["place"]` to the `print`.
 
-One more limit. The script reads a file after the night. A live tool must decide when each alarm comes, and it cannot take an alarm back out of a message that went out. So live tools wait for some seconds before the first message. In Alertmanager, this is `group_wait`."""},
+One more limit. The script reads a file after the night. A live tool must decide when each alarm comes, and it cannot take an alarm back out of a message that went out. So live tools wait for a few seconds before the first message. In Alertmanager, this is `group_wait`."""},
     "sources": [
         {"title": "Alertmanager: grouping and inhibition", "url": AM},
         {"title": "SRE book: Monitoring distributed systems", "url": SRE},

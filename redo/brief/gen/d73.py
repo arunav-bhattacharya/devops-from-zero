@@ -383,7 +383,7 @@ L = {
               "If another person makes the same mistake, the person is not the cause. A task has a name, a date and a check."],
     "quiz": [
         {"q": "You lead an incident. You know the payment service better than all others, and the worker is slow. What do you do?",
-         "options": ["You take over the keyboard for some minutes", "You give the lead to another person by name, and then you work", "You do both, because you are quick", "You ask a second person to make changes too"], "answer": 1,
+         "options": ["You take over the keyboard for a few minutes", "You give the lead to another person by name, and then you work", "You do both, because you are quick", "You ask a second person to make changes too"], "answer": 1,
          "why": "You can change your role, but you cannot have both. When you type, nobody sees the full picture. First another person must say yes to the lead."},
         {"q": "A colleague writes: \"I have a repair for the cause, it needs five minutes. The rollback needs one.\" Customers cannot buy. What comes first?",
          "options": ["The repair, because then the fault is gone", "Both at the same time, because the quicker one wins", "The rollback. The repair waits on the page", "Nothing, until the cause is proved"], "answer": 2,
@@ -415,7 +415,7 @@ L = {
         {"cmd": "./may-ship.sh Tom game.md", "what": "Ask if this person can ship now."}],
     "explain_back": {
         "prompt": "A colleague says: \"On Monday, Tom broke the shop a second time. He must ask the next time, and then the problem is solved.\" Explain in four sentences why this is not enough.",
-        "answer": "Tom had a good idea, and nothing around him showed that Nina had made a change one minute before. Another person in his place, with the same loud call and the same open pipeline, does the same thing. So the next incident has the same mistake with another name. We change the place and not the person: one worker makes all changes, one writer writes them down, and the pipeline stops all others while an incident is open."},
+        "answer": "Tom had a good idea, and nothing around him showed that Nina made a change one minute before. Another person in his place, with the same loud call and the same open pipeline, does the same thing. So the next incident has the same mistake with another name. We change the place and not the person: one worker makes all changes, one writer writes them down, and the pipeline stops all others while an incident is open."},
     "interview": [
         {"q": "You are the first person in a call, and nobody can pay. What do you do in the first five minutes?",
          "a": "I say that this is an incident and that I lead. I give out three roles by name: one person changes the system, one speaks to customers and the boss, and one writes the times. I set the level with a reason. Then I ask what changed last. If a new version came shortly before the fault, we save the log and roll back, before we look for the cause."},

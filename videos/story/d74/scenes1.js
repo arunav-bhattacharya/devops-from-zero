@@ -10,7 +10,7 @@
     // the way of the night job
     s += db.cyl(548, Y - 105, 184, 210, 'practice', o(2, '@database', 0, ['2@database'])) + V.cx(640, Y - 128, 'The database', o(2, '@database'), 26);
     s += V.pill(640, Y + 144, 'It keeps the lists of medicines', 0, o(2, '@keeps', 3), 25);
-    s += card(96, 290, 180, V.clockD(166, Y - 24, 46, 1, 0) + text(232, Y - 26, '01:00', V.fz(34, 0, 700)) + text(232, Y + 8, 'each night', V.fz(23, V.MUT, 550)) + k.known('shell', 134, Y + 60, 36) + text(166, Y + 68, 'backup.sh', V.fz(24)), o(3, '@night', 0, ['3@script'])) + V.cx(241, Y - 128, 'The script', o(3, '@script'), 26);
+    s += card(96, 290, 180, V.clockD(166, Y - 24, 46, 1, 0) + text(232, Y - 26, '01:00', V.fz(34, 0, 700)) + text(232, Y + 8, 'each night', V.fz(23, V.MUT, 550)) + k.known('shell', 134, Y + 60, 36) + text(166, Y + 68, 'backup.sh', V.fz(24)), o(3, '@morning', 0, ['3@script'])) + V.cx(241, Y - 128, 'The script', o(3, '@script'), 26);
     s += V.arr('M400,' + Y + ' H520', [534, Y], o(3, '@database'), NAVY, { w: 4, k: 1.3 }) + V.arr('M746,' + Y + ' H880', [894, Y], o(3, '@write'), NAVY, { w: 4, k: 1.3 });
     s += card(908, 276, 180, k.known('source', 1046, Y - 34, 62) + '<text class="mono own" x="1046" y="' + (Y + 34) + '" text-anchor="middle" style="font-size:24px;font-weight:650;fill:#1F2A44">practice.sql</text>', o(3, '@file', 0, ['3@file', '4@file'])) + V.p(text(1046, Y + 68, 'All the data', V.mid(23, V.MUT, 550)), o(3, '@file', '7@patient')) + V.cx(1046, Y - 128, 'One file', o(3, '@file', '4@backup'), 26) + V.cx(1046, Y - 128, 'The backup', o(4, '@backup'), 28, V.OK);
     s += V.pill(1046, Y + 124, 'A second copy', 0, o(4, '@copy', 5), 24);
@@ -78,7 +78,7 @@
     s += V.name('rpo', 96, 480, o(0, 0, 0, ['7@rpo', '7@back']));
     s += V.pill(X(20.5), Y - 42, 'What comes after it?', V.RTO, o(1, '@after', '3@eleven'), 28);
     s += k.duoI('practice-desk', 96, 540, 420, 'Practice Desk is stopped', 'Nobody can trust a list', o(2, '@stops', 4, ['2@stops']), {}, o(2, '@nobody', 4)) + V.who(V.clara, 700, 622, 1.15, '', o(2, '@doctors', 4)) + V.note(784, 536, 250, 104, o(2, '@paper', 4), 'The doctors') + V.tx(804, 610, 'write on paper', o(2, '@paper', 4), 25);
-    s += V.mark(26, '02:00', 'the app is back', 0, o(3, '@night', '4@one')) + V.pill(X(20.5), Y - 118, '11 hours', 'bad', o(3, '@eleven', '4@one'), 29);
+    s += V.mark(26, '02:00', 'the app is back', 0, o(3, '@morning', '4@one')) + V.pill(X(20.5), Y - 118, '11 hours', 'bad', o(3, '@eleven', '4@one'), 29);
     s += talk(4, ['How long can you work on paper?'], ['One hour'], 146);
     s += V.pill(X(16) + 42, Y - 110, '1 hour', V.RTO, o(4, '@one', '7@forward'), 29);
     s += V.name('rto', 704, 480, o(6, '@called', 0, ['6@recovery', '7@rto', '7@forward']));

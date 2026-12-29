@@ -64,7 +64,7 @@
     s += V.monday(462, Y + 40, 280, 230, o(3, 0, 0, ['3@itself'])) + V.cx(602, Y + 160, 'medicine', o(3, 0), 24) + V.cx(602, Y + 192, 'journal, index ...', o(3, 0), 24, V.MUT, 550) + V.pill(602, Y + 306, 'It stays as it is', 'ok', o(3, '@stays'), 24);
     s += V.boxC(788, Y, 396, H, 'desk-second', o(2, '@container', 0, ['2@second']), 0, 1) + V.hole(822, Y + 76, 328, 220, 'Empty', o(2, '@container', '3@gets'), 28);
     s += V.g('c22', k.folder(0, 0, 300, 160, 'data', { on: 3, wait: '@copy', cls: 'keep' }) + V.cx(150, 110, 'a copy of monday', o(3, '@copy'), 25)); T.c22 = [[462, Y + 60, 0], [3, '@copy', { o: 1 }, 80], [3, '@copy', { x: 836, y: Y + 76 }, 900]];
-    s += V.p(k.known('w74flag', 868, Y + 278, 52) + '<text class="mono own" x="906" y="' + (Y + 274) + '" style="font-size:22px;font-weight:700;fill:#1F2A44">recovery.signal</text>' + text(906, Y + 303, 'an empty file', V.fz(22, V.MUT, 600)), o(4, '@empty', 0, ['4@recovery', '5@file']));
+    s += V.p(k.known('w74flag', 868, Y + 278, 52) + '<text class="mono own" x="906" y="' + (Y + 274) + '" style="font-size:22px;font-weight:700;fill:#1F2A44">recovery.signal</text>' + text(906, Y + 303, 'an empty file', V.fz(22, V.MUT, 600)), o(4, '@empty', 0, ['4@name', '5@file']));
     s += V.pill(602, Y + 10, 'First the journal', 'look', o(5, '@sees', 0, ['5@lines']), 25);
     return { s: s, dy: 0, go: V.life(5, T) };
   };

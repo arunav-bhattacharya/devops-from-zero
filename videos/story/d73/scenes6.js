@@ -49,7 +49,7 @@
 
   var CH = ['The damage took two hours', 'Nobody saw that 2.3 helped', 'Version 2.5 took its place', 'Tom did not know', 'It stood nowhere', 'Nobody had the job to write'];
   S[26] = function () {
-    var s = '', w = 452, h = 64, st = 78, X = function (i) { return 96 + i * 114; }, Y = function (i) { return 104 + i * st; }, at = [[2, '@hours'], [2, '@nobody'], [3, '@because'], [4, '@know'], [5, '@nowhere'], [6, '@because']], why = [0, [2, '@why'], [3, '@why'], [4, '@why'], [5, '@why'], [6, '@why']];
+    var s = '', w = 452, h = 64, st = 78, X = function (i) { return 96 + i * 114; }, Y = function (i) { return 104 + i * st; }, at = [[2, '@hours'], [2, '@nobody'], [3, '@because'], [4, '@knew'], [5, '@nowhere'], [6, '@because']], why = [0, [2, '@why'], [3, '@why'], [4, '@why'], [5, '@why'], [6, '@why']];
     s += V.p(CH.map(function (_, i) { return '<rect class="own" x="' + X(i) + '" y="' + Y(i) + '" width="' + w + '" height="' + h + '" rx="13" fill="#fff" fill-opacity=".5" stroke="#B4C1D8" stroke-width="1.800" stroke-dasharray="8 8"/>'; }).join(''), o(1, '@ask'));
     CH.forEach(function (q, i) { s += V.card(X(i), Y(i), w, h, q, o(at[i][0], at[i][1]), i ? 0 : 'bad', 26); if (i) s += V.pill(X(i) - 58, Y(i) + 32, 'Why?', 'look', o(why[i][0], why[i][1]), 21); });
     s += V.pill(980, 150, 'Ask why, again and again', 'look', o(1, '@why', 7), 26);

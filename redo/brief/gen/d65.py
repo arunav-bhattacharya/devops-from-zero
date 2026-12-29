@@ -264,7 +264,7 @@ T1 = step("Read ten real answers", 4,
     "Two times `5`. Then `0` and `0`: no answer has the address. Then `local report_tool_cidr = \"0.0.0.0/0\"`, with a note to replace it. The last line shows `port` one time and `protocol` three times.",
     "grep -c '^########' answers/short-question-*.txt\ngrep -c '203.0.113.25' answers/short-question-*.txt\ngrep -B 2 'local report_tool_cidr =' answers/short-question-4b.txt\ngrep -E '^ +(port|protocol) ' answers/with-context-9b.txt")
 T2 = step("Make the scanner green and red", 5,
-    ["Run the first line of the box. The first run of `uvx` gets checkov, and this takes some seconds.",
+    ["Run the first line of the box. The first run of `uvx` gets checkov, and this takes a few seconds.",
      "Run the second line, and read the names of the five checks.",
      "Run the third line. The file opens port 22 for all addresses.",
      "Run the last line. The file has a wrong name of a field."],
@@ -332,7 +332,7 @@ SECTIONS = [
 
 L = {
     "id": "d65", "format": 2, "title": "Check what an AI assistant writes", "minutes": 75, "film": "d65-concept", "terminal": {"dir": "check-the-answer", "branch": ""},
-    "lead": "Zoe asks her coding assistant for one firewall rule. The report works at the first try. Three weeks later, strangers try passwords at the database, because the rule is open for all addresses.",
+    "lead": "Zoe asks her coding assistant for one firewall rule. The report works on the first try. Three weeks later, strangers try passwords at the database, because the rule is open for all addresses.",
     "goal": "By the end, you can say which check finds which fault in a file that an assistant wrote. You can also write a rule of your own that stops an open database port.",
     "before": [
         {"id": "d12", "idea": "A security group is a firewall in front of a server in the cloud. Each rule has a port and a source."},
@@ -345,8 +345,8 @@ L = {
         "why": "On the test Mac, checkov 3.4.18 gave `Passed checks: 5, Failed checks: 0`. Its checks ask about the ports 22, 80 and 3389, about all ports together, and about a description. The part \"What each check proves\" has the runs."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the assistant with a fast trainee in a hotel. The trainee makes a clean key for the window cleaner, but the key opens each room. The list of the colleague is the automatic checks, and the question \"who else can use this key?\" is your review. The picture stops at one place: a trainee remembers the mistake tomorrow. The assistant starts new each time, so your rule must stand in a file or in a check.",
-    "in_your_world": "You meet this in a pull request with a green list of checks and a text such as \"Add access for the report tool\". Look for `0.0.0.0/0` in Terraform, for `\"*\"` in the rights of a cloud account, and for `privileged: true` in Kubernetes. The three work at the first try, and the three give more than the task needs. You also meet it in the window of your assistant, when it writes \"this is safe\".",
+    "analogy": "The film compares the assistant with a fast trainee in a hotel. The trainee makes a clean key for the window cleaner, but the key opens each room. The list of the colleague is the automatic checks, and the question \"who else can use this key?\" is your review. The picture stops at one place: a trainee remembers the mistake tomorrow. The assistant starts from zero each time, so your rule must stand in a file or in a check.",
+    "in_your_world": "You meet this in a pull request with a green list of checks and a text such as \"Add access for the report tool\". Look for `0.0.0.0/0` in Terraform, for `\"*\"` in the rights of a cloud account, and for `privileged: true` in Kubernetes. The three work on the first try, and the three give more than the task needs. You also meet it in the window of your assistant, when it writes \"this is safe\".",
     "mistake": "The usual mistake is to ask the same assistant \"Is this safe?\" and to take the yes as a check. The model answers from the same text and with the same gap. Use a check that does not come from the model: a program with a fixed question, or a person. The assistant can write such a program, but test it with a bad file before you trust it.",
     "compare": {
         "title": "What does a green result say?",
