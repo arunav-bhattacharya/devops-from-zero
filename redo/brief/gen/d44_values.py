@@ -23,7 +23,7 @@ V = {
     "EXPIRED": "$ curl https://invoices.bookshop.example/1042\ncurl: (60) SSL certificate problem: certificate has expired",
     "REQUEST": "$ curl -v http://localhost:8080/1042\n...\n> GET /1042 HTTP/1.1\n> Host: localhost:8080\n> User-Agent: curl/8.7.1\n> Accept: */*\n...\nInvoice 1042: 40 euros",
     "NOKIND": "$ kubectl apply -f gateway.yaml\nerror: resource mapping not found for name: \"bookshop\" ...\nno matches for kind \"Gateway\" in version \"gateway.networking.k8s.io/v1\"\nensure CRDs are installed first",
-    "GATEWAY": out(BOX, "kubectl get gateway", 2),
+    "GATEWAY": "$ kubectl get gateway\nNAME      ... ADDRESS     PROGRAMMED\nbookshop  ... 10.96.7.204 True",      # without the columns CLASS and AGE, because of the phone
     "EMPTY": "$ curl -K door.txt -i https://invoices.bookshop.example/1042\nHTTP/2 404",
     "DESCRIBE": "$ kubectl describe httproute invoices\n...\n" + "\n".join(S + l if not l.startswith("Message:               Failed") else S + "Message:               ... service default/invoice not found." for l in desc) + "\n...",
     "COUNT1042": out(BOX, "for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c", 2).replace("curl -K door.txt https", "curl -K door.txt \\\n    https", 1),
@@ -33,7 +33,7 @@ V = {
     "COUNT1": f"{NUM[100 - a].capitalize()} answers come from the old version, and {NUM[a]} from the new one.",
     "COUNT2": f"{NUM[100 - b]} and {NUM[b]}",
     "M1": "90 Invoice 1042: 40 euros and 10 No such invoice", "MISS": "ten",
-    "HA": "lost calls: 0", "HASAY": "No call is lost. With only one proxy, all calls fail for about ten seconds.",
+    "HA": "lost calls: 0", "HASAY": "No call is lost. With only one proxy, all calls fail for about ten seconds when it crashes.",
     "HA2": "No lost call in six runs with about 300 calls each", "HA1": "All calls fail for 9 to 10 seconds, in three runs",
     "CERT": CERT_SAY, "CERTP": CERT_PAGE,
     "DELETE": "$ kubectl delete pvc invoice-files --wait=false\npersistentvolumeclaim \"invoice-files\" deleted from default namespace\n$ kubectl delete deployment invoices invoices-new\n...\n$ kubectl get pvc\nNo resources found in default namespace.\n$ kubectl get pv\nNo resources found",
@@ -42,13 +42,13 @@ W = BOX[BOX.index("## the worked example"):]
 C5 = lambda l: re.sub(r" +<unset> +\S+$", "", l)
 WORKED = [
     {"say": "A colleague starts the review app with its own claim. The Pod waits, and it has no log, because no container started.",
-     "code": out(W, "kubectl get pod reviews", 2), "lang": "text"},
+     "code": "$ kubectl get pod reviews\nNAME      READY   STATUS    ...\nreviews   0/1     Pending   ...", "lang": "text"},
     {"say": "Read the events of the Pod. They name the claim, so go one step further.",
      "code": "$ kubectl describe pod reviews\n...\n  Warning  FailedScheduling  ...\n  0/1 nodes are available:\n  pod has unbound immediate PersistentVolumeClaims.", "lang": "text"},
     {"say": "The claim is `Pending`. This alone is no fault, because the class of kind waits for a Pod. But here, a Pod is there. Look at the class: `fast`.",
-     "code": "$ kubectl get pvc reviews\nNAME      STATUS    ...   STORAGECLASS\nreviews   Pending   ...   fast\n$ kubectl describe pvc reviews\n...\n  Warning  ProvisioningFailed  ...\n  storageclass.storage.k8s.io \"fast\" not found", "lang": "text"},
+     "code": "$ kubectl get pvc reviews\nNAME      STATUS    ...   STORAGECLASS\nreviews   Pending   ...   fast\n$ kubectl describe pvc reviews\n...\n  Warning  ProvisioningFailed  ...\n  storageclass.storage.k8s.io\n  \"fast\" not found", "lang": "text"},
     {"say": "`kubectl get storageclass` shows only `standard`. So you take the line `storageClassName: fast` out of the file, and the claim gets the normal class. But a claim cannot change its class.",
      "code": "$ kubectl apply -f task-claim.yaml\n...\nThe PersistentVolumeClaim \"reviews\" is invalid: spec: Forbidden:\nspec is immutable after creation ...", "lang": "text"},
     {"say": "This claim never had a disk, so no file is lost. Delete it with its Pod, and start both again.",
-     "code": "$ kubectl delete -f task-claim.yaml\npersistentvolumeclaim \"reviews\" deleted from default namespace\npod \"reviews\" deleted from default namespace\n$ kubectl apply -f task-claim.yaml\n$ kubectl get pvc reviews\nNAME      STATUS   ...   STORAGECLASS\nreviews   Bound    ...   standard", "lang": "text"},
+     "code": "$ kubectl delete -f task-claim.yaml\npersistentvolumeclaim \"reviews\" deleted ...\npod \"reviews\" deleted ...\n$ kubectl apply -f task-claim.yaml\n$ kubectl get pvc reviews\nNAME      STATUS   ...   STORAGECLASS\nreviews   Bound    ...   standard", "lang": "text"},
     {"say": "You went from the Pod to the claim, and from the claim to the class. Before you delete a claim that is `Bound`, stop: its disk goes too."}]

@@ -86,7 +86,7 @@ STEPS = [
         beat("The invoice app runs in a Pod on web-1.", "The invoice app runs in a pod on web one.", ["n1"], [], [("n1", "invoice 1042", "sand")]),
         beat("Its Service has a private address, so other Pods can call it.", None, ["n1", "n2"], [], [("n2", "a call from inside: yes", "mint")]),
         beat("Sam calls the same address from outside, and nobody answers.", None, ["who"], [("who", "req")], [("left", "timed out", "danger")]),
-        beat("So each app got a public door, and that makes fourteen.", None, ["door0", "sheet"], [], [("door", "one of 14 doors", "sand"), ("routes", "only 13 lines", "danger")]),
+        beat("So each app got a public door, and that makes fourteen.", None, ["door0", "sheet"], [], [("door", "one of 14 doors", "sand"), ("routes", "only 13 lines", "danger")], door0=OPEN),
     ], ("warn", "The trap", "Each public door has a certificate with its own last day."), swap={"door": "door0"}, hide=["routes"], more=["sheet"], n1=node("o"), n2=node("oo")),
 
     step("One door reads the name of each request", "nora", [

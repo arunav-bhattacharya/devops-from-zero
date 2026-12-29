@@ -15,7 +15,7 @@
 ## Where the comparison stops
 
 1. A guard can answer a question that no sign answers. The proxy knows only its list, and answers 404. Step 9 shows this.
-2. Nora, the letter and the fourteen apps are examples. The lab has two apps, the shop and the invoices. The fourteen addresses in step 4 are written by hand into a test cluster, because it has no cloud. The price is the one of AWS in the region US East, seen on 28 December 2026: 0.0225 dollars for one hour, with no traffic. 730 hours are one month.
+2. Nora, the letter and the fourteen apps are examples. The lab has two apps, the shop and the invoices. The fourteen addresses in step 4 are written by hand into a test cluster, because it has no cloud. The price is the one of AWS in the region US East, seen on 28 December 2026: 0.0225 dollars for one hour, with no traffic. The public addresses cost extra. 730 hours are one month.
 3. The test cluster runs on a laptop with kind, and it has no public address. So the way to its door is kubectl port-forward. Step 15 says this.
 4. The certificate of the test comes from a practice authority that no browser trusts. Step 14 says this.
 5. The old certificate of step 5 comes from a test with a web server in a container. Its last day is 30 November, and the story plays on 1 December.
@@ -42,17 +42,17 @@
 | 13 | What is a Gateway? |  | 37 s |
 | 14 | One certificate for all names |  | 40 s |
 | 15 | The door opens |  | 40 s |
-| 16 | What is an HTTPRoute? |  | 32 s |
+| 16 | What is an HTTPRoute? |  | 31 s |
 | 17 | Two names, one door |  | 31 s |
 | 18 | One wrong letter |  | 37 s |
-| 19 | Only one customer of ten |  | 36 s |
-| 20 | One hundred requests, counted |  | 38 s |
+| 19 | Only one customer of ten |  | 43 s |
+| 20 | One hundred requests, counted |  | 40 s |
 | 21 | The invoice that is not there |  | 32 s |
 | 22 | The Pod goes, and its files go |  | 40 s |
 | 23 | A folder that stays |  | 37 s |
 | 24 | Who orders the disk? |  | 37 s |
 | 25 | Who gives the disk? |  | 40 s |
-| 26 | The same test again |  | 35 s |
+| 26 | The same test again |  | 41 s |
 | 27 | When does the disk go? |  | 34 s |
 | 28 | Enter, route, keep |  | 31 s |
 | 29 | When the one door is closed |  | 43 s |
@@ -60,7 +60,7 @@
 | 31 | Dos and don’ts |  | 38 s |
 | 32 | Nora sees her invoice, and your turn |  | 34 s |
 
-Total: about 19:42.
+Total: about 19:53.
 
 ### 1. The door that nobody renewed
 
@@ -149,8 +149,8 @@ Total: about 19:42.
 
 1. Look at the text that Nora's phone sends. It is a request: a question to a web server.
 2. It has some lines, and two of them are important here.
-3. The first line has the path: slash ten forty-two. This is the invoice that she wants.
-4. The second one has the host: the name invoices dot bookshop dot example.
+3. The first line says GET: give me. Then comes the path, /1042: the invoice that she wants.
+4. The second one has the host: the name invoices.bookshop.example.
 5. The browser takes both from the address of the page, and writes them into each request.
 6. Now a customer opens the start page of the shop. The path is only a slash. The host is different.
 7. Even when both requests go to the same address, their text still says which app they want.
@@ -210,7 +210,7 @@ Total: about 19:42.
 3. Then comes a listener: a place where the door waits for calls.
 4. Its port is four hundred forty-three, the normal port for HTTPS. A port is a numbered entrance.
 5. Its host begins with a star. The star stands for any word at this place.
-6. So the door takes invoices, shop, and each other name that ends with bookshop dot example.
+6. So the door takes invoices, shop, and each other name that ends with bookshop.example.
 7. One thing is missing. The door speaks HTTPS, so it must show a certificate.
 
 ### 14. One certificate for all names
@@ -218,7 +218,7 @@ Total: about 19:42.
 **Picture:** At the left fourteen cards with fourteen names and dates, small. At “star” one card in the middle, large: “*.bookshop.example”, “last day: in 90 days”. The fourteen cards go away behind it. At “tests” a stamp on it: “practice authority”. At “Secret” the terminal: kubectl create secret tls bookshop-cert \ and its next line, and the answer secret/bookshop-cert created. The card and a key go into a small safe with the name bookshop-cert. At sentence 5 the editor of gateway.yaml with its last three lines: tls, certificateRefs, name: bookshop-cert. At “opens” an envelope comes from Nora to the door, the door opens it, reads “Host: invoices...”, and gives the open sheet to the app in the cluster.
 
 1. A certificate has a name in it. Do fourteen names need fourteen certificates? No.
-2. The star works here too. One certificate is good for each name before bookshop dot example.
+2. The star works here too. One certificate is good for each name before bookshop.example.
 3. For his tests, Sam signs it himself. For real customers, a certificate authority signs it.
 4. He stores the file and its private key in a Secret, the place for passwords and keys.
 5. The Gateway names this Secret. So the door can show the certificate.
@@ -234,7 +234,7 @@ Total: about 19:42.
 3. After some seconds, kubectl get gateway says: programmed, true. The door is open.
 4. In a cloud, this door gets one load balancer, with one public address.
 5. A test cluster on a laptop has no cloud. So kubectl port-forward makes a tunnel to the door.
-6. The names are in no address book yet, so the small file door dot text shows curl the way.
+6. The names are in no address book yet, so the small file door.txt shows curl the way.
 7. Sam asks for the invoice: four hundred four. This is correct, because the list has no line yet.
 
 ### 16. What is an HTTPRoute?
@@ -243,7 +243,7 @@ Total: about 19:42.
 
 1. Now the first line of the list. Its kind is HTTPRoute, and it is a file of the invoice team.
 2. The parent is the door where this line belongs: the Gateway bookshop.
-3. Then comes the host: invoices dot bookshop dot example.
+3. Then comes the host: invoices.bookshop.example.
 4. And then the backend, the app behind the door: the Service invoices, with its port.
 5. So this file says the same as line one: who asks for this host goes to this Service.
 6. Sam sends it and asks again. Invoice ten forty-two: forty euros.
@@ -273,7 +273,7 @@ Total: about 19:42.
 
 ### 19. Only one customer of ten
 
-**Picture:** Two boxes behind the door: “invoices 1.0”, orange, and “invoices 1.1”, violet. At “rollout” a small picture: all copies turn violet, one after the other, and behind them many customers. At “few” the picture is taken back. At “ten requests” ten sheets stand in a row before the door: nine go to 1.0, one goes to 1.1. At “weights” the numbers 9 and 1 stand at the two ways, blue. At sentence 6 the numbers become 90 and 10, and under them the same picture as shares: “9 of 10”, “1 of 10”.
+**Picture:** Two boxes behind the door: “invoices 1.0”, orange, and “invoices 1.1”, violet. At “rollout” a small picture: all copies turn violet, one after the other, and behind them many customers. At “few” the picture is taken back. At “ten requests” ten sheets stand in a row before the door: nine go to 1.0, one goes to 1.1. At “weights” the numbers 9 and 1 stand at the two ways, blue. At sentence 6 the numbers become 90 and 10, and under them the same picture as shares: “9 of 10”, “1 of 10”. At the last sentence two short lines: more than one of ten, and fewer.
 
 1. The invoice team has a new version, and its tests are green. But customers do unusual things.
 2. A normal rollout gives the new version to all customers in some minutes.
@@ -281,6 +281,7 @@ Total: about 19:42.
 4. The door sees each request, so it can divide them. Take ten requests.
 5. Nine go to the old version, and one goes to the new one. Nine and one are the weights.
 6. A weight is a share, not a count. Ninety and ten give the same result as nine and one.
+7. Why one of ten? With more, a fault hurts more people. With fewer, it takes longer to find.
 
 ### 20. One hundred requests, counted
 
@@ -292,7 +293,7 @@ Total: about 19:42.
 4. Eighty-eight answers come from the old version, and twelve from the new one.
 5. He does it again: ninety-one and nine. The share is only about one of ten.
 6. The door chooses for each request alone, by chance. So with few requests, the numbers jump.
-7. To send all customers back, he writes a weight of zero for the new version.
+7. If he wants all customers back on the old version, he writes a weight of zero for the new one.
 
 ### 21. The invoice that is not there
 
@@ -335,7 +336,7 @@ Total: about 19:42.
 1. Who chooses this disk? The invoice team knows what it needs, but not which disks the cloud has.
 2. So the team writes only an order: one gigabyte, for one server at a time.
 3. This order is a kind too: the persistent volume claim. To claim means to say: this is for me.
-4. In the file, the claim has a name, invoice-files, and a size. One G i is about one gigabyte.
+4. In the file, the claim has a name, invoice-files, and a size. One Gi is about one gigabyte.
 5. Sam sends the file, and looks at it with kubectl get pvc. These letters are the short form.
 6. The status is pending: the order is there, but it has no disk yet.
 
@@ -353,14 +354,15 @@ Total: about 19:42.
 
 ### 26. The same test again
 
-**Picture:** The terminal: kubectl exec deployment/invoices -- python save.py 1042 40, answer “saved /invoices/1042.txt”. Then kubectl delete pod -l app=invoices, and kubectl get pods with the new name. Beside it the picture: the Pod goes, the disk with the sheet stays, a new Pod comes and is joined to the disk. At “forty euros” curl and its answer, green. At sentence 4 the Pod of version 1.1 gets joined to the same disk. At “one hundred” the loop and its output (notes): 100 Invoice 1042: 40 euros. At the last sentence the weights go from 9 and 1 to 0 and 1, and all sheets go to 1.1.
+**Picture:** The terminal: kubectl exec deployment/invoices -- python save.py 1042 40, answer “saved /invoices/1042.txt”. Then kubectl delete pod -l app=invoices, and kubectl get pods with the new name. Beside it the picture: the Pod goes, the disk with the sheet stays, a new Pod comes and is joined to the disk. At “forty euros” curl and its answer, green. At sentence 4 the Pod of version 1.1 gets joined to the same disk. At “one hundred” the loop and its output (notes): 100 Invoice 1042: 40 euros. At “real shop” the terminal goes: the three copies fly from the laptop of Sam onto a disk of the real shop. At the last sentence the weights go from 9 and 1 to 0 and 1, and all sheets go to 1.1.
 
 1. Sam saves Nora's invoice in the test cluster again, and it goes onto the disk.
 2. Then he deletes the Pod, as before. A new one comes, with a new name.
 3. He asks for the invoice: forty euros. The Pod is new, but the file is the same.
 4. The new version uses the same claim. This works because both Pods stand on the same server.
 5. He asks one hundred times, through the route with the two weights. All answers are right.
-6. Now the new version can get its small share of real customers, and later all of them.
+6. Sam makes the same change in the real shop, and copies the saved invoices onto the disk.
+7. Now the new version can get its small share of real customers, and later all of them.
 
 ### 27. When does the disk go?
 
@@ -390,7 +392,7 @@ Total: about 19:42.
 
 1. One door has one danger: when it is closed, all fourteen apps are closed.
 2. So Sam deletes one of the two proxies, while a program calls the door again and again.
-3. No call is lost. With only one proxy, all calls fail for about ten seconds.
+3. No call is lost. With only one proxy, all calls fail for about ten seconds when it crashes.
 4. The certificate is the second danger. With an old one, now each name fails, and not only one.
 5. So no person must remember it. A program such as cert-manager gets a new one in time.
 6. It puts it into the Secret. In a test, the door showed it after less than one second.

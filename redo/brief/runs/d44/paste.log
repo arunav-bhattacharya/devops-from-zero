@@ -1,0 +1,648 @@
+
+## box 1: Inside and outside
+$ kind create cluster --name bookshop --wait 90s
+Creating cluster "bookshop" ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ ✓ Preparing nodes 📦 
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 21s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+$ docker build -t bookshop:1.5 -f Dockerfile.health .
+sha256:af16eab641c26995ef7a5c76a8cae553969734a562e255062513cff6d3722ec7
+$ docker build -t invoices:1.0 -f Dockerfile.invoices .
+sha256:263a1ee5b52db01b7e50fc444a05adbb90614417fbda71e735a874494a3fb763
+$ docker build -t invoices:1.1 --build-arg 'VERSION=1.1' -f Dockerfile.invoices .
+sha256:400706b489996746e32422a79983b22257c1490c25ef79c81a4a59716b8684ad
+$ kind load docker-image bookshop:1.5 invoices:1.0 invoices:1.1 --name bookshop
+Image: "bookshop:1.5" with ID "sha256:af16eab641c26995ef7a5c76a8cae553969734a562e255062513cff6d3722ec7" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.0" with ID "sha256:263a1ee5b52db01b7e50fc444a05adbb90614417fbda71e735a874494a3fb763" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.1" with ID "sha256:400706b489996746e32422a79983b22257c1490c25ef79c81a4a59716b8684ad" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+$ kubectl apply -f bookshop-health.yaml -f invoices.yaml
+deployment.apps/bookshop created
+deployment.apps/invoices created
+service/invoices created
+$ kubectl wait deployment --all '--for=condition=Available' '--timeout=180s'
+deployment.apps/basket condition met
+deployment.apps/bookshop condition met
+deployment.apps/invoices condition met
+$ kubectl exec deployment/invoices -- python save.py 1042 40
+saved /invoices/1042.txt
+$ kubectl exec deployment/bookshop -- python -c 'import urllib.request as u; print(u.urlopen('\''http://invoices/1042'\'').read())'
+b'Invoice 1042: 40 euros\n'
+$ kubectl get service invoices
+NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+invoices   ClusterIP   10.96.88.69   <none>        80/TCP    9s
+$ kubectl get service invoices -o 'jsonpath={.spec.clusterIP}'
+$ curl --max-time 5 http://10.96.88.69/1042
+curl: (28) Connection timed out after 5004 milliseconds
+$ kubectl create service loadbalancer test '--tcp=80:8000'
+service/test created
+$ kubectl get service test
+NAME   TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+test   LoadBalancer   10.96.28.242   <pending>     80:30748/TCP   0s
+[86 s]
+
+## box 2: Read a request
+[1] 76716
+$ sleep 4
+$ kubectl port-forward service/invoices 8080:80
+$ curl -v http://localhost:8080/1042
+* Host localhost:8080 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8080...
+* Connected to localhost (::1) port 8080
+> GET /1042 HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.7.1
+> Accept: */*
+> 
+* Request completely sent off
+* HTTP 1.0, assume close after body
+< HTTP/1.0 200 OK
+< Server: BaseHTTP/0.6 Python/3.13.18
+< Date: Mon, 28 Dec 2026 23:04:06 GMT
+< 
+Invoice 1042: 40 euros
+* Closing connection
+$ curl --header 'Host: shop.bookshop.example' http://localhost:8080/1042
+Invoice 1042: 40 euros
+$ kubectl logs deployment/invoices
+invoices 1.0 listens on port 8000
+invoices /1042 200
+localhost:8080 /1042 200
+shop.bookshop.example /1042 200
+$ kill %%
+[6 s]
+
+## box 3: Open the door
+$ kubectl apply -f gateway.yaml
+error: resource mapping not found for name: "bookshop" namespace: "" from "gateway.yaml": no matches for kind "Gateway" in version "gateway.networking.k8s.io/v1"
+ensure CRDs are installed first
+$ helm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm --version v1.10.1 -n envoy-gateway-system --create-namespace
+Pulled: docker.io/envoyproxy/gateway-helm:v1.10.1
+Digest: sha256:5f9c690878489c3560d841a73a9d1228ed6616bbb4e40844aee9a853e0fdee9a
+NAME: envoy-gateway
+LAST DEPLOYED: Mon Dec 28 16:04:12 2026
+NAMESPACE: envoy-gateway-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+**************************************************************************
+*** PLEASE BE PATIENT: Envoy Gateway may take a few minutes to install ***
+**************************************************************************
+
+Envoy Gateway is an open source project for managing Envoy Proxy as a standalone or Kubernetes-based application gateway.
+
+Thank you for installing Envoy Gateway! 🎉
+
+Your release is named: envoy-gateway. 🎉
+
+Your release is in namespace: envoy-gateway-system. 🎉
+
+To learn more about the release, try:
+
+  $ helm status envoy-gateway -n envoy-gateway-system
+  $ helm get all envoy-gateway -n envoy-gateway-system
+
+To have a quickstart of Envoy Gateway, please refer to https://gateway.envoyproxy.io/latest/tasks/quickstart.
+
+To get more details, please visit https://gateway.envoyproxy.io and https://github.com/envoyproxy/gateway.
+$ kubectl wait -n envoy-gateway-system deployment/envoy-gateway '--for=condition=Available' '--timeout=5m'
+deployment.apps/envoy-gateway condition met
+$ ./make-cert.sh
+subject=CN=*.bookshop.example
+notAfter=Mar 28 23:04:24 2027 GMT
+$ kubectl create secret tls bookshop-cert '--cert=cert/door.crt' '--key=cert/door.key'
+secret/bookshop-cert created
+$ kubectl apply -f gateway-class.yaml -f gateway.yaml
+gatewayclass.gateway.networking.k8s.io/envoy created
+envoyproxy.gateway.envoyproxy.io/two-copies created
+gateway.gateway.networking.k8s.io/bookshop created
+$ kubectl wait gateway/bookshop '--for=condition=Programmed' '--timeout=180s'
+gateway.gateway.networking.k8s.io/bookshop condition met
+$ kubectl get gateway
+NAME       CLASS   ADDRESS         PROGRAMMED   AGE
+bookshop   envoy   10.96.245.107   True         12s
+[1] 77789
+$ sleep 4
+$ kubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443
+$ curl -K door.txt -i https://invoices.bookshop.example/1042
+HTTP/2 404 
+date: Mon, 28 Dec 2026 23:04:41 GMT
+[33 s]
+
+## box 4: Two routes and one wrong letter
+$ kubectl apply -f route-shop.yaml -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/shop created
+httproute.gateway.networking.k8s.io/invoices created
+$ sleep 5
+$ curl -K door.txt https://shop.bookshop.example/
+Bookshop 1.5
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+$ kubectl apply -f route-invoices-wrong.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+$ sleep 5
+$ curl -K door.txt -i https://invoices.bookshop.example/1042
+HTTP/2 500 
+date: Mon, 28 Dec 2026 23:04:53 GMT
+
+$ kubectl describe httproute invoices
+Name:         invoices
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+API Version:  gateway.networking.k8s.io/v1
+Kind:         HTTPRoute
+Metadata:
+  Creation Timestamp:  2026-12-28T23:04:42Z
+  Generation:          2
+  Resource Version:    1064
+  UID:                 707efe8b-2852-4d15-ac0a-2397adda6dfd
+Spec:
+  Hostnames:
+    invoices.bookshop.example
+  Parent Refs:
+    Group:  gateway.networking.k8s.io
+    Kind:   Gateway
+    Name:   bookshop
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    invoice
+      Port:    80
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /
+Status:
+  Parents:
+    Conditions:
+      Last Transition Time:  2026-12-28T23:04:48Z
+      Message:               Route is accepted
+      Observed Generation:   2
+      Reason:                Accepted
+      Status:                True
+      Type:                  Accepted
+      Last Transition Time:  2026-12-28T23:04:48Z
+      Message:               Failed to process route rule 0 backendRef 0: service default/invoice not found.
+      Observed Generation:   2
+      Reason:                BackendNotFound
+      Status:                False
+      Type:                  ResolvedRefs
+    Controller Name:         gateway.envoyproxy.io/gatewayclass-controller
+    Parent Ref:
+      Group:  gateway.networking.k8s.io
+      Kind:   Gateway
+      Name:   bookshop
+Events:       <none>
+$ kubectl apply -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+$ sleep 5
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[17 s]
+
+## box 5: One of ten
+$ kubectl apply -f invoices-new.yaml
+deployment.apps/invoices-new created
+service/invoices-new created
+$ kubectl rollout status deployment/invoices-new
+Waiting for deployment "invoices-new" rollout to finish: 0 of 1 updated replicas are available...
+deployment "invoices-new" successfully rolled out
+$ kubectl apply -f route-invoices-weight.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+$ sleep 5
+$ seq 100
+$ sort
+$ uniq -c
+$ curl -K door.txt https://invoices.bookshop.example/
+  91 Invoices 1.0
+   9 Invoices 1.1
+$ seq 100
+$ sort
+$ uniq -c
+$ curl -K door.txt https://invoices.bookshop.example/
+  91 Invoices 1.0
+   9 Invoices 1.1
+$ sort
+$ seq 100
+$ uniq -c
+$ curl -K door.txt https://invoices.bookshop.example/1042
+  89 Invoice 1042: 40 euros
+  11 No such invoice
+[26 s]
+
+## box 6: Save the files, then lose them
+$ kubectl apply -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+$ kubectl get pods -l 'app=invoices' -o 'jsonpath={.items[0].metadata.name}'
+$ kubectl cp invoices-66477c444f-77tcq:/invoices saved-invoices
+tar: Removing leading `/' from member names
+$ cat saved-invoices/1042.txt
+Invoice 1042: 40 euros
+$ kubectl delete pod -l 'app=invoices'
+pod "invoices-66477c444f-77tcq" deleted from default namespace
+$ kubectl wait pod -l 'app=invoices' '--for=condition=Ready' '--timeout=60s'
+pod/invoices-66477c444f-z5f7m condition met
+$ sleep 5
+$ curl -K door.txt https://invoices.bookshop.example/1042
+No such invoice
+[10 s]
+
+## box 7: A disk for the invoices
+$ kubectl apply -f invoices-claim.yaml
+persistentvolumeclaim/invoice-files created
+$ kubectl get pvc
+NAME            STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Pending                                      standard       <unset>                 0s
+$ kubectl apply -f invoices-stay.yaml
+deployment.apps/invoices configured
+deployment.apps/invoices-new configured
+$ kubectl rollout status deployment/invoices
+Waiting for deployment "invoices" rollout to finish: 1 old replicas are pending termination...
+deployment "invoices" successfully rolled out
+$ kubectl rollout status deployment/invoices-new
+deployment "invoices-new" successfully rolled out
+$ sleep 10
+$ kubectl get pvc
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Bound    pvc-11d844e9-498a-40b7-b4dc-7f9084ccb025   1Gi        RWO            standard       <unset>                 20s
+$ kubectl get pods -l 'app=invoices' -o 'jsonpath={.items[0].metadata.name}'
+$ kubectl cp saved-invoices/1042.txt invoices-5f65845c7c-4fn69:/invoices/1042.txt
+$ kubectl delete pod -l 'app=invoices'
+pod "invoices-5f65845c7c-4fn69" deleted from default namespace
+$ kubectl wait pod -l 'app=invoices' '--for=condition=Ready' '--timeout=60s'
+pod/invoices-5f65845c7c-zjm8c condition met
+$ sleep 5
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+$ kubectl apply -f route-invoices-weight.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+$ sleep 5
+$ seq 100
+$ sort
+$ uniq -c
+$ curl -K door.txt https://invoices.bookshop.example/1042
+ 100 Invoice 1042: 40 euros
+[44 s]
+
+## box 8: Check the last day and the rule
+$ openssl s_client -connect localhost:8443 -servername shop.bookshop.example
+$ openssl x509 -noout -enddate
+notAfter=Mar 28 23:04:24 2027 GMT
+$ kubectl get pv -o 'custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy'
+CLAIM           RULE
+invoice-files   Delete
+$ kubectl get pvc invoice-files -o 'jsonpath={.spec.volumeName}'
+$ kubectl patch pv pvc-11d844e9-498a-40b7-b4dc-7f9084ccb025 -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+persistentvolume/pvc-11d844e9-498a-40b7-b4dc-7f9084ccb025 patched
+$ kill %%
+$ kubectl get pods -n envoy-gateway-system -o name
+$ grep door
+$ head -1
+[1]  + terminated  kubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443 
+$ kubectl delete -n envoy-gateway-system pod/bookshop-door-fbf4cdcd6-c7x9r
+pod "bookshop-door-fbf4cdcd6-c7x9r" deleted from envoy-gateway-system namespace
+$ sleep 5
+[1] 81826
+$ sleep 4
+$ kubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443
+$ curl -K door.txt https://shop.bookshop.example/
+Bookshop 1.5
+[23 s]
+
+## the worked example
+$ kubectl apply -f task-claim.yaml
+persistentvolumeclaim/reviews created
+pod/reviews created
+$ kubectl get pod reviews
+NAME      READY   STATUS    RESTARTS   AGE
+reviews   0/1     Pending   0          6s
+$ kubectl describe pod reviews | tail -4
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  7s    default-scheduler  0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+$ kubectl get pvc reviews
+NAME      STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+reviews   Pending                                      fast           <unset>                 7s
+$ kubectl describe pvc reviews | tail -4
+Events:
+  Type     Reason              Age              From                         Message
+  ----     ------              ----             ----                         -------
+  Warning  ProvisioningFailed  2s (x2 over 8s)  persistentvolume-controller  storageclass.storage.k8s.io "fast" not found
+$ kubectl get storageclass
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  3m50s
+$ kubectl apply -f task-claim.yaml
+pod/reviews configured
+The PersistentVolumeClaim "reviews" is invalid: spec: Forbidden: spec is immutable after creation except resources.requests and volumeAttributesClassName for bound claims
+@@ -10,7 +10,7 @@
+   }
+  },
+  "VolumeName": "",
+- "StorageClassName": "fast",
++ "StorageClassName": null,
+  "VolumeMode": "Filesystem",
+  "DataSource": null,
+  "DataSourceRef": null,
+[exit 1]
+$ kubectl delete -f task-claim.yaml
+persistentvolumeclaim "reviews" deleted from default namespace
+pod "reviews" deleted from default namespace
+$ kubectl apply -f task-claim.yaml
+persistentvolumeclaim/reviews created
+pod/reviews created
+$ kubectl wait pod/reviews --for=condition=Ready --timeout=120s
+pod/reviews condition met
+$ kubectl get pod,pvc
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/basket-78fd959bfd-4254n         1/1     Running   0          3m22s
+pod/bookshop-7fb4695879-bxx9v       1/1     Running   0          3m22s
+pod/bookshop-7fb4695879-m5pvc       1/1     Running   0          3m22s
+pod/bookshop-7fb4695879-mptk7       1/1     Running   0          3m22s
+pod/invoices-5f65845c7c-zjm8c       1/1     Running   0          73s
+pod/invoices-new-68fcf87dd7-9f2l7   1/1     Running   0          94s
+pod/reviews                         1/1     Running   0          16s
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/invoice-files   Bound    pvc-11d844e9-498a-40b7-b4dc-7f9084ccb025   1Gi        RWO            standard       <unset>                 94s
+persistentvolumeclaim/reviews         Bound    pvc-d9cd0ed0-b355-4311-a0b0-7d100f692bcc   1Gi        RWO            standard       <unset>                 16s
+$ kubectl delete -f task-claim.yaml
+persistentvolumeclaim "reviews" deleted from default namespace
+pod "reviews" deleted from default namespace
+
+## the task
+$ kubectl apply -f task-help.yaml
+deployment.apps/help created
+service/help created
+httproute.gateway.networking.k8s.io/help created
+$ kubectl rollout status deployment/help --timeout=120s
+Waiting for deployment "help" rollout to finish: 0 of 1 updated replicas are available...
+deployment "help" successfully rolled out
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 404 
+date: Mon, 28 Dec 2026 23:07:18 GMT
+$ kubectl describe httproute help | tail -12
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    help
+      Port:    8080
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /
+Events:         <none>
+$ kubectl get httproutes
+NAME       HOSTNAMES                       AGE
+help       ["help.bookshop.example"]       5s
+invoices   ["invoices.bookshop.example"]   2m36s
+shop       ["shop.bookshop.example"]       2m36s
+$ kubectl apply -f task-help.yaml
+deployment.apps/help unchanged
+service/help unchanged
+httproute.gateway.networking.k8s.io/help configured
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 500 
+date: Mon, 28 Dec 2026 23:07:24 GMT
+$ kubectl describe httproute help
+Name:         help
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+API Version:  gateway.networking.k8s.io/v1
+Kind:         HTTPRoute
+Metadata:
+  Creation Timestamp:  2026-12-28T23:07:13Z
+  Generation:          2
+  Resource Version:    1714
+  UID:                 b801e05c-c17d-428a-b92d-60f63404e9a1
+Spec:
+  Hostnames:
+    help.bookshop.example
+  Parent Refs:
+    Group:  gateway.networking.k8s.io
+    Kind:   Gateway
+    Name:   bookshop
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    help
+      Port:    8080
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /
+Status:
+  Parents:
+    Conditions:
+      Last Transition Time:  2026-12-28T23:07:19Z
+      Message:               Route is accepted
+      Observed Generation:   2
+      Reason:                Accepted
+      Status:                True
+      Type:                  Accepted
+      Last Transition Time:  2026-12-28T23:07:19Z
+      Message:               Failed to process route rule 0 backendRef 0: TCP Port 8080 not found on Service default/help.
+      Observed Generation:   2
+      Reason:                PortNotFound
+      Status:                False
+      Type:                  ResolvedRefs
+    Controller Name:         gateway.envoyproxy.io/gatewayclass-controller
+    Parent Ref:
+      Group:  gateway.networking.k8s.io
+      Kind:   Gateway
+      Name:   bookshop
+Events:       <none>
+$ kubectl apply -f task-help.yaml
+deployment.apps/help unchanged
+service/help unchanged
+httproute.gateway.networking.k8s.io/help configured
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 200 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:07:30 GMT
+content-type: text/html
+content-length: 615
+last-modified: Tue, 24 Mar 2026 18:33:23 GMT
+etag: "69c2d8f3-267"
+accept-ranges: bytes
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ kubectl exec deployment/help -- sh -c 'echo "Call us: 555 0100" > /usr/share/nginx/html/index.html'
+
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 200 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:07:31 GMT
+content-type: text/html
+content-length: 18
+last-modified: Mon, 28 Dec 2026 23:07:31 GMT
+etag: "6b32ebb3-12"
+accept-ranges: bytes
+
+Call us: 555 0100
+$ kubectl delete pod -l app=help
+pod "help-68bc999bf4-b5shh" deleted from default namespace
+$ kubectl rollout status deployment/help --timeout=120s
+Waiting for deployment "help" rollout to finish: 0 of 1 updated replicas are available...
+deployment "help" successfully rolled out
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 200 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:07:37 GMT
+content-type: text/html
+content-length: 615
+last-modified: Tue, 24 Mar 2026 18:33:23 GMT
+etag: "69c2d8f3-267"
+accept-ranges: bytes
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ kubectl apply -f task-help.yaml
+deployment.apps/help configured
+service/help unchanged
+httproute.gateway.networking.k8s.io/help configured
+$ kubectl apply -f help-files.yaml
+persistentvolumeclaim/help-files created
+$ kubectl rollout status deployment/help --timeout=120s
+Waiting for deployment "help" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "help" rollout to finish: 1 old replicas are pending termination...
+deployment "help" successfully rolled out
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 403 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:07:59 GMT
+content-type: text/html
+content-length: 153
+
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ kubectl exec deployment/help -- sh -c 'echo "Call us: 555 0100" > /usr/share/nginx/html/index.html'
+
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 200 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:07:59 GMT
+content-type: text/html
+content-length: 18
+last-modified: Mon, 28 Dec 2026 23:07:59 GMT
+etag: "6b32ebcf-12"
+accept-ranges: bytes
+
+Call us: 555 0100
+$ kubectl delete pod -l app=help
+pod "help-5844f4bfbc-ffs5k" deleted from default namespace
+$ kubectl rollout status deployment/help --timeout=120s
+Waiting for deployment "help" rollout to finish: 0 of 1 updated replicas are available...
+deployment "help" successfully rolled out
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 200 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:08:04 GMT
+content-type: text/html
+content-length: 18
+last-modified: Mon, 28 Dec 2026 23:07:59 GMT
+etag: "6b32ebcf-12"
+accept-ranges: bytes
+
+Call us: 555 0100
+
+## the drill
+$ kubectl apply --dry-run=server -f drill.yaml
+httproute.gateway.networking.k8s.io/reviews created (server dry run)
+persistentvolumeclaim/review-photos created (server dry run)
+
+## the rule with a path
+$ kubectl apply -f path.yaml
+httproute.gateway.networking.k8s.io/shop configured
+$ curl -K door.txt https://shop.bookshop.example/
+Bookshop 1.5
+$ curl -K door.txt -i https://shop.bookshop.example/help
+HTTP/2 404 
+server: nginx/1.28.3
+date: Mon, 28 Dec 2026 23:08:11 GMT
+content-type: text/html
+content-length: 153
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+end

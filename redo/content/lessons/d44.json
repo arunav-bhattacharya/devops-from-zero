@@ -43,7 +43,7 @@
     5
    ],
    "still": "4.96",
-   "body": "Call the invoice app from inside the cluster and from your laptop, and compare the two answers.\n\nA short reminder: a [cluster](#d38) is a group of servers that Kubernetes manages. Each copy of an app lives in a [Pod](#d39). A [Service](#d41) gives an app one fixed name and one fixed address in the cluster.\n\nThis address is private. Such a number works only in its own network, as [the lesson about networks](#d12) shows. The type of the Service decides who can call it:\n\n| Type | Who can call it | Where you use it |\n|---|---|---|\n| `ClusterIP`, the normal one | Only Pods in the cluster | Apps behind the door |\n| `NodePort` | Each machine that can reach a server, on a port from 30000 on | Short tests |\n| `LoadBalancer` | The internet | The public door |\n\n`LoadBalancer` is an order to a cloud. The cloud starts a load balancer with a public address and writes the address into the Service. In kind, there is no cloud, so the column `EXTERNAL-IP` says `<pending>`, and it stays so.\n\nFor one app, this is good. Now count for fourteen. In AWS, in the region US East, one load balancer costs 0.0225 dollars for each hour, with no traffic:\n\n| Doors | One hour | One month (730 hours) |\n|---|---|---|\n| 1 | 0.0225 | 16 dollars |\n| 14 | 0.315 | 230 dollars |\n\nThe traffic costs extra. But the price is not the only cost. Each public door needs a [certificate](#d11): a small signed file that proves its name. It has a last day, and curl shows an old one like this:\n\n```text\n$ curl https://invoices.bookshop.example/1042\ncurl: (60) SSL certificate problem: certificate has expired\n```\n\nThe app behind this door was healthy. No check of the app sees such a fault, because the check does not come through the door.",
+   "body": "Call the invoice app from inside the cluster and from your laptop, and compare the two answers.\n\nA short reminder: a [cluster](#d38) is a group of servers that Kubernetes manages. Each copy of an app lives in a [Pod](#d39). A [Service](#d41) gives an app one fixed name and one fixed address in the cluster.\n\nThis address is private. Such a number works only in its own network, as [the lesson about networks](#d12) shows. The type of the Service decides who can call it:\n\n| Type | Who can call it | Where you use it |\n|---|---|---|\n| `ClusterIP`, the normal one | Only Pods in the cluster | Apps behind the door |\n| `NodePort` | Each machine that can reach a server, on a port from 30000 on | Short tests |\n| `LoadBalancer` | The internet | The public door |\n\n`LoadBalancer` is an order to a cloud. The cloud starts a load balancer with a public address and writes the address into the Service. In kind, there is no cloud, so the column `EXTERNAL-IP` says `<pending>`, and it stays so.\n\nFor one app, this is good. Now count for fourteen. In AWS, in the region US East, one load balancer costs 0.0225 dollars for each hour, with no traffic:\n\n| Doors | One hour | One month (730 hours) |\n|---|---|---|\n| 1 | 0.0225 | 16 dollars |\n| 14 | 0.315 | 230 dollars |\n\nThe traffic and the public addresses cost extra. But the price is not the only cost. Each public door needs a [certificate](#d11): a small signed file that proves its name. It has a last day, and curl shows an old one like this:\n\n```text\n$ curl https://invoices.bookshop.example/1042\ncurl: (60) SSL certificate problem: certificate has expired\n```\n\nThe app behind this door was healthy. No check of the app sees such a fault, because the check does not come through the door.",
    "try": {
     "title": "Inside and outside",
     "minutes": 10,
@@ -84,21 +84,21 @@
     10
    ],
    "still": "9.96",
-   "body": "Read one request as text, and you see why one address is enough.\n\nA browser sends each request as lines of text. With `-v`, curl shows what it sends, with `>` before each line:\n\n```text\n$ curl -v http://localhost:8080/1042\n...\n> GET /1042 HTTP/1.1\n> Host: localhost:8080\n> User-Agent: curl/8.7.1\n> Accept: */*\n...\nInvoice 1042: 40 euros\n```\n\n| Line | Name | What the door can do with it |\n|---|---|---|\n| `GET /1042` | Path | Send `/help` to one app and all others to a second app |\n| `Host: ...` | Host | Send each name to its own app |\n\nThis is why web servers had many sites on one address long before Kubernetes: the [reverse proxy](#d11) nginx does the same with its `server_name`.\n\nWith HTTPS, the text is encrypted. How does the door choose a certificate, before it can read the host? The browser also sends the name at the start of the connection, in clear text. This field is the SNI, Server Name Indication. So a person on the way can see which site you open, but not which page.\n\nBe careful with one thing: the host is only a text that the caller writes. Everybody can write another one. So a door that sends requests by the host does not protect an app. An app that must stay private gets no route.",
+   "body": "Read one request as text, and you see why one address is enough.\n\nA browser sends each request as lines of text. With `-v`, curl shows what it sends, with `>` before each line:\n\n```text\n$ curl -v http://localhost:8080/1042\n...\n> GET /1042 HTTP/1.1\n> Host: localhost:8080\n> User-Agent: curl/8.7.1\n> Accept: */*\n...\nInvoice 1042: 40 euros\n```\n\n| Line | Name | What the door can do with it |\n|---|---|---|\n| `GET /1042` | Path | Send `/help` to one app and all others to a second app |\n| `Host: ...` | Host | Send each name to its own app |\n\n`GET` means: give me this page. This is why web servers had many sites on one address long before Kubernetes: the [reverse proxy](#d11) nginx does the same with its `server_name`.\n\nWith HTTPS, the text is encrypted. How does the door choose a certificate, before it can read the host? The browser also sends the name at the start of the connection, in clear text. This field is the SNI, Server Name Indication. So a person on the way can see which site you open, but not which page.\n\nBe careful with one thing: the host is only a text that the caller writes. Everybody can write another one. So a door that sends requests by the host does not protect an app. An app that must stay private gets no route.",
    "try": {
     "title": "Read a request",
     "minutes": 5,
     "steps": [
-     "Run the first line of the box in a second terminal window. It makes a tunnel to the invoice app, and it must stay open.",
-     "In the first window, run the second line. The lines with `>` are the request. Find the path and the host.",
-     "Run the third line. It writes another host into the request.",
-     "Run the last line. The app wrote down which host each request had. Then stop the tunnel with Control and C."
+     "Run the first two lines of the box. They make a tunnel to the invoice app. The sign `&` starts it in the background, so your window stays free.",
+     "Run the next line. The lines with `>` are the request. Find the path and the host.",
+     "Run the next line. It writes another host into the request.",
+     "Run the last two lines. The app wrote down which host each request had. `kill %%` stops the tunnel."
     ],
     "expect": "The last two lines of the log: `localhost:8080 /1042 200` and `shop.bookshop.example /1042 200`. Both calls went to the same address. The app does not care about the host, but a door can read it.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl port-forward service/invoices 8080:80\ncurl -v http://localhost:8080/1042\ncurl --header 'Host: shop.bookshop.example' http://localhost:8080/1042\nkubectl logs deployment/invoices"
+     "src": "kubectl port-forward service/invoices 8080:80 > /dev/null &\nsleep 4\ncurl -v http://localhost:8080/1042\ncurl --header 'Host: shop.bookshop.example' http://localhost:8080/1042\nkubectl logs deployment/invoices\nkill %%"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The two lines of a request are a table.",
@@ -119,7 +119,7 @@
     15
    ],
    "still": "14.96",
-   "body": "Bring the kinds and the controller first, and then the door.\n\nWithout the kinds, the cluster does not know the word:\n\n```text\n$ kubectl apply -f gateway.yaml\nerror: resource mapping not found for name: \"bookshop\" ...\nno matches for kind \"Gateway\" in version \"gateway.networking.k8s.io/v1\"\nensure CRDs are installed first\n```\n\n`ensure CRDs are installed first` names the cure. A CRD, custom resource definition, is the description of a new kind: its name and its fields. The command `helm install` brings these descriptions and the controller. [Helm and Kustomize](#d45) explains helm.\n\nThree objects belong to the door:\n\n| Object | What it says | Who writes it |\n|---|---|---|\n| GatewayClass | Which controller builds the doors | The team of the cluster |\n| Gateway | Port, names and certificate of one door | The team of the cluster |\n| HTTPRoute | Which host goes to which Service | The team of each app |\n\nThis is the full door:\n\n```yaml gateway.yaml:6,11,14\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: bookshop\nspec:\n  gatewayClassName: envoy\n  listeners:\n    - name: https\n      port: 443\n      protocol: HTTPS\n      hostname: \"*.bookshop.example\"\n      tls:\n        certificateRefs:\n          - name: bookshop-cert\n```\n\n`certificateRefs` names a [Secret](#d42) of the type `kubernetes.io/tls`. It has the certificate and its private key.\n\nThe star in the name has a limit. In a certificate, `*.bookshop.example` is good for `shop.bookshop.example`, but not for `bookshop.example` and not for `old.shop.bookshop.example`. For the first one, put a second name into the certificate.\n\nRead the answer of the cluster:\n\n```text\n$ kubectl get gateway\nNAME       CLASS   ADDRESS       PROGRAMMED   AGE\nbookshop   envoy   10.96.7.204   True         33s\n```\n\n`PROGRAMMED` is `True` when the proxy has its settings. In a cloud, `ADDRESS` is the public address. In our file `gateway-class.yaml`, one line asks for a Service of the type `ClusterIP`, because kind has no load balancer. In a cloud, leave this line out.\n\nA request now ends in 404, and it comes from the proxy, not from an app:\n\n```text\n$ curl -K door.txt -i https://invoices.bookshop.example/1042\nHTTP/2 404\n```",
+   "body": "Bring the kinds and the controller first, and then the door.\n\nWithout the kinds, the cluster does not know the word:\n\n```text\n$ kubectl apply -f gateway.yaml\nerror: resource mapping not found for name: \"bookshop\" ...\nno matches for kind \"Gateway\" in version \"gateway.networking.k8s.io/v1\"\nensure CRDs are installed first\n```\n\n`ensure CRDs are installed first` names the cure. A CRD, custom resource definition, is the description of a new kind: its name and its fields. The command `helm install` brings these descriptions and the controller. [Helm and Kustomize](#d45) explains helm.\n\nThree objects belong to the door:\n\n| Object | What it says | Who writes it |\n|---|---|---|\n| GatewayClass | Which controller builds the doors | The team of the cluster |\n| Gateway | Port, names and certificate of one door | The team of the cluster |\n| HTTPRoute | Which host goes to which Service | The team of each app |\n\nThis is the full door:\n\n```yaml gateway.yaml:6,11,14\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: bookshop\nspec:\n  gatewayClassName: envoy\n  listeners:\n    - name: https\n      port: 443\n      protocol: HTTPS\n      hostname: \"*.bookshop.example\"\n      tls:\n        certificateRefs:\n          - name: bookshop-cert\n```\n\n`certificateRefs` names a [Secret](#d42) of the type `kubernetes.io/tls`. It has the certificate and its private key.\n\nThe star in the name has a limit. In a certificate, `*.bookshop.example` is good for `shop.bookshop.example`, but not for `bookshop.example` and not for `old.shop.bookshop.example`. For the first one, put a second name into the certificate.\n\nRead the answer of the cluster:\n\n```text\n$ kubectl get gateway\nNAME      ... ADDRESS     PROGRAMMED\nbookshop  ... 10.96.7.204 True\n```\n\n`PROGRAMMED` is `True` when the proxy has its settings. In a cloud, `ADDRESS` is the public address. In our file `gateway-class.yaml`, one line asks for a Service of the type `ClusterIP`, because kind has no load balancer. In a cloud, leave this line out.\n\nA request now ends in 404, and it comes from the proxy, not from an app:\n\n```text\n$ curl -K door.txt -i https://invoices.bookshop.example/1042\nHTTP/2 404\n```",
    "try": {
     "title": "Open the door",
     "minutes": 10,
@@ -128,14 +128,14 @@
      "Run the next two lines. They install Envoy Gateway and wait for it.",
      "Run the next two lines. They make a practice certificate, and put it into a Secret.",
      "Run the next three lines. They open the door, wait for it, and show it.",
-     "Run the line with `port-forward` in the second window. It must stay open for the next boxes.",
-     "Run the last line in the first window."
+     "Run the next two lines. They make a tunnel to the door, in the background. Keep this window open for the next boxes.",
+     "Run the last line. If a later call does not connect, the tunnel stopped. Then type `kill %%`, and start it again with the command `kubectl port-forward`."
     ],
     "expect": "First `no matches for kind \"Gateway\"`. At the end `PROGRAMMED` is `True`, and the call gets `HTTP/2 404`. The door is open, but it has no route.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443\ncurl -K door.txt -i https://invoices.bookshop.example/1042"
+     "src": "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &\nsleep 4\ncurl -K door.txt -i https://invoices.bookshop.example/1042"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three objects are a table, and the part has the complete file.",
@@ -161,21 +161,21 @@
     18
    ],
    "still": "17.96",
-   "body": "Write one route for each app, and read its status before you trust it.\n\n```yaml route-invoices.yaml:7,8,11\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: invoices\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"invoices.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: invoices\n          port: 80\n```\n\nA rule can also look at the path. This part sends `/help` to a second Service, and all others to the first one:\n\n```yaml\nrules:\n  - matches:\n      - path: { type: PathPrefix, value: /help }\n    backendRefs:\n      - { name: help, port: 80 }\n  - backendRefs:\n      - { name: bookshop, port: 80 }\n```\n\nIf two rules fit, the longer path wins. The order of the lines does not decide.\n\nA wrong word in a route gives no error at `kubectl apply`. The route tells you later, in its status:\n\n```text\n$ kubectl describe httproute invoices\n...\n  Message:               Route is accepted\n  Reason:                Accepted\n  Status:                True\n  Type:                  Accepted\n  Message:               ... service default/invoice not found.\n  Reason:                BackendNotFound\n  Status:                False\n  Type:                  ResolvedRefs\n...\n```\n\nThe number of the answer helps you to find the place of the fault:\n\n| Answer | Who says it | Usual reason |\n|---|---|---|\n| 404, empty text | The door | No route has this host, or the route names another Gateway |\n| 404 with a text | The app | The route works, but the page is not there |\n| 500 at once | The door | `ResolvedRefs` is `False`: wrong name or port of the Service |\n| 503 | The door | The Service exists, but no Pod is ready |\n| Certificate error | curl | The name or the last day |\n\nSo read `Accepted` and `ResolvedRefs` first. When both are `True`, go on to the [list of the Service](#d41).",
+   "body": "Write one route for each app, and read its status before you trust it.\n\n```yaml route-invoices.yaml:7,8,11\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: invoices\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"invoices.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: invoices\n          port: 80\n```\n\nA rule can also look at the path. This part sends `/help` to a second Service, and all others to the first one:\n\n```yaml\nrules:\n  - matches:\n      - path:\n          type: PathPrefix\n          value: /help\n    backendRefs:\n      - { name: help, port: 80 }\n  - backendRefs:\n      - { name: bookshop, port: 80 }\n```\n\nIf two rules fit, the longer path wins. The order of the lines does not decide.\n\nA wrong word in a route gives no error at `kubectl apply`. The route tells you later, in its status:\n\n```text\n$ kubectl describe httproute invoices\n...\n  Message:               Route is accepted\n  Reason:                Accepted\n  Status:                True\n  Type:                  Accepted\n  Message:               ... service default/invoice not found.\n  Reason:                BackendNotFound\n  Status:                False\n  Type:                  ResolvedRefs\n...\n```\n\nThe number of the answer helps you to find the place of the fault:\n\n| Answer | Who says it | Usual reason |\n|---|---|---|\n| 404, empty text | The door | No route has this host, or the route names another Gateway |\n| 404 with a text | The app | The route works, but the page is not there |\n| 500 at once | The door | `ResolvedRefs` is `False`: wrong name or port of the Service |\n| 503 | The door | The Service exists, but no Pod is ready |\n| Certificate error | curl | The name or the last day |\n\nSo read `Accepted` and `ResolvedRefs` first. When both are `True`, go on to the [list of the Service](#d41).",
    "try": {
     "title": "Two routes and one wrong letter",
     "minutes": 6,
     "steps": [
-     "Run the first line of the box. It sends both routes. Count to five.",
+     "Run the first two lines of the box. They send both routes, and wait until the door has them.",
      "Run the next two lines. Two names come through one door.",
-     "Run the next line. In this file, the last letter of the Service is missing. Count to five, and run the two lines after it.",
-     "Run the last line. It brings the good route back."
+     "Run the next four lines. In this file, the last letter of the Service is missing.",
+     "Run the last three lines. They bring the good route back."
     ],
-    "expect": "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`.",
+    "expect": "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`. At the end, the invoice is back.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f route-shop.yaml -f route-invoices.yaml\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-wrong.yaml\ncurl -K door.txt -i https://invoices.bookshop.example/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml"
+     "src": "kubectl apply -f route-shop.yaml -f route-invoices.yaml\nsleep 5\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-wrong.yaml\nsleep 5\ncurl -K door.txt -i https://invoices.bookshop.example/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042"
     }
    },
    "no_figure": "The answers and their reasons are a table.",
@@ -208,15 +208,15 @@
     "title": "One of ten",
     "minutes": 6,
     "steps": [
-     "Run the first three lines of the box. The new version starts, and the route gets its weights. Count to five.",
-     "Run the next line two times. It sends 100 requests, and counts the answers.",
+     "Run the first four lines of the box. The new version starts, and the route gets its weights.",
+     "Run the next two lines. Each one sends 100 requests, and counts the answers.",
      "Run the last line. It asks for the invoice of Nora 100 times."
     ],
     "expect": "About 90 times `Invoices 1.0` and about 10 times `Invoices 1.1`. The second run gives other numbers. In the last count, about 10 answers say `No such invoice`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f invoices-new.yaml\nkubectl rollout status deployment/invoices-new\nkubectl apply -f route-invoices-weight.yaml\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
+     "src": "kubectl apply -f invoices-new.yaml\nkubectl rollout status deployment/invoices-new\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
     }
    },
    "q": "Can the door send only a few customers to a new version?",
@@ -243,14 +243,14 @@
     "steps": [
      "Run the first line of the box. All customers go to the old version again.",
      "Run the next two lines. They copy the invoices to your laptop, and show the copy.",
-     "Run the next two lines. They delete the Pod, and wait for the new one. Count to three.",
+     "Run the next three lines. They delete the Pod, and wait for the new one.",
      "Run the last line."
     ],
     "expect": "First the text of the invoice in your copy. After the delete: `No such invoice`. Only the copy on your laptop is left.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f route-invoices.yaml\nkubectl cp $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt https://invoices.bookshop.example/1042"
+     "src": "kubectl apply -f route-invoices.yaml\nkubectl cp $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. What stays and what goes is a table.",
@@ -277,16 +277,16 @@
     "minutes": 8,
     "steps": [
      "Run the first two lines of the box. The claim waits.",
-     "Run the next four lines. Both versions use the claim now, and the claim has its disk.",
+     "Run the next five lines. Both versions use the claim now, and the claim has its disk. The line `sleep 10` waits until the old Pods are gone, or the copy can go into an old one.",
      "Run the next line. It copies the saved invoice onto the disk.",
-     "Run the next two lines. They delete the Pod again. Count to three.",
-     "Run the last two lines. They give the new version its share, and ask 100 times."
+     "Run the next four lines. They delete the Pod again, and ask for the invoice.",
+     "Run the last three lines. They give the new version its share, and ask 100 times."
     ],
     "expect": "First `Pending`, then `Bound`. After the delete, the invoice is there. At the end, one line: `100 Invoice 1042: 40 euros`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-weight.yaml\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
+     "src": "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nsleep 10\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three objects and the modes are tables.",
@@ -319,14 +319,15 @@
     "steps": [
      "Run the first line of the box. It reads the certificate at the open door, not in the file.",
      "Run the next two lines. They show the rule of the disk, and change it to `Retain`.",
-     "Run the next line. It deletes one of the two proxies.",
-     "Run the last line. If the tunnel in the second window stopped, start it again first."
+     "Run the next line. It stops your tunnel, because a tunnel goes to only one of the two proxies.",
+     "Run the next two lines. They delete one of the two proxies.",
+     "Run the last three lines. They make a new tunnel, and call the shop."
     ],
     "expect": "A line `notAfter=` with a day in 90 days. `Delete`, then `patched`. The door still answers with `Bookshop 1.5`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv $(kubectl get pvc invoice-files -o jsonpath='{.spec.volumeName}') \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\ncurl -K door.txt https://shop.bookshop.example/"
+     "src": "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv $(kubectl get pvc invoice-files -o jsonpath='{.spec.volumeName}') \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkill %%\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\nsleep 5\nkubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &\nsleep 4\ncurl -K door.txt https://shop.bookshop.example/"
     }
    },
    "no_figure": "The choice and the tests are tables, and two lists of rules have no relation to draw.",
@@ -397,7 +398,7 @@
   "steps": [
    {
     "say": "A colleague starts the review app with its own claim. The Pod waits, and it has no log, because no container started.",
-    "code": "$ kubectl get pod reviews\nNAME      READY   STATUS    RESTARTS   AGE\nreviews   0/1     Pending   0          5s",
+    "code": "$ kubectl get pod reviews\nNAME      READY   STATUS    ...\nreviews   0/1     Pending   ...",
     "lang": "text"
    },
    {
@@ -407,7 +408,7 @@
    },
    {
     "say": "The claim is `Pending`. This alone is no fault, because the class of kind waits for a Pod. But here, a Pod is there. Look at the class: `fast`.",
-    "code": "$ kubectl get pvc reviews\nNAME      STATUS    ...   STORAGECLASS\nreviews   Pending   ...   fast\n$ kubectl describe pvc reviews\n...\n  Warning  ProvisioningFailed  ...\n  storageclass.storage.k8s.io \"fast\" not found",
+    "code": "$ kubectl get pvc reviews\nNAME      STATUS    ...   STORAGECLASS\nreviews   Pending   ...   fast\n$ kubectl describe pvc reviews\n...\n  Warning  ProvisioningFailed  ...\n  storageclass.storage.k8s.io\n  \"fast\" not found",
     "lang": "text"
    },
    {
@@ -417,7 +418,7 @@
    },
    {
     "say": "This claim never had a disk, so no file is lost. Delete it with its Pod, and start both again.",
-    "code": "$ kubectl delete -f task-claim.yaml\npersistentvolumeclaim \"reviews\" deleted from default namespace\npod \"reviews\" deleted from default namespace\n$ kubectl apply -f task-claim.yaml\n$ kubectl get pvc reviews\nNAME      STATUS   ...   STORAGECLASS\nreviews   Bound    ...   standard",
+    "code": "$ kubectl delete -f task-claim.yaml\npersistentvolumeclaim \"reviews\" deleted ...\npod \"reviews\" deleted ...\n$ kubectl apply -f task-claim.yaml\n$ kubectl get pvc reviews\nNAME      STATUS   ...   STORAGECLASS\nreviews   Bound    ...   standard",
     "lang": "text"
    },
    {
@@ -452,7 +453,7 @@
   "prompt": "Close this page. The review app has the Service `reviews` with the version of now, and `reviews-new` with the next one, both on port 80. The Gateway has the name `bookshop`. \n\nWrite a route for `reviews.bookshop.example` that sends one request of twenty to the new version. Then write a claim `review-photos` for five gigabytes. Compare your text with the answer.",
   "answer": {
    "lang": "yaml",
-   "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: reviews\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"reviews.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - { name: reviews, port: 80, weight: 19 }\n        - { name: reviews-new, port: 80, weight: 1 }\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: review-photos\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 5Gi"
+   "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: reviews\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"reviews.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: reviews\n          port: 80\n          weight: 19\n        - name: reviews-new\n          port: 80\n          weight: 1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: review-photos\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 5Gi"
   }
  },
  "recap": [
@@ -1142,6 +1143,11 @@
         "danger"
        ]
       ],
+      "set": {
+       "door0": {
+        "closed": false
+       }
+      },
       "links": {
        "left": "dashed",
        "n1": "dashed",

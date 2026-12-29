@@ -38,7 +38,7 @@ For one app, this is good. Now count for fourteen. In AWS, in the region US East
 | 1 | 0.0225 | 16 dollars |
 | 14 | 0.315 | 230 dollars |
 
-The traffic costs extra. But the price is not the only cost. Each public door needs a [certificate](#d11): a small signed file that proves its name. It has a last day, and curl shows an old one like this:
+The traffic and the public addresses cost extra. But the price is not the only cost. Each public door needs a [certificate](#d11): a small signed file that proves its name. It has a last day, and curl shows an old one like this:
 
 ```text
 @@EXPIRED@@
@@ -59,7 +59,7 @@ A browser sends each request as lines of text. With `-v`, curl shows what it sen
 | `GET /1042` | Path | Send `/help` to one app and all others to a second app |
 | `Host: ...` | Host | Send each name to its own app |
 
-This is why web servers had many sites on one address long before Kubernetes: the [reverse proxy](#d11) nginx does the same with its `server_name`.
+`GET` means: give me this page. This is why web servers had many sites on one address long before Kubernetes: the [reverse proxy](#d11) nginx does the same with its `server_name`.
 
 With HTTPS, the text is encrypted. How does the door choose a certificate, before it can read the host? The browser also sends the name at the start of the connection, in clear text. This field is the SNI, Server Name Indication. So a person on the way can see which site you open, but not which page.
 
@@ -118,7 +118,9 @@ A rule can also look at the path. This part sends `/help` to a second Service, a
 ```yaml
 rules:
   - matches:
-      - path: { type: PathPrefix, value: /help }
+      - path:
+          type: PathPrefix
+          value: /help
     backendRefs:
       - { name: help, port: 80 }
   - backendRefs:
@@ -289,57 +291,59 @@ T1 = step("Inside and outside", 10,
     "From inside: `Invoice 1042: 40 euros`. From your laptop: no answer after five seconds. The new Service says `<pending>` at `EXTERNAL-IP`, and it stays so.",
     "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\ndocker build -t invoices:1.0 -f Dockerfile.invoices .\ndocker build -t invoices:1.1 --build-arg VERSION=1.1 -f Dockerfile.invoices .\nkind load docker-image bookshop:1.5 invoices:1.0 invoices:1.1 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml\nkubectl apply -f bookshop-health.yaml -f invoices.yaml\nkubectl wait deployment --all --for=condition=Available --timeout=180s\nkubectl exec deployment/invoices -- python save.py 1042 40\nkubectl exec deployment/bookshop -- python -c \\\n  \"import urllib.request as u; print(u.urlopen('http://invoices/1042').read())\"\nkubectl get service invoices\ncurl --max-time 5 http://$(kubectl get service invoices -o jsonpath='{.spec.clusterIP}')/1042\nkubectl create service loadbalancer test --tcp=80:8000\nkubectl get service test")
 T2 = step("Read a request", 5,
-    ["Run the first line of the box in a second terminal window. It makes a tunnel to the invoice app, and it must stay open.",
-     "In the first window, run the second line. The lines with `>` are the request. Find the path and the host.",
-     "Run the third line. It writes another host into the request.",
-     "Run the last line. The app wrote down which host each request had. Then stop the tunnel with Control and C."],
+    ["Run the first two lines of the box. They make a tunnel to the invoice app. The sign `&` starts it in the background, so your window stays free.",
+     "Run the next line. The lines with `>` are the request. Find the path and the host.",
+     "Run the next line. It writes another host into the request.",
+     "Run the last two lines. The app wrote down which host each request had. `kill %%` stops the tunnel."],
     "The last two lines of the log: `localhost:8080 /1042 200` and `shop.bookshop.example /1042 200`. Both calls went to the same address. The app does not care about the host, but a door can read it.",
-    "kubectl port-forward service/invoices 8080:80\ncurl -v http://localhost:8080/1042\ncurl --header 'Host: shop.bookshop.example' http://localhost:8080/1042\nkubectl logs deployment/invoices")
+    "kubectl port-forward service/invoices 8080:80 > /dev/null &\nsleep 4\ncurl -v http://localhost:8080/1042\ncurl --header 'Host: shop.bookshop.example' http://localhost:8080/1042\nkubectl logs deployment/invoices\nkill %%")
+TUNNEL = "kubectl port-forward -n envoy-gateway-system \\\n  service/bookshop-door 8443:443 > /dev/null &"
 T3 = step("Open the door", 10,
     ["Run the first line of the box. The cluster refuses the file, because it does not know the kind.",
      "Run the next two lines. They install Envoy Gateway and wait for it.",
      "Run the next two lines. They make a practice certificate, and put it into a Secret.",
      "Run the next three lines. They open the door, wait for it, and show it.",
-     "Run the line with `port-forward` in the second window. It must stay open for the next boxes.",
-     "Run the last line in the first window."],
+     "Run the next two lines. They make a tunnel to the door, in the background. Keep this window open for the next boxes.",
+     "Run the last line. If a later call does not connect, the tunnel stopped. Then type `kill %%`, and start it again with the command `kubectl port-forward`."],
     "First `no matches for kind \"Gateway\"`. At the end `PROGRAMMED` is `True`, and the call gets `HTTP/2 404`. The door is open, but it has no route.",
-    "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443\ncurl -K door.txt -i " + U + "/1042")
+    "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\n" + TUNNEL + "\nsleep 4\ncurl -K door.txt -i " + U + "/1042")
 T4 = step("Two routes and one wrong letter", 6,
-    ["Run the first line of the box. It sends both routes. Count to five.",
+    ["Run the first two lines of the box. They send both routes, and wait until the door has them.",
      "Run the next two lines. Two names come through one door.",
-     "Run the next line. In this file, the last letter of the Service is missing. Count to five, and run the two lines after it.",
-     "Run the last line. It brings the good route back."],
-    "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`.",
-    "kubectl apply -f route-shop.yaml -f route-invoices.yaml\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-wrong.yaml\ncurl -K door.txt -i " + U + "/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml")
+     "Run the next four lines. In this file, the last letter of the Service is missing.",
+     "Run the last three lines. They bring the good route back."],
+    "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`. At the end, the invoice is back.",
+    "kubectl apply -f route-shop.yaml -f route-invoices.yaml\nsleep 5\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-wrong.yaml\nsleep 5\ncurl -K door.txt -i " + U + "/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml\nsleep 5\ncurl -K door.txt " + U + "/1042")
 T5 = step("One of ten", 6,
-    ["Run the first three lines of the box. The new version starts, and the route gets its weights. Count to five.",
-     "Run the next line two times. It sends 100 requests, and counts the answers.",
+    ["Run the first four lines of the box. The new version starts, and the route gets its weights.",
+     "Run the next two lines. Each one sends 100 requests, and counts the answers.",
      "Run the last line. It asks for the invoice of Nora 100 times."],
     "About 90 times `Invoices 1.0` and about 10 times `Invoices 1.1`. The second run gives other numbers. In the last count, about 10 answers say `No such invoice`.",
-    "kubectl apply -f invoices-new.yaml\nkubectl rollout status deployment/invoices-new\nkubectl apply -f route-invoices-weight.yaml\n" + MANY("/") + "\n" + MANY("/1042"))
+    "kubectl apply -f invoices-new.yaml\nkubectl rollout status deployment/invoices-new\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\n" + MANY("/") + "\n" + MANY("/") + "\n" + MANY("/1042"))
 T6 = step("Save the files, then lose them", 5,
     ["Run the first line of the box. All customers go to the old version again.",
      "Run the next two lines. They copy the invoices to your laptop, and show the copy.",
-     "Run the next two lines. They delete the Pod, and wait for the new one. Count to three.",
+     "Run the next three lines. They delete the Pod, and wait for the new one.",
      "Run the last line."],
     "First the text of the invoice in your copy. After the delete: `No such invoice`. Only the copy on your laptop is left.",
-    "kubectl apply -f route-invoices.yaml\nkubectl cp " + NAME + ":/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt " + U + "/1042")
+    "kubectl apply -f route-invoices.yaml\nkubectl cp " + NAME + ":/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt " + U + "/1042")
 T7 = step("A disk for the invoices", 8,
     ["Run the first two lines of the box. The claim waits.",
-     "Run the next four lines. Both versions use the claim now, and the claim has its disk.",
+     "Run the next five lines. Both versions use the claim now, and the claim has its disk. The line `sleep 10` waits until the old Pods are gone, or the copy can go into an old one.",
      "Run the next line. It copies the saved invoice onto the disk.",
-     "Run the next two lines. They delete the Pod again. Count to three.",
-     "Run the last two lines. They give the new version its share, and ask 100 times."],
+     "Run the next four lines. They delete the Pod again, and ask for the invoice.",
+     "Run the last three lines. They give the new version its share, and ask 100 times."],
     "First `Pending`, then `Bound`. After the delete, the invoice is there. At the end, one line: `100 Invoice 1042: 40 euros`.",
-    "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt " + NAME + ":/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-weight.yaml\n" + MANY("/1042"))
+    "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nsleep 10\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt " + NAME + ":/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\nsleep 5\ncurl -K door.txt " + U + "/1042\nkubectl apply -f route-invoices-weight.yaml\nsleep 5\n" + MANY("/1042"))
 VOLUME = "$(kubectl get pvc invoice-files -o jsonpath='{.spec.volumeName}')"
 T8 = step("Check the last day and the rule", 5,
     ["Run the first line of the box. It reads the certificate at the open door, not in the file.",
      "Run the next two lines. They show the rule of the disk, and change it to `Retain`.",
-     "Run the next line. It deletes one of the two proxies.",
-     "Run the last line. If the tunnel in the second window stopped, start it again first."],
+     "Run the next line. It stops your tunnel, because a tunnel goes to only one of the two proxies.",
+     "Run the next two lines. They delete one of the two proxies.",
+     "Run the last three lines. They make a new tunnel, and call the shop."],
     "A line `notAfter=` with a day in 90 days. `Delete`, then `patched`. The door still answers with `Bookshop 1.5`.",
-    "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv " + VOLUME + " \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\ncurl -K door.txt https://shop.bookshop.example/")
+    "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv " + VOLUME + " \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkill %%\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\nsleep 5\n" + TUNNEL + "\nsleep 4\ncurl -K door.txt https://shop.bookshop.example/")
 
 FILM = "The film and the lesson diagram show this picture already. "
 def ref(t, u): return {"title": t, "url": u, "kind": "docs"}
@@ -415,7 +419,7 @@ L = {
     "drill": {
         "title": "Write a route and a claim with no help", "minutes": 5,
         "prompt": "Close this page. The review app has the Service `reviews` with the version of now, and `reviews-new` with the next one, both on port 80. The Gateway has the name `bookshop`. \n\nWrite a route for `reviews.bookshop.example` that sends one request of twenty to the new version. Then write a claim `review-photos` for five gigabytes. Compare your text with the answer.",
-        "answer": {"lang": "yaml", "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: reviews\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"reviews.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - { name: reviews, port: 80, weight: 19 }\n        - { name: reviews-new, port: 80, weight: 1 }\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: review-photos\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 5Gi"}},
+        "answer": {"lang": "yaml", "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: reviews\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"reviews.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: reviews\n          port: 80\n          weight: 19\n        - name: reviews-new\n          port: 80\n          weight: 1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: review-photos\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 5Gi"}},
     "recap": ["A Service has a private address. The internet needs a public door.",
               "Each request says its host and its path, so one door is enough for many apps.",
               "A Gateway is the door with its certificate. An HTTPRoute is one line of the list.",

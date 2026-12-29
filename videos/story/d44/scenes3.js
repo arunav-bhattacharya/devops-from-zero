@@ -9,6 +9,7 @@
   S[8] = function () {
     var s = '', H1 = 'invoices.bookshop.example', H2 = 'shop.bookshop.example', w = 532;
     s += sheet(96, 104, w, { on: 1, now: ['1@request'], wait: '@text' }, '/1042', H1, { on: 1, wait: '@request' }, { on: 1, wait: '@request' }, { na: ['3@path'], nb: ['4@host'], head: 'The request of Nora' });
+    s += part(D.hl(118, 166, 48, 28, 6) + mo(120, 190, 'GET', 25, 'start', 600), KP({ on: 3, off: 4, now: ['3@get'], wait: '@get' }));
     s += part(k.halo(850, 284, 50, 22) + k.draw('Figure', 850, 284, 2.05, { who: 'cu7', pose: 'phone' }), KP({ on: 1, off: '6@now', now: ['1@noras'], wait: '@noras' })) + k.duoI('browser', 652, 312, 532, 'A request', 'A question to a web server', { on: 1, off: 5, now: ['1@question'], wait: '@request' });
     s += D.t(96, 336, 'Two lines are important', 25, { on: 2, off: 5, wait: '@two' }, 'start', 0, 700);
     s += k.duoI('document', 96, 432, w, 'Path: /1042', 'The invoice that she wants', { on: 3, off: 5, now: ['3@path'], wait: '@path' }, {}, { on: 3, off: 5, wait: '@invoice' }) + k.duoI('dns', 652, 432, 532, 'Host: the name', H1, { on: 4, off: 5, now: ['4@host'], wait: '@host' }, {}, { on: 4, off: 5, wait: '@name' });

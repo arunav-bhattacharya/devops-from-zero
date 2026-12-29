@@ -5,7 +5,8 @@
   // the cluster with its two servers. Between them stands the Service, which belongs to no server
   var CL = { x: 400, y: 104, w: 784, h: 304 };
   var frame = function (o) { return part(D.hl(CL.x, CL.y, CL.w, CL.h, 20) + '<rect class="own" x="' + CL.x + '" y="' + CL.y + '" width="' + CL.w + '" height="' + CL.h + '" rx="20" fill="#EEF4FF" stroke="#326CE5" stroke-width="2.600"/>' + k.known('cluster', CL.x + 34, CL.y + 26, 32) + tx(CL.x + 60, CL.y + 34, 'Cluster', 23, 'start', 700), KP(o)); };
-  var RK = [[416, 232], [944, 224]], rack = function (i, o, ip, o2) { var q = RK[i], y = CL.y + 48; return part('<g transform="translate(' + q[0] + ' ' + y + ')">' + k.rack(q[1], 240, '', 'web-' + (i + 1)) + '</g>', KP(o)) + (ip ? part(D.hl(q[0] + 24, y + 186, q[1] - 48, 36, 8) + '<rect class="own" x="' + (q[0] + 24) + '" y="' + (y + 186) + '" width="' + (q[1] - 48) + '" height="36" rx="8" fill="#fff" stroke="#8794AE" stroke-width="1.800"/>' + mo(q[0] + q[1] / 2, y + 211, ip, 21, 'middle', 700), KP(o2)) : ''); };
+  // web-1 stands at the right: the invoice app runs there in steps 2, 3, 23 and 25 and in the diagram
+  var RK = [[416, 232], [944, 224]], rack = function (i, o, ip, o2) { var q = RK[i], y = CL.y + 48; return part('<g transform="translate(' + q[0] + ' ' + y + ')">' + k.rack(q[1], 240, '', 'web-' + (2 - i)) + '</g>', KP(o)) + (ip ? part(D.hl(q[0] + 24, y + 186, q[1] - 48, 36, 8) + '<rect class="own" x="' + (q[0] + 24) + '" y="' + (y + 186) + '" width="' + (q[1] - 48) + '" height="36" rx="8" fill="#fff" stroke="#8794AE" stroke-width="1.800"/>' + mo(q[0] + q[1] / 2, y + 211, ip, 21, 'middle', 700), KP(o2)) : ''); };
   var LANE = 250;
 
   S[2] = function () {
@@ -33,7 +34,7 @@
   S[3] = function () {
     var s = '', WX = 297;
     s += t.who({ who: 'cu7' }, 160, 330, 1.7, { on: 0, now: ['1@noras'] }, {}, 'Nora');
-    s += frame({ on: 0, now: [] }) + rack(0, { on: 0, now: ['2@servers'] }, '10.0.1.5', { on: 2, now: ['2@servers'], wait: '@servers' }) + rack(1, { on: 0, now: ['2@servers'] }, '10.0.1.6', { on: 2, now: ['2@servers'], wait: '@servers+150' });
+    s += frame({ on: 0, now: [] }) + rack(0, { on: 0, now: ['2@servers'] }, '10.0.1.6', { on: 2, now: ['2@servers'], wait: '@servers' }) + rack(1, { on: 0, now: ['2@servers'] }, '10.0.1.5', { on: 2, now: ['2@servers'], wait: '@servers+150' });
     s += D.app('p3a', 440, 200, 184, 'bookshop', 'shop', { on: 0, now: [] }, { ch: 74 }) + D.app('p3b', 964, 200, 184, 'invoices', 'invoices', { on: 0, now: [] }, { ch: 74 }) + k.svSign(664, 206, 264, 'invoices', { on: 0, now: ['4@service'] }, { z: 28, ip: [SVC, { on: 0 }, 'IP'] });
     s += part('<g class="own"><rect x="' + WX + '" y="104" width="28" height="304" rx="5" fill="' + k.twoTone('#8C99AF') + '"/>' + Array.from({ length: 13 }, function (_, i) { return '<path d="M' + (WX + 1) + ',' + (126 + i * 22) + ' h26" stroke="#5F6F8C" stroke-opacity=".5" stroke-width="1.600"/>'; }).join('') + '</g>', KP({ on: 2, now: [], wait: '@none' }));
     s += k.dot('d3x', '#B4553F') + part(k.xmark(WX - 4, 300), KP({ on: 2, off: 3, now: [], wait: '@nobody' }));
@@ -50,13 +51,13 @@
     return { s: s, dy: 0, go: D.each(7, function (n, mv) { var a;
       k.along('d3x', 'M206,300 H282', mv && n === 2, n === 2 ? L(2, '@nobody', 0) - 300 : 0, 700);
       a = 100; k.along('d3', 'M206,350 H960', mv && n === 6, a, 1300);
-      D.go('a3', mv && n === 6, n === 6 && !mv ? [100, 124] : null, n === 6 && mv ? [[1500, [850, 344], 100], [1700, [100, 124], 800]] : []); }) };
+      D.go('a3', mv && n === 6, n === 6 && !mv ? [92, 110] : null, n === 6 && mv ? [[1500, [850, 344], 100], [1700, [92, 110], 800]] : []); }) };
   };
 
   S[4] = function () {
     k.dir = 'bookshop-shop';
     var s = '', ln = D.ln(96, 640), y = function (i) { return 420 + i * 29; }, ap = [['shop', '@bookshop', 1, 'bookshop'], ['search', '@search', 2, 'search'], ['payments', '@payments', 2, 'payments'], ['help', '@help', 2, 'help']];
-    ap.forEach(function (q, i) { var x = 96 + i * 277, o = { on: q[2], off: '3@kubectl', now: [q[2] + q[1]], wait: q[1] }; s += D.fdoor(x, 116, 257, 262, q[0], '', o, { z: 28 }) + part('<path class="own" d="M' + (x + 128) + ',392 v40 m-9,-10 l9,10 l9,-10" fill="none" stroke="#5F7FB4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', KP(Object.assign({}, o, { now: [] }))) + D.app('p4' + i, x + 28, 452, 200, q[3], q[0], Object.assign({}, o, { now: [] }), { ch: 80 }); });
+    ap.forEach(function (q, i) { var x = 96 + i * 277, o = { on: q[2], off: 3, now: [q[2] + q[1]], wait: q[1] }; s += D.fdoor(x, 116, 257, 262, q[0], '', o, { z: 28 }) + part('<path class="own" d="M' + (x + 128) + ',392 v40 m-9,-10 l9,10 l9,-10" fill="none" stroke="#5F7FB4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', KP(Object.assign({}, o, { now: [] }))) + D.app('p4' + i, x + 28, 452, 200, q[3], q[0], Object.assign({}, o, { now: [] }), { ch: 80 }); });
     s += D.t(420, 250, 'One app, one door', 34, { on: 1, off: 2, wait: '@one' }, 'start', 0, 700) + D.t(420, 294, 'This was fine', 27, { on: 1, off: 2, wait: '@fine' }, 'start', D.OK, 700);
     // the full wall
     D.APPS.forEach(function (q, i) { s += D.fdoor(96 + (i % 7) * 156.3, 104 + Math.floor(i / 7) * 122, 150, 114, q, '203.0.113.' + (11 + i), { on: 3, now: [], wait: L(3, '@fourteen', 0) + 100 + i * 50 }, { z: 21 }); });
