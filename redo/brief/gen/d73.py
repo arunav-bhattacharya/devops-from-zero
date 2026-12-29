@@ -335,7 +335,7 @@ L = {
         "why": "The graph still counts minutes from before your change. So it cannot say yet if you helped. The last minute alone can say it. A second change now hides the result of the first one."},
     "sections": SECTIONS,
     "analogy_part": 3,
-    "analogy": "The film compares the team with a fire brigade. One person leads and holds no hose. One team works at the fire. One person talks to the neighbours, and one writes the times on a board. The picture stops at one place: a brigade trains often, and each jacket shows the role. In your team, somebody must say the roles aloud each time.",
+    "analogy": "The film compares the team with a fire brigade. One person leads and holds no hose. One team works at the fire. One person talks to the neighbors, and one writes the times on a board. The picture stops at one place: a brigade trains often, and each jacket shows the role. In your team, somebody must say the roles aloud each time.",
     "in_your_world": "You meet this in the chat channel of your team, when five people write \"I look at it\" and nobody writes what they changed. You meet it on the status page of a cloud provider: \"We found the problem. Next update at 14:30.\" And you meet it in tools such as PagerDuty, where an incident has a priority and people with roles.",
     "mistake": "The usual mistake is that the best engineer leads. This person knows the system best, so after two minutes, this person reads a log and no longer sees the rest. Let the best engineer be the worker. The lead needs calm questions, and not the deepest knowledge.",
     "compare": {

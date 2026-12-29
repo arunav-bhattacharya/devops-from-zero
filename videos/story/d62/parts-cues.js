@@ -4,7 +4,7 @@ KIT.cues = {"2": [[1, "bad", "bad", "Payments failed in the big sale", 0], [2, "
  "4": [[2, "sixty", "good", "64 umbrellas", 0], [3, "days", "look", "The time range", 0], [4, "hours", "bad", "The last two hours", 0], [5, "alone", "bad", "A report, alone", 0]],
  "5": [[1, "fault", "bad", "In the report", 0], [3, "not", "look", "A model of DQL, not Dynatrace", 0], [6, "not", "bad", "no words for", 0], [7, "piece", "look", "the last two hours", 0]],
  "6": [[1, "correct", "good", "The correct number", 0], [2, "picker", "look", "Time picker", 0], [6, "no", "bad", "No picker", 0], [6, "nobody", "bad", "Report", 0]],
- "7": [[3, "too", "bad", "Gone with the Pod", 0], [3, "send", "good", "Before the Pod goes", 0], [6, "not", "bad", "Grey: not watched yet", 0]],
+ "7": [[3, "too", "bad", "Gone with the Pod", 0], [3, "send", "good", "Before the Pod goes", 0], [6, "not", "bad", "Gray: not watched yet", 0]],
  "8": [[2, "order", "look", "dynakube.yaml", 0], [6, "running", "good", "dynakube  ...  Running  45s", 0]],
  "9": [[2, "sends", "good", "And sends each one to Dynatrace", 0], [4, "more", "bad", "no requests yet", 0], [5, "only", "bad", "This Pod started before", 0], [6, "have", "good", "OneAgent", 0]],
  "10": [[2, "record", "look", "One row with named fields", 0], [3, "never", "good", "A query never changes a record", 0]],

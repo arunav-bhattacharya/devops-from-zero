@@ -25,7 +25,7 @@
   S[3] = function () {
     k.dir = 'cloudbird'; k.shell = 'zsh';
     var s = '', X = 96, W = 640, RX = 764, RW = 420, y = function (i) { return 170 + i * 38; }, a = function (o) { return Object.assign({ off: 6 }, o); };
-    s += t.term(X, 104, W, 332, 'Terminal of Daniel', { on: 0, now: [] });
+    s += t.term(X, 104, W, 332, 'Daniel’s terminal', { on: 0, now: [] });
     s += t.typ('c3a', X + 12, y(0), W - 24, '$ docker run -d --name cloudbird \\', a({ on: 1, now: ['1@starts'], wait: 0 }), 200, 42);
     s += t.typ('c3b', X + 12, y(1), W - 24, '    -m 512m --memory-swap 512m \\', a({ on: 1, now: ['2@option', '3@option'], wait: 0 }), 1620, 42) + t.typ('c3c', X + 12, y(2), W - 24, '    -p 8080:8080 cloudbird:2.0', a({ on: 1, now: [], wait: 0 }), 2840, 42) + t.cmd(X + 12, y(3), W - 24, '9e6cce8441e9...', a({ on: 2, wait: 0, now: [] }));
     s += k.ring(X + 24 + 48, y(1) - 14, 84, 28, 5, { on: 2, off: 3, wait: '@m' }) + k.ring(X + 24 + 144, y(1) - 14, 216, 28, 5, { on: 3, off: 4, wait: '@swap' });

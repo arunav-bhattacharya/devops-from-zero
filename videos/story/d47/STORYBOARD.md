@@ -45,7 +45,7 @@
 | 18 | Two good words, one broken page |  | 31 s |
 | 19 | Grace plays Friday again |  | 32 s |
 | 20 | Does the change stay? |  | 25 s |
-| 21 | Can it set the value back alone? |  | 44 s |
+| 21 | Can it set the value back by itself? |  | 44 s |
 | 22 | The repair goes into Git |  | 32 s |
 | 23 | How soon does Argo CD see it? |  | 43 s |
 | 24 | Can the Git server tell it? |  | 32 s |
@@ -185,11 +185,11 @@ Total: about 16:46.
 **Picture:** The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.
 
 1. Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-2. The next command makes a namespace for the three parts, with the name argocd.
+2. The next command makes a namespace with the name argocd, for the three parts.
 3. Then she applies one long file of the project. Its version is fixed, so each install is the same.
 4. The option server-side is important. A normal apply writes a copy of each file onto its object.
 5. One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
-6. After some minutes, seven Pods run.
+6. After a few minutes, seven Pods run.
 
 ### 13. The files go into Git
 
@@ -259,7 +259,7 @@ Total: about 16:46.
 **Picture:** The terminal: typed: the kubectl patch command with CALENDAR_URL (in two lines), answer configmap/clinic-config patched. Then kubectl -n argocd get application clinic: OutOfSync, Healthy; the word OutOfSync gets the mark. Then argocd app diff clinic, only the two lines with the address. In the big picture the value in the cluster is calendar-new, and Git has calendar-old, with a sign “not equal”. At the last sentence python book.py: Visit booked: 13 January, 09:30.
 
 1. She does the work of Friday again. She writes the new address into the cluster by hand.
-2. Some seconds later, the state is OutOfSync, because Argo CD watches the cluster all the time.
+2. Two seconds later, the state is OutOfSync, because Argo CD watches the cluster all the time.
 3. The command argocd app diff shows the one line that is different.
 4. Self-heal is off, so Argo CD only reports the change and does not touch it.
 5. Grace starts the copies again, and the page books a visit.
@@ -275,7 +275,7 @@ Total: about 16:46.
 4. So the old address comes back, exactly as on Monday.
 5. Argo CD does not save a repair by hand. But this time, a word warned you before.
 
-### 21. Can it set the value back alone?
+### 21. Can it set the value back by itself?
 
 **Picture:** The editor with application.yaml: in line 18, false becomes true at “self-heal”: selfHeal: true. Then the big picture, large: a hand sets calendar-new in the cluster; the controller sees it, waits a short moment, and sets calendar-old, with a small stopwatch: 1 second. The hand does it a second time, and the value goes back again: 5 seconds. At sentence 5 two people pull at the same value: the hand and the controller. At the last sentence an arrow from the hand to Git.
 
@@ -283,7 +283,7 @@ Total: about 16:46.
 2. Yes. This option has the name self-heal, and Grace turns it on.
 3. Then she writes the new address by hand one more time, and she looks at the clock.
 4. After about one second, the old address is back.
-5. She tries it again. This time it takes some seconds longer, but it comes back too.
+5. She tries it again. This time it takes about five seconds, but it comes back too.
 6. The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
 7. So a change by hand has no chance any more, good or bad.
 8. This sounds hard. But now each person sees at once that the repair belongs in Git.

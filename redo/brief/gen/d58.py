@@ -261,7 +261,7 @@ T4 = step("Watch copy B for one minute", 5,
 T5 = step("Be a sidecar", 3,
     ["Run the first line of the box. It starts a second container in the network of the shop, as in a Pod. The container asks `localhost`, and the shop answers.",
      "Run the second line. The same question comes from a container with its own network."],
-    "The first command prints `Wheelhouse: open`. The second one ends with `Failed to connect to localhost port 8000`. Only a container in the same network is a neighbour on `localhost`, and this is the place of a sidecar.",
+    "The first command prints `Wheelhouse: open`. The second one ends with `Failed to connect to localhost port 8000`. Only a container in the same network is a neighbor on `localhost`, and this is the place of a sidecar.",
     "docker run --rm --network container:wheelhouse-shop-1 nginx:1.28 curl -sS localhost:8000/\ndocker run --rm nginx:1.28 curl -sS localhost:8000/")
 T6 = step("The small cure, with no proxy", 5,
     ["Run the first line of the box. It removes all containers of the lab.",
@@ -376,7 +376,7 @@ L = {
          "answer": 3, "why": "Envoy does send a `POST` again. If the first try took the money, the customer pays two times. Give the payment its own route with no retry."},
         {"q": "In Kubernetes, two containers run in one Pod. How does the first one call the second one?", "from": "d38",
          "options": ["With the name of the node", "On `localhost`, because they share one network", "Only through a Service", "It cannot call the second one"],
-         "answer": 1, "why": "All containers of a Pod share one address. So a proxy in the same Pod is a neighbour of the app, and network rules can send each call to it."}],
+         "answer": 1, "why": "All containers of a Pod share one address. So a proxy in the same Pod is a neighbor of the app, and network rules can send each call to it."}],
     "terms": [
         {"term": "Time limit", "plain": "The longest time that a caller waits for an answer. In settings, its name is `timeout`."},
         {"term": "Proxy", "plain": "A program between a caller and a service. It takes the request and makes the real call."},

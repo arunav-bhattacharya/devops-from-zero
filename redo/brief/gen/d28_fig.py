@@ -50,6 +50,6 @@ def chain(wide):
 
 
 CHAIN = figure("A comment stops the chain after one task",
-               "Two changes in the same file. A green task runs, and a grey task is up to date.",
+               "Two changes in the same file. A green task runs, and a gray task is up to date.",
                chain(True), chain(False),
                "The folder `labs/cloudbird`, Gradle 9.8.2 with Java 21. The comment is at the end of a line that exists already.")

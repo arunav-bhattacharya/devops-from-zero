@@ -43,11 +43,11 @@
 | 17 | The app waits for healthy |  | 35 s |
 | 18 | First healthy, then the app |  | 30 s |
 | 19 | What is a restart policy? |  | 41 s |
-| 20 | The app must ask again |  | 34 s |
+| 20 | The app must ask again |  | 35 s |
 | 21 | Down, and down with minus v |  | 31 s |
 | 22 | All parts in one picture |  | 32 s |
 | 23 | When is Compose enough? |  | 35 s |
-| 24 | Dos and don’ts |  | 36 s |
+| 24 | Dos and don’ts |  | 35 s |
 | 25 | Ten o'clock again |  | 32 s |
 
 Total: about 14:55.
@@ -73,7 +73,7 @@ Total: about 14:55.
 2. The shop is two containers: the app, and a database with the orders.
 3. A container is one running copy of a program, closed in a box of its own.
 4. The database is Redis. It keeps the orders in a volume, on the disk outside of its container.
-5. The command docker compose ps, with the option minus a, lists the two containers.
+5. The command docker compose ps, with the option -a, lists the two containers.
 6. Redis runs. But the app, with the name web, has exited with code one.
 7. Code one means: the app ended with an error.
 8. So Docker did start the two containers, but the shop is closed.
@@ -83,7 +83,7 @@ Total: about 14:55.
 **Picture:** The same terminal. typed: docker compose logs web. Two lines: "Nailbox reads the catalogue" and "Nailbox ends, no catalogue: Redis is loading the dataset in memory". The words after the colon get red at "answer". At the right web asks redis one time (one arrow), redis has a bar that fills from the disk, and web goes dark. At "again" in the last part the terminal gets empty, and docker compose up -d comes: redis Running, web Started. Web gets light, and the page opens.
 
 1. Why did the app end? The command docker compose logs web shows its last words.
-2. At its start, the app reads the catalogue: the list of all tools in the shop.
+2. At its start, the app reads the catalog: the list of all tools in the shop.
 3. Then it shows the answer of the database: Redis is loading the dataset in memory.
 4. In other words: I am here, but I still read my data from the disk.
 5. The app asked one time, got this answer, and ended.
@@ -107,7 +107,7 @@ Total: about 14:55.
 **Picture:** The same hall. One player with a violin still turns the pegs, with a small clock beside. The conductor waits, the hand is down. Then the player nods: a small green sign "ready". The conductor lifts the hand, and the music begins. At "file" the names come: at the score "Compose file", at the players "containers", at the sign "health check".
 
 1. But a player who sits on the chair is not always ready.
-2. One player still tunes a violin, and this takes some seconds.
+2. One player still tunes a violin, and this takes a few seconds.
 3. If the conductor begins now, this player misses the first notes.
 4. Nobody stops the music for one player, so the full evening has a bad start.
 5. So the conductor looks at the players, and waits for a small sign: I am ready.
@@ -182,7 +182,7 @@ Total: about 14:55.
 **Picture:** The terminal, folder nailbox. typed: docker compose up -d. The rows come one after the other, each with a green tick: Image nailbox-web Built, Network nailbox_default Created, Volume nailbox_orders Created, Container nailbox-redis-1 Started, Container nailbox-web-1 Started; at the right each thing comes at its row. Then docker compose ps with two rows, Up. Then curl localhost:8000 and "Nailbox, tools: 3, orders: 0" in green. At "again" the same command: Running, Running. At "replaces" only the container web changes to a new one.
 
 1. Now Kate needs only one command: docker compose up.
-2. The option minus d means: run in the background, and give the terminal back.
+2. The option -d means: run in the background, and give the terminal back.
 3. Compose builds the image, makes the network and the volume, and starts the two containers.
 4. The command docker compose ps shows that the two are up.
 5. And the page opens: three tools, and no order yet.
@@ -220,7 +220,7 @@ Total: about 14:55.
 1. Ten o'clock. Look at the first ten seconds of this start.
 2. Compose starts the container of Redis. It runs, and the short form asks for nothing more.
 3. Redis works in memory, so first it must read two million orders from the disk.
-4. About one second later, the app starts, asks for the catalogue, and ends.
+4. About one second later, the app starts, asks for the catalog, and ends.
 5. Redis reads for seven more seconds. Then it is ready, and nobody asks any more.
 6. So started and ready are two different moments, and the gap grows with the data.
 7. With little data on a laptop, nobody sees this gap.
@@ -270,7 +270,7 @@ Total: about 14:55.
 2. Compose starts Redis, and waits. The app does not start yet.
 3. The check says: bad, bad, bad. And then: pong.
 4. After nine seconds, Redis is healthy.
-5. Only now does Compose start the app, and the app gets its catalogue.
+5. Only now does Compose start the app, and the app gets its catalog.
 6. The page opens, with all two million orders.
 7. The start takes eight seconds longer, and it is a start that works.
 
@@ -296,7 +296,7 @@ Total: about 14:55.
 3. In these seconds, the page says: no database at redis.
 4. The start order does not help here, because the app runs already.
 5. But this time, the app does not end. At each request, it asks the database again.
-6. Some seconds later the page is back, and Kate typed nothing.
+6. A few seconds later the page is back, and Kate typed nothing.
 7. So the file protects the start. After the start, the app must protect itself.
 
 ### 21. Down, and down with minus v
@@ -306,7 +306,7 @@ Total: about 14:55.
 1. In the evening, Kate stops the shop with docker compose down.
 2. This command removes the two containers and the network. The volume stays.
 3. In the morning, docker compose up brings all two million orders back.
-4. But one small option changes this: minus v.
+4. But one small option changes this: -v.
 5. With it, the volume goes too, and all orders with it. Docker does not ask you first.
 6. For a test this is good, because each test must start empty.
 7. For data that you need, never type it.
@@ -345,14 +345,14 @@ Total: about 14:55.
 4. Let the check read the answer, because an exit code of zero can hide an error.
 5. Do not wait with a fixed pause, because the data grows, and the pause does not.
 6. Do not open the port of the database, because only the app talks to it.
-7. And do not type minus v from habit, because it deletes your data.
+7. And do not type -v from habit, because it deletes your data.
 
 ### 25. Ten o'clock again
 
 **Picture:** Kate at her desk again, with the video call. The terminal: docker compose up -d, redis Waiting for some seconds, then Healthy, then web Started. The shared browser shows the shop: Nailbox, tools: 3, orders: 2000000, in green, and the customer smiles. Then the claim, large. At "Now" the terminal: grep -A 3 depends_on compose.yaml, with its four lines; condition: service_healthy gets a green tick.
 
 1. It is ten o'clock again, and the customer looks at the screen.
-2. Kate types one command. For some seconds, the terminal says: waiting.
+2. Kate types one command. For a few seconds, the terminal says: waiting.
 3. Then Redis is healthy, the app starts, and the shop opens.
 4. Write in one file what belongs together.
 5. And let each part wait until the other one is ready.

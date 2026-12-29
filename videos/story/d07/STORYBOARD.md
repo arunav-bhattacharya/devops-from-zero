@@ -32,14 +32,14 @@
 | 5 | What is a script? |  | 32 s |
 | 6 | A recipe for a substitute |  | 27 s |
 | 7 | Stop, and taste |  | 27 s |
-| 8 | What is cron? |  | 34 s |
+| 8 | What is cron? |  | 33 s |
 | 9 | What is an environment variable? |  | 33 s |
 | 10 | The folders of the day |  | 31 s |
 | 11 | The folders of the night |  | 31 s |
 | 12 | Zoe makes the night |  | 32 s |
 | 13 | What is an exit code? |  | 31 s |
 | 14 | Why the script said done |  | 31 s |
-| 15 | What is strict mode? |  | 32 s |
+| 15 | What is strict mode? |  | 31 s |
 | 16 | The other two parts |  | 35 s |
 | 17 | The script brings its own PATH |  | 32 s |
 | 18 | First the new file, then the old one |  | 39 s |
@@ -51,9 +51,9 @@
 | 24 | Only a restore is a proof |  | 35 s |
 | 25 | When is something simpler enough? |  | 30 s |
 | 26 | Dos and don’ts |  | 34 s |
-| 27 | The twelfth night, and your turn |  | 37 s |
+| 27 | The twelfth night, and your turn |  | 36 s |
 
-Total: about 15:46.
+Total: about 15:44.
 
 ### 1. Eleven times done
 
@@ -142,7 +142,7 @@ Total: about 15:46.
 **Picture:** The big word “cron” with a clock. Then the terminal: crontab -l with its line “0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log”. Below it the line again, large and in parts: 0 | 2 | * | * | * | the command | >> the log. At “minute, hour” the five places get their names. At “two in the morning” the clock goes to 02:00. At “command” and “log” the two other parts get their mark. At “substitute” one small flat sign of the cook beside cron, and an empty chair at the desk of Zoe.
 
 1. Who starts the script at night? cron, a program on the server that starts jobs at fixed times.
-2. Each user can have a timetable for it, the crontab. Crontab minus L shows it.
+2. Each user can have a timetable for it, the crontab. Crontab -l shows it.
 3. One line is one job. First come five places: minute, hour, day, month, and day of the week.
 4. Zero and two mean two in the morning. The three stars mean each day.
 5. Then comes the command, and its output goes into the log.
@@ -186,7 +186,7 @@ Total: about 15:46.
 **Picture:** The terminal, large. typed: env -i PATH=/usr/bin:/bin ./backup.sh. While it comes, its parts get names: env -i = “an empty list”, PATH=... = “two folders”, ./backup.sh = “the script”. Output: “./backup.sh: line 4: shop-export: command not found” (red), then “backup done”. Then ls -l /srv/backup with “total 0”. At “deleted the old file” the box of the folder: shop.dump goes out, and nothing comes in.
 
 1. Now she can make the night at her desk, and she does not wait until two in the morning.
-2. Env minus I starts a program with an empty list of settings.
+2. Env -i starts a program with an empty list of settings.
 3. Then she gives it one setting, a PATH with only two folders, and the name of the script.
 4. And now the error is on her screen: shop-export, command not found.
 5. One line below it, the script says backup done.
@@ -219,7 +219,7 @@ Total: about 15:46.
 **Picture:** The editor with backup.sh. typed, as line 2: set -euo pipefail. At “letter e” the e is blue. Then the terminal: env -i PATH=/usr/bin:/bin ./backup.sh with only one line, “./backup.sh: line 5: shop-export: command not found”; echo $? with 127. At “no done” an empty place below the message, green. At “recipe” the first rule of the paper, small and flat: “A step fails? Stop.”
 
 1. Bash can also stop at an error. One line at the top asks for it: strict mode.
-2. Zoe writes it below the first line: set, minus E U O, pipefail.
+2. Zoe writes it below the first line: set -euo pipefail.
 3. The letter E is for error. The script stops at the first command that fails.
 4. She makes the night again. The error comes, and no done comes after it.
 5. The code is one hundred and twenty-seven now. It means: command not found.
@@ -254,7 +254,7 @@ Total: about 15:46.
 1. One line is still dangerous. The script deletes the old backup before it has a new one.
 2. If the export fails, the script stops, and then you have no backup at all.
 3. So Zoe changes the order. The tool now writes into a file with a new name, shop.new.
-4. Then comes the proof. Test minus S asks: is the file there, and is it not empty?
+4. Then comes the proof. Test -s asks: is the file there, and is it not empty?
 5. If not, the script stops at this point, and the old backup stays.
 6. Only after the test, mv gives the new file the name of the old one, and replaces it.
 7. This is the spoon of soup before it goes out.
@@ -363,5 +363,5 @@ Total: about 15:46.
 3. The new file comes, the test says yes, and a copy goes to the archive.
 4. In the morning, the log says backup done for the twelfth time. This time, it is true.
 5. A script that runs alone must bring its settings, stop at an error, and prove its result.
-6. Now take one of your own scripts that a timetable starts. Start it with env minus I.
+6. Now take one of your own scripts that a timetable starts. Start it with env -i.
 7. Does it still work?

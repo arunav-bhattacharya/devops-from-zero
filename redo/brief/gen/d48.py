@@ -41,7 +41,7 @@ The shop answers one question: what does a book of 20 euros cost with this vouch
 
 Line 7 is the list of vouchers. Line 13 looks for the word of the customer in this list.
 
-On Wednesday, a colleague adds one line after line 12: `code = code.lower()`. It makes all letters small, so that customers can also type `book10`. But the list has `BOOK10` in big letters. Now no word fits any more, and each customer pays the full price.
+On Wednesday, a colleague adds one line after line 12: `code = code.lower()`. It makes all letters small, so that customers can also type `book10`. But the list has `BOOK10` in capital letters. Now no word fits any more, and each customer pays the full price.
 
 He gives the new image the same name. On Thursday, production gets it. Ask the cluster for the name and for the content:
 
@@ -405,7 +405,7 @@ L = {
         "why": "A name is only a name. Each server can have different content under it. The part \"A tag can move\" shows how this occurs."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the image with the set of a theatre. The workshop builds it one time. It stands on the rehearsal stage first, and then the same set goes to the main stage. A number that is burned into the wood shows that it is the same one, and the director says yes before it moves. This picture stops at one place: a theatre has only one set, and an image is copied. So test and production can run it at the same time.",
+    "analogy": "The film compares the image with the set of a theater. The workshop builds it one time. It stands on the rehearsal stage first, and then the same set goes to the main stage. A number that is burned into the wood shows that it is the same one, and the director says yes before it moves. This picture stops at one place: a theater has only one set, and an image is copied. So test and production can run it at the same time.",
     "in_your_world": "You see this fault when somebody says \"but it worked in the test\". Then ask two questions. Is it the same image ID in both places? And do both places have the same names of settings? In a review, a change of a version in a file is not enough: ask where exactly this image ran before.",
     "mistake": "The usual mistake is to build two times: one image from the branch of the test, and one image from the branch of production. Both have the same code, so it seems safe. But the second image is a new program, and the first customer is its first tester.",
     "compare": {

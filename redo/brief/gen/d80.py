@@ -73,7 +73,7 @@ The order page changes in two lines:
 |---|---|
 | How large can a message be? | 1 MiB, about one megabyte |
 | How long does it stay, if nobody takes it? | 4 days, or up to 14 days with a setting |
-| When does the page get its yes? | After the message is in more than one data centre |
+| When does the page get its yes? | After the message is in more than one data center |
 
 The worker is the other side. `take`, `send_email`, `delete`: this order is the important thing in it.
 

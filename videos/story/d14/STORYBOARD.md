@@ -32,7 +32,7 @@
 | 5 | The note for the first day | A house with no front door | 39 s |
 | 6 | What is an instance? |  | 42 s |
 | 7 | What is an image? |  | 35 s |
-| 8 | What is a security group? |  | 41 s |
+| 8 | What is a security group? |  | 40 s |
 | 9 | The server calls out |  | 36 s |
 | 10 | What is an instance role? |  | 41 s |
 | 11 | What is user data? |  | 39 s |
@@ -40,7 +40,7 @@
 | 13 | The server starts |  | 31 s |
 | 14 | Get in with no open port |  | 37 s |
 | 15 | Did the first start work? |  | 38 s |
-| 16 | It starts again alone |  | 26 s |
+| 16 | It starts again by itself |  | 26 s |
 | 17 | The app on her laptop |  | 40 s |
 | 18 | What is an alarm? |  | 38 s |
 | 19 | Test the alarm |  | 32 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | Your turn |  | 26 s |
 
-Total: about 14:28.
+Total: about 14:27.
 
 ### 1. Five minutes in spring
 
@@ -116,7 +116,7 @@ Total: about 14:28.
 
 **Picture:** A data centre with many racks. At "rent" one part of one rack lights up and gets the name "practice-desk-server". At "instance" the word, large. At "size" a card with "t4g.micro", at "two" two processor signs, at "one gigabyte" one memory sign. Sentence 4: the two processor signs, with the words: it calculates. Sentence 5: the memory sign, with the words: what the programs need now. At "second" a counter runs while the light of the server is green, and at "one cent" the amount: about 1 cent for one hour (US East, example). At "address" and "disk" two small lines below it, each with its own small amount.
 
-1. Emma does not buy a computer. She rents one from AWS, in a data centre.
+1. Emma does not buy a computer. She rents one from AWS, in a data center.
 2. Such a rented server has the name instance.
 3. She chooses a size. The small one, t4g micro, has two processors and one gigabyte of memory.
 4. The processor is the part that calculates. The strange program used all of it, so pages waited.
@@ -143,7 +143,7 @@ Total: about 14:28.
 1. Who may talk to this server? A security group decides it. This is a firewall around the server.
 2. It has two lists: one for the way in, and one for the way out.
 3. The old group had one line for the way in: port twenty-two, for all addresses.
-4. It looks like this: four zeros, slash, zero. No number is fixed, so each address fits.
+4. It looks like this: 0.0.0.0/0. No number is fixed, so each address fits.
 5. The new group has the name practice-desk-web, and its list for the way in is empty.
 6. So each call from the internet stops here. No port answers, and no password helps.
 7. The way out is open. The server can start a call, and the answer may come back.
@@ -203,7 +203,7 @@ Total: about 14:28.
 2. The first four lines are the same. Then the fifth line comes: the server runs.
 3. It has a number, the instance ID. Emma copies the last line, and keeps it in a variable.
 4. Be careful with this word. Running means only that the computer is on.
-5. The script of the first start needs some minutes to install all things.
+5. The script of the first start needs a few minutes to install all things.
 6. Until then, no app answers. If the script stops, AWS still says running.
 
 ### 14. Get in with no open port
@@ -223,14 +223,14 @@ Total: about 14:28.
 **Picture:** The terminal in the session (bash, plain $). At "log" the command sudo tail -2 /var/log/cloud-init-output.log with its last line "first start: done", green tick. Then a second, smaller terminal with the title "another server, one wrong word": the line "gunicron" in the script gets a red mark at "letters", and at "unable" the real line: E: Unable to locate package gunicron. At "lines after it" the four lower lines of the script stay grey: no user, no files, no service. At "running" the sign "running" of AWS stands green beside the dead app.
 
 1. Is the app there now? The script wrote each step into a log on the server.
-2. Emma reads the last two lines of this log: tail, minus two.
+2. Emma reads the last two lines of this log: tail -2.
 3. The last line says: first start, done. So all the steps worked.
 4. And with an error? In a test, two letters in the name of a package are in the wrong order.
 5. The log says: unable to locate package. The script stopped there, at step one of five.
 6. No user, no files, no app. And AWS still shows this server as running.
 7. So look into this log first, when a new server does not answer.
 
-### 16. It starts again alone
+### 16. It starts again by itself
 
 **Picture:** The terminal in the session. At "curl" the command curl localhost:8000 with its answer {"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}. At "desk" the last part is marked in green. At "kills" the command sudo systemctl kill -s KILL practice-desk; beside it the app block falls, in red. At "two seconds" a small clock with 2 s, and the block stands again, in green, with systemd as a hand behind it. At "active" the command systemctl is-active practice-desk with the answer active. At "full computer" two small cases: app as root with the full rack in red, app as desk with only its own folder in red.
 

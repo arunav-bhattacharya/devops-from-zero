@@ -119,7 +119,7 @@ The lesson [An AWS account with no stored key](#d13) explains the two kinds of p
 
 EC2 gives the role to the server in an instance profile. This is only a cover around one role. The website makes it alone, and a script must make it.
 
-A program on the server gets the short keys from the address `169.254.169.254`. Only the server itself can reach it. AWS changes the keys by itself before they end. `server-up.sh` sets `HttpTokens=required`: a program must first get a token there. This makes it harder to steal the keys through a fault in the app."""
+A program on the server gets the temporary keys from the address `169.254.169.254`. Only the server itself can reach it. AWS changes the keys by itself before they end. `server-up.sh` sets `HttpTokens=required`: a program must first get a token there. This makes it harder to steal the keys through a fault in the app."""
 
 S3 = """Write the script of the first start so that it stops at the first error, and so that you can read what it did.
 
@@ -307,7 +307,7 @@ SECTIONS = [
      "q": "How do you get into a server that lets nobody in?",
      "next": "Who installs the app, when nobody goes onto the server?",
      "refs": [doc("AWS: what Session Manager needs", SSM + "session-manager-prerequisites.html"), doc("AWS: rules of a security group", EC2 + "security-group-rules.html"),
-              doc("AWS: when a session does not start", SSM + "session-manager-troubleshooting.html"), doc("AWS: the short keys on a server", EC2 + "instance-metadata-security-credentials.html")]},
+              doc("AWS: when a session does not start", SSM + "session-manager-troubleshooting.html"), doc("AWS: the temporary keys on a server", EC2 + "instance-metadata-security-credentials.html")]},
     {"h": "It installs itself", "steps": [11, 13], "still": "11.96", "body": S3, "try": T3, "no_figure": "The part is one file and its log.",
      "q": "Who installs the app, when nobody goes onto the server?",
      "next": "The server is on. How do you look at the app?",
@@ -403,7 +403,7 @@ L = {
          "answer": 2, "why": "The alarm writes to a mailbox in AWS. The mailbox sends nothing to an address that nobody confirmed. Look for the first message, also in the spam folder."},
         {"q": "The app files are in a closed bucket. How does the new server get the right to read them?", "from": "d13",
          "options": ["With the password of the root user", "With an access key in the script of the first start", "With a public bucket", "With a role that allows only this"],
-         "answer": 3, "why": "The role gives short keys to the programs on the server. No stored key is on the disk or in the script, and the policy allows only to read these files."}],
+         "answer": 3, "why": "The role gives temporary keys to the programs on the server. No stored key is on the disk or in the script, and the policy allows only to read these files."}],
     "terms": [
         {"term": "Instance", "plain": "A rented server in AWS. You pay for each second that it runs."},
         {"term": "AMI", "plain": "Amazon Machine Image: a finished disk with a system on it. A new server starts with a copy."},
@@ -411,7 +411,7 @@ L = {
         {"term": "SSM agent", "plain": "A small program on the server. It calls AWS from the inside, and keeps the connection open."},
         {"term": "Session Manager", "plain": "The service that checks who you are and connects you with the agent of a server."},
         {"term": "User data", "plain": "A script that a new server runs one time, on its first start, as root."},
-        {"term": "Instance role", "plain": "The rights of a server. Programs on it get short keys, and no key is on the disk."},
+        {"term": "Instance role", "plain": "The rights of a server. Programs on it get temporary keys, and no key is on the disk."},
         {"term": "Alarm", "plain": "A rule about one number. When the number is too high, for example for ten minutes, it sends a message."}],
     "commands": [
         {"cmd": "aws ssm start-session --target INSTANCE_ID", "what": "Open a prompt on the server, with no open port."},
@@ -430,7 +430,7 @@ L = {
         {"q": "A stranger was on one of your servers. Do you repair it?",
          "a": "No. I close the way in, take the server out of the traffic, and keep a copy of the disk if somebody must examine it. I change each key and password that was on it. Then I build a new server from the script, because nobody can prove that the old one is clean."},
         {"q": "How does a program on a server read from a closed bucket, with no key on the disk?",
-         "a": "The server has a role with a policy for this bucket. The command line and the libraries of AWS ask an address that only the server can reach, and they get short keys. AWS changes these keys by itself."}],
+         "a": "The server has a role with a policy for this bucket. The command line and the libraries of AWS ask an address that only the server can reach, and they get temporary keys. AWS changes these keys by itself."}],
     "deeper": {"minutes": 8, "body": """Why does a team with many servers not install the app on each first start?
 
 The script of this lesson needs three things from outside each time: the packages of Ubuntu, the command line of AWS and the bucket. If one of them does not answer, the new server has no app. For one test server, this is acceptable. For a group that must grow in one minute, it is not.

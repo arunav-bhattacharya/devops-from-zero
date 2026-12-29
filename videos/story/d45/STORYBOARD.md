@@ -2,11 +2,11 @@
 
 **Claim:** Give Helm your full list of values at each upgrade, because one new value alone brings the defaults of the chart back.
 
-**The idea:** One short Helm command gives the bookshop a new version, and since then one copy of the shop does the work of six. A kitchen from a catalogue shows one time, in steps 4 and 5, how a number changes when nobody changes it: an empty line on the form means the standard. After that, the story is only the work of Sam: two files that are nearly equal, one line with a hole, a list that fills it, a chart, an installation with its note in the cluster, the short command, the way back and the right upgrade. At the end, he solves the same need with the opposite idea, a normal file with a small change on top.
+**The idea:** One short Helm command gives the bookshop a new version, and since then one copy of the shop does the work of six. A kitchen from a catalog shows one time, in steps 4 and 5, how a number changes when nobody changes it: an empty line on the form means the standard. After that, the story is only the work of Sam: two files that are nearly equal, one line with a hole, a list that fills it, a chart, an installation with its note in the cluster, the short command, the way back and the right upgrade. At the end, he solves the same need with the opposite idea, a normal file with a small change on top.
 
 | Real thing | In the story |
 |---|---|
-| The chart with its defaults | The standard kitchen in the catalogue |
+| The chart with its defaults | The standard kitchen in the catalog |
 | The values file | The form with your wishes |
 | A line that the file does not have | An empty line on the form |
 | The short command | The second form, with only one line |
@@ -28,7 +28,7 @@
 | 1 | One minute for one order |  | 47 s |
 | 2 | Sam counts the copies |  | 34 s |
 | 3 | Why one copy needs a minute |  | 34 s |
-| 4 | A kitchen from a catalogue |  | 33 s |
+| 4 | A kitchen from a catalog |  | 34 s |
 | 5 | The kitchen and the shop |  | 28 s |
 | 6 | Two files for one shop |  | 40 s |
 | 7 | A change in two places |  | 35 s |
@@ -42,7 +42,7 @@
 | 15 | Look before you send |  | 29 s |
 | 16 | Into the cluster |  | 30 s |
 | 17 | What does Helm remember? |  | 37 s |
-| 18 | The short command |  | 30 s |
+| 18 | The short command |  | 31 s |
 | 19 | Only one line is left |  | 30 s |
 | 20 | With a value, or with none |  | 40 s |
 | 21 | The way back |  | 34 s |
@@ -92,15 +92,15 @@ Total: about 16:36.
 5. Six copies complete twelve orders in a second. Then the queue does not grow.
 6. The one copy is not broken. It only has too much work, so Kubernetes reports no fault.
 
-### 4. A kitchen from a catalogue
+### 4. A kitchen from a catalog
 
 **Picture:** Soft 3D: a page of a catalogue on a table, with a standard kitchen: white doors, one drawer, a small oven. At “form” a paper form with three lines: “doors”, “drawers”, “oven”. At “six drawers” the hand writes 6 and “large”; the line “doors” stays empty, and the small note “empty = standard” lights up. At “comes” the finished kitchen stands in a room: white doors, six drawers, a large oven, green. At “Some years later” a new, empty form: only “doors: blue” is written. At “Now” the kitchen of this order: blue doors, one drawer (red), a small oven (red).
 
-1. How can a number change, when nobody changes it? Think of a kitchen from a catalogue.
+1. How can a number change, when nobody changes it? Think of a kitchen from a catalog.
 2. The standard kitchen has white doors, one drawer and a small oven.
 3. You get a form for your wishes. An empty line means: take the standard.
 4. You write: six drawers, a large oven. And you get exactly this kitchen.
-5. Some years later, you order it again, with blue doors. On the new form, you fill only this line.
+5. A few years later, you order it again, with blue doors. On the new form, you fill only this line.
 6. Now the doors are blue. But the kitchen has one drawer, and the oven is small.
 
 ### 5. The kitchen and the shop
@@ -246,7 +246,7 @@ Total: about 16:36.
 
 **Picture:** A sign “today, 14:00”. A crate with the version 2.1 comes to Sam. The terminal: typed: helm upgrade bookshop ./chart --set version=2.1. At “the option set” the part --set version=2.1 gets a blue mark. At “no file” the card values-prod.yaml lies at the side, grey, and an empty place stands in the command. Then the lines (notes): Release "bookshop" has been upgraded. Happy Helming!, STATUS: deployed, REVISION: 2. At the last sentence the word deployed and a phone page “Bookshop 2.1”, with a green tick, and Sam turns to other work.
 
-1. This works for some weeks. Then a new version of the shop is ready, two point one.
+1. This works for a few weeks. Then a new version of the shop is ready, two point one.
 2. The command for a change is helm upgrade. And Sam knows a short way to give one value: set.
 3. The option set takes a value from the command itself, with no file.
 4. He types helm upgrade, the name, the chart, and set, version two point one. No file stands there.

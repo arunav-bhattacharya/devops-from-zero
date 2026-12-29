@@ -43,7 +43,7 @@
     3
    ],
    "still": "3.96",
-   "body": "Look at the grey steps of a run, and not only at the red ones. A grey step can be correct, or it can be an alarm that never rings. These are the last two steps of the old file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\n`steps.deploy.outcome` is the result of the step with the id `deploy`. A step has one of four results:\n\n| Result | In `gh` | What it means |\n|---|---|---|\n| `success` | `✓` | The step ran, and its exit code was 0 |\n| `failure` | `X` | The step ran, and it ended with a fault |\n| `cancelled` | `X` | Somebody stopped the run, or the job came to its time limit |\n| `skipped` | `-` | Its condition said no, so it did not run |\n\nCompare the alarm in two runs. In the lab, a good deploy and a broken deploy gave the same line:\n\n```text\n  - Ring the alarm\n```\n\nSo a person who sees this line learns nothing. Only a failed run shows if an alarm works. The setting that was missing in the night is the variable `DISCOUNT`. The tests did not find this, because the test file brings its own `DISCOUNT`.\n\nThe lesson [Your first GitHub Actions workflow](#d24) explains the words workflow, job and step.",
+   "body": "Look at the gray steps of a run, and not only at the red ones. A gray step can be correct, or it can be an alarm that never rings. These are the last two steps of the old file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\n`steps.deploy.outcome` is the result of the step with the id `deploy`. A step has one of four results:\n\n| Result | In `gh` | What it means |\n|---|---|---|\n| `success` | `✓` | The step ran, and its exit code was 0 |\n| `failure` | `X` | The step ran, and it ended with a fault |\n| `cancelled` | `X` | Somebody stopped the run, or the job came to its time limit |\n| `skipped` | `-` | Its condition said no, so it did not run |\n\nCompare the alarm in two runs. In the lab, a good deploy and a broken deploy gave the same line:\n\n```text\n  - Ring the alarm\n```\n\nSo a person who sees this line learns nothing. Only a failed run shows if an alarm works. The setting that was missing in the night is the variable `DISCOUNT`. The tests did not find this, because the test file brings its own `DISCOUNT`.\n\nThe lesson [Your first GitHub Actions workflow](#d24) explains the words workflow, job and step.",
    "try": {
     "title": "See the alarm that does not ring",
     "minutes": 6,
@@ -63,7 +63,7 @@
      }
     }
    },
-   "no_figure": "The film shows the run and the grey step. Four results with the same properties are a table.",
+   "no_figure": "The film shows the run and the gray step. Four results with the same properties are a table.",
    "q": "Why was the step for the alarm skipped?",
    "next": "The condition looks right. What does GitHub ask?",
    "refs": [
@@ -126,7 +126,7 @@
     10
    ],
    "still": "10.96",
-   "body": "Write `failure()` first, and then the exact step. This is the repaired file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nThe second part decides which faults ring. When `Get the package` fails, the old version still runs, and nobody must get up. Do you want an alarm for each fault of the job? Then `failure()` alone is enough.\n\nA deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A cancelled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.\n\nOn GitHub, we tried both with a deploy that slept, and with shorter limits: one minute for the step, two for the job. The alarm ran only with the limit at the step.\n\n`alarm.sh` prints its text. With an address in `ALARM_URL`, it also sends the text there. An alarm service gives you such an address. It is a secret, so it comes from the settings of the repository:\n\n```yaml .github/workflows/deploy.yml:3\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        env:\n          ALARM_URL: ${{ secrets.ALARM_URL }}\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nTest the full way to the phone, not only the tick of the step. On GitHub, these two commands do the test:\n\n```text\n$ gh workflow run deploy.yml -f break-deploy=true\n✓ Created workflow_dispatch event for deploy.yml at main\n$ gh run watch\n```\n\n`gh` also prints the address of the run and two hints. `gh run watch` asks you which run you want to see. The first command works only when the file is on the default branch, for example `main`, and has `workflow_dispatch`.",
+   "body": "Write `failure()` first, and then the exact step. This is the repaired file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nThe second part decides which faults ring. When `Get the package` fails, the old version still runs, and nobody must get up. Do you want an alarm for each fault of the job? Then `failure()` alone is enough.\n\nA deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A canceled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.\n\nOn GitHub, we tried both with a deploy that slept, and with shorter limits: one minute for the step, two for the job. The alarm ran only with the limit at the step.\n\n`alarm.sh` prints its text. With an address in `ALARM_URL`, it also sends the text there. An alarm service gives you such an address. It is a secret, so it comes from the settings of the repository:\n\n```yaml .github/workflows/deploy.yml:3\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        env:\n          ALARM_URL: ${{ secrets.ALARM_URL }}\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nTest the full way to the phone, not only the tick of the step. On GitHub, these two commands do the test:\n\n```text\n$ gh workflow run deploy.yml -f break-deploy=true\n✓ Created workflow_dispatch event for deploy.yml at main\n$ gh run watch\n```\n\n`gh` also prints the address of the run and two hints. `gh run watch` asks you which run you want to see. The first command works only when the file is on the default branch, for example `main`, and has `workflow_dispatch`.",
    "figure": {
     "title": "A time limit at the step leaves time for the alarm",
     "lead": "A deploy that hangs, with two different time limits. The numbers are minutes.",
@@ -143,7 +143,7 @@
      "Run the next two lines. They commit the repair and break the deploy again.",
      "Run the last line: a good run."
     ],
-    "expect": "After the broken deploy: `✓ Ring the alarm` and `ALARM: The deploy failed`. After the good run: `- Ring the alarm`. Now the grey line is right.",
+    "expect": "After the broken deploy: `✓ Ring the alarm` and `ALARM: The deploy failed`. After the good run: `- Ring the alarm`. Now the gray line is right.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -320,8 +320,8 @@
  ],
  "analogy_part": 2,
  "analogy": "The film compares the conditions with three lamps in a stairwell. The normal lamp is on while the power is good: `success()`. The emergency lamp comes on only if the power fails: `failure()`. The exit sign is always on: `always()`. The alarm of Sam is an emergency lamp behind the normal lamp, so it can never come on. This picture stops at one place: a lamp can come on at any time, but a step gets only one turn.",
- "in_your_world": "Open the page Actions of a project on GitHub, and click a red run. The grey steps under the red one had the hidden `success()`. A step that ran after the red one has its own condition. GitLab has the same idea with one word for a job: `when: on_success`, `when: on_failure` and `when: always`. In Jenkins, the block `post` has the parts `success`, `failure` and `always`.",
- "mistake": "The usual mistake is a condition that names the fault but not the function: `if: steps.deploy.outcome == 'failure'`. It reads well, no tool finds a fault in it, and in each good run it is grey, as it must be. It fails on the one night when you need it. Break the step on purpose after each change of the alarm, and look for the tick.",
+ "in_your_world": "Open the page Actions of a project on GitHub, and click a red run. The gray steps under the red one had the hidden `success()`. A step that ran after the red one has its own condition. GitLab has the same idea with one word for a job: `when: on_success`, `when: on_failure` and `when: always`. In Jenkins, the block `post` has the parts `success`, `failure` and `always`.",
+ "mistake": "The usual mistake is a condition that names the fault but not the function: `if: steps.deploy.outcome == 'failure'`. It reads well, no tool finds a fault in it, and in each good run it is gray, as it must be. It fails on the one night when you need it. Break the step on purpose after each change of the alarm, and look for the tick.",
  "compare": {
   "title": "Three conditions for the same alarm",
   "head": [
@@ -401,7 +401,7 @@
   "steps": [
    "Run the commands above in the folder `bookshop`. The code is good, but the deploy is red. Read the message of `tar`: which part of the name is missing?",
    "Run `actionlint`. It shows the path of the version. Repair the two faults that break this path, make a commit, and run the last command again.",
-   "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are grey, and `actionlint` says nothing about them.",
+   "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are gray, and `actionlint` says nothing about them.",
    "Repair the two conditions. Make a commit, and run the broken deploy and the good deploy again."
   ],
   "hints": [
@@ -409,7 +409,7 @@
    "The job `deploy` reads `needs.version`. Look at the list in its line `needs`.",
    "An alarm runs after a fault. A log is useful after a good run and after a fault. These are two different functions."
   ],
-  "done_when": "After the broken deploy, `Keep the log of the shop` and `Ring the alarm` have a tick, and the alarm names the version. After the good deploy, the log is kept and the alarm is grey."
+  "done_when": "After the broken deploy, `Keep the log of the shop` and `Ring the alarm` have a tick, and the alarm names the version. After the good deploy, the log is kept and the alarm is gray."
  },
  "drill": {
   "title": "Write the job with the alarm from memory",
@@ -547,8 +547,8 @@
   }
  ],
  "explain_back": {
-  "prompt": "A teammate says: \"Our alarm works. In each run I see that step, and it is grey because nothing failed.\" Explain what the grey step proves, and what you do next.",
-  "answer": "It proves nothing. A step is grey when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay grey after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."
+  "prompt": "A teammate says: \"Our alarm works. In each run I see that step, and it is gray because nothing failed.\" Explain what the gray step proves, and what you do next.",
+  "answer": "It proves nothing. A step is gray when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay gray after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."
  },
  "interview": [
   {
@@ -1040,7 +1040,7 @@
     "callout": [
      "warn",
      "The trap",
-     "A grey step can be correct, or it can be an alarm that never rings."
+     "A gray step can be correct, or it can be an alarm that never rings."
     ],
     "part": 0
    },

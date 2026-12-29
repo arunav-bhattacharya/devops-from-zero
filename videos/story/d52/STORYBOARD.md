@@ -28,8 +28,8 @@
 |---|---|---|---|
 | 1 | The alarm that never rang |  | 45 s |
 | 2 | Monday: a green page |  | 34 s |
-| 3 | The same question on a laptop |  | 33 s |
-| 4 | The right name |  | 44 s |
+| 3 | The same question on a laptop |  | 32 s |
+| 4 | The right name |  | 43 s |
 | 5 | The beeps at night | Hospital | 33 s |
 | 6 | The device and the desk | Hospital | 27 s |
 | 7 | What is an alert rule? |  | 40 s |
@@ -49,7 +49,7 @@
 | 21 | The way of an alarm |  | 28 s |
 | 22 | When is a simpler thing enough? |  | 28 s |
 | 23 | Dos and don’ts |  | 37 s |
-| 24 | The order is saved |  | 27 s |
+| 24 | The order is saved |  | 28 s |
 
 Total: about 13:41.
 
@@ -82,7 +82,7 @@ Total: about 13:41.
 **Picture:** The black terminal, folder bookshop-watch: export COMPOSE_FILE=... with its four files, at “Four files”; then docker compose up -d --wait with only its last line (notes). Beside it come the things as signs: the shop, Prometheus, Alertmanager; at “one hundred megabytes” a small disk with “/orders, 100 MB”. Then typed: python3 ask.py 'node_filesystem_avail{mountpoint="/orders"}' and its answer: no rows. At “no rows” these two words get a red mark. At “not an error” a sign “error” is crossed out in grey. At the last sentence the chain in three small cards: “no number”, “nothing is under the limit”, “the rule stays green”.
 
 1. Leo has the same setup on his laptop. Four files start the shop, Prometheus and the alarms.
-2. Here the order database has a very small disk: one hundred megabytes. Its name is slash orders.
+2. Here the order database has a very small disk: one hundred megabytes. Its name is /orders.
 3. The rule asks for the free bytes of this disk, with the name node_filesystem_avail.
 4. Leo sends only this name to Prometheus, with no limit.
 5. The answer is: no rows. Prometheus has no number with this name.
@@ -93,7 +93,7 @@ Total: about 13:41.
 **Picture:** At the left the server as a rack with its disk, and on it the small program “node exporter”; at “page” its page localhost:9100/metrics as a paper with lines. The terminal: curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders' and its one line (notes; the line can wrap). At “move” the number is written in two forms on the page: 1.0481664e+08 = 104,816,640. At “bytes” the ending _bytes gets a blue mark. Then the two names stand one above the other, letter below letter: node_filesystem_avail (red) and node_filesystem_avail_bytes (green). At “old article” a page of a blog with the date 2017 and the old name comes, with an arrow to the file of the rule. Then the terminal, empty: python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"}' and its row, with a green tick at the number.
 
 1. Where does this number come from? The node exporter gives it, a small program on each server.
-2. Leo opens its page, and looks for the free space of the disk slash orders.
+2. Leo opens its page, and looks for the free space of the disk /orders.
 3. He finds one line with a number. The e and the eight mean: move the point eight places.
 4. It is about one hundred and five million. But the name is longer: it ends with the word bytes.
 5. Since version zero point sixteen, the node exporter writes the unit into the name.
@@ -151,7 +151,7 @@ Total: about 13:41.
 **Picture:** A line of time from 0 to 5 minutes, and above it the free space of a disk as a line, with the limit at 10%. First example, grey: at “large file” the line falls under the limit for a short moment and comes back; a bell stays silent. Then the second example: the line falls under the limit at minute 2 and stays there. Three fields follow each other on the line of time, each at its word: “inactive” (green), “pending” (yellow, two minutes long), “firing” (red, a bell). At “goes away” the first example comes again: the field pending is cut at its middle, and a small clock goes back to 0.
 
 1. The word for gives a time. Here, the disk must stay under the limit for two minutes.
-2. Why? A program can write a large file, and delete it after some seconds.
+2. Why? A program can write a large file, and delete it after a few seconds.
 3. Nobody has to get up at night for this. So an alarm has three states.
 4. With no row, it is inactive. With the first row it is pending: it waits.
 5. After two minutes it is firing, and now the alarm goes out.
@@ -241,7 +241,7 @@ Total: about 13:41.
 
 **Picture:** Alertmanager in the middle, the two bells CopyDown at the left, the list and the pager at the right. The terminal: docker compose exec alertmanager \ and amtool silence add alertname=CopyDown \ and --duration=30m --comment="new version of the shop", with its answer, a long id (notes). At “pause” a note is put on the way of CopyDown: “CopyDown, until 20:30, leo, new version of the shop”; end, name and reason get a mark at their words. At “no message” the two bells come to the note and stop there, grey; the list stays empty. At “full disk” a bell DiskAlmostFull passes on its own way to the pager. At the last sentence the clock goes to 20:30, and the note goes away by itself.
 
-1. Tonight, Leo installs a new version, and for some minutes two copies are away.
+1. Tonight, Leo installs a new version, and for a few minutes two copies are away.
 2. He knows that CopyDown rings then. So he makes a silence.
 3. A silence is a planned pause for one alarm. It has an end, a name and a reason.
 4. He stops the two copies. In Prometheus both alarms are firing, but no message comes.
@@ -318,7 +318,7 @@ Total: about 13:41.
 
 **Picture:** First Leo at his desk, Friday, 15:10: the order disk is at 9% free, red line. His pager rings, with the real form of the message: “DiskAlmostFull: Order disk: 9% free”. He removes files, and the disk gets green. Then Priya (cu9-balcony) on her balcony, Saturday, 19:40: the same page as in the opening, now “Order saved” in green. Beside it, small, the smoke detector of the opening with its battery and the lamp. Below two steps for the viewer: “1. Take the query of one important alarm, without its limit” and “2. No rows? This alarm can never ring.” A small note: Example numbers.
 
-1. Some weeks later, on a Friday afternoon, the order disk is almost full again.
+1. A few weeks later, on a Friday afternoon, the order disk is almost full again.
 2. But now the pager rings. Leo removes old files, and the disk has room.
 3. On Saturday evening, Priya orders her next book about plants. The shop says: order saved.
 4. Now it is your turn. Take one important alarm.

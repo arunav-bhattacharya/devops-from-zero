@@ -41,7 +41,7 @@
 | 13 | A tag starts the release |  | 30 s |
 | 14 | What is an environment? |  | 44 s |
 | 15 | From the code to the registry |  | 34 s |
-| 16 | The full way in one picture |  | 28 s |
+| 16 | The full path in one picture |  | 28 s |
 | 17 | Look at it from outside |  | 35 s |
 | 18 | A key for a cloud: OIDC |  | 39 s |
 | 19 | What is Dependabot? |  | 37 s |
@@ -231,11 +231,11 @@ Total: about 13:32.
 6. Here too, the name can move, and the number cannot.
 7. The last step writes the digest on the page of the run.
 
-### 16. The full way in one picture
+### 16. The full path in one picture
 
 **Picture:** One picture with three fields from left to right: “Ask”, “Build”, “Store”. Ask: the label v1.5.0, the gate “production”, Max. Build: the machine, the small key GITHUB_TOKEN, the lockfile with three action cards. Store: the shelf ghcr.io, the container with the label 1.5.0 and the metal tag sha256:2a96... Each field lights up at its sentence, and the things in it come one after the other at their words. At the last sentence the label v1.5.0 is marked in blue, and the ids in the lockfile and the digest are marked in green. This is the large picture for the camera.
 
-1. Look at the full way in one picture. It has three parts: ask, build, and store.
+1. Look at the full path in one picture. It has three parts: ask, build, and store.
 2. Ask: Mia pushes a version tag. The environment holds the job, and Max says yes.
 3. Build: a new machine gets a key for this job. The lockfile says which actions run.
 4. Store: the registry has the image, with its version name and its digest.

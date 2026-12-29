@@ -100,7 +100,7 @@ step("What is a queue?",
      "One program puts a piece of work there. Another program takes it later.",
      "Such a place is called a queue.",
      "You can rent one in the cloud. At AWS, it is SQS, the Simple Queue Service.",
-     "It keeps each piece of work in more than one data centre, so one dead computer loses nothing."],
+     "It keeps each piece of work in more than one data center, so one dead computer loses nothing."],
     {2: 0.4, 5: 0.7})
 
 step("A queue on the laptop",
@@ -143,7 +143,7 @@ step("Who takes the message?",
      "The mail program is up again, and Peter starts the worker.",
      "Each line begins with the seconds since the start: message taken, email sent, message deleted.",
      "The queue is empty, and Ingrid has her email.",
-     "It came some minutes late, but nobody saw an error."],
+     "It came a few minutes late, but nobody saw an error."],
     {2: 0.5, 3: 0.6})
 
 # ---------------------------------------------------------------- 13 to 17: the message that comes back
@@ -383,7 +383,7 @@ STORY = {
         "A real payment service keeps the list of the numbers itself. In the practice shop, one table plays this part.",
         "SQS also has queues that keep the order and remove a message that is sent two times (FIFO). The page speaks about them. A worker that dies after the email makes a second email there too."],
     "poster": "1.96", "fine": ["morning", "nothing", "missing", "during", "running", "waiting", "wrong"],
-    "say": {"SQS": "S Q S", "AWS": "A W S", "JSON": "Jason", "EMAILS": "emails"},
+    "say": {"SQS": "S Q S", "EMAILS": "emails"},
     "view": {"open": [1], "analogy": [6, 7], "job": [3, 4, 9, 11, 12, 14, 15, 17, 20, 22, 23, 24, 25, 28], "where": [2, 8, 26, 27, 30], "when": [30], "dos": [31],
              "hard": {"what can wait": [5], "take and delete are two things": [13, 14], "why a message comes two times": [15, 16, 17], "idempotent": [18, 19, 20], "the gap between two programs": [21],
                       "a message that always fails": [23, 24], "a program that runs only for a message": [26, 27], "cold start": [28], "cost of waiting against cost of work": [29]}},

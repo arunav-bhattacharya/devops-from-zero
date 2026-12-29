@@ -33,23 +33,23 @@
 | 8 | Who gives a process its files? |  | 53 s |
 | 9 | What is a container? |  | 32 s |
 | 10 | What is an image? |  | 39 s |
-| 11 | The error of the server, on her laptop |  | 34 s |
+| 11 | The error of the server, on her laptop |  | 33 s |
 | 12 | The same line, with the right Python |  | 30 s |
 | 13 | What did docker run do? |  | 30 s |
 | 14 | A small Linux in the Mac |  | 37 s |
 | 15 | A program that stays |  | 32 s |
-| 16 | What is a port? |  | 33 s |
+| 16 | What is a port? |  | 32 s |
 | 17 | A page, and its line in the log |  | 31 s |
 | 18 | She looks into the container |  | 29 s |
 | 19 | She stops the container |  | 36 s |
 | 20 | Back again, then gone |  | 28 s |
 | 21 | All parts in one picture |  | 30 s |
 | 22 | Do you need a container? |  | 34 s |
-| 23 | Dos and don’ts |  | 38 s |
-| 24 | The Saturday again |  | 39 s |
-| 25 | Your turn |  | 29 s |
+| 23 | Dos and don’ts |  | 37 s |
+| 24 | The Saturday again |  | 38 s |
+| 25 | Your turn |  | 28 s |
 
-Total: about 13:52.
+Total: about 13:46.
 
 ### 1. It works on her laptop
 
@@ -175,7 +175,7 @@ Total: about 13:52.
 1. Now Nina tests the Python of the server, but on her laptop.
 2. The command docker run starts a container from an image.
 3. After the image comes the program for the container: here, Python with the one line that failed.
-4. The option minus minus r m removes the container when its program ends.
+4. The option --rm removes the container when its program ends.
 5. Docker gets the image from Docker Hub, and Python starts.
 6. It is the same error as on the server, and this time no customer sees it.
 7. With this one test on Friday, the shop stays open on Saturday.
@@ -221,8 +221,8 @@ Total: about 13:52.
 
 1. The next part of the shop is a web server: a program that sends pages to browsers.
 2. Nina takes nginx, and she does not have to install it.
-3. A web server must not end, so it runs in the background. The option minus d does this.
-4. The option minus minus name gives the container a name: web.
+3. A web server must not end, so it runs in the background. The option -d does this.
+4. The option --name gives the container a name: web.
 5. Docker prints a long number, the ID of the container, and the terminal is free again.
 6. The command docker ps lists the containers that run now, and web is there.
 
@@ -233,7 +233,7 @@ Total: about 13:52.
 1. A port is a number at which a program waits for requests.
 2. In its container, nginx waits at port eighty.
 3. But the container has its own network, so the laptop cannot reach this port.
-4. The option minus p opens a way through the wall. It is the window of the caravan.
+4. The option -p opens a way through the wall. It is the window of the caravan.
 5. The left number is the port of the laptop, and the right number is the port in the container.
 6. So a request to port eight thousand and eighty of the laptop goes to port eighty of nginx.
 
@@ -266,7 +266,7 @@ Total: about 13:52.
 1. Her test is over, so she stops the container with docker stop.
 2. Docker does not pull a plug. It asks the program to end, and nginx finishes its work.
 3. If a program does not end, Docker ends it by force after ten seconds.
-4. Now docker ps shows nothing. But with minus a, it shows all containers, even the stopped ones.
+4. Now docker ps shows nothing. But with -a, it shows all containers, even the stopped ones.
 5. Web is still there, with the status exited, zero.
 6. This is the exit code: the number that a program gives back at its end. Zero means good.
 7. The Python with the error gave back a one.
@@ -277,7 +277,7 @@ Total: about 13:52.
 
 1. A stopped container is not lost. The command docker start brings the same one back.
 2. It has its old files and its old log.
-3. To throw it away, she stops it again, and then she removes it with docker rm.
+3. To throw it away, she stops it again, and then docker rm removes it.
 4. Now the container, its log and all files that it wrote are gone.
 5. But the image stays on the laptop.
 6. So a new container is only one docker run away, and it starts clean.
@@ -311,8 +311,8 @@ Total: about 13:52.
 
 1. Some rules help you from the first day.
 2. Write a version after the image name, because without it you can get a different one tomorrow.
-3. Give a container a name if it stays, because a name is easier than a long ID.
-4. Use minus minus r m for a short test, because old containers fill your list.
+3. Give a container a name if it stays, because a long ID is harder than a name.
+4. Use --rm for a short test, because old containers fill your list.
 5. Do not keep important files in a container, because docker rm deletes them.
 6. Do not repair a container by hand, because the next one does not have the repair.
 7. And do not open a port that nobody needs, because other computers can reach it too.
@@ -324,7 +324,7 @@ Total: about 13:52.
 1. Look at that Saturday one more time, now with a container.
 2. The server now has Docker. It still has Python three ten, and nobody has to change it.
 3. Nina starts the shop in a container with Python three fourteen.
-4. The option minus v shows the folder of the shop to the container.
+4. The option -v shows the folder of the shop to the container.
 5. Later, the code goes into an image too.
 6. She asks for the page, and the answer is: Nailbox is open.
 7. It runs with Python three fourteen, and not with the Python of the server.
@@ -336,7 +336,7 @@ Total: about 13:52.
 
 1. Now start one container of your own.
 2. Take a version of Python that you do not have, for example three thirteen.
-3. The command docker run, with minus minus r m, asks it for its version.
-4. After the answer, docker ps minus a shows that nothing stays behind.
+3. The command docker run, with --rm, asks it for its version.
+4. After the answer, docker ps -a shows that nothing stays behind.
 5. Then take one line of your own code, and test it with the Python of your server.
 6. If it fails, it fails on your desk, and not on a Saturday.

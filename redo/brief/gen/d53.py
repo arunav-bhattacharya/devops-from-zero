@@ -51,7 +51,7 @@ A dashboard is a page with pictures of such numbers. A person opens it to see if
 | 44 lines on one scale | A small line lies on the floor, below a large one |
 | No unit | 0.9 can be a time, a share or a count |
 | Two lines with the name `value` | The reader cannot ask for the right one |
-| One colour for all lines | The list below the graph does not help |
+| One color for all lines | The list below the graph does not help |
 
 The new page starts from three questions, and each one has a reason:
 
@@ -86,7 +86,7 @@ Grafana keeps no measurements. Stop Prometheus, and ask Grafana if it is well:
 
 """ + term(out("docker compose stop prometheus"), out("curl localhost:3000/api/health")) + """
 
-Grafana still works, but its panels have nothing to draw. They say `No data`, and the box of the errors is green also now. So a colour alone is not an answer. When a panel is empty, look at three places, in this order: does Prometheus run, does it have the number, is the question right?"""
+Grafana still works, but its panels have nothing to draw. They say `No data`, and the box of the errors is green also now. So a color alone is not an answer. When a panel is empty, look at three places, in this order: does Prometheus run, does it have the number, is the question right?"""
 
 S2 = """Build one number before you build a page. First ask for the number in the terminal:
 
@@ -116,9 +116,9 @@ A new panel shows 0.917 in green. This green says nothing. Two settings repair i
 
 Take care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917%, and this looks like a good day.
 
-**The threshold** is a limit with a colour. A new panel has one at 80, in red. Grafana compares it with the number in Prometheus, not with the 91.7 on the page. A share is never more than 1, so it never gets there. Write your own limits in the same way: 0.01 for one percent, and 0.05 for five.
+**The threshold** is a limit with a color. A new panel has one at 80, in red. Grafana compares it with the number in Prometheus, not with the 91.7 on the page. A share is never more than 1, so it never gets there. Write your own limits in the same way: 0.01 for one percent, and 0.05 for five.
 
-How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody has to do anything, take no colour.
+How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody has to do anything, take no color.
 
 Both directions have a cost. With a lower limit, a person acts, and the fault was gone already. With a higher one, many students wait before somebody acts."""
 
@@ -358,7 +358,7 @@ L = {
         "why": "Grafana keeps the questions and the pictures, but no measurements. Part 2 stops Prometheus, and the page is empty."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the dashboard with the weather map on television.\n\nThe sun or the storm is the first row: one look, and you know. The degrees are the units. The red field of a storm warning is a threshold, a limit with a colour. Your own region is the list at the top of the page. This picture stops at one place: the weather map also shows tomorrow. A dashboard shows only what was measured until now.",
+    "analogy": "The film compares the dashboard with the weather map on television.\n\nThe sun or the storm is the first row: one look, and you know. The degrees are the units. The red field of a storm warning is a threshold, a limit with a color. Your own region is the list at the top of the page. This picture stops at one place: the weather map also shows tomorrow. A dashboard shows only what was measured until now.",
     "in_your_world": "Your team has a Grafana, or a page in its cloud that works in the same way. Look at the page that the alarm links to. Is the first number the one that a customer feels? Has each panel a unit? Which file does the page come from, and who reads its changes? If nobody knows the file, the page lives only in one database.",
     "mistake": "The usual mistake is to add one more panel after each incident. Each one is right, and after a year the page has forty. Nobody can read it at night. Before you add a panel, ask which of the three questions it answers. If it answers none, make a second page, or keep only the question.",
     "compare": {
@@ -395,7 +395,7 @@ L = {
     "recap": ["A dashboard answers three questions in one minute: is it broken, since when, and where.",
               "Grafana asks and draws. The numbers stay in Prometheus.",
               "A panel is one question with one picture. Its unit says what the number means.",
-              "A threshold is a limit with a colour. A new panel has it at 80, and this is wrong for a share.",
+              "A threshold is a limit with a color. A new panel has it at 80, and this is wrong for a share.",
               "In a graph, the window is `$__rate_interval`. A variable makes one page for all services.",
               "The page is a JSON file in Git, and Grafana loads it at its start."],
     "quiz": [
@@ -403,7 +403,7 @@ L = {
          "options": ["If the disk of Grafana is full", "If Prometheus runs, because Grafana asks it for each number", "If the file of the dashboard is in Git", "If the browser is new"], "answer": 1,
          "why": "Grafana keeps no measurements. If its source does not answer, it has nothing to draw."},
         {"q": "A new panel shows an error share of 0.917 in green. Why?",
-         "options": ["0.917 is a good value", "Prometheus sends the colour", "The first limit of a new panel is 80, and a share is never more than 1", "Green means that the number is new"], "answer": 2,
+         "options": ["0.917 is a good value", "Prometheus sends the color", "The first limit of a new panel is 80, and a share is never more than 1", "Green means that the number is new"], "answer": 2,
          "why": "Each new panel has the limit 80. For a share, write 0.05. And give it the unit, so a person sees 91.7%."},
         {"q": "A fault of four minutes is on the graph of 30 minutes, but not on the graph of seven days. The question has the window `[1m]`. What do you do?",
          "options": ["Make Prometheus collect faster", "Write `[$__rate_interval]` as the window", "Write `[7d]` as the window", "Give the graph a red limit"], "answer": 1,
@@ -419,7 +419,7 @@ L = {
         {"term": "Grafana", "plain": "A program that asks other programs for numbers and draws the answers on a page."},
         {"term": "Data source", "plain": "One program that Grafana can ask, with its kind and its address."},
         {"term": "Panel", "plain": "One box on a dashboard: a question, and a picture for its answer."},
-        {"term": "Threshold", "plain": "A limit that changes the colour of a panel."},
+        {"term": "Threshold", "plain": "A limit that changes the color of a panel."},
         {"term": "Rate interval", "plain": "The window `$__rate_interval`. Grafana makes it as wide as the gap between two points."},
         {"term": "Dashboard variable", "plain": "A place with a name in the questions of a page. You choose its value in a list at the top."},
         {"term": "Provisioning", "plain": "Grafana reads its sources and dashboards from files, so nobody clicks them together."}],

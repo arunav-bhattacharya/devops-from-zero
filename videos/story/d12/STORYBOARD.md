@@ -2,7 +2,7 @@
 
 **Claim:** In the cloud you rent: two copies in two zones, only the needed rights, and an alarm for the cost.
 
-**The idea:** Clara, a doctor, cannot open a patient file for five hours, because the data centre with the app has no power. The team pays for two copies, but both are in the same zone. A taxi company with two flats in two houses shows the reason one time, in steps 3 and 4. After that, the story is only the work of Kate, an engineer of Practice Desk. She plans the network again on paper, in one file that a small script checks, and then she turns zone a off in this plan.
+**The idea:** Clara, a doctor, cannot open a patient file for five hours, because the data center with the app has no power. The team pays for two copies, but both are in the same zone. A taxi company with two flats in two houses shows the reason one time, in steps 3 and 4. After that, the story is only the work of Kate, an engineer of Practice Desk. She plans the network again on paper, in one file that a small script checks, and then she turns zone a off in this plan.
 
 | Real thing | In the story |
 |---|---|
@@ -16,7 +16,7 @@
 
 1. A flat has a contract for months, and most servers are rented by the second.
 2. A subnet, a route and a security group have no partner in the houses. Steps 8 to 20 show them flat, in one picture that grows.
-3. Clara, the five hours, the nine patients and the budget are examples. Large data centres have batteries and generators, so five hours are rare, but a zone can fail.
+3. Clara, the five hours, the nine patients and the budget are examples. Large data centers have batteries and generators, so five hours are rare, but a zone can fail.
 4. The film plans the network and does not build it. The terminal lines are real runs of the scripts in labs/practice-desk-network (redo/brief/runs/d12). What the real cloud does in step 25 is from the documentation of AWS: a health check each 30 seconds with two failures, and 60 to 120 seconds for the database.
 5. The prices of step 22 are examples from the price pages of AWS for US East, December 2026.
 6. Step 16 shows the NAT gateway with its public address in one tile. In AWS, the gateway writes a private address of its own, and the internet gateway changes it to the public one. The addresses 198.51.100.x are reserved for documents (RFC 5737).
@@ -34,12 +34,12 @@
 | 7 | What is a zone? |  | 36 s |
 | 8 | What is a private network? |  | 31 s |
 | 9 | What is a block of addresses? |  | 38 s |
-| 10 | What does the slash mean? |  | 50 s |
+| 10 | What does the slash mean? |  | 48 s |
 | 11 | What is a subnet? |  | 38 s |
 | 12 | The plan is a file |  | 30 s |
 | 13 | The same block two times |  | 30 s |
 | 14 | What is a private address? |  | 43 s |
-| 15 | What is a route? |  | 39 s |
+| 15 | What is a route? |  | 38 s |
 | 16 | What is a NAT gateway? |  | 46 s |
 | 17 | One way out for each zone |  | 24 s |
 | 18 | A place for each part |  | 42 s |
@@ -47,14 +47,14 @@
 | 20 | What is a security group? |  | 38 s |
 | 21 | What is a policy? |  | 48 s |
 | 22 | What costs money when nobody uses it? |  | 32 s |
-| 23 | What is a budget? |  | 36 s |
+| 23 | What is a budget? |  | 37 s |
 | 24 | The full network in one picture |  | 36 s |
 | 25 | Zone a loses its power again |  | 37 s |
 | 26 | When is one zone enough? |  | 37 s |
 | 27 | Dos and don’ts |  | 36 s |
 | 28 | Your turn |  | 33 s |
 
-Total: about 16:59.
+Total: about 16:56.
 
 ### 1. Two copies, one building
 
@@ -62,7 +62,7 @@ Total: about 16:59.
 
 1. Clara, a doctor, opens the file of a patient, and the page stays white.
 2. Nine patients wait, and she cannot see which medicines they take.
-3. The app, Practice Desk, runs in a data centre: a building full of servers.
+3. The app, Practice Desk, runs in a data center: a building full of servers.
 4. This building has no power, and this lasts for five hours.
 5. The team pays for two copies of the app, but both copies stand in this one building.
 6. They tested the loss of one server. Nobody asked where the second copy stands.
@@ -117,7 +117,7 @@ Total: about 16:59.
 **Picture:** A flat map of Europe with a small number of points. At "part of the world" the points get their names: Frankfurt, Ireland, Paris. At "Frankfurt" in sentence 2 this point gets large and blue. At "doctors" small points with practices in Germany, with short lines to Frankfurt. At "law" a paper with a border line around the country. At "Ireland" in sentence 5 the list of servers of Frankfurt shows on the screen, and one forgotten server in Ireland is not in it. At the last sentence this server gets red, with a clock that still counts money.
 
 1. Where does this server stand? For this, Kate first chooses a region.
-2. A region is a part of the world where the provider has data centres, for example Frankfurt.
+2. A region is a part of the world where the provider has data centers, for example Frankfurt.
 3. The doctors of Practice Desk work in Germany, so she takes Frankfurt. A server nearby is fast.
 4. And some laws say in which countries the data of a patient can be.
 5. The website of AWS shows the servers of one region at a time.
@@ -128,7 +128,7 @@ Total: about 16:59.
 **Picture:** The camera goes nearer to the point Frankfurt: a region as a large frame, with three separate places in it: zone a, zone b, zone c. At "power" each zone gets its own power cable. At "distance" the space between them gets a line with "some kilometres". At "cables" fast lines join the three. At "Practice Desk" two copies of the app appear in zone a. At "lost" zone a goes dark, the zones b and c stay light and are empty of her things. At the last sentence one copy moves to zone b, in green.
 
 1. Now go nearer to Frankfurt. One region has several zones.
-2. A zone is one data centre, or a small group of them, with its own power and its own cables.
+2. A zone is one data center, or a small group of them, with its own power and its own cables.
 3. The zones have some distance between them, so one fire or one flood does not hit them all.
 4. Fast lines join the zones, so copies in two zones can work together.
 5. Practice Desk had its two copies in zone a.
@@ -162,15 +162,15 @@ Total: about 16:59.
 
 **Picture:** The block of the step before, now as text: 10.0.1.0/24, with a mark on /24 at “twenty-four”. At “eight” each of the four fields opens into eight small places with 0 or 1. At “three” three groups of eight get blue and a lock: 8 + 8 + 8 = 24. At “sixteen” only two groups are blue: 10.0.0.0/16. At “values” 256 × 256, and the result 65,536. At “smaller” two bars: /24 short, /16 long. At “zero” no group is blue: 0.0.0.0/0, each address on the internet. At the last sentence 10.0.0.0/16 alone, large: the network of Kate.
 
-1. Kate writes this block in a short form, and at its end stands slash twenty-four. Why twenty-four?
+1. Kate writes this block in a short form, and at its end stands /24. Why twenty-four?
 2. A computer writes each of the four numbers with eight digits, and each digit is zero or one.
 3. Three numbers are fixed, and three times eight is twenty-four. The slash says how much is fixed.
-4. Slash sixteen fixes only two numbers, because two times eight is sixteen. Two numbers are free.
+4. And /16 fixes only two numbers, because two times eight is sixteen. Two numbers are free.
 5. The third number has two hundred and fifty-six values. Each value is a block like the one before.
 6. So there are two hundred and fifty-six such blocks: more than sixty-five thousand addresses.
 7. A smaller number after the slash makes a larger block.
-8. And slash zero fixes nothing. Four zeros and slash zero mean all addresses in the world.
-9. For the full network, Kate takes the block 10.0, slash sixteen.
+8. And /0 fixes nothing. The block 0.0.0.0/0 means all addresses in the world.
+9. For the full network, Kate takes the block 10.0.0.0/16.
 
 ### 11. What is a subnet?
 
@@ -179,7 +179,7 @@ Total: about 16:59.
 1. But which addresses belong to zone a, and which ones to zone b?
 2. Kate cuts the large block into small blocks. Such a small block is a subnet.
 3. Each subnet stands in exactly one zone. It cannot go over two of them.
-4. Each subnet gets a block with slash twenty-four. This is two hundred and fifty-six addresses.
+4. Each subnet gets a block with /24. This is two hundred and fifty-six addresses.
 5. AWS keeps five of them for its own work, so two hundred and fifty-one are free.
 6. Kate needs a subnet that the internet can reach, and a subnet that it cannot reach.
 7. She needs the two kinds in the two zones, so she needs four subnets.
@@ -229,7 +229,7 @@ Total: about 16:59.
 4. So the four subnets can already reach each other.
 5. Now Kate adds a gate to the network: the internet gateway.
 6. She gives the two public subnets a second line: all other addresses go to this gateway.
-7. It begins with four zeros and slash zero. It fits each address, but the more exact line wins.
+7. It begins with 0.0.0.0/0. It fits each address, but the more exact line wins.
 8. This line makes a subnet public. Its name does not.
 
 ### 16. What is a NAT gateway?
@@ -324,7 +324,7 @@ Total: about 16:59.
 
 1. So Kate sets a budget: an amount for one month, and an email address.
 2. When the cost comes near this amount, AWS sends an email.
-3. The email can come some hours late, because AWS counts the cost only up to three times a day.
+3. The email can come a few hours late, because AWS counts the cost only up to three times a day.
 4. And the email stops nothing. All parts still run, and the cost still grows.
 5. What stops the cost? You delete the parts that you do not need.
 6. So for each test, Kate keeps a list of all that she made.
@@ -359,7 +359,7 @@ Total: about 16:59.
 **Picture:** Three questions from top to bottom, and at the right of each one its answer: one server in one zone and a backup; two zones for the app and the data; two regions, with the note "few apps".
 
 1. Two zones cost more, because you pay for each part two times. So ask three questions.
-2. Can your app be closed for some hours? A page with your address and telephone number can.
+2. Can your app be closed for a few hours? A page with your address and telephone number can.
 3. Then one server in one zone is enough, with a good backup in a different place.
 4. Do people need the app at each hour, as Clara needs her files?
 5. Then use two zones, for the app and for its data.

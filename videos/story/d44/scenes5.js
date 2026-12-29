@@ -1,7 +1,7 @@
 /* Steps 19 to 27: few customers first, the hundred calls, the invoice that is not there, the Pod goes with its files, a folder that stays, the order for a disk, the class, the same test again, the end of a disk.
    Colours: version 1.0 is orange, version 1.1 is violet, the disk and its order are plum. Lines of the terminals: redo/brief/runs/d44/film.log and boxes.log. */
 (function () {
-  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, D = k.d44, tx = k.tx, mo = k.mo, Y = D.Y, TT = 'Terminal of Sam, test cluster', V0 = D.V0, V1 = D.V1, E = 'cubic-bezier(.45,0,.2,1)';
+  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, D = k.d44, tx = k.tx, mo = k.mo, Y = D.Y, TT = 'Sam’s terminal, test cluster', V0 = D.V0, V1 = D.V1, E = 'cubic-bezier(.45,0,.2,1)';
   var man = function (X, V, z, c) { return '<circle cx="' + X + '" cy="' + (V - z * .24) + '" r="' + z * .2 + '" fill="' + c + '"/><path d="M' + (X - z * .33) + ',' + (V + z * .42) + ' v' + -z * .1 + ' a' + z * .33 + ',' + z * .3 + ' 0 0 1 ' + z * .66 + ',0 v' + z * .1 + ' z" fill="' + c + '"/>'; };
   var plate = function (x, y, s, z, o, c) { var w = Math.max(z * 1.5, s.length * z * .62 + z * .7); return part('<rect class="hl" x="' + (x - w / 2 - 6) + '" y="' + (y - z * .75 - 6) + '" width="' + (w + 12) + '" height="' + (z * 1.5 + 12) + '" rx="' + (z * .35 + 6) + '"/><rect class="own" x="' + (x - w / 2) + '" y="' + (y - z * .75) + '" width="' + w + '" height="' + z * 1.5 + '" rx="' + z * .35 + '" fill="#E6EFFD" stroke="#2F74DA" stroke-width="2.600"/>' + tx(x, y + z * .36, s, z, 'middle', 750, c || D.BLUE), KP(o)); };
 

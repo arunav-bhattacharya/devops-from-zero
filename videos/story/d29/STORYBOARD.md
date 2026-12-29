@@ -205,7 +205,7 @@ Total: about 11:00.
 4. And it checks that the result begins like each PDF file.
 5. She builds again: green, and this time the green color includes the invoice.
 6. She adds the files to git, makes a commit, and pushes it.
-7. Some minutes later, the repaired app is on the server.
+7. A few minutes later, the repaired app is on the server.
 
 ### 15. The app gets a second project
 

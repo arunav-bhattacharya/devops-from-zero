@@ -289,7 +289,7 @@ S = {
     "idea": "Three healthy programs of the app Rowboat do not reach each other, because the trust anchor of their mesh ended. Max repairs it, and he learns what the chain of certificates is and why it ends. A traffic light in a village and at a large crossing shows the choice one time, in steps 5 and 6. After that, the story is only his work: one route in two meshes, the time of a call, the memory of a proxy, the time of people. Then he fills in four questions, takes the mesh out, and keeps a time limit and a network policy.",
     "map": [["The mesh", "The traffic light"], ["Three programs of one team", "The village with one street"], ["Many programs and teams", "The large crossing"], ["Updates, memory, certificates", "Power, yearly check, repair service"]],
     "limits": NUM["limits"], "poster": "1.96", "fine": ["booking", "crossing", "Running"],
-    "say": {"TLS": "T L S", "Linkerd": "linker-dee", "Istio": "iss-tee-oh", "Cilium": "silly-um", "HTTP": "H T T P", "GAMMA": "gamma", "openssl": "open S S L", "Envoy": "en-voy"},
+    "say": {"Cilium": "silly-um", "GAMMA": "gamma"},
     "view": {"open": [1], "analogy": [5, 6], "back": [7], "job": [15, 29], "where": [2, 4, 14, 21, 28], "when": [30], "dos": [31],
              "hard": {"a chain of certificates": [8, 9, 10], "why it ends, and what stops": [11, 12, 13], "where a proxy stands": [17, 18], "one route for all meshes": [19, 20, 21], "a hop, the median and the slow end": [22, 23, 24]}},
     "steps": STEPS}

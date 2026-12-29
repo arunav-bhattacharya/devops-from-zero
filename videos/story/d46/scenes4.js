@@ -18,7 +18,7 @@
   var TY = 104, TH = 204, cm = function (i, q, o) { return t.cmd(108, Q.ty(TY, i, 30), W - 24, q, Object.assign({ now: [] }, o)); };
   S[14] = function () {
     k.dir = 'bookshop-broken'; var s = '', a = { on: 1, off: 7 };
-    s += Q.term(X, TY, W, TH, 'Terminal of Daniel: test cluster', { on: 0 });
+    s += Q.term(X, TY, W, TH, 'Daniel’s terminal: test cluster', { on: 0 });
     s += cm(0, '$ kubectl describe pod catalog-6d7c54d69b-d5j42', { on: 1, off: '6@sends', now: ['1@question'], wait: '@question' }) + cm(1, '...', { on: 2, off: '6@sends', wait: 0 }) + cm(2, 'Warning  Failed  Failed to pull image "' + Q.R('bookshop:3.1') + '": ...', { on: 2, off: '6@sends', now: ['2@failed'], wait: '@failed' }) + cm(3, 'pull access denied, repository ' + Q.R('does not exist'), { on: 2, off: '6@sends', now: ['2@not'], wait: '@not' }) + cm(4, 'or may ' + Q.S('require authorization') + ' ...', { on: 2, off: '6@sends', now: ['2@right'], wait: '@right' });
     s += Q.field(X, MY, W, MH, { on: 0, off: 2, now: [] }, { dash: 1, c: '#F5F8FE' }) + part(k.known('cluster', X + 90, MY + 72, 72) + tx(X + 150, MY + 66, 'Station 2 is work of the cluster', 30, 'start', 700) + tx(X + 150, MY + 104, 'It wrote an event about it', 26), KP({ on: 1, off: 2, now: [], wait: '@cluster' }));
     s += Q.one(X, MY + 4, 402, 0, 'It does not exist', { on: 2, off: 4, now: ['2@not'], wait: '@not' }, { h: 62, z: 27, mid: 1 }) + Q.one(X + 418, MY + 4, 402, 0, 'Or: no right to it', { on: 2, off: 4, now: ['2@right'], wait: '@right' }, { h: 62, z: 27, mid: 1 }) + Q.one(X, MY + 78, W, 'image', 'The store does not say which one of the two', { on: 3, off: 4, now: ['3@tell'], wait: '@tell' }, { h: 62, z: 26, mid: 1 });
@@ -34,14 +34,14 @@
     k.dir = 'bookshop-broken'; var s = '', LY = 268, ln = function (i, q, o) { return t.cmd(108, LY + 66 + i * 30, W - 24, q, Object.assign({ now: [] }, o)); };
     s += k.anatomy(96, 142, [['CreateContainer', 'build the container', { on: 1, now: ['2@container'], wait: '@word' }, '#2C86B8', { on: 2, wait: '@build' }], ['Config', 'its settings', { on: 1, now: ['2@config'], wait: '@word' }, '#A2703C', { on: 2, wait: '@settings' }], ['Error', 'not possible', { on: 1, now: ['2@error'], wait: '@word' }, '#B4553F', { on: 2, wait: '@error' }]], { z: 34, gap: 14 }).s;
     s += Q.field(X, LY, W, 190, { on: 0, off: 3, now: [] }, { dash: 1, c: '#F5F8FE' }) + part(k.known('cost', X + 90, LY + 95, 84, { c: '#7A5FB4' }) + tx(X + 160, LY + 88, 'checkout', 34, 'start', 750) + tx(X + 160, LY + 126, 'It takes the money', 27), KP({ on: 0, off: 3, now: [] }));
-    s += t.term(X, LY, W, 190, 'Terminal of Daniel: test cluster', { on: 3, now: [], wait: 0 }) + ln(0, '$ kubectl logs checkout-78fdbfc7cd-5hxmt', { on: 3, now: ['3@log'], wait: 0 }) + ln(1, 'Error from server (BadRequest): container "checkout" in pod', { on: 4, wait: 0 }) + ln(2, '"checkout-78fdbfc7cd-5hxmt" is ' + Q.S('waiting to start') + ':', { on: 4, now: ['4@waiting'], wait: 0 }) + ln(3, 'CreateContainerConfigError', { on: 4, wait: 0 });
+    s += t.term(X, LY, W, 190, 'Daniel’s terminal: test cluster', { on: 3, now: [], wait: 0 }) + ln(0, '$ kubectl logs checkout-78fdbfc7cd-5hxmt', { on: 3, now: ['3@log'], wait: 0 }) + ln(1, 'Error from server (BadRequest): container "checkout" in pod', { on: 4, wait: 0 }) + ln(2, '"checkout-78fdbfc7cd-5hxmt" is ' + Q.S('waiting to start') + ':', { on: 4, now: ['4@waiting'], wait: 0 }) + ln(3, 'CreateContainerConfigError', { on: 4, wait: 0 });
     s += Q.list({ on: 0 }, [{ now: ['5@state'], a: ['station 3', 0, 0] }, { now: ['6@cluster'] }, { now: ['3@log'], no: ['no diary yet', 4, '@diary'] }, {}]) + Q.way('w15', { on: 0 }, { pods: [['p15', 'checkout']] });
     return { s: s, dy: 0, go: Q.each(6, function (n, mv) { Q.go('w15', 'p15', mv, { at: 3, st: 'bad', s: 'ggrppp' }, []); }) };
   };
 
   S[16] = function () {
     k.dir = 'bookshop-broken'; var s = '';
-    s += Q.term(X, TY, W, TH, 'Terminal of Daniel: test cluster', { on: 0 });
+    s += Q.term(X, TY, W, TH, 'Daniel’s terminal: test cluster', { on: 0 });
     s += cm(0, '$ kubectl describe pod checkout-78fdbfc7cd-5hxmt', { on: 1, off: 3, now: ['1@asks'], wait: 0 }) + cm(1, '...', { on: 1, off: 3, wait: '@line' }) + cm(2, 'Warning  Failed  1s (' + Q.S('x17') + ' over 3m17s)  kubelet', { on: 1, off: 3, now: ['1@again'], wait: '@line' }) + cm(3, '  Error: configmap "' + Q.R('checkout-config') + '" ' + Q.R('not found'), { on: 1, off: 3, now: ['1@again', '2@not'], wait: '@line' });
     s += cm(0, '$ kubectl get configmaps', { on: 3, off: '6@sends', now: ['3@kubectl'], wait: '@asks' }) + cm(1, 'NAME                DATA', { on: 4, off: '6@sends', wait: 0 }) + cm(2, Q.G('checkout-settings') + '   1', { on: 4, off: '6@sends', now: ['4@name'], wait: 0 });
     s += Q.cfg(X, MY, 402, 'checkout-config', ['No list with this name'], { on: 2, off: 5, now: ['2@checkout'], wait: '@checkout' }, { bad: 1, dash: 1, z: 27, rz: 20 }).replace(/<text class="mono"([^>]*)>No list/, '<text$1>No list') + Q.cfg(X + 418, MY, 402, 'checkout-settings', ['PAY_HOST=...'], { on: 4, off: 5, now: ['4@checkout'], wait: '@checkout' }, { ok: 1, z: 27, rz: 22 });

@@ -10,7 +10,7 @@
 | The folder with the log files | The letter box in this street |
 | Fluent Bit on each node | The post worker of this street |
 | The names of Pod, namespace and node on each line | The stamp on the letter |
-| Elasticsearch | The sorting centre |
+| Elasticsearch | The sorting center |
 
 ## Where the comparison stops
 
@@ -36,7 +36,7 @@
 | 8 | The name of the file helps |  | 28 s |
 | 9 | The node throws lines away |  | 48 s |
 | 10 | One collector on each node |  | 37 s |
-| 11 | Max installs the collector |  | 32 s |
+| 11 | Max installs the collector |  | 33 s |
 | 12 | Is there one on each node? |  | 19 s |
 | 13 | The node that refuses Pods |  | 32 s |
 | 14 | Which Pod wrote this line? |  | 29 s |
@@ -49,7 +49,7 @@
 | 21 | The same fault in the test |  | 24 s |
 | 22 | Where do the new lines wait? |  | 32 s |
 | 23 | Which lines are lost? |  | 33 s |
-| 24 | Max opens the store again |  | 32 s |
+| 24 | Max opens the store again |  | 33 s |
 | 25 | A rule with an age |  | 42 s |
 | 26 | Each new drawer gets the rule |  | 35 s |
 | 27 | And the old drawers? |  | 28 s |
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | The fourteenth is there |  | 37 s |
 
-Total: about 17:52.
+Total: about 17:54.
 
 ### 1. The logs stop on the ninth
 
@@ -101,7 +101,7 @@ Total: about 17:52.
 
 1. Think of a town. A letter box stands in each street, and people put their letters in it.
 2. Each street has its own post worker. This worker empties the box, and does it again and again.
-3. All letters go to one sorting centre, and there you find each of them.
+3. All letters go to one sorting center, and there you find each of them.
 4. Before a letter leaves, it gets a stamp. The stamp says where it comes from.
 
 ### 5. The town and the computers
@@ -111,7 +111,7 @@ Total: about 17:52.
 1. In the shop, a street is one computer, because the programs run on more than one.
 2. The letter box is a folder on this computer, and the letters are the log lines.
 3. The post worker is Fluent Bit, a small program that collects lines and sends them on.
-4. The sorting centre is Elasticsearch.
+4. The sorting center is Elasticsearch.
 5. In one thing, the picture is wrong. A post worker comes a few times each day.
 6. Fluent Bit reads all the time, and it remembers the last line that it read.
 
@@ -179,7 +179,7 @@ Total: about 17:52.
 3. Max writes only his own settings: read this folder, change the lines, and send them to the store.
 4. The command is helm upgrade with the option install: the first time it installs, later it updates.
 5. The option n gives the namespace, here with the name logging. The option f gives his file.
-6. After some seconds, Helm says: deployed.
+6. After a few seconds, Helm says: deployed.
 
 ### 12. Is there one on each node?
 
@@ -291,7 +291,7 @@ Total: about 17:52.
 **Picture:** The way of a line from the left to the right: container, file on the node, Fluent Bit, closed store. A card goes from Fluent Bit to the store, comes back with “429”, a small clock, goes again. At “memory” Fluent Bit has a tray with three places: cards 1, 2, 3 lie in it, full. At “stops” it stops its reading, and cards 4, 5, 6 stay in the file on the node. At “opens” the lid opens, and all cards go in their order into the store (green).
 
 1. The shop still sells tickets, and it still writes lines. Where do they go?
-2. Fluent Bit sends a line, and the store says no. So it waits some seconds, and tries again.
+2. Fluent Bit sends a line, and the store says no. So it waits a few seconds, and tries again.
 3. New lines wait in its memory. But this memory has an end too.
 4. Say it has a place for three lines. When it is full, Fluent Bit reads no more.
 5. Line four stays in the file on the node, and waits there.
@@ -315,9 +315,9 @@ Total: about 17:52.
 1. How does he open the store? He makes space, and deletes the oldest day, the fifth of May.
 2. This is final. So he reads the name two times before he sends the command.
 3. The disk falls to eighty-six percent.
-4. The store has a second mark, at ninety. Under it, the store opens by itself after some seconds.
+4. The store has a second mark, at ninety. Under it, the store opens by itself after a few seconds.
 5. Why not at ninety-four? Because the next lines close it again at once.
-6. Now the orders that waited come in. But in some days, the disk is full again.
+6. Now the orders that waited come in. But in a few days, the disk is full again.
 
 ### 25. A rule with an age
 
@@ -349,7 +349,7 @@ Total: about 17:52.
 1. Max looks again. The drawers from last week are there, and the disk is at eighty-six percent.
 2. Why? A stencil works only at the moment when a drawer is made. These are older.
 3. So he gives them the rule one time by hand, with one command for all of them.
-4. Some seconds later, the sixth, the seventh and the eighth of May go away.
+4. A few seconds later, the sixth, the seventh and the eighth of May go away.
 5. He deleted nothing himself, and the disk is at sixty-one percent.
 
 ### 28. Why was the seat sold two times?
@@ -395,7 +395,7 @@ Total: about 17:52.
 2. Set the end date on the first day, because you do not choose the day when the disk is full.
 3. Make an alarm for no new line, because the shop does not feel this fault.
 4. Test with a real error, because half of an error helps nobody.
-5. Do not raise the last mark of the disk. You get some hours, and no more space.
+5. Do not raise the last mark of the disk. You get a few hours, and no more space.
 6. Do not delete files of the store by hand, because this breaks its data. Delete a full day.
 7. Do not keep all lines for ever, because old lines take the place of new ones.
 

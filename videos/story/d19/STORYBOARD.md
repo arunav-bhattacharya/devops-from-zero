@@ -41,7 +41,7 @@
 | 17 | The same change, in seconds |  | 29 s |
 | 18 | When the install must run |  | 26 s |
 | 19 | What must stay out |  | 37 s |
-| 20 | The correct word is on the page |  | 18 s |
+| 20 | The correct word is on the page |  | 19 s |
 | 21 | Do you need a Dockerfile? |  | 29 s |
 | 22 | Dos and don’ts |  | 38 s |
 | 23 | Twenty changes, and your turn |  | 32 s |
@@ -151,7 +151,7 @@ Total: about 11:39.
 **Picture:** The terminal, folder nailbox. typed: docker build -t nailbox:1.0 . In sentence 2 the part -t nailbox:1.0 is marked, in sentence 3 the dot at the end, large. In sentence 4 a frame closes around her folder with its files, with the name build context. In sentence 5 a file outside of the frame: an arrow from COPY goes to it and stops at the frame, red cross.
 
 1. All lines are there, so Ines can start the build. The command is docker build.
-2. The option minus t gives the image a name and a version: Nailbox, one dot zero.
+2. The option -t gives the image a name and a version: Nailbox, one dot zero.
 3. At the end of the command stands one dot. It is small, and it is necessary.
 4. This dot names the build context: the folder from which Docker can take files.
 5. A file outside of this folder does not exist for the build, so COPY cannot take it.
@@ -233,7 +233,7 @@ Total: about 11:39.
 3. The install comes after it, and its text is the same. It is cached too.
 4. Only the last step is new: the copy of her files.
 5. The full build takes about one second.
-6. In her real shop, the large install also does not run. So eleven minutes become some seconds.
+6. In her real shop, the large install also does not run. So eleven minutes become a few seconds.
 
 ### 18. When the install must run
 
@@ -264,7 +264,7 @@ Total: about 11:39.
 1. Now Ines removes the old container, and starts one from version one dot one.
 2. She opens the start page: good tools for your home.
 3. Each word is correct, and no password is in the image.
-4. From the change to the new page, she needs some seconds.
+4. From the change to the new page, she needs a few seconds.
 
 ### 21. Do you need a Dockerfile?
 
@@ -294,7 +294,7 @@ Total: about 11:39.
 **Picture:** Ines at her desk, relaxed, with the tower of the opening beside her: the libraries below in green, the files on top. A counter goes from 1 to 20, and the top block changes each time, and nothing below moves. At sentence 4 the claim, large. At sentence 5 the terminal with docker build, then a changed word, then docker build again. At sentence 6 the lines with CACHED get a count: 1, 2, 3.
 
 1. Look at the day of Ines one more time.
-2. She changes one word, twenty times, and each time she waits only some seconds.
+2. She changes one word, twenty times, and each time she waits only a few seconds.
 3. She did not buy a faster computer. She changed the order of the steps.
 4. Docker makes a changed step again, and all steps after it. So copy what changes often last.
 5. Now take your own app. Build it, change one word, and build it again.

@@ -48,7 +48,7 @@
 | 24 | Dos and don’ts |  | 40 s |
 | 25 | The same server, and your turn |  | 31 s |
 
-Total: about 14:48.
+Total: about 14:47.
 
 ### 1. One space too much
 
@@ -163,7 +163,7 @@ Total: about 14:48.
 2. So he needs an option: an argument that begins with a dash, and changes how a program works.
 3. The option r lets rm take a folder, with all that is in it.
 4. The option f means force. Then rm asks no question, and is silent when a name is missing.
-5. Two options can share one dash, so people type rm, dash, r f, and many do it by habit.
+5. Two options can share one dash, so people type rm -rf, and many do it by habit.
 6. In the mistake, the f did not delete the shop. But it took away the only message.
 
 ### 11. What is a path?

@@ -22,7 +22,7 @@
   k.tt = function (x, y, w, h, title, o, top, lh, base) {
     base = base || {}; lh = lh || 38; top = top || 72; var Y = function (i) { return y + top + i * lh; }, a = x + 12, W = w - 24, F = function (f) { return Object.assign({}, base, f); };
     return { s: t.term(x, y, w, h, title || 'Terminal', Object.assign({ now: [] }, o)), y: Y,
-      cmd: function (i, s, o2, f) { if (!k.LINES[s]) throw new Error('no colours for the command: ' + s); return t.cmd(a, Y(i), W, (/^\$ /.test(s) ? prompt(F(f)) : '') + k.LINES[s], o2); },
+      cmd: function (i, s, o2, f) { if (!k.LINES[s]) throw new Error('no colors for the command: ' + s); return t.cmd(a, Y(i), W, (/^\$ /.test(s) ? prompt(F(f)) : '') + k.LINES[s], o2); },
       out: function (i, s, o2, bad) { return t.cmd(a, Y(i), W, bad ? C('#F4A79A', s) : s, o2, bad); },
       idle: function (i, o2, f) { f = F(f); return part('<text class="mono term" xml:space="preserve" x="' + (a + 12) + '" y="' + (Y(i) + 7) + '">' + prompt(f) + '</text><rect class="own" x="' + (a + 13 + 12 * plen(f)) + '" y="' + (Y(i) - 12) + '" width="10" height="24" fill="#E9EBEE"/>', KP(Object.assign({ now: [] }, o2))); },
       typ: function (id, i, s, o2, at, ms, f) { f = F(f); var d = k.dir, r, g = f.branch ? ' git:(main)' : ''; k.dir = (f.dir || '~') + g; r = t.typ(id, a + (f.venv ? 96 : 0), Y(i), W - (f.venv ? 96 : 0), s, o2, at, ms); k.dir = d; if (g) r = r.replace(g + '</tspan>', '</tspan> ' + C('#5C9DFF', 'git:(', 1) + C('#F4877B', 'main', 1) + C('#5C9DFF', ')', 1)); return r + (f.venv ? part('<text class="mono term" xml:space="preserve" x="' + (a + 12) + '" y="' + (Y(i) + 7) + '">(.venv)</text>', KP(Object.assign({}, o2, { now: [] }))) : ''); } };

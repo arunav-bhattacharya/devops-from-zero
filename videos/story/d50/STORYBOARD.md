@@ -116,7 +116,7 @@ Total: about 13:26.
 1. Read this line from the left to the right.
 2. First comes the name: shop_responses_total. It counts the answers of the shop.
 3. In the braces are the labels. A label says to which part of the shop the number belongs.
-4. Here, the path is slash pay, and the code is two hundred and one. This means: paid.
+4. Here, the path is /pay, and the code is two hundred and one. This means: paid.
 5. At the end is the value: two such answers since the shop started.
 6. With labels, Leo can ask later: how many for this page? And how many of them were errors?
 
@@ -139,7 +139,7 @@ Total: about 13:26.
 2. Both are in the file prometheus.yml, a small text file.
 3. The first setting says how frequently: every fifteen seconds.
 4. Below are the jobs: each is a group of targets. The first is the shop, on port eight thousand.
-5. Prometheus adds slash metrics, and the address is complete.
+5. Prometheus adds /metrics, and the address is complete.
 6. Without this job, the shop still counts. But nobody comes, and each old value is lost.
 
 ### 9. What is an exporter?
@@ -260,7 +260,7 @@ Total: about 13:26.
 
 1. Leo takes the word out of the code. He starts the shop again, and pays as customer seventeen.
 2. After the next visit, he counts again: one time series.
-3. The old rows leave the memory too, but only after some hours.
+3. The old rows leave the memory too, but only after a few hours.
 4. And what if he wants to know what customer seventeen did? The question is good.
 5. But its place is the log. One line has the time, the order and the customer.
 6. A log line is written one time. A time series gets a new value every fifteen seconds.
@@ -282,7 +282,7 @@ Total: about 13:26.
 
 **Picture:** One large picture with three fields beside each other, which builds from the left to the right. “Show”: the shop with its page /metrics, and the node exporter with its page. “Collect”: the arrow “scrape, every 15 s” from Prometheus to each page, Prometheus itself, and below it the time series on the disk. “Ask”: Leo with the script ask.py, the query page of Prometheus, and a dashboard with a graph. Each part comes at its word. At “limit” a small gate stands at the arrow of the shop. At the last sentence shop_responses_total goes the full way as a small blue card: from the page, to the disk, to the graph.
 
-1. This is the full way in one picture, in three fields: show, collect, ask.
+1. This is the full path in one picture, in three fields: show, collect, ask.
 2. The shop and the exporter show their numbers, each on its own page.
 3. Prometheus collects them every fifteen seconds. The limit stands at its door.
 4. On the disk, each value goes into its time series.
@@ -315,7 +315,7 @@ Total: about 13:26.
 
 **Picture:** Leo on the bench in the station hall again (leo-phone), with his phone. The clock says 15:10. The dashboard “Bookshop” has all three graphs, and each line goes to the right edge, to the point “now”, green. At “two to forty” the graph “Requests that wait” is large: flat at 2, then from 15:05 up to 40. Beside it, small, the chest of the opening with its four green drawers 200, 404, 500, 503. Below two steps for the viewer: “1. Ask for your five largest metrics” with the question topk(5, count by (__name__) ({__name__=~".+"})) and “2. Look at the labels of the first one”. A small note: Example numbers.
 
-1. It is ten past three again, some days later. Many customers come, and the shop gets slow.
+1. It is ten past three again, a few days later. Many customers come, and the shop gets slow.
 2. Leo looks at his phone, and this time all graphs are there.
 3. A new customer makes no new row, so the memory has enough room.
 4. Forty requests wait now, not two, and this began at five past three.

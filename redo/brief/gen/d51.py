@@ -362,7 +362,7 @@ L = {
               "A recording rule keeps the answer of a query under a new name. For an exact number, ask the database."],
     "quiz": [
         {"q": "A dashboard shows `sum(shop_orders_total)`. At 15:00 the line falls from 48,000 to 31,000. The shop has three copies. What is the most probable reason?",
-         "options": ["17,000 customers cancelled their orders", "One of the three copies started again", "Prometheus lost its disk", "The shop has fewer visitors"], "answer": 1,
+         "options": ["17,000 customers canceled their orders", "One of the three copies started again", "Prometheus lost its disk", "The shop has fewer visitors"], "answer": 1,
          "why": "A counter goes down only at a restart. One copy began again at zero, and the two others kept their numbers."},
         {"q": "Which query is right for the orders each minute of all copies?",
          "options": ["`sum(rate(shop_orders_total[5m])) * 60`", "`rate(sum(shop_orders_total)[5m:]) * 60`", "`sum(shop_orders_total) / 60`", "`rate(shop_orders_total) * 60`"], "answer": 0,

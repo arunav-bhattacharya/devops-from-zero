@@ -75,9 +75,9 @@
   S[9] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 676, RX = 800, RW = 384, W1 = '$ gradle wrapper --gradle-version 8.14.3', y = function (i) { return 326 + i * 35; };
-    s += t.term(X, 104, W, 152, 'Terminal of Leo', { on: 0, now: ['1@leo'] }) + t.cmd(X + 12, 166, W - 24, W1, { on: 1, now: ['1@make'], wait: 0 }) + G.out(X + 12, 199, W - 24, [[G.FAIL[0], { on: 1, wait: '@stops', now: ['1@line'] }, 1], [G.FAIL[2], { on: 1, wait: '@stops+200' }, 1]], 33);
+    s += t.term(X, 104, W, 152, 'Leo’s terminal', { on: 0, now: ['1@leo'] }) + t.cmd(X + 12, 166, W - 24, W1, { on: 1, now: ['1@make'], wait: 0 }) + G.out(X + 12, 199, W - 24, [[G.FAIL[0], { on: 1, wait: '@stops', now: ['1@line'] }, 1], [G.FAIL[2], { on: 1, wait: '@stops+200' }, 1]], 33);
     s += k.duo(RX, 104, RW, 'Before each command', 'Gradle reads build.gradle', { on: 2, off: 4, now: ['2@reads'], wait: '@reads' }, '#C07F6E') + G.line2(RX, 212, RW, 'old', { on: 2, off: 4, now: [], wait: '@file' }, 'bad');
-    s += t.term(X, 270, W, 366, 'Terminal of Nina', { on: 3, now: ['3@nina'], wait: 0 }) + t.cmd(X + 12, y(0), W - 24, W1, { on: 3, now: ['3@wrapper'], wait: '@types' }) + G.out(X + 12, y(1), W - 24, G.RUN.wrapper.map(function (q, i) { return [q, { on: 3, wait: '@version', now: i ? [] : ['3@version'] }]; }), 35);
+    s += t.term(X, 270, W, 366, 'Nina’s terminal', { on: 3, now: ['3@nina'], wait: 0 }) + t.cmd(X + 12, y(0), W - 24, W1, { on: 3, now: ['3@wrapper'], wait: '@types' }) + G.out(X + 12, y(1), W - 24, G.RUN.wrapper.map(function (q, i) { return [q, { on: 3, wait: '@version', now: i ? [] : ['3@version'] }]; }), 35);
     s += t.cmd(X + 12, y(3), W - 24, '$ git add gradlew gradlew.bat gradle', { on: 4, now: ['4@adds'], wait: '@adds' }) + t.cmd(X + 12, y(4), W - 24, '$ git commit -m "Add the Gradle wrapper"', { on: 4, now: ['4@commit'], wait: '@makes' }) + G.out(X + 12, y(5), W - 24, [[G.RUN.commit, { on: 4, wait: '@commit' }], [G.RUN.files, { on: 4, wait: '@commit', now: ['5@four'] }]], 35) + t.cmd(X + 12, y(7), W - 24, '$ git push', { on: 4, now: ['4@pushes'], wait: '@pushes' });
     s += k.duo(RX, 326, RW, 'Gradle 8 accepts the file', 'So it can make the wrapper', { on: 3, off: 4, now: ['3@accepts'], wait: '@accepts' }, '#7FA487');
     // the repository with the four files, then the guide
@@ -93,7 +93,7 @@
   S[10] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 700, RX = 824, RW = 360, y = function (i) { return 170 + i * 37; };
-    s += t.term(X, 104, W, 356, 'Terminal of Leo', { on: 0, now: [] }) + t.cmd(X + 12, y(0), W - 24, '$ git pull', { on: 1, now: ['1@git'], wait: 0 }) + G.out(X + 12, y(1), W - 24, [[G.RUN.files, { on: 1, wait: '@pull', now: ['1@pull'] }]]);
+    s += t.term(X, 104, W, 356, 'Leo’s terminal', { on: 0, now: [] }) + t.cmd(X + 12, y(0), W - 24, '$ git pull', { on: 1, now: ['1@git'], wait: 0 }) + G.out(X + 12, y(1), W - 24, [[G.RUN.files, { on: 1, wait: '@pull', now: ['1@pull'] }]]);
     s += t.typ('c10', X + 12, y(2), W - 24, '$ ./gradlew build', { on: 2, now: ['2@gradlew'], wait: 0 }, L(2, '@types', 0), 46);
     s += G.out(X + 12, y(3), W - 24, [[G.RUN.get, { on: 3, wait: '@gets', now: ['3@gets'] }], [G.RUN.note[0], { on: 4, wait: '@green', now: ['5@note'] }], [G.RUN.note[1], { on: 4, wait: '@green', now: ['5@note'] }], [G.RUN.ok, { on: 4, wait: '@green', now: ['4@green'] }]], 37);
     s += t.who('Leo', RX + 48, 190, .92, { on: 0, off: '2@dot', now: ['1@leo'] }, {}, 0) + k.duo(RX + 108, 104, RW - 108, 'Leo', 'The same laptop', { on: 0, off: '2@dot', now: ['1@leo'] }, C.BLUE[1]);

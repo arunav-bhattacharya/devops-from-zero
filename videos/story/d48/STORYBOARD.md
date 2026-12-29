@@ -2,7 +2,7 @@
 
 **Claim:** Build the image one time, and move exactly this image to production with one line in a pull request.
 
-**The idea:** The bookshop tested version 1.4.2 for three days, and then a second image got the same name. A theatre that carries one set from the rehearsal stage to the main stage shows one time, in steps 6 and 7, why nobody builds again for the big evening. After that, the story is only the work of Grace: two text files with one name, a number that she calculates by hand, two images with one tag, the digest in the files, two places from one pattern, a promotion with a pull request, a setting that is missing, and the way back.
+**The idea:** The bookshop tested version 1.4.2 for three days, and then a second image got the same name. A theater that carries one set from the rehearsal stage to the main stage shows one time, in steps 6 and 7, why nobody builds again for the big evening. After that, the story is only the work of Grace: two text files with one name, a number that she calculates by hand, two images with one tag, the digest in the files, two places from one pattern, a promotion with a pull request, a setting that is missing, and the way back.
 
 | Real thing | In the story |
 |---|---|
@@ -14,9 +14,9 @@
 
 ## Where the comparison stops
 
-1. A theatre has one set, and it moves. An image is copied, so both places can run it at the same time. Step 7 says this.
+1. A theater has one set, and it moves. An image is copied, so both places can run it at the same time. Step 7 says this.
 2. Henry, Sam, the week, the three days of tests and the prices are examples. Each terminal line comes from a real run with kind on a Mac (redo/brief/runs/d48). In the run, minutes stand for the days of the story, and a small registry on the laptop (localhost:5001) stands in for the registry of the company.
-3. The pages of GitHub (the pull request, the approval, the check, the grey button) come from the documentation of GitHub and were not run. In the run, a branch and git merge did this work, and a small Git server stood in for GitHub. Step 18 names the Git server.
+3. The pages of GitHub (the pull request, the approval, the check, the gray button) come from the documentation of GitHub and were not run. In the run, a branch and git merge did this work, and a small Git server stood in for GitHub. Step 18 names the Git server.
 4. Both places are in one cluster here, each with a server of its own. In many companies, production is a cluster of its own. The files are the same, only the address of the cluster is different.
 5. The digests are the ones of this run. Each new build gives other numbers. The two numbers of the text files are the same on each computer.
 6. “Add the digits” is an example of a weak rule. SHA-256 works in a different way. Different contents with the same SHA-256 must exist, but nobody ever found two.
@@ -31,7 +31,7 @@
 | 4 | A line that looks harmless |  | 36 s |
 | 5 | Grace asks both places |  | 33 s |
 | 6 | One set, two stages |  | 30 s |
-| 7 | The theatre and the software |  | 30 s |
+| 7 | The theater and the software |  | 30 s |
 | 8 | What does a tag tell you? |  | 31 s |
 | 9 | Two files with one name |  | 32 s |
 | 10 | Make a number by hand |  | 28 s |
@@ -99,10 +99,10 @@ Total: about 17:56.
 
 **Picture:** The editor with shop.py, only the lines that count: VOUCHERS = ["BOOK10"], then the new line code = code.lower() in green with a plus, then if code in VOUCHERS:. At “BOOK ten” Henry's word BOOK10 comes in from the left as a card. At “small” it goes through the new line and becomes book10. At “finds nothing” the card book10 lies beside the list BOOK10, with a red “not equal”. At “no error” an empty log beside it.
 
-1. What did this one line do? The shop has a list of its vouchers, and the word has big letters.
+1. What did this one line do? The shop has a list of its vouchers, and the word has capital letters.
 2. Some customers type small letters. So the new line makes each letter small.
-3. Now Henry types his word in big letters, and the line changes them to small letters.
-4. The shop looks for the small word in its list with big letters, and finds nothing.
+3. Now Henry types his word in capital letters, and the line changes them to small letters.
+4. The shop looks for the small word in its list with capital letters, and finds nothing.
 5. So it takes the full price. It shows no error, because customers often type a wrong voucher.
 6. One order in the test shop can find this fault. But the test shop never got this program.
 
@@ -121,13 +121,13 @@ Total: about 17:56.
 
 **Picture:** Soft 3D: a theatre with two stages, a small rehearsal stage at the left and the large main stage at the right with seats. In a workshop, two people build a set: a small house of wood. At “rehearsal” the set stands on the small stage, and an actor opens its door. At “the same set” two people carry it to the main stage. At “new one” a second set, nearly equal, stands in the workshop, grey; at “tested the door” its door has a question mark, red. At “burn” the number 71 is burned into the wood of the first set.
 
-1. Think of a theatre. The workshop builds one set for a play: a small house of wood.
+1. Think of a theater. The workshop builds one set for a play: a small house of wood.
 2. First, it stands on the rehearsal stage. The actors open its door and climb its stairs.
 3. All works. So the workers carry the same set to the main stage.
 4. Nobody builds a new one for the first evening, because nobody tested the door of a new one.
 5. The workshop also burns a number into the wood. So all can see that it is the same set.
 
-### 7. The theatre and the software
+### 7. The theater and the software
 
 **Picture:** The theatre stays at the left, small. At the right flat, each pair at its word: the rehearsal stage and the field test; the main stage and the field production; the set and one container; the burned number and a plate with a long number; a director with a pen and a page with one line and a green tick. At the last two sentences the set leaves the small stage and it is empty; the container is copied, and both fields have one.
 
@@ -135,7 +135,7 @@ Total: about 17:56.
 2. The set is the image: built one time, and then used in both places.
 3. The burned number is the number of the content.
 4. And before the set moves, the director says yes. Later, a colleague does this for Grace.
-5. One thing is different. The theatre has only one set, and it moves.
+5. One thing is different. The theater has only one set, and it moves.
 6. An image is copied, so both places can run it at the same time.
 
 ### 8. What does a tag tell you?
@@ -267,7 +267,7 @@ Total: about 17:56.
 **Picture:** The editor with shop.py and two changes, one after the other: code = code.upper() (green) in place of the line of Wednesday, then VOUCHERS = os.environ.get("VOUCHERS", "").split(). At “big” the cards book10 and BOOK10 both become BOOK10, with a tick at the list. At “setting” the list moves out of the program and becomes a card VOUCHERS = BOOK10 beside it. Then the terminal: typed: docker push localhost:5001/bookshop:1.4.3, last line 1.4.3: digest: sha256:61299d... size: ... . A green box with the plate 6129.
 
 1. Now the next version, one point four point three. It must accept small letters in the right way.
-2. The new line makes each letter big, exactly as in the list. So big and small letters both work.
+2. The new line makes each letter a capital, as in the list. So capital and small letters both work.
 3. Grace changes one more thing. The list of vouchers is no longer in the program.
 4. It is a setting: the shop reads it from outside when it starts.
 5. So the team can add a voucher with no new build.
@@ -418,5 +418,5 @@ Total: about 17:56.
 2. Voucher counted: eighteen euros.
 3. A tag is a sticker, and a person can move it. A digest comes from the content.
 4. So test one image, and send exactly this number to production.
-5. Now it is your turn. Take one app that runs in two places, and ask both for the image ID.
+5. Now it is your turn. Take one app in two places, and ask both for the ID of its image.
 6. Are the two numbers equal? If not, your customers use a program that you did not test.

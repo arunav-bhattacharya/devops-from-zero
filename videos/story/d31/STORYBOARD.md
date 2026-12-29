@@ -38,7 +38,7 @@
 | 12 | Apply, and say yes |  | 26 s |
 | 13 | What is the state? |  | 32 s |
 | 14 | The same command again |  | 33 s |
-| 15 | The full way in one picture |  | 25 s |
+| 15 | The full path in one picture |  | 25 s |
 | 16 | A small change |  | 27 s |
 | 17 | A large change |  | 35 s |
 | 18 | The bad day, as a test |  | 34 s |
@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 40 s |
 | 22 | The garden gate again, and your turn |  | 34 s |
 
-Total: about 11:45.
+Total: about 11:46.
 
 ### 1. Forty settings in one head
 
@@ -165,7 +165,7 @@ Total: about 11:45.
 1. Now Rosa types terraform plan. The plan is the list of work that Terraform shows before it starts.
 2. Each line with a plus is new. The container and the image do not exist, so the list has both.
 3. Rosa finds her settings again: the name, the port, and a restart rule with its normal value, no.
-4. Known after apply means: Docker gives this value later, for example the id.
+4. Known after apply means: Docker gives this value later, the id for example.
 5. The last line is the most important one: two to add, zero to change, zero to destroy.
 6. Docker is still empty. A plan reads, but it does not build.
 
@@ -185,7 +185,7 @@ Total: about 11:45.
 
 1. After apply, the folder has a new file: terraform.tfstate. This is the state.
 2. It is the notebook. It keeps the name from the file and the real id together.
-3. In the file, the container is docker container shop. In Docker, it has a long id.
+3. In the file, the container is docker container shop. In Docker, a long id stands for it.
 4. Rosa looks with docker ps, and finds the same id there.
 5. Without the state, Terraform does not know which container belongs to its file.
 6. The state can also hold a password as normal text, so it does not go into Git.
@@ -201,11 +201,11 @@ Total: about 11:45.
 5. One difference from the builder: Terraform never comes by itself. It looks only when you call it.
 6. If somebody changes the container by hand, nobody sees it until the next plan.
 
-### 15. The full way in one picture
+### 15. The full path in one picture
 
 **Picture:** One big picture with three fields from left to right: Write, Compare, Build. Write: main.tf with the provider and the two resources. Compare: Terraform with the plan, the state below it. Build: Docker with the container tea-shop. The camera goes from field to field with the voice. At “back” the id goes from the container back into the state. At the end all three fields are seen, and a round arrow leads from Build back to Write.
 
-1. This is the full way in one picture: write, compare, build.
+1. This is the full path in one picture: write, compare, build.
 2. Rosa writes main.tf. It names the provider and the things that must exist.
 3. Plan compares the file, the state and the real world, and shows the difference.
 4. Apply builds the difference through the provider, here in Docker.
@@ -229,7 +229,7 @@ Total: about 11:45.
 2. But this time, the plan shows a minus and a plus. The line ends with: forces replacement.
 3. Docker cannot change the port of a container. So the old one goes, and a new one comes.
 4. The last line says it too: one to add, one to destroy.
-5. For this small shop, that is fine: a short break, and a container with a new id.
+5. For this small shop, that is fine: a short break, and a new id for the container.
 6. For a database, it can be the loss of all data. So read the plan before you type yes.
 
 ### 18. The bad day, as a test

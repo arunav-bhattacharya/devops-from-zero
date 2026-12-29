@@ -155,7 +155,7 @@ Total: about 17:40.
 1. Alice has the tool istioctl on her laptop. It comes from the project Istio.
 2. One command installs Istio in the cluster. A profile is a named set of parts.
 3. The profile minimal has one part, istiod. This is enough for the job.
-4. After some seconds, istiod runs as one Pod in a namespace of its own.
+4. After a few seconds, istiod runs as one Pod in a namespace of its own.
 5. The shop does not change yet, because no app has a proxy.
 
 ### 10. An old Pod gets no proxy

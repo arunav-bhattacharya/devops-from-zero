@@ -36,9 +36,9 @@
 | 8 | Only the plate goes out | Restaurant | 29 s |
 | 9 | Why ARG does not help |  | 39 s |
 | 10 | What is a secret mount? |  | 31 s |
-| 11 | The token comes in, and nothing stays |  | 28 s |
+| 11 | The token comes in, and nothing stays |  | 27 s |
 | 12 | What is a build stage? |  | 32 s |
-| 13 | One folder goes over |  | 31 s |
+| 13 | One folder goes over |  | 30 s |
 | 14 | What did the image lose? |  | 38 s |
 | 15 | What is a normal user? |  | 31 s |
 | 16 | What is a scan? |  | 38 s |
@@ -50,7 +50,7 @@
 | 22 | Dos and don’ts |  | 36 s |
 | 23 | Now he finds only the app |  | 31 s |
 
-Total: about 12:12.
+Total: about 12:11.
 
 ### 1. A stranger has the token
 
@@ -170,7 +170,7 @@ Total: about 12:12.
 
 **Picture:** The terminal, folder nailbox. typed: docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 . In sentence 2 the two parts id=pipconf and src=pip.conf are marked. In sentence 3 the end of the output: Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0, and nailbox-prices is green. In sentence 4 ./open-layers.sh nailbox:1.2 pip.conf, in sentence 5 the answer 8 layers, and no pip.conf, green. Beside it the stack with eight green layers, and the key card lies outside.
 
-1. The build command gets an option too. She gives the secret with minus minus secret.
+1. The build command gets an option too. She gives the secret with --secret.
 2. It says: the secret pipconf is the file pip.conf on my laptop.
 3. Docker builds Nailbox one dot two, and pip gets the private library. So the token works.
 4. Did the image keep it? She opens the layers again.
@@ -193,7 +193,7 @@ Total: about 12:12.
 **Picture:** The same two places, build at the left and final at the right, and the editor. In sentence 2 the line COPY --from=build /libs /libs comes, and the folder /libs goes from the left to the right. In sentence 3 the line COPY app.py . and the file goes into the right place. In sentence 4 pip and the downloads stay at the left, grey. In sentence 5 a small pip from the base stands in the right place, and the line RUN pip uninstall -y pip comes. In sentence 6 two cards: pip hidden, green tick; token hidden, red cross.
 
 1. But the second stage has only Python now. The libraries are still missing.
-2. The line COPY minus minus from takes them out of the first stage: only this one folder.
+2. The line COPY --from takes them out of the first stage: only this one folder.
 3. Then comes the code of the shop.
 4. All other things stay in the first stage, so nobody must delete them.
 5. The base brings a pip of its own, so one more line deletes it.

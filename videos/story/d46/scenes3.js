@@ -8,7 +8,7 @@
     k.dir = 'bookshop-broken'; var s = '', H = 206, TY = 104, o1 = { on: 2, off: 4 };
     s += t.who('Daniel', 186, 308, 1.8, { on: 0, off: '2@sends', now: [] }) + t.who('Sam', 366, 308, 1.8, { on: 1, off: '2@sends', now: ['1@sam'], wait: '@sam' }) + Q.field(500, 132, 416, 176, { on: 1, off: '2@sends', now: ['1@test'], wait: '@test' }, { c: '#F3F1FB', s: '#7A6CA4', dash: 1 }) + part(k.known('test', 566, 220, 74) + tx(622, 212, 'Test cluster', 29, 'start', 700) + tx(622, 248, 'no customers', 25), KP({ on: 1, off: '2@sends', now: [], wait: '@test' }));
     s += Q.one(X, 372, W, 'package', 'First app: gift', { on: 2, off: 3, now: ['2@gift'], wait: '@first' }, { h: 84, z: 28 });
-    s += Q.term(X, TY, W, H, 'Terminal of Daniel: test cluster', { on: 2, wait: '@sends' }, [['$ kubectl apply -f gift.yaml', { on: 2, off: 4, now: ['2@kubectl'], wait: '@sends' }], ['deployment.apps/gift created', { on: 3, off: 4, now: ['3@created'], wait: '@answer' }]]);
+    s += Q.term(X, TY, W, H, 'Daniel’s terminal: test cluster', { on: 2, wait: '@sends' }, [['$ kubectl apply -f gift.yaml', { on: 2, off: 4, now: ['2@kubectl'], wait: '@sends' }], ['deployment.apps/gift created', { on: 3, off: 4, now: ['3@created'], wait: '@answer' }]]);
     s += k.duoI('document', X, 362, W, 'The plan is stored', 'No more: nothing runs because of this word', { on: 3, off: 5, now: ['3@plan'], wait: '@plan' }, {}, { on: 3, off: 5, wait: '@no' });
     s += t.typ('t9', 108, Q.ty(TY, 0), W - 24, '$ kubectl get pods', { on: 4, now: ['4@daniel'], wait: 0 }, L(4, '@daniel', 0) + 200, 46);
     s += t.cmd(108, Q.ty(TY, 1), W - 24, 'NAME                    READY   STATUS    RESTARTS', { on: 5, now: [], wait: 0 }) + t.cmd(108, Q.ty(TY, 2), W - 24, 'gift-6b8c9f6595-5h2pf   0/1     Pending   0', { on: 5, now: [], wait: 0 });
@@ -23,7 +23,7 @@
 
   S[10] = function () {
     k.dir = 'bookshop-broken'; var s = '', TY = 104, H = 206, o1 = { on: 2, off: 8 }, BX = 262, u = 640 / 500, i;
-    s += Q.term(X, TY, W, H, 'Terminal of Daniel: test cluster', { on: 0 });
+    s += Q.term(X, TY, W, H, 'Daniel’s terminal: test cluster', { on: 0 });
     s += t.typ('t10', 108, Q.ty(TY, 0), W - 24, '$ kubectl describe pod gift-6b8c9f6595-5h2pf', { on: 1, off: 8, now: ['1@command'], wait: 0 }, 900, 46);
     s += [['...', { on: 2, off: 8, wait: '@long' }], ['Events:', { on: 2, off: 8, now: ['2@events'], wait: '@events' }], ['Warning  ' + Q.R('FailedScheduling') + '  0/3 nodes are available: ...', { on: 2, off: 8, now: ['3@failed'], wait: '@one' }], ['2 Insufficient memory.', { on: 2, off: 8, now: ['4@insufficient'], wait: '@one' }]].map(function (q, i) { return t.cmd(108, Q.ty(TY, i + 1, 30), W - 24, q[0], Object.assign({ now: [] }, q[1])); }).join('');
     // three servers and the order of the Pod on one scale
@@ -43,7 +43,7 @@
   S[11] = function () {
     k.dir = 'bookshop-broken'; var s = '', TY = 104, H = 280, ln = function (i) { return TY + 66 + i * 31; }, CW = 263, cx = function (i) { return 96 + i * 275; };
     s += Q.diary(150, 208, 420, 250, 'Log of gift', { on: 0, off: 2, now: ['1@diary'] }, [], { off: 1, nz: 27 }) + part(tx(376, 360, 'Empty', 36, 'middle', 750, C.MUT), KP({ on: 1, off: 2, now: [], wait: '@no' })) + Q.one(620, 240, 480, 'log', 'Question 3: did he need it?', { on: 0, off: 2, now: [] }, { h: 76, z: 28 }) + Q.one(620, 336, 480, 0, 'No start, no diary', { on: 1, off: 2, now: ['1@never'], wait: '@never' }, { h: 76, z: 29, mid: 1 });
-    s += t.term(96, TY, 1088, H, 'Terminal of Sam: test cluster', { on: 2, off: 3, now: [], wait: 0 }) + t.term(96, TY, 1088, H, 'Terminal of Daniel: test cluster', { on: 3, now: [], wait: 0 });
+    s += t.term(96, TY, 1088, H, 'Sam’s terminal: test cluster', { on: 2, off: 3, now: [], wait: 0 }) + t.term(96, TY, 1088, H, 'Daniel’s terminal: test cluster', { on: 3, now: [], wait: 0 });
     s += t.cmd(108, ln(0), 1064, '$ kubectl delete -f gift.yaml', { on: 2, off: '2@starts', now: ['2@removes'], wait: '@removes' }) + t.cmd(108, ln(1), 1064, 'deployment.apps "gift" deleted from default namespace', { on: 2, off: '2@starts', now: [], wait: '@gift' });
     s += [['$ kubectl apply -f broken/', '@starts+200'], ['deployment.apps/catalog created', '@four'], ['configmap/checkout-settings created', '@four'], ['deployment.apps/checkout created', '@four'], ['deployment.apps/reports created', '@four'], ['service/search created', '@four'], ['deployment.apps/search created', '@four']].map(function (q, i) { return t.cmd(108, ln(i), 1064, q[0], { on: 2, off: 3, now: i ? [] : ['2@starts'], wait: q[1] }); }).join('');
     s += t.cmd(108, ln(0), 1064, '$ kubectl get pods', { on: 3, now: ['3@question'], wait: '@question' }) + t.cmd(108, ln(1), 1064, 'NAME                        READY   STATUS                       RESTARTS', { on: 4, now: [], wait: 0 });

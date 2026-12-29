@@ -3,7 +3,7 @@
  "lesson": "d06",
  "title": "Users, permissions and services",
  "claim": "Each file and each program has a user. Let a job run as its own user, never as root by hand.",
- "idea": "Victor looks after the server of Bookshop. On the first of the month, he starts the sales report with sudo. The new file belongs to root, so the nightly job cannot write into it for nine days. A theatre shows the cure one time, in steps 3 and 4: a list at each door, and a stage manager who starts each evening with the correct person. After that, the story is only the work of Victor: he reads the owner and the permissions, repairs the owner, and lets systemd run the job with a user of its own.",
+ "idea": "Victor looks after the server of Bookshop. On the first of the month, he starts the sales report with sudo. The new file belongs to root, so the nightly job cannot write into it for nine days. A theater shows the cure one time, in steps 3 and 4: a list at each door, and a stage manager who starts each evening with the correct person. After that, the story is only the work of Victor: he reads the owner and the permissions, repairs the owner, and lets systemd run the job with a user of its own.",
  "map": [
   [
    "A user",
@@ -43,19 +43,18 @@
   "sudo": "soo-doo",
   "chown": "C H own",
   "chmod": "C H mod",
-  "systemd": "system D",
   "systemctl": "system C T L",
   "journalctl": "journal C T L",
   "whoami": "who am I",
-  "id": "I D",
-  "ls": "L S",
-  "cron": "kron",
   "adm": "A D M",
-  "ps": "P S",
   "www-data": "W W W data",
   "ExecStart": "Exec start",
   "Type=oneshot": "Type one shot",
-  "daemon-reload": "daemon reload"
+  "daemon-reload": "daemon reload",
+  "--failed": "minus minus failed",
+  "-n": "minus N",
+  "Cron": "Kron",
+  "Whoami": "Who am I"
  },
  "view": {
   "open": [
@@ -140,7 +139,7 @@
     "It is the tenth of December. With cat, he reads the report: still three copies.",
     "A small program writes this file each night at half past eleven. We call it the job.",
     "The job does not use the account of Victor. It has its own account, with the name report.",
-    "So he starts the program in the same way: sudo, minus u, report, and its name.",
+    "So he starts the program in the same way: sudo -u report, and its name.",
     "Now he sees what the job saw for nine nights: permission denied.",
     "Each night, this line went into a log file, and nobody looked there."
    ],
@@ -154,7 +153,7 @@
    "title": "A list at each door",
    "picture": "Soft 3D: the corridor of a theatre behind the stage, with three doors. The door in front has a list with three lines: “Owner: Clara”, “Group: actors”, “All others”, and small signs beside each line (an eye for “look”, a pencil for “change”). A guard stands at the door. At “first line that fits” a person of the technical team comes, and the finger of the guard goes down the list to the third line: eye yes, pencil no. At “house master” a person with a large ring of keys walks through all three doors, and the guard does not look at the list.",
    "lines": [
-    "Think of a theatre, behind the stage. Each room has a door, and each door has a list.",
+    "Think of a theater, behind the stage. Each room has a door, and each door has a list.",
     "The list has three lines: the owner of the room, one group, and all others.",
     "Behind each line stands what these people may do there: look, or also change things.",
     "A guard goes down the list, and only the first line that fits you counts.",
@@ -222,7 +221,7 @@
     "He writes sudo in front, and this one command runs as root.",
     "Whoami says victor, and sudo whoami says root.",
     "The next command runs as victor again.",
-    "With minus u and a name, sudo takes this user, and not root.",
+    "With -u and a name, sudo takes this user, and not root.",
     "On the first of December, Victor wrote sudo with no name, so the job ran as root."
    ],
    "more": {
@@ -236,7 +235,7 @@
    "title": "Who is the owner of a file?",
    "picture": "The terminal. typed: ls -l /srv/reports. Output (without the line “total 8”): “-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv” and “-rw-r--r-- 1 root   root   85 Dec  1 15:12 sales-2026-12.csv”. At “two names” the third and the fourth column get a mark, with “owner” and “group” above them. At “November” the first line green, at “December” the second one red. At the end the drawer of the opening, small, with the key root in the lock “owner”.",
    "lines": [
-    "Now Victor looks at the files. ls minus l shows one long line for each file.",
+    "Now Victor looks at the files. ls -l shows one long line for each file.",
     "In the middle of the line stand two names: the owner and the group.",
     "The owner is the user to whom the file belongs.",
     "The file of November belongs to report, as it must be.",
@@ -303,7 +302,7 @@
    }
   },
   {
-   "title": "Who makes a file is its owner",
+   "title": "The maker of a file is its owner",
    "picture": "A line of time from December 1 to December 10. At “makes a file” the rule as one large sentence: “Who makes the file is its owner”. At “most nights” a file with the owner report: the job writes new numbers into it, the owner stays. At “first of the month” an empty place in the folder. At “Victor came first” the hand of Victor with root puts the file there (15:12), the owner root, red; the job comes at 23:30, too late. At “later day” the other case: the file of report is there, sudo sales-report writes into it, the owner stays report, green.",
    "lines": [
     "But why does the file belong to root? The rule is short.",
@@ -457,7 +456,7 @@
    "lines": [
     "And where do the messages go now? systemd keeps them in its log, the journal.",
     "The command journalctl reads it.",
-    "Minus u takes one service, and minus n takes the last lines, here twenty.",
+    "The option -u takes one service, and -n takes the last lines, here twenty.",
     "The first line is the start, with the day and the time.",
     "Then comes the message of the job: eight hundred and twenty-eight books.",
     "The last line says that the service finished."
@@ -477,7 +476,7 @@
     "He makes root the owner one more time, and he starts the service.",
     "Now systemctl says it directly: the job failed.",
     "The journal has the reason, permission denied, and one clear line: failed to start.",
-    "And systemctl, minus minus failed, lists each service with a fault.",
+    "And systemctl --failed lists each service with a fault.",
     "He gives the file back to report and starts the job again. The list is empty.",
     "But the list does not call you. Look at it, or connect it to an alarm."
    ],
@@ -534,7 +533,7 @@
     "Victor does not want to wait for the night, and he starts the job by hand, through systemd.",
     "The new file belongs to report. In the night, the job writes into it, and all numbers are new.",
     "Each file and each program has a user. So let a job run as its own user, not as root.",
-    "Now look at the files that a job of yours writes, with ls minus l.",
+    "Now look at the files that a job of yours writes, with ls -l.",
     "Is the owner the user of the job?"
    ],
    "more": {

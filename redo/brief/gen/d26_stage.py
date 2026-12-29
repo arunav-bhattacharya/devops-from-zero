@@ -79,7 +79,7 @@ STEPS = [
              ["deploy"], [], [("build", "the package", "mint"), ("deploy", "Deploy: red", "danger")]),
         beat("The step for the alarm is on the same machine, but GitHub skips it.", None,
              ["phone"], [], [("deploy", "Ring the alarm: skipped", "danger"), ("low", "no sound", "danger")]),
-    ], ("warn", "The trap", "A grey step can be correct, or it can be an alarm that never rings."), hide=OLD),
+    ], ("warn", "The trap", "A gray step can be correct, or it can be an alarm that never rings."), hide=OLD),
 
     step("Each step begins with a question", [
         beat("Before each step on this machine, GitHub asks a question.", None,

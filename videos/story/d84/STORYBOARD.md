@@ -40,7 +40,7 @@
 | 14 | Four doors of the shop |  | 40 s |
 | 15 | Three questions at each door |  | 38 s |
 | 16 | What is a code scan? |  | 43 s |
-| 17 | The scan finds two lines |  | 40 s |
+| 17 | The scan finds two lines |  | 39 s |
 | 18 | Follow the value: the first finding |  | 32 s |
 | 19 | Follow the value: the second finding |  | 34 s |
 | 20 | How sure is the tool? |  | 41 s |
@@ -56,7 +56,7 @@
 | 30 | Dos and don’ts |  | 38 s |
 | 31 | The long word again, and your turn |  | 40 s |
 
-Total: about 19:23.
+Total: about 19:22.
 
 ### 1. One very long search word
 
@@ -104,7 +104,7 @@ Total: about 19:23.
 3. Select says which columns you want. From says which table.
 4. Where says which rows: here, only the rows with the kind hammer.
 5. The database looks at three rows. Two of them fit, so two rows come back.
-6. This language for databases is SQL.
+6. SQL is this language for databases.
 7. Nina types the question herself, with no shop between, and gets the same two hammers.
 
 ### 5. What do the small marks say?
@@ -146,7 +146,7 @@ Total: about 19:23.
 
 **Picture:** Two questions stand one above the other. The upper one: SELECT name, price FROM tool WHERE kind = 'hammer', with its two rows at the right. The lower one: SELECT code, value FROM voucher, with its three rows at the right. At “union” the word UNION comes between the two, and the rows go together into one list of five rows. At “permitted” a green tick: “normal SQL”.
 
-1. For the next part, you need one more word of SQL.
+1. For the next part, you need one more SQL word.
 2. Sometimes a person wants the answers of two questions in one list.
 3. The first question gives two hammers. The second one gives three vouchers.
 4. The word union between them joins the two answers: one list with five rows.
@@ -220,7 +220,7 @@ Total: about 19:23.
 4. The second is the sign-in. A customer types a name and a password.
 5. The third is the picture upload. The team sends a photo of a new tool.
 6. The fourth is the office page. It shows all orders to the people in the office.
-7. The colour of the page is no door, because nothing comes in there. So she leaves it out.
+7. The color of the page is no door, because nothing comes in there. So she leaves it out.
 
 ### 15. Three questions at each door
 
@@ -250,7 +250,7 @@ Total: about 19:23.
 
 **Picture:** Terminal, typed: bandit -r shop. Then two findings, shortened: >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector ... / Severity: Medium   Confidence: Low / Location: shop/search.py:7:15, and the second one: Severity: Medium   Confidence: Medium / Location: shop/search.py:14:10. At “finding” the first block gets a frame and its name. At “number”, “line”, “damage” the parts B608, 7 and Severity: Medium light up in turn. At the end echo $? -> 1.
 
-1. Nina uses bandit, a free scanner for Python. The option minus r means: all files in this folder.
+1. Nina uses bandit, a free scanner for Python. The option -r means: all files in this folder.
 2. The scan needs less than a second, and it shows two places.
 3. Each place is a finding: a line that fits a pattern.
 4. The number says which pattern: B608, a glued question. Then come the file and the line.

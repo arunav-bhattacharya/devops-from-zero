@@ -27,7 +27,7 @@ Your Mac can give you a false idea of safety. We typed the same line there, in t
 
 This question comes from zsh, not from `rm`. The server of Jack has the shell bash, and bash has no such question. Many servers have bash or a smaller shell, so do not wait for a question there.
 
-You practise in a container, because there you can break the shop as often as you want. The box makes one with no network and with no folder of your computer in it. It also teaches the shell a new word, `shop`, which builds the folder `/srv/bookshop` again:
+You practice in a container, because there you can break the shop as often as you want. The box makes one with no network and with no folder of your computer in it. It also teaches the shell a new word, `shop`, which builds the folder `/srv/bookshop` again:
 
 ```bash shop.sh
 """ + SHOP + """

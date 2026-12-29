@@ -42,7 +42,7 @@
 | 16 | The CI machine is always new |  | 27 s |
 | 17 | What is a build with two stages? |  | 33 s |
 | 18 | The new Dockerfile |  | 37 s |
-| 19 | The full way in one picture |  | 30 s |
+| 19 | The full path in one picture |  | 30 s |
 | 20 | The same load again |  | 34 s |
 | 21 | When the heap is really too small |  | 31 s |
 | 22 | When do you need this? |  | 29 s |
@@ -254,11 +254,11 @@ Total: about 12:44.
 6. He builds the image with docker build, and gives it the version two point one.
 7. After a new word in the code, the old file needed about twenty seconds. The new one needs seven.
 
-### 19. The full way in one picture
+### 19. The full path in one picture
 
 **Picture:** One wide picture with three fields, and the camera goes from left to right. “Build”: Gradle, the build cache as a drawer, the CI runner. “Pack”: Dockerfile, stage build, stage run, the image cloudbird:2.1. “Run”: the container with the frame “limit 512 MB”, in it the heap 384 MB in blue and the other memory in sand. A small package goes the full way: code, jar, image, container. At “Linux” the counter of step 7 stands at the frame of the container, calm and green.
 
-1. Look at the full way one time, from left to right.
+1. Look at the full path one time, from left to right.
 2. Gradle builds the jar file, and its cache keeps the finished work.
 3. The Dockerfile packs the jar file, with a stage to build and a stage to run.
 4. The image goes to the server and becomes a container with a memory limit.
@@ -317,7 +317,7 @@ Total: about 12:44.
 
 1. Look at Frank one more time, with the repaired app.
 2. He opens Cloudbird, and his boarding pass is there.
-3. He goes through the gate, some minutes before it closes.
+3. He goes through the gate, a few minutes before it closes.
 4. Java must know the limit of its container, or the system stops it with no word in the log.
 5. Now it is your turn. Start your own Java container with a limit, and ask it for its largest heap.
 6. Is this number smaller than the limit?

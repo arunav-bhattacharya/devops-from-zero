@@ -93,7 +93,7 @@ STEPS = [
    Below it the line again, large and in parts: 0 | 2 | * | * | * | the command | >> the log. At “minute, hour” the five places get their names. At “two in the morning” the clock goes to 02:00. At “command” and “log” the two other parts get their mark.
    At “substitute” one small flat sign of the cook beside cron, and an empty chair at the desk of Zoe.""", {"1": 0.5, "2": 1.0, "3": 0.8, "4": 0.6},
    "Who starts the script at night? cron, a program on the server that starts jobs at fixed times.",
-   "Each user can have a timetable for it, the crontab. Crontab minus L shows it.",
+   "Each user can have a timetable for it, the crontab. Crontab -l shows it.",
    "One line is one job. First come five places: minute, hour, day, month, and day of the week.",
    "Zero and two mean two in the morning. The three stars mean each day.",
    "Then comes the command, and its output goes into the log.",
@@ -128,7 +128,7 @@ STEPS = [
    Output: “./backup.sh: line 4: shop-export: command not found” (red), then “backup done”. Then ls -l /srv/backup with “total 0”.
    At “deleted the old file” the box of the folder: shop.dump goes out, and nothing comes in.""", {"2": 0.5, "4": 0.5, "5": 0.7, "6": 0.5},
    "Now she can make the night at her desk, and she does not wait until two in the morning.",
-   "Env minus I starts a program with an empty list of settings.",
+   "Env -i starts a program with an empty list of settings.",
    "Then she gives it one setting, a PATH with only two folders, and the name of the script.",
    "And now the error is on her screen: shop-export, command not found.",
    "One line below it, the script says backup done.",
@@ -154,7 +154,7 @@ STEPS = [
    Then the terminal: env -i PATH=/usr/bin:/bin ./backup.sh with only one line, “./backup.sh: line 5: shop-export: command not found”; echo $? with 127. At “no done” an empty place below the message, green.
    At “recipe” the first rule of the paper, small and flat: “A step fails? Stop.”""", {"2": 1.2, "3": 0.5, "4": 0.8, "5": 0.6},
    "Bash can also stop at an error. One line at the top asks for it: strict mode.",
-   "Zoe writes it below the first line: set, minus E U O, pipefail.",
+   "Zoe writes it below the first line: set -euo pipefail.",
    "The letter E is for error. The script stops at the first command that fails.",
    "She makes the night again. The error comes, and no done comes after it.",
    "The code is one hundred and twenty-seven now. It means: command not found.",
@@ -182,7 +182,7 @@ STEPS = [
    "One line is still dangerous. The script deletes the old backup before it has a new one.",
    "If the export fails, the script stops, and then you have no backup at all.",
    "So Zoe changes the order. The tool now writes into a file with a new name, shop.new.",
-   "Then comes the proof. Test minus S asks: is the file there, and is it not empty?",
+   "Then comes the proof. Test -s asks: is the file there, and is it not empty?",
    "If not, the script stops at this point, and the old backup stays.",
    "Only after the test, mv gives the new file the name of the old one, and replaces it.",
    "This is the spoon of soup before it goes out."),
@@ -273,7 +273,7 @@ STEPS = [
    "The new file comes, the test says yes, and a copy goes to the archive.",
    "In the morning, the log says backup done for the twelfth time. This time, it is true.",
    "A script that runs alone must bring its settings, stop at an error, and prove its result.",
-   "Now take one of your own scripts that a timetable starts. Start it with env minus I.",
+   "Now take one of your own scripts that a timetable starts. Start it with env -i.",
    "Does it still work?"),
 ]
 D = {
@@ -290,7 +290,7 @@ D = {
             "Ann, Ben and Cem and their three orders are a small example. The file that loses an order, the small database and the signature are real runs (ground.log).",
             "The database of the lab is SQLite, a database in one file, and shop-export is a small stand-in for the export tool of a large database."],
  "poster": "1.96", "fine": ["morning", "evening", "nothing", "meaning", "ending"],
- "say": {"SSH": "S S H", "cron": "kron", "crontab": "kron tab", "ls": "L S", "mv": "M V", "HOME": "home", "PATH": "path", "FOLDER": "folder", "systemd": "system D", "backup.sh": "backup dot S H", "shop.dump": "shop dot dump", "shop.new": "shop dot new", "shop-export": "shop export", "/home/zoe": "slash home, slash zoe", "night.txt": "night dot text", "ssh-keygen": "S S H key gen", ".pub": "dot pub", "ssh-copy-id": "S S H copy I D", "SFTP": "S F T P", "scp": "S C P", "SQL": "S Q L"},
+ "say": {"crontab": "kron tab", "HOME": "home", "FOLDER": "folder", "backup.sh": "backup dot S H", "shop.dump": "shop dot dump", "shop.new": "shop dot new", "shop-export": "shop export", "/home/zoe": "slash home, slash zoe", "night.txt": "night dot text", "ssh-keygen": "S S H key gen", ".pub": "dot pub", "ssh-copy-id": "S S H copy I D", "SFTP": "S F T P", "scp": "S C P", "-i": "minus I", "Crontab": "Kron tab", "Pipefail": "Pipe fail", "set -euo pipefail": "set, minus E U O, pipe fail"},
  "view": {"open": [1], "analogy": [6, 7], "back": [8, 15, 17, 18], "job": [12, 24], "where": [2, 4, 8, 12, 19, 25], "when": [25], "dos": [26],
           "hard": {"a program gets its settings from the program that starts it": [9, 10, 11], "bash goes on after an error": [13, 14, 15, 16], "a file with a size is not yet a backup": [18, 24], "a database": [2, 3], "a signature": [21, 22],
                    "the error goes to a different place than the output": [19], "a key has two parts": [20, 21, 22, 23]}},

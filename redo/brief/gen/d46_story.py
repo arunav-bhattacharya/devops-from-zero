@@ -230,7 +230,7 @@ step("How much memory is enough?",
      "It asks Linux for the highest use since the start. The answer: @PEAKW@ mebibytes.",
      "So he sets the limit to two hundred fifty-six, a little more than two times as much.",
      "Why not exactly the highest use? Next month, the shop has more orders to read.",
-     "Why not ten times? Then a fault in this program can take the memory of its neighbours."],
+     "Why not ten times? Then a fault in this program can take the memory of its neighbors."],
     {4: 0.5, 5: 0.4})
 
 step("All is healthy, and nobody gets an answer",
@@ -372,7 +372,7 @@ STORY = {
                "The bookshop runs one image for all its apps in the lab, so that the reader builds only one."],
     "poster": "1.96",
     "fine": ["during", "nothing", "missing", "Pending", "evening", "morning", "waiting", "scheduling", "Running", "running"],
-    "say": {"kubectl": "cube control", "Kubectl": "Cube control", "OOMKilled": "O O M killed", "ErrImagePull": "err image pull", "ImagePullBackOff": "image pull back off", "CrashLoopBackOff": "crash loop back off", "CreateContainerConfigError": "create container config error", "ConfigMap": "config map", "ConfigError": "config error", "ImagePull": "image pull", "configmaps": "config maps", "endpointslices": "endpoint slices", "checkout-config": "checkout config", "checkout-settings": "checkout settings", "search-api": "search A P I", "can-i": "can I"},
+    "say": {"ErrImagePull": "err image pull", "ImagePullBackOff": "image pull back off", "ConfigError": "config error", "ImagePull": "image pull", "configmaps": "config maps", "checkout-config": "checkout config", "checkout-settings": "checkout settings", "search-api": "search A P I", "can-i": "can I"},
     "view": {"open": [1], "analogy": [4, 5], "back": [17], "job": [9, 31], "where": [2, 6, 9, 12, 14, 16, 21, 24, 27], "when": [28, 29], "dos": [30],
              "hard": {"the way of a Pod and its six stations": [6, 7, 12, 24], "the order of the questions": [7, 8, 15], "CreateContainerConfigError": [15, 16, 17], "last state and exit code 137": [18, 19, 20], "an empty list of a Service": [21, 22], "a debug container": [25], "Running on a dead server": [27]}},
     "steps": S}

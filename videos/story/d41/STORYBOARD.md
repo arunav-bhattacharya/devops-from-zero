@@ -49,7 +49,7 @@
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | Twenty-two euros, and your turn |  | 32 s |
 
-Total: about 12:06.
+Total: about 12:05.
 
 ### 1. No price for the cookbook
 
@@ -83,7 +83,7 @@ Total: about 12:06.
 1. What did the shop try? Sam reads its log, with kubectl logs.
 2. It has the address of the price service, and then: timed out. Nobody answered.
 3. This address stands in the settings of the shop. A colleague wrote it there three weeks ago.
-4. Now Sam asks for the addresses of today: kubectl get pods, with minus o wide.
+4. Now Sam asks for the addresses of today: kubectl get pods, with -o wide.
 5. Both copies of the price service are there, but none has the address from the settings.
 6. The cluster is a group of servers. One got an update, so Kubernetes made a new Pod on another.
 7. The shop calls a Pod that does not exist any more.

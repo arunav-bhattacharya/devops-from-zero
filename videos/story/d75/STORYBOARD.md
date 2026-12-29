@@ -50,12 +50,12 @@
 | 23 | Step three: change |  | 37 s |
 | 24 | One rule less |  | 42 s |
 | 25 | Step four: remove |  | 40 s |
-| 26 | The full way in one picture |  | 34 s |
+| 26 | The full path in one picture |  | 34 s |
 | 27 | When is this too much? |  | 37 s |
 | 28 | Dos and don’ts |  | 41 s |
 | 29 | Frank again, and your turn |  | 37 s |
 
-Total: about 19:14.
+Total: about 19:15.
 
 ### 1. The bus leaves without Frank
 
@@ -137,7 +137,7 @@ Total: about 19:14.
 1. Is the other order better? First the new app, and then the new name?
 2. Grace gives the column its old name back. Now the old copy works, and the new one fails.
 3. So with both orders, some customers see an error. But for how long?
-4. In a rollout, the copies change one after the other. So for some minutes, both versions run.
+4. In a rollout, the copies change one after the other. So for a few minutes, both versions run.
 5. She can also stop all copies, rename the column, and start them again. But this is a pause.
 6. Her tests did not show this, because each test had one version, and a table that fits it.
 7. So for these minutes, she needs a table that fits both versions.
@@ -358,11 +358,11 @@ Total: about 19:14.
 6. The table has two columns again: number and key_code. And look.py shows five of five.
 7. On her laptop, Grace found each error. So in the real release, no customer sees one.
 
-### 26. The full way in one picture
+### 26. The full path in one picture
 
 **Picture:** One large picture, it is the map of the film. From left to right six small tables: “code” / “code + key_code (empty)” / “code + key_code (full)” / the same / “code (can be empty) + key_code” / “key_code”. Below them four long bars for the versions: version 1 from table 1 to the start of table 2; version 2 over 2 and 3; version 3 over 4 and 5; version 4 over 5 and 6. Neighbours overlap for a short piece: green. The words add, copy, change, remove stand above. Each part lights up at its word. At the last two sentences version 1 and version 4 come out alone, with a gap between them, red: “never together”.
 
-1. Look at the full way one time. At the left, the table has only the old column.
+1. Look at the full path one time. At the left, the table has only the old column.
 2. Add: the new column comes. Version two starts, and it writes to both columns.
 3. Copy: the old values come over, in batches, and the count is zero.
 4. Change: version three reads the new column. After it, version four forgets the old one.
@@ -400,7 +400,7 @@ Total: about 19:14.
 1. Look at Frank one more time. He lands, and the bus leaves in three minutes.
 2. Wheelaway gets a new version now. His question goes to an old copy: forty-four seventeen.
 3. He asks again, and a new copy answers: forty-four seventeen. So he gets his car.
-4. For some minutes, the old and the new version run together. So the table must fit both.
+4. For a few minutes, the old and the new version run together. So the table must fit both.
 5. Now it is your turn. Open the next change of your database, and ask one question.
 6. Does the version that runs now still work after this change?
 7. If the answer is no, make two changes out of it.

@@ -9,7 +9,7 @@
     s += R.s + k.duoI('database', 96, 112, 1088, 'The basket is away', 'The copy runs, but it cannot serve', { on: 1, off: 3, now: ['1@basket'], wait: '@example' }, {}, { on: 1, off: 3, wait: '@example' }) + kub({ on: 2, off: 3, now: ['2@kubelet'], wait: '@kubelet' }, { on: 2, off: 3, wait: '@asks' });
     for (i = 0; i < 3; i++) s += R.help(i, { on: 2, wait: L(2, '@each', 0) + i * 160, now: [] }) + R.ask(i, '/readyz?', { on: 2, off: 3, wait: L(2, '@asks', 0) + i * 160, now: [] }) + R.ask(i, i ? 'Yes' : 'No', { on: 3, off: i ? 99 : '6@yes', wait: '@answers', now: [] }, i ? 0 : 1);
     s += R.ask(0, 'Yes', { on: 6, wait: '@yes', now: [] }, 0);
-    s += t.term(96, 112, TW, 226, 'Terminal of Sam', { on: 3, now: [], wait: 0 }) + cm(0, '$ kubectl exec bookshop-69d854cff5-j79bm \\', { on: 3, off: 4, now: ['3@closes'], wait: '@test' }) + cm(1, '    -- python close.py', { on: 3, off: 4, now: ['3@closes'], wait: '@test' });
+    s += t.term(96, 112, TW, 226, 'Sam’s terminal', { on: 3, now: [], wait: 0 }) + cm(0, '$ kubectl exec bookshop-69d854cff5-j79bm \\', { on: 3, off: 4, now: ['3@closes'], wait: '@test' }) + cm(1, '    -- python close.py', { on: 3, off: 4, now: ['3@closes'], wait: '@test' });
     var list = function (on, off, w, a) { return cm(0, '$ kubectl get pods -l app=bookshop', { on: on, off: off, wait: w }) + cm(1, HEAD, { on: on, off: off, wait: w }) + NM.map(function (q, i) { return cm(2 + i, POD + q + '   ' + (i || a ? '1/1' : '<tspan fill="#F0C079">0/1</tspan>') + '     Running   0', { on: on, off: off, now: i ? [] : a ? ['6@yes'] : ['4@nobody', '5@ready'], wait: w }); }).join(''); };
     s += list(4, '6@yes', '@sends', 0) + list(6, 99, '@yes', 1);
     s += k.duo(RX, 112, RW, 'Readiness check', 'Can you take customers?', { on: 3, now: ['3@readiness'], wait: '@readiness' }, '#6E5FB4');
@@ -23,7 +23,7 @@
 
   S[13] = function () {
     k.dir = 'bookshop-shop'; var s = '', nm = ['zhdjv', 'j79bm', 'xw68c'], R = k.rowp('r13', { on: 0, now: [] }, nm, { now: [['1@one', '3@program', '5@container'], [], []] }), i;
-    s += R.s + t.term(96, 112, TW, 226, 'Terminal of Sam', { on: 1, now: [], wait: 0 }) + cm(0, '$ kubectl exec bookshop-69d854cff5-zhdjv \\', { on: 1, off: 6, now: ['1@makes'], wait: 200 }) + cm(1, '    -- python stuck.py', { on: 1, off: 6, now: ['1@stuck'], wait: 200 });
+    s += R.s + t.term(96, 112, TW, 226, 'Sam’s terminal', { on: 1, now: [], wait: 0 }) + cm(0, '$ kubectl exec bookshop-69d854cff5-zhdjv \\', { on: 1, off: 6, now: ['1@makes'], wait: 200 }) + cm(1, '    -- python stuck.py', { on: 1, off: 6, now: ['1@stuck'], wait: 200 });
     s += cm(0, '$ kubectl get pods -l app=bookshop', { on: 6, wait: 0 }) + cm(1, HEAD, { on: 6, wait: 100 }) + NM.map(function (q, i) { return cm(2 + i, POD + q + '   1/1     Running   ' + (i === 2 ? k.GRN('1 (11s ago)') : '0'), { on: 6, now: i === 2 ? ['6@copy'] : [], wait: 100 }); }).join('');
     // what the customer sees, what the cluster sees
     s += k.duo(RX, 112, RW, 'A customer waits', 'No page comes', { on: 2, off: 3, now: ['2@never'], wait: '@never' }, C.RED) + k.duo(RX, 226, RW, 'The sign: closed', 'Nobody opens it again', { on: 2, off: 3, now: ['2@sign'], wait: '@sign' }, C.RED, 0, { on: 2, off: 3, wait: '@nobody' });
@@ -60,7 +60,7 @@
     [5, 10, 15].forEach(function (v, j) { s += part('<path class="own" d="M' + p(v) + ',' + (BY + 50) + ' v22" stroke="#B4553F" stroke-width="5" stroke-linecap="round"/>', KP({ on: 2, now: [], wait: j === 2 ? L(2, '@fifteen', 0) - 300 : u + j * 300 })); });
     s += t.txt(1160, 140, 'Asks at 5, 10 and 15 s: 3 failures', { on: 2, off: 3, wait: '@three' }, { a: 'end', s: 'font-size:23px;font-weight:650;fill:' + C.BAD }) + t.txt(1160, 140, 'It never opens', { on: 3, wait: '@never' }, { a: 'end', s: 'font-size:24px;font-weight:700;fill:' + C.BAD });
     // the terminal
-    s += t.term(96, 312, 1088, 166, 'Terminal of Sam', { on: 3, off: 5, now: [], wait: 0 }) + ['$ kubectl get pods -l app=bookshop-slow', 'NAME                            READY   STATUS             RESTARTS      AGE', 'bookshop-slow-556fcccc5-khmll   0/1     ' + k.RED('CrashLoopBackOff') + '   ' + k.RED('3') + ' (12s ago)   75s'].map(function (q, i) { return t.cmd(108, 380 + i * 34, 1064, q, { on: 3, off: 5, now: i === 2 ? ['3@killed'] : [], wait: 200 }); }).join('');
+    s += t.term(96, 312, 1088, 166, 'Sam’s terminal', { on: 3, off: 5, now: [], wait: 0 }) + ['$ kubectl get pods -l app=bookshop-slow', 'NAME                            READY   STATUS             RESTARTS      AGE', 'bookshop-slow-556fcccc5-khmll   0/1     ' + k.RED('CrashLoopBackOff') + '   ' + k.RED('3') + ' (12s ago)   75s'].map(function (q, i) { return t.cmd(108, 380 + i * 34, 1064, q, { on: 3, off: 5, now: i === 2 ? ['3@killed'] : [], wait: 200 }); }).join('');
     s += k.duoI('schedule', 96, 500, 1088, 'A longer wait for each question?', 'Then a stuck copy waits longer too', { on: 4, off: 5, now: ['4@longer'], wait: 0 }, {}, { on: 4, off: 5, wait: '@stuck' });
     // with the third question
     var FY = 396; s += k.field(96, 312, 1088, 328, { on: 5, now: [], wait: 0 }, { c: '#F9FBFE' }) + TIT(350, 'A question only for the start', { on: 5, off: 6, wait: '@third' }) + TIT(350, 'Startup check', { on: 6, wait: '@startup' }) + k.line43(LX, 566, LW, 60, [0, 20, 40, 60].map(function (v) { return [v, v + ' s']; }), { on: 5, now: [], wait: 0 });
@@ -81,7 +81,7 @@
       if (i === 0) s += t.txt(cx(0), 480, 'Later than 1 s', { on: 2, off: 3, wait: '@more' }, { a: 'middle', s: 'font-size:22px;font-weight:700;fill:' + C.BAD }); });
     s += part(k.folk('f16', 6, 25, 5, { z: 9.6 }), { on: 0, cls: 'keep' });
     s += k.duo(96, 394, 384, 'Its memory is fine', 'Nothing wrong with this copy', { on: 3, off: 6, now: ['3@nothing'], wait: '@nothing' }, C.GR);
-    s += t.term(96, 494, 1088, 148, 'Terminal of Sam', { on: 5, now: [], wait: 0 }) + ['$ kubectl describe pod \\', '    bookshop-59fb884ddb-qch9k', k.RED('Container shop failed liveness probe, will be restarted')].map(function (q, i) { return t.cmd(108, 556 + i * 31, 1064, q, { on: 5, now: i === 2 ? ['5@reason'] : [], wait: i === 2 ? '@give' : 100 }); }).join('');
+    s += t.term(96, 494, 1088, 148, 'Sam’s terminal', { on: 5, now: [], wait: 0 }) + ['$ kubectl describe pod \\', '    bookshop-59fb884ddb-qch9k', k.RED('Container shop failed liveness probe, will be restarted')].map(function (q, i) { return t.cmd(108, 556 + i * 31, 1064, q, { on: 5, now: i === 2 ? ['5@reason'] : [], wait: i === 2 ? '@give' : 100 }); }).join('');
     s += k.duo(96, 112, 384, 'Ready?', 'It may ask the basket', { on: 6, now: [], wait: 0 }, '#6E5FB4') + k.duo(96, 226, 384, 'Alive?', 'It asks only the app', { on: 6, now: ['6@only'], wait: 0 }, C.GRN, 0, { on: 6, wait: '@app' }) + k.duo(96, 340, 384, 'Time for the answer', 'More than one second', { on: 6, now: ['6@time'], wait: '@time' }, C.GRN);
     var A = PL([[0, 1], [2, 3], [4, 5]]), B = PL([[], [2, 3, 0], [4, 5, 1]]), C3 = PL([[], [], [4, 5, 1, 2, 3, 0]]);
     return { s: s, dy: 0, go: k.each43(6, function (n, mv) { var a, b, set = function (m, st, K) { [0, 1, 2].forEach(function (i) { k.glassTo('g16' + i, m, st[i], K && K[i]); }); };

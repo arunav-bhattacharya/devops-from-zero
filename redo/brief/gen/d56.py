@@ -408,7 +408,7 @@ L = {
         "why": "The search still works, and this is the trap: it shows no fault. It never deletes a line by itself when you gave it no rule. The part \"What a full disk does\" shows it."},
     "sections": SECTIONS,
     "analogy_part": 1,
-    "analogy": "The film compares the cluster with a town. Each street has a letter box and its own post worker, and all letters go to one sorting centre. This picture stops at one place: a post worker comes some times each day and remembers nothing. Fluent Bit reads all the time, and it remembers its last line.",
+    "analogy": "The film compares the cluster with a town. Each street has a letter box and its own post worker, and all letters go to one sorting center. This picture stops at one place: a post worker comes some times each day and remembers nothing. Fluent Bit reads all the time, and it remembers its last line.",
     "in_your_world": "Run `kubectl get daemonset -A` in a cluster of your team. A name such as fluent-bit, alloy or filebeat is the collector. Compare the numbers DESIRED and the count of your nodes. Then ask who looks at the disk of the store, and after how many days a line goes away. Often nobody knows this, and then the answer is: when the disk is full.",
     "mistake": "The usual mistake is to write the rule and to stop there. A rule with no index does nothing, and a template does not change the old indices. So the store looks finished, and the disk still gets full. Ask the store which indices have a rule: `curl -s 'localhost:9200/k8s-logs-*/_ilm/explain'`, and look for `\"managed\": false`.",
     "compare": {

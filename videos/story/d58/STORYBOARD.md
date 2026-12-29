@@ -25,7 +25,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One slow service, and a full shop stands still |  | 43 s |
+| 1 | One slow service, and a full shop stands still |  | 44 s |
 | 2 | One request, and no answer |  | 47 s |
 | 3 | Why do all pages stop? |  | 37 s |
 | 4 | What is a time limit? |  | 31 s |
@@ -57,7 +57,7 @@ Total: about 12:50.
 **Picture:** Ben in his workshop beside the bicycle on the repair stand, a phone in his hand (cu4-workshop). The large phone shows the page of the shop Wheelhouse: “Bicycle chain”, the button “Order”, then a wheel that turns and turns. Signs: Expected “Order sent” (green) at “chain”, Wrong “Page stands still” (red) at “No error”. Behind the scene, at “small service”: a toll station from the front with four lanes, straight and large. The large line above it: “4 workers of the shop”. One barrier does not open; its sign says “delivery day”. At “no time limit” a clock over this barrier with a hand that turns with no end, in red. At “four workers” the queue fills all four lanes. At “green” a small green light on the closed barrier. At the title: the same station. The bad lane has a closed sign and is empty, the cars use the other lanes, the barriers are green, and each lane has a clock that shows “1 s”.
 
 1. Ben, a bicycle mechanic, orders a chain in your online shop, and the page loads and loads.
-2. No error comes. After some minutes, Ben buys the chain in a different shop.
+2. No error comes. After a few minutes, Ben buys the chain in a different shop.
 3. One small service is slow. It only tells the delivery day.
 4. Your shop waits for this answer with no time limit, so the order holds one worker.
 5. Soon all four workers wait, and each page of the shop stands still.

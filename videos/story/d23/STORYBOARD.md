@@ -26,9 +26,9 @@
 | 1 | One line on a Friday |  | 43 s |
 | 2 | The Friday of Olivia |  | 37 s |
 | 3 | Why did the test stay green? |  | 32 s |
-| 4 | Monday: undo it first |  | 32 s |
-| 5 | One pilot alone | Cockpit | 22 s |
-| 6 | Two pilots, one list | Cockpit | 35 s |
+| 4 | Monday: undo it first |  | 33 s |
+| 5 | One pilot alone | Cockpit | 23 s |
+| 6 | Two pilots, one list | Cockpit | 36 s |
 | 7 | What is a branch? |  | 40 s |
 | 8 | What is a pull request? |  | 43 s |
 | 9 | What is a diff? |  | 31 s |
@@ -48,7 +48,7 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | That Friday again, and your turn |  | 41 s |
 
-Total: about 14:10.
+Total: about 14:12.
 
 ### 1. One line on a Friday
 
@@ -73,7 +73,7 @@ Total: about 14:10.
 4. Then she runs the test, and it is green.
 5. She makes a commit with the text: five percent off.
 6. And she pushes it to main, the branch that the full team shares.
-7. At Bookshop, a machine brings each new commit on main to the customers, some minutes later.
+7. At Bookshop, a machine brings each new commit on main to the customers, a few minutes later.
 8. So a book of twenty euros costs ten euros, and not nineteen.
 
 ### 3. Why did the test stay green?
@@ -95,7 +95,7 @@ Total: about 14:10.
 1. On Monday morning, Olivia sees the list of orders: one hundred and eighty at half the price.
 2. First, she undoes the change. The command is git revert.
 3. It makes a new commit that takes the last one back. No old commit goes away.
-4. She pushes it, and some minutes later, the book costs twenty euros again.
+4. She pushes it, and a few minutes later, the book costs twenty euros again.
 5. The shop is right, but the money of the weekend is lost.
 6. And the way into main is still open. On another Friday, another wrong line can go the same way.
 
@@ -103,7 +103,7 @@ Total: about 14:10.
 
 **Picture:** Soft 3D: the cockpit of an aircraft on the ground, with a row of switches. One pilot sits at the left, and the seat at the right is empty. The hand goes along the switches, each one turns at “sets”. At “one of them” the third switch stands the wrong way, red. At “again” the head turns along the row, and the red switch gets no mark of the pilot. At “own mistake” a question mark over the empty seat.
 
-1. Think of a pilot in an aircraft, some minutes before the flight.
+1. Think of a pilot in an aircraft, a few minutes before the flight.
 2. The pilot sets the switches for the start, one after the other. But one of them is wrong.
 3. The pilot looks at all of them again, and does not see it.
 4. Most people do not see their own mistake, because they see what they wanted to do.
@@ -117,7 +117,7 @@ Total: about 14:10.
 3. At the third line, the answer does not come, because this switch is wrong.
 4. They set it right, and only then does the aircraft start.
 5. The list is the pull request, and the second pilot is the reviewer.
-6. One thing is different: two pilots sit side by side, but a reviewer often reads some hours later.
+6. One thing is different: two pilots sit side by side, but a reviewer often reads a few hours later.
 7. So a pull request must also say why the change is there.
 
 ### 7. What is a branch?
@@ -237,7 +237,7 @@ Total: about 14:10.
 3. The branch has two commits, the wrong line and its repair. Later, nobody needs both.
 4. She types gh pr merge with two options. Squash makes one commit of the two.
 5. The option delete branch takes the old branch away, because its work is now in main.
-6. Some minutes later, the book costs nineteen euros. This is five percent off.
+6. A few minutes later, the book costs nineteen euros. This is five percent off.
 
 ### 17. What is CI?
 
@@ -259,7 +259,7 @@ Total: about 14:10.
 2. With continuous delivery, each change on main is ready for the customers.
 3. But a person decides when it goes live, for example with one click.
 4. With continuous deployment, each change on main goes live, and nobody clicks.
-5. Bookshop works in this second way, so the wrong line was live after some minutes.
+5. Bookshop works in this second way, so the wrong line was live after a few minutes.
 6. This way is good. But then the check and the review are the last stop before the customer.
 
 ### 19. What is a version?
@@ -288,7 +288,7 @@ Total: about 14:10.
 
 **Picture:** Two pull requests beside each other, #14 of Tom and #15 of Olivia, each with a green tick. At “clear name” the file prices.py of Tom: to_pay becomes price_to_pay. At “cart” the file cart.py of Olivia with “prices.to_pay(book)”, marked. At “different files” the two pages lie over each other and do not touch. At “Both” the two go into main, one after the other. At “red” the terminal: python3 -m unittest, “AttributeError: module 'prices' has no attribute 'to_pay'”, “FAILED (errors=1)”. At “morning” main as it was, with two dashed test points, one for each branch. At “on main too” a check behind main, blue; at “rule” the row “Require branches to be up to date before merging” with a tick.
 
-1. One trap is left. Some days later, two pull requests are open, and both are green.
+1. One trap is left. A few days later, two pull requests are open, and both are green.
 2. Tom gives a function in prices.py a clear name.
 3. Olivia writes a cart for more than one book, and her code calls the function by its old name.
 4. The two branches change different files, so Git finds no conflict.
@@ -313,7 +313,7 @@ Total: about 14:10.
 
 1. Some rules make a review useful.
 2. Keep a change small, because a person reads twenty lines with care, but not two thousand.
-3. Say why the change is there, because the reviewer often reads it some hours later.
+3. Say why the change is there, because the reviewer often reads it a few hours later.
 4. Ask a question at the line, because the author knows things that you do not know.
 5. Do not push to main, because then the customer is the first person who sees the change.
 6. Do not approve a page that you did not read, because all others trust your name.

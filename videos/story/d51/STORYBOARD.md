@@ -48,9 +48,9 @@
 | 21 | The way of one number |  | 32 s |
 | 22 | When is a simpler thing enough? |  | 32 s |
 | 23 | Dos and don’ts |  | 35 s |
-| 24 | The line goes on |  | 32 s |
+| 24 | The line goes on |  | 33 s |
 
-Total: about 13:22.
+Total: about 13:23.
 
 ### 1. The line that fell to zero
 
@@ -84,7 +84,7 @@ Total: about 13:22.
 1. Leo makes the same fault on his laptop. A setting names three files.
 2. They start the shop, Prometheus, which collects its numbers, and a script that plays customers.
 3. The script sends five payments each second. So the right answer is three hundred each minute.
-4. After some minutes, he asks for the counter: more than two thousand three hundred orders.
+4. After a few minutes, he asks for the counter: more than two thousand three hundred orders.
 5. Now he restarts the shop, as the team did at noon.
 6. He waits for the next visit of Prometheus, and asks again: only seventy.
 7. This is the graph of Bruno. The number is true, but it does not say how the shop sells.
@@ -126,7 +126,7 @@ Total: about 13:22.
 
 **Picture:** The query stands large in the middle and grows. First shop_responses_total, with the two rows below it. At “path” {path="/pay"} comes behind the name in blue, the row of the front page goes away, and one row stays. Then the label changes to {code=~"5.."}: at “five hundred and three” small cards 500, 502, 503 stand below the 5, and at “fits a pattern” the sign =~ gets a mark; at “each dot” the two dots become two empty fields, into which 0 0, 0 2 and 0 3 go. At “no rows” the terminal shows python3 ask.py 'shop_responses_total{code=~"5.."}' and its answer: no rows. At the last sentence the two words “no rows” and the number 0 stand beside each other, with the sign ≠ between them.
 
-1. Leo wants only the payments. So he writes a label in braces behind the name: the path slash pay.
+1. Leo wants only the payments. So he writes a label in braces behind the name: the path /pay.
 2. Now only this row comes back.
 3. And the errors? Their codes begin with a five, for example five hundred and three.
 4. The sign with the wave means: the value fits a pattern. Each dot is any one character.
@@ -273,7 +273,7 @@ Total: about 13:22.
 2. The first one is for the orders, the second one for errors, the third one for slow requests.
 3. Then promtool, a tool of Prometheus, checks the form of the file. It finds three rules.
 4. In the file of Prometheus, two new lines say where the rules are. He restarts Prometheus.
-5. After some minutes, he asks for the new name, and multiplies by sixty.
+5. After a few minutes, he asks for the new name, and multiplies by sixty.
 6. The answer is about three hundred orders each minute. This is the number for the graph of Bruno.
 
 ### 21. The way of one number
@@ -313,7 +313,7 @@ Total: about 13:22.
 
 **Picture:** Bruno beside his car again (cu6-car), with his phone. The clock says 12:10, so the dent of five minutes is over. The dashboard “Bookshop” has the new graph, “Orders for each minute”: a green line at 10, with a small dent at noon, and it goes on to the right edge. Behind it, small and grey, the old counter falls to zero at the same moment. The switch “Campaign” stays on, green. Beside it, small, the two instruments of the opening: the counter with 00 000 and the speedometer with its green needle. Below two steps for the viewer: “1. Find a line that only goes up, or falls to zero” and “2. Put rate() around the name” with the line rate(shop_orders_total[5m]). A small note: Example numbers.
 
-1. Some days later, the team starts a new version, again at noon. The raw counter falls to zero.
+1. A few days later, the team starts a new version, again at noon. The raw counter falls to zero.
 2. Bruno stands beside his car, and looks at his new graph: orders for each minute.
 3. The line has a small dent at noon, and then it goes on. Ten orders come each minute.
 4. So the campaign continues, and the shop sells its books.

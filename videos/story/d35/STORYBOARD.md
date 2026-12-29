@@ -138,7 +138,7 @@ Total: about 13:38.
 
 1. Terraform must change things in the cloud. So the cloud asks: who are you?
 2. The answer is the credentials: the proof of who you are.
-3. Peter signs in with aws login, and his terminal gets short keys that end the same day.
+3. Peter signs in with aws login, and his terminal gets temporary keys that end the same day.
 4. Terraform finds these keys by itself. No key stands in the file.
 5. Before he builds something, he asks who he is: aws sts get-caller-identity.
 6. The number of the account is right, and the user is peter. So he can start.
@@ -230,7 +230,7 @@ Total: about 13:38.
 3. A security scan starts. This program reads the files, and searches for known dangers.
 4. It needs no cloud and no key, because it reads only text.
 5. It finds the line of the switch, and says: high. The pull request gets a red cross.
-6. For one customer, a signed link is enough. It opens one file, and only for some minutes.
+6. For one customer, a signed link is enough. It opens one file, and only for a few minutes.
 
 ### 17. The plan on the page of the pull request
 

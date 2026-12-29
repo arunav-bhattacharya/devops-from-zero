@@ -69,7 +69,7 @@ STEPS = [
     ], ("insight", "Key idea", "Terraform never looks by itself. A person or a job must start it.")),
 
     step("A new bucket, closed by the code", ["aws", "peter", "thief", "bucket"], ["sign", "steal", "store"], [
-        beat("Peter signs in, and his terminal gets short keys.", None, ["peter"], [("sign", "back", 0, "back")], [("peter", "user/peter", "mint")], ("thief", "bucket"), off=["steal", "store"], aws=OPEN),
+        beat("Peter signs in, and his terminal gets temporary keys.", None, ["peter"], [("sign", "back", 0, "back")], [("peter", "user/peter", "mint")], ("thief", "bucket"), off=["steal", "store"], aws=OPEN),
         beat("Terraform makes the bucket, with its block and its versions.", None, ["bucket"], [("sign", "req"), ("store", "req", 700)], [("bucket", "4 added", "mint")], ("thief",), off=["steal"], aws=OPEN),
         beat("He puts one practice invoice into the bucket.", None, ["bucket"], [("sign", "req"), ("store", "req", 700)], [("bucket", "2207.txt", "sand")], ("thief",), off=["steal"], aws=OPEN),
         beat("A stranger asks for the same file, and gets the answer 403.", "A stranger asks for the same file, and gets the answer four oh three.", ["thief"], [("steal", "req"), ("steal", "msg", 900, "back")], [("back", "403 Forbidden", "mint")], aws=SHUT),
@@ -85,7 +85,7 @@ STEPS = [
     step("The job borrows a role with a pass", ALL, FOUR, [
         beat("GitHub gives the job a signed pass, with its repository on it.", None, ["job"], [], [("back", "teashop/invoices", "sand")], ("peter",), off=["ask", "store", "book"]),
         beat("AWS compares the pass with the trust policy of the role.", "A W S compares the pass with the trust policy of the role.", ["aws"], [("ask", "req")], [("low", "trust policy: equal", "mint")], ("peter",), off=["store", "book"]),
-        beat("The job gets short keys for this role, and they end after one hour.", None, ["job"], [("ask", "back", 0, "back")], [("back", "keys for one hour", "mint")], ("peter",), off=["store", "book"], aws=OPEN),
+        beat("The job gets temporary keys for this role, and they end after one hour.", None, ["job"], [("ask", "back", 0, "back")], [("back", "keys for one hour", "mint")], ("peter",), off=["store", "book"], aws=OPEN),
         beat("With the role for the plan, it reads the settings and no invoice.", None, ["bucket"], [("ask", "req"), ("store", "req", 700)], [("bucket", "settings yes, files no", "mint")], ("peter",), off=["book"], aws=OPEN),
     ], ("warn", "The trap", "Strangers get real passes too. The repository in the policy keeps them out.")),
 

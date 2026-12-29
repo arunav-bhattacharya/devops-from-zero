@@ -2,7 +2,7 @@
 
 **Claim:** An AI app can be healthy, slow, expensive and wrong at the same time. So measure time, cost and quality before each release.
 
-**The idea:** The chat helper of the shoe shop Shoehouse gives a customer thirty days for a bag, and the shop has no such rule. A manager of a call centre shows the three questions one time, in steps 3 and 4. After that, the story is only the work of Tom: he sees what a model does and what a token is, measures the old and the new instruction with twenty test questions, puts a gate in front of the release, and writes a third version that passes.
+**The idea:** The chat helper of the shoe shop Shoehouse gives a customer thirty days for a bag, and the shop has no such rule. A manager of a call center shows the three questions one time, in steps 3 and 4. After that, the story is only the work of Tom: he sees what a model does and what a token is, measures the old and the new instruction with twenty test questions, puts a gate in front of the release, and writes a third version that passes.
 
 | Real thing | In the story |
 |---|---|
@@ -26,8 +26,8 @@
 |---|---|---|---|
 | 1 | Thirty days that nobody decided |  | 41 s |
 | 2 | What does the health check see? |  | 41 s |
-| 3 | Three questions about a call | Call centre | 23 s |
-| 4 | The test calls | Call centre | 25 s |
+| 3 | Three questions about a call | Call center | 23 s |
+| 4 | The test calls | Call center | 25 s |
 | 5 | A model on the laptop |  | 38 s |
 | 6 | What does a model do? |  | 38 s |
 | 7 | What is a token? |  | 36 s |
@@ -86,7 +86,7 @@ Total: about 17:24.
 
 **Picture:** Soft 3D: a call centre, some desks with headsets, a manager with a clipboard. At “pick up” a worker takes the phone, and a small green lamp lights on the desk. Then the three questions come beside the manager, each at its sentence: a clock (“the wait”), a coin (“the cost”), a page with a tick (“the answer”).
 
-1. Think of a call centre. Its workers answer the phone for a shop, all day.
+1. Think of a call center. Its workers answer the phone for a shop, all day.
 2. Its manager does not only ask: did somebody pick up the phone?
 3. She asks three things about a call. First: how long did the customer wait?
 4. Second: what did the call cost? The shop pays for each minute.

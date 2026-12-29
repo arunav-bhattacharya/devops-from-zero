@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"5": [[4, "later", "good", "later", 0]],
- "8": [[7, "loses", "good", "centre 3", 0]],
+ "8": [[7, "loses", "good", "center 3", 0]],
  "9": [[1, "account", "good", "No account", 0]],
  "10": [[7, "not", "good", "no need", 0]],
  "13": [[4, "forget", "good", "The queue does not forget", 0]],

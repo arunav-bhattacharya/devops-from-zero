@@ -368,7 +368,7 @@ S = {
   "The policy stops one way: a Pod that a person starts and that uses a Secret. Pod Security stops a second one: a Pod that reads the disk of its server. In the lab, one server has the store of the cluster and all Pods. In a large cluster, the store is on servers of its own, but each server has the passwords of its own Pods. Step 27 names what stays open, and the page tests each case."],
  "poster": "1.96",
  "fine": ["nothing", "binding", "running"],
- "say": {"RBAC": "R back", "Kyverno": "kai-verno", "kubectl": "cube control", "openssl": "open S S L", "OpenBao": "open bow", "Oskar": "Oscar"},
+ "say": {"RBAC": "R back", "OpenBao": "open bow", "Oskar": "Oscar"},
  "view": {"open": [1], "analogy": [7, 8], "back": [8], "job": [2, 26], "where": [4, 12, 28], "when": [28], "dos": [29],
   "hard": {"deleted is not ended": [3, 4, 5, 6], "an open session goes on": [10], "a running program keeps the old value": [12, 13], "a role is a list, and a binding gives it": [15, 16, 18], "who starts a Pod reads the Secret": [19, 20], "the third gate reads the object": [21, 22, 23], "report first, then refuse": [24, 25], "a second way over the disk": [26]}},
  "steps": STEPS}

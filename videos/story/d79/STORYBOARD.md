@@ -44,7 +44,7 @@
 | 16 | What is a failover? |  | 36 s |
 | 17 | The name stays |  | 37 s |
 | 18 | Who sees that the first one is dead? |  | 43 s |
-| 19 | The shop holds the old connection |  | 36 s |
+| 19 | The shop holds the old connection |  | 37 s |
 | 20 | A new connection |  | 31 s |
 | 21 | A dead machine says nothing |  | 38 s |
 | 22 | The answer that got lost |  | 41 s |
@@ -172,7 +172,7 @@ Total: about 19:54.
 1. She tries it with no account. A small program on her laptop, moto, answers as AWS does.
 2. It starts no database. It only keeps the settings, so Kate can see what her text asks for.
 3. Terraform plan says: one to add. No other thing changes.
-4. Terraform apply builds it. For a real one, AWS needs some minutes.
+4. Terraform apply builds it. For a real one, AWS needs a few minutes.
 5. The result is an address: the name teashop, some letters, the region, and the service.
 6. The shop gets this address. It does not know which machine stands behind it. Remember this.
 
@@ -216,7 +216,7 @@ Total: about 19:54.
 **Picture:** The map of the region Frankfurt from d12: zone a and zone b, each with its own power sign. The database in zone a. At “beside” a second one comes into zone a, and both go dark at “one loss of power”. Then it stands in zone b. The editor with the new line multi_az = true, a green plus. The terminal, title “practice (moto)”: terraform plan, “~ multi_az = false -> true”, “Plan: 0 to add, 1 to change, 0 to destroy.” At the last sentences the way of the journal lines between the two zones, there and back.
 
 1. Where must the standby stand? Not beside the first one, because one loss of power stops both.
-2. A zone is one or more data centres with their own power. So the standby needs a second zone.
+2. A zone is one or more data centers with their own power. So the standby needs a second zone.
 3. In the text of Kate, this is one line: multi_az equals true. AZ means availability zone.
 4. Terraform plan says: one to change. This setting goes from false to true.
 5. She rents no second server, and she copies nothing. AWS does both.
@@ -276,7 +276,7 @@ Total: about 19:54.
 1. What does the shop feel? Kate starts a small one that sends orders for twenty seconds.
 2. The watcher runs too, and after about five seconds, she stops db1.
 3. The shop says: twenty-three orders saved, seventy-six orders lost.
-4. But db2 was ready after some seconds. Why did the shop lose the other orders too?
+4. But db2 was ready after a few seconds. Why did the shop lose the other orders too?
 5. At its start, it opened one connection: an agreement between two programs that they talk.
 6. The program at the other end is dead, so this agreement is dead too.
 7. The name leads to db2 now, but the shop never looks up the name again.
@@ -319,10 +319,10 @@ Total: about 19:54.
 
 **Picture:** Two lines of time with the same scale. Upper one “laptop, stand-in”: about three seconds, a very short piece. Lower one “AWS, from its documentation”: 60 to 120 seconds, a long piece with a soft end. At “five seconds” the first try of the shop on the lower line, with no answer, red; at “tries” small tries along the full piece, and the last one is green. The terminal is only a card here, not a run: aws rds reboot-db-instance --db-instance-identifier teashop --force-failover, with the note “for the real AWS”. At the last sentence the card of Kate with the line “test the failover: Kate”.
 
-1. The laptop needed some seconds. But AWS has real machines in two zones, so look at its own number.
+1. The laptop needed a few seconds. But AWS has real machines in two zones, so see its own number.
 2. The documentation of AWS says: typically sixty to one hundred and twenty seconds.
 3. A very large change that is not complete can make it longer.
-4. Five seconds is the limit for one try. So the shop waits, and tries again for some minutes.
+4. Five seconds is the limit for one try. So the shop waits, and tries again for a few minutes.
 5. Does it really do this? Kate can force a failover of the real one, with one command.
 6. She does this in a quiet hour, and looks at her shop.
 7. AWS changes to the second copy. Only you can test if your program can live with it.

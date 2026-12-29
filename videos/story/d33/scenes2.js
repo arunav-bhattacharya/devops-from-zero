@@ -13,7 +13,7 @@
     s += H.shelf({ on: 0, now: ['2@shelf', '5@equal'] }) + levels(o(2, '@shelf')) + H.title(2, 0, 'Tea', { on: 0, now: ['2@book'] }) + H.title(1, 0, 'Maps', { on: 0, now: ['2@book'] });
     s += H.clerk(400, 540, 1.9, H.WHO[0], 'Clerk', { on: 0, now: ['2@clerk', '3@walk'] });
     s += wish(o(1, '@list', ['1@list', '3@list'])) + [0, 1, 2].map(function (i) { return wrow(i, o(1, L(1, '@books', 0) + i * 160, i === 2 ? ['4@list'] : [])); }).join('');
-    s += H.open(BX, 100, BW, 240, 'Catalogue', 'Place', o(2, '@catalogue', ['2@catalogue', '3@catalogue', '4@catalogue'])) + [0, 1].map(function (i) { return crow(i, o(2, L(2, '@says', 0) + i * 200)); }).join('');
+    s += H.open(BX, 100, BW, 240, 'Catalog', 'Place', o(2, '@catalog', ['2@catalog', '3@catalog', '4@catalog'])) + [0, 1].map(function (i) { return crow(i, o(2, L(2, '@says', 0) + i * 200)); }).join('');
     // he compares the two papers; he does not go to the shelf
     s += t.ar('M560,470 H700', [714, 470], o(3, '@walk', [], '3@compares'), '#B4553F', { w: 5, dash: 1 }) + t.no(637, 470, o(3, '@walk+300', [], '3@compares'));
     s += [0, 1].map(function (i) { return t.ok(365, RY(i) - 8, o(3, L(3, '@compares', 0) + 300 + i * 260)); }).join('');
@@ -28,8 +28,8 @@
     s += H.shelf({ on: 0, now: [] }) + levels({ on: 0, now: [] }) + [0, 1, 2].map(function (i) { return H.title(lev(i), 0, NM[i], { on: 0, now: ['2@books'] }); }).join('');
     s += H.clerk(230, 554, 1.62, H.WHO[0], 'First clerk', { on: 0, now: [] }) + H.clerk(560, 554, 1.62, H.WHO[1], 'Second clerk', o(1, '@second', ['1@second', '4@she']), 'c5');
     s += wish({ on: 0, now: ['1@list'] }) + [0, 1, 2].map(function (i) { return wrow(i, { on: 0, now: [] }); }).join('');
-    s += H.open(BX, 100, BW, 240, 'His catalogue', 'Place', { on: 0, now: [], off: '1@but' }) + [0, 1, 2].map(function (i) { return crow(i, { on: 0, now: [], off: '1@but' }); }).join('');
-    s += H.open(BX, 100, BW, 240, 'Her catalogue', 'Place', o(1, '@but', ['1@catalogue', '2@catalogue', '3@catalogue']), '#5B7195') + t.txt(BX + BW / 4 + 4, 258, 'Empty', o(1, '@empty', ['1@empty'], '3@buys'), { a: 'middle', s: 'font-size:30px;font-weight:650;fill:#8E3A26' });
+    s += H.open(BX, 100, BW, 240, 'His catalog', 'Place', { on: 0, now: [], off: '1@but' }) + [0, 1, 2].map(function (i) { return crow(i, { on: 0, now: [], off: '1@but' }); }).join('');
+    s += H.open(BX, 100, BW, 240, 'Her catalog', 'Place', o(1, '@but', ['1@catalog', '2@catalog', '3@catalog']), '#5B7195') + t.txt(BX + BW / 4 + 4, 258, 'Empty', o(1, '@empty', ['1@empty'], '3@buys'), { a: 'middle', s: 'font-size:30px;font-weight:650;fill:#8E3A26' });
     s += t.ar('M632,446 V368', [632, 354], o(2, '@looks', [], 3), NAVY, { a: -90, w: 5 }) + t.ar('M672,470 H756', [770, 470], o(2, '@stand', [], 3), '#B4553F', { w: 5, dash: 1 }) + t.no(712, 470, o(2, '@only', [], 3));
     s += [0, 1, 2].map(function (i) { var w = L(3, '@buys', 0) + i * 620; return H.title(lev(i), 1, NM[i], o(3, w), 'n5' + i) + crow(i, o(3, w + 700)); }).join('');
     s += [0, 1, 2].map(function (i) { var a = H.spot(lev(i), 0), b = H.spot(lev(i), 1); return t.no(b[0] + 58, b[1] - 6, o(4, L(4, '@two', 0) + i * 160)); }).join('') + t.tag('Each book two times', 706, 376, o(4, '@two', ['4@two']));
@@ -41,8 +41,8 @@
     var s = '', G = 4, ev = function (q) { return { on: +q[0], wait: q.slice(1), off: G }; }, R = [
       ['The list of wishes', 'The books that we must have', '1@list', 'The Terraform files', 'main.tf', '1@terraform', 'source'],
       ['The books on the shelves', 'They really stand there', '1@books', 'The real containers', 'tea-db-calm-owl', '1@containers', 'docker'],
-      ['The catalogue', 'Which book is on which shelf', '2@catalogue', 'The state', 'Which real thing belongs to which line', '2@state', ''],
-      ['The second clerk', 'Her catalogue is empty', '3@second', 'Terraform on the laptop of Zoe', 'Its state is empty', '3@terraform', 'laptop']];
+      ['The catalog', 'Which book is on which shelf', '2@catalog', 'The state', 'Which real thing belongs to which line', '2@state', ''],
+      ['The second clerk', 'Her catalog is empty', '3@second', 'Terraform on the laptop of Zoe', 'Its state is empty', '3@terraform', 'laptop']];
     var icon = [function (x, y) { return k.known('document', x, y, 68, { c: '#A9772A' }); },
       function (x, y) { return '<g class="own">' + [['#5E8A5A', -26, 50], ['#3F74C4', -8, 58], ['#8E6AAE', 10, 46]].map(function (q) { return '<rect x="' + (x + q[1]) + '" y="' + (y + 28 - q[2]) + '" width="16" height="' + q[2] + '" rx="2.500" fill="' + k.twoTone(q[0]) + '"/><path d="M' + (x + q[1] + 4) + ',' + (y + 38 - q[2]) + ' h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'; }).join('') + '<rect x="' + (x - 34) + '" y="' + (y + 28) + '" width="68" height="7" rx="3" fill="#C6A878"/></g>'; },
       function (x, y) { return '<g class="own"><path d="M' + (x - 36) + ',' + (y - 24) + ' h30 q6,0 6,6 q0,-6 6,-6 h30 v48 h-30 q-6,0 -6,5 q0,-5 -6,-5 h-30 Z" fill="#FFFDF6" stroke="#8A6A44" stroke-width="3" stroke-linejoin="round"/><path d="M' + x + ',' + (y - 18) + ' v44 M' + (x - 28) + ',' + (y - 10) + ' h18 M' + (x - 28) + ',' + y + ' h18 M' + (x + 10) + ',' + (y - 10) + ' h18 M' + (x + 10) + ',' + y + ' h18" stroke="#8A6A44" stroke-width="2.400" stroke-linecap="round"/></g>'; },

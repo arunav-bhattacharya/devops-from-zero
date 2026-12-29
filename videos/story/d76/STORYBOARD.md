@@ -417,7 +417,7 @@ Total: about 18:36.
 
 **Picture:** Alice at the street market again, with the same old phone. The large phone shows “Bicycle lamp”, she presses “Pay now”, and the green line “Lamp is paid” comes. Beside it the wall of the opening with the slider, green. Two bars at “eight”: “all at noon: 160 of 2,000” and “canary: 7 of 2,000”. At “your turn” an old phone with a page and one large button.
 
-1. Some days later, Alice needs a second lamp. She has the same old phone.
+1. A few days later, Alice needs a second lamp. She has the same old phone.
 2. She opens Wheelhouse and presses the button, and the page says: lamp is paid.
 3. The first time, all customers got the new page, and nobody looked at the payments for two days.
 4. On the laptop of Tom, only seven of two thousand customers met the dead button.

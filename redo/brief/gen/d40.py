@@ -399,7 +399,7 @@ L = {
               "`kubectl rollout undo` brings the old template back, with a new number.",
               "With a readiness check, a bad version stops at its first copy, and the old copies go on.",
               "A rolling update has two versions at one time. Recreate has a gap.",
-              "`rollout status` with a time limit tells the pipeline. Kubernetes does not go back alone."],
+              "`rollout status` with a time limit tells the pipeline. Kubernetes does not go back by itself."],
     "quiz": [
         {"q": "You build a new image, give it the old name `shop:2.0`, and run `kubectl apply` with the same file. What occurs?",
          "options": ["All Pods change, one after the other", "Nothing, because the template is the same text", "The API server refuses the image", "Only the first Pod changes"],

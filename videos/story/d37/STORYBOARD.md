@@ -30,8 +30,8 @@
 | 5 | What is a variable? |  | 29 s |
 | 6 | What is a template? |  | 31 s |
 | 7 | What is a fact? |  | 27 s |
-| 8 | Where can a value live? |  | 37 s |
-| 9 | What is precedence? |  | 36 s |
+| 8 | Where can a value live? |  | 36 s |
+| 9 | What is precedence? |  | 35 s |
 | 10 | The command that looks good |  | 33 s |
 | 11 | Search for the name |  | 33 s |
 | 12 | What is a role? |  | 46 s |
@@ -134,7 +134,7 @@ Total: about 12:39.
 2. The folder group vars has one file for each group. The file web is for all web servers.
 3. The folder host vars has one file for one server. Here stands the longer time limit of web three.
 4. A role has values too. A role is a folder for one job, and it comes in a moment.
-5. And you can give a value directly in the command, with the option dash E.
+5. And you can give a value directly in the command, with the option -e.
 6. Each place is useful. The problem starts when one name gets a value in two of them.
 
 ### 9. What is precedence?
@@ -146,7 +146,7 @@ Total: about 12:39.
 3. Above them comes the group, and above the group the single server.
 4. So web three gets twenty seconds: its own value beats the default of five.
 5. Then come the variables in the playbook, and above them the vars of a role.
-6. At the top is the option dash E. It beats all others.
+6. At the top is the option -e. It beats all others.
 7. Ansible takes the highest value that it finds, and it says nothing about the others.
 
 ### 10. The command that looks good
@@ -226,7 +226,7 @@ Total: about 12:39.
 1. Now the real run. The settings change on all three servers.
 2. The handler starts the mail service again, because it reads its file only at the start.
 3. So each server has two changes: the file and the restart.
-4. Some seconds later, the queues are empty.
+4. A few seconds later, the queues are empty.
 5. The new mail server has three emails: for Ingrid, for Oscar and for Lena.
 6. Nobody wrote them a second time. They waited on the servers since Tuesday.
 
@@ -284,7 +284,7 @@ Total: about 12:39.
 4. Search for the name before you change a value, because a stronger place can have it too.
 5. Look at the plan after each change, because an empty plan means that your value lost.
 6. Do not write a value that changes into the vars of a role, because the group cannot replace it.
-7. Do not repair a value only with dash E, because the next run without it brings the old one back.
+7. Do not repair a value only with -e, because the next run without it brings the old one back.
 8. Do not put an open password into Git, because it stays there when you delete it.
 
 ### 22. The email comes, and your turn

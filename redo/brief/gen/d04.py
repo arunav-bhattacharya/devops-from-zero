@@ -293,7 +293,7 @@ SECTIONS = [
      "q": "How do you search for a text that you do not know exactly?",
      "next": "What happened around this line, and does the repair work?",
      "refs": [{"title": "grep: the manual page, basic and extended patterns", "url": MAN + "grep.1.html", "kind": "docs"}]},
-    {"h": "The line and its neighbours", "steps": [17, 20], "still": "18.96", "body": S4, "try": T4, "no_figure": FILM,
+    {"h": "The line and its neighbors", "steps": [17, 20], "still": "18.96", "body": S4, "try": T4, "no_figure": FILM,
      "q": "What happened around this line, and does the repair work?",
      "next": "When is a search in a file the wrong tool?",
      "refs": [{"title": "tail: the manual page, -f and -F", "url": MAN + "tail.1.html", "kind": "docs"}]},

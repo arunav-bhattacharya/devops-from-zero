@@ -162,7 +162,7 @@
     16
    ],
    "still": "15.96",
-   "body": "Make the top account first, and make it new. The old account with the shop joins later. From the documentation:\n\n1. Sign up for a new account with a shared email address of the team, and give its root user a second proof.\n2. In it, create the organization, with all features.\n3. Invite the old account by its number. In the old account, accept the invitation. The shop runs all the time.\n4. Create the test account from the top. AWS makes a role in it, `OrganizationAccountAccessRole`, with all rights for the top account.\n\n| | Account that you create | Account that you invite |\n|---|---|---|\n| Role for the top account | AWS makes it | you make it by hand |\n| Root user | has no password at the start | keeps its password |\n| Email address | a new one, never used | the old one |\n\nA new organization can have ten accounts or fewer at the start. You can ask for more. The real AWS makes the account in the background, so `create-account` first answers `IN_PROGRESS`. moto says `SUCCEEDED` at once.\n\nA person now needs a role in each account. In the settings of the command line, each role is one profile:\n\n```ini config\n[profile production]\nrole_arn = arn:aws:iam::123456789012:role/reader\nsource_profile = leo\nrole_session_name = leo\nregion = eu-central-1\n```\n\n`source_profile` is the sign-in, and `role_session_name` is the name that comes into the log. In the practice AWS, the sign-in is a user `leo` who can only take roles. A real team uses *IAM Identity Center* for this: one page where people sign in, and then choose an account and a role. There, you type `aws configure sso` one time for each profile. After it, `aws sso login` opens the browser for a new sign-in when the old one is over.\n\nShow the profile in your prompt. The file `prompt.zsh` of the lab does this for one window:\n\n```zsh prompt.zsh:7\n# Shows the profile in the prompt, only in this window.\n# Red is production, green is each other one.\nsetopt prompt_subst\nprofile_color() {\n  [[ $AWS_PROFILE == production* ]] && echo red || echo green\n}\nPROMPT='%F{$(profile_color)}${AWS_PROFILE:-no profile}%f '$PROMPT\n```\n\nOn the website of AWS, an administrator can also give each account a colour in the top line.",
+   "body": "Make the top account first, and make it new. The old account with the shop joins later. From the documentation:\n\n1. Sign up for a new account with a shared email address of the team, and give its root user a second proof.\n2. In it, create the organization, with all features.\n3. Invite the old account by its number. In the old account, accept the invitation. The shop runs all the time.\n4. Create the test account from the top. AWS makes a role in it, `OrganizationAccountAccessRole`, with all rights for the top account.\n\n| | Account that you create | Account that you invite |\n|---|---|---|\n| Role for the top account | AWS makes it | you make it by hand |\n| Root user | has no password at the start | keeps its password |\n| Email address | a new one, never used | the old one |\n\nA new organization can have ten accounts or fewer at the start. You can ask for more. The real AWS makes the account in the background, so `create-account` first answers `IN_PROGRESS`. moto says `SUCCEEDED` at once.\n\nA person now needs a role in each account. In the settings of the command line, each role is one profile:\n\n```ini config\n[profile production]\nrole_arn = arn:aws:iam::123456789012:role/reader\nsource_profile = leo\nrole_session_name = leo\nregion = eu-central-1\n```\n\n`source_profile` is the sign-in, and `role_session_name` is the name that comes into the log. In the practice AWS, the sign-in is a user `leo` who can only take roles. A real team uses *IAM Identity Center* for this: one page where people sign in, and then choose an account and a role. There, you type `aws configure sso` one time for each profile. After it, `aws sso login` opens the browser for a new sign-in when the old one is over.\n\nShow the profile in your prompt. The file `prompt.zsh` of the lab does this for one window:\n\n```zsh prompt.zsh:7\n# Shows the profile in the prompt, only in this window.\n# Red is production, green is each other one.\nsetopt prompt_subst\nprofile_color() {\n  [[ $AWS_PROFILE == production* ]] && echo red || echo green\n}\nPROMPT='%F{$(profile_color)}${AWS_PROFILE:-no profile}%f '$PROMPT\n```\n\nOn the website of AWS, an administrator can also give each account a color in the top line.",
    "try": {
     "title": "Build the family",
     "minutes": 8,
@@ -205,7 +205,7 @@
      "kind": "docs"
     },
     {
-     "title": "AWS website: A colour for an account",
+     "title": "AWS website: A color for an account",
      "url": "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html",
      "kind": "docs"
     }
@@ -545,7 +545,7 @@
     "It is not possible"
    ],
    "answer": 2,
-   "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then short keys come."
+   "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then temporary keys come."
   }
  ],
  "terms": [

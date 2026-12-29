@@ -229,7 +229,7 @@ Total: about 13:38.
 4. Do customers feel it now? And can a person do something about it now?
 5. For the speed, Leo takes a value from a book of Google: a burn rate of fourteen point four.
 6. When the last hour is faster than this, the phone rings.
-7. One lost payment does not wake Frida. When all payments fail, she knows it after some minutes.
+7. One lost payment does not wake Frida. When all payments fail, she knows it after a few minutes.
 
 ### 17. Why fourteen point four?
 
@@ -282,7 +282,7 @@ Total: about 13:38.
 
 **Picture:** One drawing that builds from the left to the right. The customers with their payments; the counter with good and all (SLI); the scale with its line at 99.9 % (SLO); the tank (error budget); the speed meter (burn rate). At the right the meter has three ways out: “fast” to the phone (page), “slow” to the list (ticket), and from the inside of the shop a separate way to the graph (dashboard). At the last sentence the sign of Prometheus stands at the counter, in place of the hand of Leo.
 
-1. This is the full way in one picture.
+1. This is the full path in one picture.
 2. The customers pay, and each payment is good or bad. The SLI is the good share.
 3. The SLO is the target for it, and the rest is the error budget.
 4. The burn rate shows how fast the budget goes.

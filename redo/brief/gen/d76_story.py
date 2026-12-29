@@ -317,7 +317,7 @@ Do not leave old flags in the code, because one day somebody switches them."""),
 
  step("Lamp is paid, and your turn", """Alice at the street market again, with the same old phone. The large phone shows “Bicycle lamp”, she presses “Pay now”, and the green line “Lamp is paid” comes. Beside it the wall of the opening with the slider, green. Two bars at “eight”: “all at noon: 160 of 2,000” and “canary: 7 of 2,000”. At
   “your turn” an old phone with a page and one large button.""", """
-Some days later, Alice needs a second lamp. She has the same old phone.
+A few days later, Alice needs a second lamp. She has the same old phone.
 She opens Wheelhouse and presses the button, and the page says: lamp is paid.
 The first time, all customers got the new page, and nobody looked at the payments for two days.
 On the laptop of Tom, only seven of two thousand customers met the dead button.
@@ -341,7 +341,7 @@ S = {
   "The faster search and the new prices of steps 26 and 28 are only in the story. The lab has the button and its flag."],
  "poster": "1.96",
  "fine": ["nothing"],
- "say": {"nginx": "engine X", "UUID": "U U I D", "HTTPRoute": "H T T P route", "randomUUID": "random U U I D"},
+ "say": {"randomUUID": "random U U I D"},
  "view": {"open": [1], "analogy": [7, 8], "back": [9], "job": [10, 23], "where": [3, 10, 17, 24, 27], "when": [30], "dos": [31],
   "hard": {"a dead button makes no error": [3, 4], "a rollout and a canary ask two questions": [5, 9], "one customer, one group": [11, 12, 13, 14], "a gap or only chance": [18, 19, 20], "the average hides a few": [22], "a flag against a canary": [26, 27, 29]}},
  "steps": STEPS,

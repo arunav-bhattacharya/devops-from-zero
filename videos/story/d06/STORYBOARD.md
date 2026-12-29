@@ -2,7 +2,7 @@
 
 **Claim:** Each file and each program has a user. Let a job run as its own user, never as root by hand.
 
-**The idea:** Victor looks after the server of Bookshop. On the first of the month, he starts the sales report with sudo. The new file belongs to root, so the nightly job cannot write into it for nine days. A theatre shows the cure one time, in steps 3 and 4: a list at each door, and a stage manager who starts each evening with the correct person. After that, the story is only the work of Victor: he reads the owner and the permissions, repairs the owner, and lets systemd run the job with a user of its own.
+**The idea:** Victor looks after the server of Bookshop. On the first of the month, he starts the sales report with sudo. The new file belongs to root, so the nightly job cannot write into it for nine days. A theater shows the cure one time, in steps 3 and 4: a list at each door, and a stage manager who starts each evening with the correct person. After that, the story is only the work of Victor: he reads the owner and the permissions, repairs the owner, and lets systemd run the job with a user of its own.
 
 | Real thing | In the story |
 |---|---|
@@ -30,11 +30,11 @@
 | 5 | What is a user? |  | 33 s |
 | 6 | What is root? |  | 29 s |
 | 7 | What is sudo? |  | 27 s |
-| 8 | Who is the owner of a file? |  | 30 s |
+| 8 | Who is the owner of a file? |  | 29 s |
 | 9 | What is a group? |  | 29 s |
 | 10 | Nine letters |  | 30 s |
 | 11 | Linux goes down the list |  | 28 s |
-| 12 | Who makes a file is its owner |  | 36 s |
+| 12 | The maker of a file is its owner |  | 36 s |
 | 13 | The repair: chown |  | 29 s |
 | 14 | Why not chmod 777? |  | 39 s |
 | 15 | What is a process? |  | 30 s |
@@ -43,12 +43,12 @@
 | 18 | What is a timer? |  | 39 s |
 | 19 | Start it by hand, with the correct user |  | 27 s |
 | 20 | The log of the service |  | 26 s |
-| 21 | A bad night has a name |  | 34 s |
+| 21 | A bad night has a name |  | 33 s |
 | 22 | When do you need a service? |  | 26 s |
 | 23 | Dos and don’ts |  | 37 s |
 | 24 | The first of the next month, and your turn |  | 35 s |
 
-Total: about 12:47.
+Total: about 12:45.
 
 ### 1. The report that stands still
 
@@ -71,7 +71,7 @@ Total: about 12:47.
 2. It is the tenth of December. With cat, he reads the report: still three copies.
 3. A small program writes this file each night at half past eleven. We call it the job.
 4. The job does not use the account of Victor. It has its own account, with the name report.
-5. So he starts the program in the same way: sudo, minus u, report, and its name.
+5. So he starts the program in the same way: sudo -u report, and its name.
 6. Now he sees what the job saw for nine nights: permission denied.
 7. Each night, this line went into a log file, and nobody looked there.
 
@@ -79,7 +79,7 @@ Total: about 12:47.
 
 **Picture:** Soft 3D: the corridor of a theatre behind the stage, with three doors. The door in front has a list with three lines: “Owner: Clara”, “Group: actors”, “All others”, and small signs beside each line (an eye for “look”, a pencil for “change”). A guard stands at the door. At “first line that fits” a person of the technical team comes, and the finger of the guard goes down the list to the third line: eye yes, pencil no. At “house master” a person with a large ring of keys walks through all three doors, and the guard does not look at the list.
 
-1. Think of a theatre, behind the stage. Each room has a door, and each door has a list.
+1. Think of a theater, behind the stage. Each room has a door, and each door has a list.
 2. The list has three lines: the owner of the room, one group, and all others.
 3. Behind each line stands what these people may do there: look, or also change things.
 4. A guard goes down the list, and only the first line that fits you counts.
@@ -126,14 +126,14 @@ Total: about 12:47.
 2. He writes sudo in front, and this one command runs as root.
 3. Whoami says victor, and sudo whoami says root.
 4. The next command runs as victor again.
-5. With minus u and a name, sudo takes this user, and not root.
+5. With -u and a name, sudo takes this user, and not root.
 6. On the first of December, Victor wrote sudo with no name, so the job ran as root.
 
 ### 8. Who is the owner of a file?
 
 **Picture:** The terminal. typed: ls -l /srv/reports. Output (without the line “total 8”): “-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv” and “-rw-r--r-- 1 root   root   85 Dec  1 15:12 sales-2026-12.csv”. At “two names” the third and the fourth column get a mark, with “owner” and “group” above them. At “November” the first line green, at “December” the second one red. At the end the drawer of the opening, small, with the key root in the lock “owner”.
 
-1. Now Victor looks at the files. ls minus l shows one long line for each file.
+1. Now Victor looks at the files. ls -l shows one long line for each file.
 2. In the middle of the line stand two names: the owner and the group.
 3. The owner is the user to whom the file belongs.
 4. The file of November belongs to report, as it must be.
@@ -172,7 +172,7 @@ Total: about 12:47.
 5. Linux does not ask for a reason. It says permission denied.
 6. The website only reads the file. This is permitted, so it shows the old numbers with no error.
 
-### 12. Who makes a file is its owner
+### 12. The maker of a file is its owner
 
 **Picture:** A line of time from December 1 to December 10. At “makes a file” the rule as one large sentence: “Who makes the file is its owner”. At “most nights” a file with the owner report: the job writes new numbers into it, the owner stays. At “first of the month” an empty place in the folder. At “Victor came first” the hand of Victor with root puts the file there (15:12), the owner root, red; the job comes at 23:30, too late. At “later day” the other case: the file of report is there, sudo sales-report writes into it, the owner stays report, green.
 
@@ -270,7 +270,7 @@ Total: about 12:47.
 
 1. And where do the messages go now? systemd keeps them in its log, the journal.
 2. The command journalctl reads it.
-3. Minus u takes one service, and minus n takes the last lines, here twenty.
+3. The option -u takes one service, and -n takes the last lines, here twenty.
 4. The first line is the start, with the day and the time.
 5. Then comes the message of the job: eight hundred and twenty-eight books.
 6. The last line says that the service finished.
@@ -283,7 +283,7 @@ Total: about 12:47.
 2. He makes root the owner one more time, and he starts the service.
 3. Now systemctl says it directly: the job failed.
 4. The journal has the reason, permission denied, and one clear line: failed to start.
-5. And systemctl, minus minus failed, lists each service with a fault.
+5. And systemctl --failed lists each service with a fault.
 6. He gives the file back to report and starts the job again. The list is empty.
 7. But the list does not call you. Look at it, or connect it to an alarm.
 
@@ -317,5 +317,5 @@ Total: about 12:47.
 2. Victor does not want to wait for the night, and he starts the job by hand, through systemd.
 3. The new file belongs to report. In the night, the job writes into it, and all numbers are new.
 4. Each file and each program has a user. So let a job run as its own user, not as root.
-5. Now look at the files that a job of yours writes, with ls minus l.
+5. Now look at the files that a job of yours writes, with ls -l.
 6. Is the owner the user of the job?

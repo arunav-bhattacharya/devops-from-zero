@@ -231,7 +231,7 @@ Total: about 19:54.
 
 1. Now Sam sends two files: the class with its settings, and the Gateway.
 2. The controller reads them, and starts the proxy. His settings ask for two copies of it.
-3. After some seconds, kubectl get gateway says: programmed, true. The door is open.
+3. After a few seconds, kubectl get gateway says: programmed, true. The door is open.
 4. In a cloud, this door gets one load balancer, with one public address.
 5. A test cluster on a laptop has no cloud. So kubectl port-forward makes a tunnel to the door.
 6. The test door is in no address book, so the small file door.txt shows curl the way.
@@ -344,7 +344,7 @@ Total: about 19:54.
 
 **Picture:** The sheet of the order at the left. In the middle a small program with a hand: at “StorageClass” a card “standard” with two lines: “who makes the disk”, “which kind of disk”. At “waits” the program stands still, with a question mark over two servers. At sentence 4 the editor with the new lines of the Deployment: volumeMounts, mountPath: /invoices, and claimName: invoice-files. The terminal: kubectl apply -f invoices-stay.yaml with its answers, then kubectl get pvc: invoice-files, Bound, 1Gi, standard. At “bound” the disk comes and a clip joins it with the sheet, green. At the last sentence two small pictures: “kind: a folder on the server”, “cloud: a real disk”.
 
-1. Some years ago, a person read such orders and prepared each disk. Now a program does it.
+1. A few years ago, a person read such orders and prepared each disk. Now a program does it.
 2. The storage class names this program, and says which kind of disk it makes.
 3. A cluster can have a fast class and a cheap one. This test cluster has only one: standard.
 4. This program waits, because it does not know yet on which server the Pod will stand.

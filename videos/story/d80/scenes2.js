@@ -58,7 +58,7 @@
     var G = d.lift('l8', s, 6, 100); s = G.s; go.push(G.go);
     s += part(k.known('sqs', 446, 426, 78) + d.tx(502, 418, 'Amazon SQS', 32, { w: 700 }) + d.tx(502, 454, 'Simple Queue Service', 25, { w: 550, c: d.MUT }), d.q({ on: 6, wait: '@sqs' }));
     // three data centres with a copy each
-    [0, 1, 2].forEach(function (i) { var x = 150 + i * 340, o = { on: 7, now: [], wait: L(7, '@more', 0) + i * 160 }, a = i === 1 ? Object.assign({ off: '7@dead' }, o) : o, r = function (o, st) { return part(I.hl(x, 494, 300, 146, 16) + '<g transform="translate(' + x + ' 494)">' + k.rack(300, 146, st) + '</g>' + d.tx(x + 128, 576, 'data', 24) + d.tx(x + 128, 606, 'centre ' + (i + 1), 24), KP(o)); };
+    [0, 1, 2].forEach(function (i) { var x = 150 + i * 340, o = { on: 7, now: [], wait: L(7, '@more', 0) + i * 160 }, a = i === 1 ? Object.assign({ off: '7@dead' }, o) : o, r = function (o, st) { return part(I.hl(x, 494, 300, 146, 16) + '<g transform="translate(' + x + ' 494)">' + k.rack(300, 146, st) + '</g>' + d.tx(x + 128, 576, 'data', 24) + d.tx(x + 128, 606, 'center ' + (i + 1), 24), KP(o)); };
       s += r(a) + (i === 1 ? r({ on: 7, now: [], wait: '@dead' }, 'dead') : '') + part(d.slipArt(x + 28, 552, '4711', { w: 80, h: 66, z: 24 }), d.q(i === 1 ? a : o)); if (i === 1) s += t.no(x + 68, 588, { on: 7, wait: '@dead' }); });
     return { s: s, dy: 0, go: d.run(7, go) };
   };

@@ -26,7 +26,7 @@
   var HEAD = 'NAME                            READY   STATUS    RESTARTS   AGE   TEAM', ROWS = ['address-check-dd754ffb4-q8zdh   1/1     Running   0          2s', 'driver-app-58bcfc8b45-5ngfl     1/1     Running   0          2s    drivers', 'parcel-track-84ff96bd4b-dvm82   1/1     Running   0          2s    tracking', 'parcel-track-84ff96bd4b-xkrg9   1/1     Running   0          2s    tracking', 'pickup-time-7d55f78c9-skvhd     1/1     Running   0          2s', 'price-list-d9fbc7b56-6mpn9      1/1     Running   0          1s', 'route-plan-557f486b4c-xtsgp     1/1     Running   0          1s'];
 
   S[3] = function () {
-    k.dir = 'cargobird'; var s = '', T = Z.term(96, 112, 1088, 366, 'Terminal of Olivia', O(4, '@asks')), CX = 460, i;
+    k.dir = 'cargobird'; var s = '', T = Z.term(96, 112, 1088, 366, 'Olivia’s terminal', O(4, '@asks')), CX = 460, i;
     s += Z.face('olivia', 250, 540, 4.2, O(1, '@olivia', { off: '4@asks', h: 1 }));
     s += Z.sheet(CX, 112, 724, 110, k.known('cargobird', CX + 66, 167, 76) + tx(CX + 124, 160, 'Cargobird', 32, 0, 750) + tx(CX + 124, 196, 'A parcel company', 25, 0, 600, C.MUT), O(1, '@cargobird', { off: '4@asks', h: 1 }));
     // the cluster

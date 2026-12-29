@@ -105,7 +105,7 @@ STEPS = [
     ], ("tip", "Do this", "Give a step to a machine when it is the same each time."),
         tests=rows()),
 
-    step("The full way in one picture", "post", "tests", [
+    step("The full path in one picture", "post", "tests", [
         beat("Make: Olivia writes the code as text, and the machine makes a program and tests it.", None,
              ["olivia", "tests"], [("olivia", "req"), ("tests", "msg", 1100)], [("olivia", "code", "sand"), ("tests", "build and test", "sand")]),
         beat("Deliver: the pipeline packs the shop. Olivia says yes, and the pipeline deploys it.", None,

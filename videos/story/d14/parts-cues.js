@@ -5,7 +5,7 @@ KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [3, "public", "bad
  "5": [[4, "ready", "good", "The house is ready", 0], [6, "rest", "bad", "The rest stays undone", 0]],
  "6": [[1, "rents", "look", "Rented", 0], [2, "instance", "look", "instance", 0], [3, "t4g", "look", "t4g.micro", 0], [4, "strange", "bad", "The strange program used all of it", 0], [8, "not", "bad", "365 times the cost", 0]],
  "7": [[1, "empty", "look", "empty", 0], [4, "old", "bad", "It gets old", 0], [5, "newest", "good", "Always the newest image", 0]],
- "8": [[3, "old", "bad", "The old group", 0], [4, "zeros", "look", "0.0.0.0/0", 0], [5, "empty", "good", "No door", 0], [6, "stops", "good", "practice-desk-web", 0], [7, "open", "good", "Open for each call", 0]],
+ "8": [[3, "old", "bad", "The old group", 0], [4, "this", "look", "0.0.0.0/0", 0], [5, "empty", "good", "No door", 0], [6, "stops", "good", "practice-desk-web", 0], [7, "open", "good", "Open for each call", 0]],
  "9": [[1, "closed", "bad", "No way in, also for Emma", 0], [2, "inside", "good", "The call begins inside", 0], [3, "stays", "good", "The line stays open", 0], [6, "empty", "good", "Way in: empty", 0]],
  "10": [[3, "no", "good", "No password, no stored key", 0], [6, "nothing", "good", "It can do nothing else", 0], [7, "refuses", "bad", "AWS refuses", 0], [7, "no", "bad", "Emma has no way in", 0]],
  "11": [[2, "user", "look", "user data", 0], [5, "no", "good", "no key here", 0]],

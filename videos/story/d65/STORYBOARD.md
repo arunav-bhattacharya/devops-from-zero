@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 1 | It works, and it is open |  | 46 s |
 | 2 | One small task |  | 40 s |
-| 3 | The answer comes fast |  | 38 s |
+| 3 | The answer comes fast |  | 37 s |
 | 4 | Where does the answer come from? |  | 50 s |
 | 5 | Why the four zeros? |  | 41 s |
 | 6 | A fast trainee | Hotel | 26 s |
@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 47 s |
 | 22 | The firewall again, and your turn |  | 35 s |
 
-Total: about 13:15.
+Total: about 13:13.
 
 ### 1. It works, and it is open
 
@@ -80,7 +80,7 @@ Total: about 13:15.
 
 1. The answer comes in a minute: a file for Terraform, the tool that builds a cloud from text.
 2. The rule has a port, the correct one. And it has a source: who can come in.
-3. The source is four zeros, and then slash zero. This looks like an empty value.
+3. The source is 0.0.0.0/0. This looks like an empty value.
 4. But it means the opposite: each address on the internet.
 5. So the report tool gets in, and all other computers can knock at the same door.
 6. The password still stands behind it. But now strangers can try passwords, day and night.
@@ -227,7 +227,7 @@ Total: about 13:15.
 
 **Picture:** The file draft-2/report.tf in the editor, first only its first block: cidr_ipv4 = "203.0.113.25/32" gets green at “one computer”. Then the terminal: `cp draft-2/report.tf .`; the checks run one after the other as short lines with their real results: “Success! The configuration is valid.”, “Passed checks: 10, Failed checks: 0, Skipped checks: 0”, “OK 2 firewall rule(s) read, port 5432 is not open for all”. The row of checks is green. At “two” the number 2 in the last line gets a sand mark, and a question mark stands beside it. The second block of the file stays folded.
 
-1. The second draft has one address, with slash thirty-two at the end. This means: one computer.
+1. The second draft has one address, with /32 at the end. This means: one computer.
 2. With these facts, our small model wrote the correct address five times out of five.
 3. In four of these five answers, a field had a wrong name. So the check of the form stays.
 4. Zoe makes a new plan, and sends the second draft through all checks.

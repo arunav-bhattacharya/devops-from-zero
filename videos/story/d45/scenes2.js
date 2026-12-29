@@ -7,7 +7,7 @@
 
   S[4] = function () {
     var s = '', X = 884, Y = 478, f = 1.66, at = function (w) { return k.kitAt(X, Y, f, w); }, lab = function (x, y, s, w, o, c) { return part(k.label(x, y, s, at(w)), KP(o)); }, F = { rh: 84, z: 32, hd: 74 };
-    s += part('<rect class="own" x="588" y="104" width="596" height="544" rx="10" fill="#FFFDF8" stroke="#C9B89A" stroke-width="2"/><path class="own" d="M610,158 H1162" stroke="#C9B89A" stroke-width="2.400"/>' + tx(610, 144, 'Catalogue: the standard kitchen', 26, 'start', 700), KP({ on: 1, off: '4@get', now: ['1@catalogue'], wait: '@kitchen' }));
+    s += part('<rect class="own" x="588" y="104" width="596" height="544" rx="10" fill="#FFFDF8" stroke="#C9B89A" stroke-width="2"/><path class="own" d="M610,158 H1162" stroke="#C9B89A" stroke-width="2.400"/>' + tx(610, 144, 'Catalog: the standard kitchen', 26, 'start', 700), KP({ on: 1, off: '4@get', now: ['1@catalog'], wait: '@kitchen' }));
     s += H.say(886, 140, 'Your kitchen', 28, { on: 4, off: 6, wait: '@get' }, C.OK, 'middle', 700) + H.say(886, 140, 'The kitchen of the second order', 28, { on: 6, wait: '@now' }, 0, 'middle', 700);
     s += part(k.under(X, Y, 104, 44, f) + H.kit('k4', X, Y, f), Object.assign({ on: 1, wait: '@kitchen' }, { cls: 'keep' }));
     [['White doors', '@white'], ['One drawer', '@drawer'], ['A small oven', '@oven']].forEach(function (q, i) { s += H.one(96, 150 + i * 116, 440, '', q[0], { on: 2, off: 3, now: ['2' + q[1]], wait: q[1] }, { h: 92, z: 34 }); });

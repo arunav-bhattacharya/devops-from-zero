@@ -6,7 +6,7 @@
   var TM = ['06:00:00', '06:00:04', '06:00:08', '06:00:10', '06:00:12', '06:00:16', '06:00:20', '06:00:24', '06:00:28', '06:52:08', '07:22:08', '08:22:08', '09:22:08', '10:22:08', '11:22:08', '12:22:08', '13:22:08', '14:22:08', '14:36:00', '14:36:04', '14:36:08', '14:36:10', '14:36:12', '14:36:16', '14:36:20', '14:36:24', '14:36:28', '00:09:24', '00:09:28', '00:09:32', '00:09:36', '00:09:40', '00:09:44', '00:09:48', '00:09:52', '00:09:56'];
   var panel = function (B, T) {
     var d = T.d, W = 345, x = B.x, y0 = B.y + 92, px = x + 40, pw = W - 80, fy = B.y + 596, s = '', i, ln = '', G = 19;
-    s += T.top('h0', '', '48,000 grey lines') + T.top('h1', '', 'Two hours of reading', T.CLAY) + T.top('h2', '', 'One line has the reason', T.CLAY) + T.top('h3', '', 'In under one second', OK);
+    s += T.top('h0', '', '48,000 gray lines') + T.top('h1', '', 'Two hours of reading', T.CLAY) + T.top('h2', '', 'One line has the reason', T.CLAY) + T.top('h3', '', 'In under one second', OK);
     // the paper below the roll, its equal lines, and the folded pile on the floor
     for (i = 0; i < 100; i++) ln += d.box(18, i * G, 46, 5, 2.5, '#BCC9DE', 0) + d.box(76, i * G, pw - 98, 5, 2.5, '#BCC9DE', 0);
     s += T.g('pp', T.svg(d.box(px, y0 + 40, pw, fy - y0 - 84, 0, '#fff', 1.5)) + '<div class="a" style="left:' + (px + 1) + 'px;top:' + (y0 + 76) + 'px;width:' + (pw - 2) + 'px;height:' + (fy - y0 - 122) + 'px;overflow:hidden">' + T.g('ln', T.svg(ln)) + '</div>'

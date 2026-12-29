@@ -41,7 +41,7 @@
 | 15 | What is check mode? |  | 35 s |
 | 16 | The real run |  | 41 s |
 | 17 | The second run changes nothing |  | 30 s |
-| 18 | Somebody changes a server by hand |  | 36 s |
+| 18 | Somebody changes a server by hand |  | 37 s |
 | 19 | Ansible does not clean up |  | 39 s |
 | 20 | One run in one picture |  | 29 s |
 | 21 | When do you need Ansible? |  | 30 s |
@@ -253,7 +253,7 @@ Total: about 13:26.
 
 **Picture:** At the right the rack web2 with a second terminal, its prompt is ubuntu@web2. The file payments.conf stands there, and its line changes from “timeout_seconds = 5” to “timeout_seconds = 50” (red) at “fifty”. The three racks: web2 has another colour than the others, with the word “drift”. Then the terminal of Grace: ansible-playbook payments.yml --diff, with “-timeout_seconds = 50” in red, “+timeout_seconds = 5” in green, “changed: [web2]”. The rack web2 gets the colour of the others again.
 
-1. Some days later, a colleague changes a setting directly on web two.
+1. A few days later, a colleague changes a setting directly on web two.
 2. The time limit for the bank goes from five seconds to fifty, and nobody tells Grace.
 3. Now web two is different from the other servers. This silent difference is called drift.
 4. Grace runs her playbook again, with the option diff.

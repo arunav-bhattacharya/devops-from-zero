@@ -8,7 +8,7 @@ KIT.cues = {"2": [[7, "stranger", "bad", "Allowed too", 0], [8, "no", "bad", "It
  "8": [[2, "over", "bad", "Your cost is over", 0], [3, "late", "bad", "8 to 12 hours", 0], [4, "late", "bad", "The servers run for 21 hours", 0], [5, "nothing", "bad", "They still run", 0], [5, "brake", "bad", "It is not a brake", 0], [6, "end", "good", "A key that ends", 0]],
  "9": [[5, "not", "good", "Kate does not press it", 0]],
  "10": [[6, "proof", "good", "Signed in", 0], [8, "kate", "good", "Card of kate", 0]],
- "12": [[2, "login", "good", "The keys come from", 0], [4, "twelve", "look", "12 hours", 0], [5, "no", "bad", "No end", 0], [6, "deletes", "good", "No short key on the disk", 0]],
+ "12": [[2, "login", "good", "The keys come from", 0], [4, "twelve", "look", "12 hours", 0], [5, "no", "bad", "No end", 0], [6, "deletes", "good", "No temporary key on the disk", 0]],
  "13": [[7, "closed", "good", "Closed from the start", 0]],
  "14": [[2, "keeps", "good", "The bucket keeps two", 0], [6, "important", "look", "Important for the cleanup", 0]],
  "15": [[1, "trouble", "bad", "Last time: a key on a page", 0], [2, "signed", "good", "A signed link for one file", 0], [6, "forbidden", "bad", "No signature", 0], [7, "each", "bad", "It opens here too", 0], [7, "short", "good", "Keep it short", 0]],
@@ -19,4 +19,4 @@ KIT.cues = {"2": [[7, "stranger", "bad", "Allowed too", 0], [8, "no", "bad", "It
  "20": [[4, "still", "bad", "2 old versions", 0], [7, "cost", "bad", "Old versions cost money too", 0], [7, "look", "good", "Look for them first", 0]],
  "21": [[7, "no", "good", "No account", 0]],
  "23": [[2, "people", "good", "People sign in", 0], [2, "programs", "good", "Programs take a role", 0], [5, "line", "bad", "Line 4", 0]],
- "11": [[4, "security", "look", "It gives out short keys", 0], [6, "full", "look", "The full name of one thing", 0]]};
+ "11": [[4, "security", "look", "It gives out temporary keys", 0], [6, "full", "look", "The full name of one thing", 0]]};

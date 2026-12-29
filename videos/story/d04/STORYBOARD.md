@@ -2,7 +2,7 @@
 
 **Claim:** Do not read a log from top to bottom. Ask it one question, then the next one.
 
-**The idea:** Max is on call for Bookshop. Since ten in the evening nobody can pay, and the reason is one warning in a log of 48,000 lines. A search for the word error finds nothing, so Max scrolls for two hours. A metal detector on a beach shows the cure one time, in steps 3 and 4: a setting, a walk, a sound, and no sound when the setting is wrong. After that, the story is only the work of Max: which file, how large, the order of one customer, a pattern for three words, the line with the reason, its neighbours, a new key and the first good payment.
+**The idea:** Max is on call for Bookshop. Since ten in the evening nobody can pay, and the reason is one warning in a log of 48,000 lines. A search for the word error finds nothing, so Max scrolls for two hours. A metal detector on a beach shows the cure one time, in steps 3 and 4: a setting, a walk, a sound, and no sound when the setting is wrong. After that, the story is only the work of Max: which file, how large, the order of one customer, a pattern for three words, the line with the reason, its neighbors, a new key and the first good payment.
 
 | Real thing | In the story |
 |---|---|
@@ -24,8 +24,8 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One grey line of 48,000 |  | 48 s |
-| 2 | Two hours of grey lines |  | 40 s |
+| 1 | One gray line of 48,000 |  | 48 s |
+| 2 | Two hours of gray lines |  | 40 s |
 | 3 | A metal detector on the beach | Beach | 25 s |
 | 4 | No sound, but a ring | Beach | 26 s |
 | 5 | What is a log? |  | 45 s |
@@ -50,7 +50,7 @@
 
 Total: about 12:55.
 
-### 1. One grey line of 48,000
+### 1. One gray line of 48,000
 
 **Picture:** Max at his desk at night (max-office). His screen is the terminal with the log: equal grey lines with INFO. At “bank” one line says what the payment service does: it asks the bank. At “error” a search field with the word error comes, and its result: no line. At “read” the lines go up, screen after screen, and a clock goes from ten past ten to ten past twelve. Signs: Expected “Reason in one minute” (green), Wrong “Two hours of scrolling” (red). Behind the scene, at “one line”: an endless paper roll that runs over the table and onto the floor, full of equal grey lines, straight and large. One single line in the middle is red: “WARN bank login refused: key expired”. At the title the roll is cut to one short strip. The line on it is green, with its line number 44612.
 
@@ -64,7 +64,7 @@ Total: about 12:55.
 8. The right search in this log file finds it in less than one second.
 9. In this video, you look into a large log, search it with grep, and describe a text by its shape.
 
-### 2. Two hours of grey lines
+### 2. Two hours of gray lines
 
 **Picture:** Max at the left with his laptop. A line goes from the laptop to a server (a rack) with the sign of Bookshop, and in it the file payments.log. At “call” his card says: on call tonight. At “rang” his phone with the clock 22:10 and the text “I cannot pay. My order: 5521”, under the name Bookshop. Then one screen with 50 grey lines. At “sixty” the screen becomes a long row of small screens, with the number 960. The clock goes from 22:10 to 00:10. At the last sentence the row fades, and one large question mark stands over the file.
 

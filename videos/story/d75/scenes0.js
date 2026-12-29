@@ -20,7 +20,7 @@
     return T.sum('bk', x, y, w, 'Your booking', 'Booking 2') + T.line('l0', x, y + 116, w, 'Code of the car', '') + T.g('e0', T.row(x, y + 174, 74, 'error', 42, { b: 2, c: T.CLAY, w: w, al: 'center' })) + T.g('eb', T.svg(T.box(x, y + 174, w, 74, 12, '#F6D5CB', 1.3, '#B24A31'))+ T.row(x, y + 174, 74, 'error', 42, { b: 2, c: T.CLAY, w: w, al: 'center' }))
       + T.g('ld', T.svg(T.box(x, y + 174, w, 74, 12, '#F3F6FB', 1.3, '#8EA3C6')) + T.row(x, y + 174, 74, '...', 34, { b: 2, w: w, al: 'center' })) + T.line('bs', x, y + 280, w, 'Last bus', '3 min') + T.note('bg', x, y + 344, w, ['The bus left'], 'bad');
   };
-  sc = k.scr({ id: 'a75', open: 1, pair: 'cu10-airport', clean: 1, tag: 'Frank, traveller', app: 'Wheelaway', field: false, sad: [2, '@error'], three: [3, '@wheelaway'], off: [7, '@time'], ray: [1, '@frank'], shrink: [6, '@frank'],
+  sc = k.scr({ id: 'a75', open: 1, pair: 'cu10-airport', clean: 1, tag: 'Frank, traveler', app: 'Wheelaway', field: false, sad: [2, '@error'], three: [3, '@wheelaway'], off: [7, '@time'], ray: [1, '@frank'], shrink: [6, '@frank'],
     cue: { want: ['Code of the car', [2, '@code']], got: ['Error at the bus', [2, '@error']] }, panel: panel, body: body });
   sc.play('bs', { in: 1 }, [[1, '@bus']]); sc.play('ld', {}, [[2, '@error', { o: 0 }, 120]]); sc.play('e0', { o: 0 }, []); sc.play('eb', { o: 0 }, [[2, '@error', { o: 1 }, 260, -100]]); sc.play('bg', { in: 1 }, [[6, '@leaves']]);
   var Z = '@time';

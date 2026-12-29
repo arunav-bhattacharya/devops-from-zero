@@ -6,9 +6,9 @@
 """
 from fig2 import Svg, figure
 
-ALT = ("Two rows. First row, one time: the script asks for the role counter, the trust policy answers the question who may take the role, and short keys come back. "
+ALT = ("Two rows. First row, one time: the script asks for the role counter, the trust policy answers the question who may take the role, and temporary keys come back. "
        "Second row, at each request: the script asks with these keys, the policy of the role answers the question what the role may do, and the bucket gets the request.")
-ROWS = (("One time", "The script", "asks for the role", "Trust policy", "who may take it?", "Short keys", "of the role counter", "peach", "sky"),
+ROWS = (("One time", "The script", "asks for the role", "Trust policy", "who may take it?", "Temporary keys", "of the role counter", "peach", "sky"),
         ("Each request", "The script", "asks with the keys", "Policy of the role", "what may it do?", "The bucket", "gets the request", "mint", "acc"))
 
 

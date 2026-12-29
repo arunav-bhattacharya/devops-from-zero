@@ -212,7 +212,7 @@ The five numbers tell you where to look:
 
 - A long lead time and few failures: search for a queue.
 - A short lead time and many failures: search for the tests that are missing.
-- A long recovery time: practise the way back to the old version.
+- A long recovery time: practice the way back to the old version.
 
 **Do not make a number the target.** DORA gives the same warning. When a team must reach a number, people find a way to make it look good. Also compare one app with itself. A phone app and a bank system have different work, so their numbers do not compare."""
 
@@ -230,7 +230,7 @@ Some apps cannot go to the customers many times a day. For example, an app store
 Do this:
 
 - Keep a change small enough for less than one week of work. DORA calls a batch too big when it needs more than a week.
-- Keep the last good package, and practise the rollback before you need it.
+- Keep the last good package, and practice the rollback before you need it.
 - Look at the graphs of the shop after each deployment, for example for 10 minutes.
 
 Do not do this:
@@ -311,7 +311,7 @@ SECTIONS = [
      "next": "How do all these steps fit together, and where does this course begin?",
      "refs": [{"title": "DORA: continuous integration", "url": DORA + "capabilities/continuous-integration/", "kind": "read"},
               {"title": "DORA: continuous delivery", "url": DORA + "capabilities/continuous-delivery/", "kind": "read"}]},
-    {"h": "The full way in one picture", "steps": [16, 16], "still": "16.96", "body": S3, "try": T3, "no_figure": "The film shows the map. The course and its groups are a table.",
+    {"h": "The full path in one picture", "steps": [16, 16], "still": "16.96", "body": S3, "try": T3, "no_figure": "The film shows the map. The course and its groups are a table.",
      "q": "How do all these steps fit together, and where does this course begin?",
      "next": "How do you know that the new way is better?"},
     {"h": "Five numbers", "steps": [17, 20], "still": "20.96", "body": S4, "try": T4, "no_figure": "Each number has a name, a rule and a value, so a table says it.",

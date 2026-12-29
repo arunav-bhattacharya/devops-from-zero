@@ -27,7 +27,7 @@ Read the first and the third row. The same old browser pays with the old page, a
 At 5 percent, the new group was 2.2 points lower. Is this a second fault? The limit is 5 points, so Tom goes on. At 25 percent, the gap is only 1.2 points. In our two other runs, the new group was even a little better at 5 percent. So this is probably chance.""",
  "FLAG": """With the flag at 5 percent, 95 of 2,000 customers had the button. After the zero, no customer had it, and the container was never started again. The program reads the file for each request.""",
  "ZERO": """nginx does not take it: `invalid percent value "0%"`. The test finds this before the reload, and the old settings go on. The star alone is correct.""",
- "RELOAD": """We gave ten reloads while a script asked the shop again and again. All 19,230 requests got a good answer. Then we did a restart in place of a reload, and more than 2,000 requests got no answer in a few seconds.
+ "RELOAD": """We gave ten reloads while a script asked the shop again and again. All 19,230 requests got a good answer. Then we did a restart in place of a reload, and more than 2,000 requests got no answer.
 
 The new settings do not work at once. In one of our three runs, one customer still got the new page directly after the reload. So wait two seconds before you count again.""",
  "STICKY": """We tested it with 2,000 fixed numbers: 94 were `new` at 5 percent, and all 94 were still `new` at 25 percent.""",

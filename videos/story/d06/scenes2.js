@@ -47,7 +47,7 @@
     s += t.txt(R + RW / 2, 316, 'All the time', { on: 1, off: '2@runs', wait: '@victor' }, midW(24)) + t.txt(R + RW / 2, 316, 'For one command', { on: 2, off: 4, wait: '@runs' }, midW(24, '#8E3A26')) + t.txt(R + RW / 2, 316, 'Back again', { on: 4, off: 5, wait: '@again' }, midW(24));
     // the command, large
     var a = k.anatomy(468, 486, [['sudo', 'In front', { on: 1, off: 5, wait: '@sudo' }, D.USER.root, { on: 2, off: 5, wait: '@front' }], ['whoami', 'One command', { on: 2, off: 5, wait: '@command' }, '#46536C']], { z: 42, gap: 24 }); s += a.s;
-    a = k.anatomy(X + 150, 442, [['sudo', '', o(5, 0), '#46536C'], ['-u report', 'As this user', { on: 5, wait: '@minus' }, D.USER.report, { on: 5, wait: '@user' }], ['sales-report', 'The job', { on: 5, wait: '@name' }, '#46536C']], { z: 34, gap: 20 }); s += a.s;
+    a = k.anatomy(X + 150, 442, [['sudo', '', o(5, 0), '#46536C'], ['-u report', 'As this user', { on: 5, wait: '@name' }, D.USER.report, { on: 5, wait: '@user' }], ['sales-report', 'The job', { on: 5, wait: '@name' }, '#46536C']], { z: 34, gap: 20 }); s += a.s;
     var y2 = 586, x1 = a.x[1], w1 = a.w[1]; s += D.cal(X, 530, 'Dec', 1, o(6, '@first', { now: ['6@first'] }), .98);
     s += k.anatomy(X + 150, y2, [['sudo', '', o(6, '@wrote'), '#46536C']], { z: 34 }).s + part(D.box(x1, y2 - 29, w1, 58, '#FBEAE4', '#C9705A', 13, 1) + text(x1 + w1 / 2, y2 + 9, 'No name', midW(24, '#8E3A26')), KP(o(6, '@no'))) + k.anatomy(a.x[2], y2, [['sales-report', '', o(6, '@job'), '#46536C']], { z: 34 }).s;
     s += D.tag(1112, 442, 'report', o(5, '@takes'), 1) + D.tag(1112, y2, 'root', o(6, '@root', { now: ['6@root'] }), 1.1);

@@ -2,13 +2,13 @@
 
 **Claim:** A dashboard answers three questions in one minute: is it broken, since when, and where.
 
-**The idea:** Iris gets an alarm in the evening, and her dashboard has forty-four lines with no unit. She needs twenty-five minutes, and the answer was on the page all the time. The weather map on television shows one time, in steps 5 and 6, how a page can answer in one look. After that, the story is only the work of Alice: one number, 0.917, gets a panel, a unit, a limit and a colour, then three rows come around it, and the page goes into Git as a file.
+**The idea:** Iris gets an alarm in the evening, and her dashboard has forty-four lines with no unit. She needs twenty-five minutes, and the answer was on the page all the time. The weather map on television shows one time, in steps 5 and 6, how a page can answer in one look. After that, the story is only the work of Alice: one number, 0.917, gets a panel, a unit, a limit and a color, then three rows come around it, and the page goes into Git as a file.
 
 | Real thing | In the story |
 |---|---|
 | The top row with four numbers | The large signs on the map: sun or storm |
 | The unit | The degrees: everybody knows what twenty means |
-| The threshold, a limit with a colour | The red field of a storm warning |
+| The threshold, a limit with a color | The red field of a storm warning |
 | The variable, a list for the service | Your own region on the map |
 
 ## Where the comparison stops
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 36 s |
 | 32 | One look in the evening |  | 31 s |
 
-Total: about 17:42.
+Total: about 17:43.
 
 ### 1. Forty-four lines and no answer
 
@@ -113,7 +113,7 @@ Total: about 17:42.
 1. Think of the weather map on television. You look one time, and you know if you need a coat.
 2. A large sun or a large storm stands on the map. Nobody reads a table first.
 3. Each number has its degrees, so everybody knows what twenty means.
-4. A storm warning is a red field. The colour says: now you must act.
+4. A storm warning is a red field. The color says: now you must act.
 5. And you look at your own region, not at the full country.
 
 ### 6. The map and the dashboard
@@ -221,8 +221,8 @@ Total: about 17:42.
 4. From one percent, somebody must look. From five percent, somebody must act now.
 5. With a lower limit, Iris acts for nothing. With a higher one, many students wait too long.
 6. She writes zero point zero one for orange, and zero point zero five for red. Below, it is green.
-7. Such a limit with a colour is called a threshold. Now the panel is red, and Iris knows enough.
-8. But use a colour only where somebody must act. If all is red or green, no colour says anything.
+7. Such a limit with a color is called a threshold. Now the panel is red, and Iris knows enough.
+8. But use a color only where somebody must act. If all is red or green, no color says anything.
 
 ### 16. The first row: is it broken?
 
@@ -337,7 +337,7 @@ Total: about 17:42.
 1. Where is this page now? Only in the database of this one Grafana, on one laptop.
 2. If the disk breaks, the work is gone. And nobody can see who changed a limit, and why.
 3. But behind the picture, a dashboard is only a text, in the format JSON: names with their values.
-4. You can find the title of the panel, its unit, and the limit with its colour.
+4. You can find the title of the panel, its unit, and the limit with its color.
 5. A text can go into a file. So Alice exports the page, and saves it as campus.json.
 
 ### 27. Check it, and put it into Git
@@ -365,7 +365,7 @@ Total: about 17:42.
 
 **Picture:** The browser with the dashboard Campus. At “adds a line” a third line comes in one graph, and at “Save” the real answer of Grafana, as in pics/ui-save.png: “This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.” At “two different pages” the page in the browser and the file with a red sign between them. At “the file” an arrow from the file to the browser, green. At “pull request” the way: file campus.json, pull request with the small + line, the word “approved”, the branch main, and Grafana. At “which question” a speech bubble at the pull request. At “thirty seconds” a clock at Grafana with 30 s. At the last sentence the old page with 44 lines, small and grey, with a line through it.
 
-1. Some days later, a colleague adds a line in the browser, and tries to save it.
+1. A few days later, a colleague adds a line in the browser, and tries to save it.
 2. Grafana refuses: this page comes from a file, so the browser cannot save it. Why?
 3. With a save, the page and the file are two different pages. At the next start, the change is lost.
 4. So the colleague changes the file, and opens a pull request. A second person reads it.
@@ -391,14 +391,14 @@ Total: about 17:42.
 2. Do this: put a unit on each panel, because the reader at night does not know your query.
 3. Do this: keep the file in Git, because then a second person sees each change.
 4. Do not do this: add a line for each new idea. Make a second page, or ask Prometheus.
-5. Do not do this: give each panel a colour. Then nobody sees the one that matters.
+5. Do not do this: give each panel a color. Then nobody sees the one that matters.
 6. And do not use a fixed window on a long graph. A short fault gets lost between two points.
 
 ### 32. One look in the evening
 
 **Picture:** Iris (cu1-sofa) on her sofa, some weeks later, 21:15 (the clock of the phone too). The new dashboard fills the wide place beside her: Errors 91.7% on red, the line that goes up at 21:12, the list with courses. At “one look” the three questions get their ticks. At “starts the store” Errors gets 0.0% and green, and the clock says 21:20. Below two steps for the viewer: “1. Open your main dashboard on the phone” and “2. Count the seconds until you know if all is well”. At the last sentence “3. Give each number a unit”. A small note: Example numbers.
 
-1. Some weeks later, the alarm comes again, at a quarter past nine in the evening.
+1. A few weeks later, the alarm comes again, at a quarter past nine in the evening.
 2. Iris takes one look. The courses broke three minutes ago, and the front page still opens.
 3. She starts the store again. Soon the number is zero percent, and green.
 4. Now it is your turn. Open your main dashboard on your phone.

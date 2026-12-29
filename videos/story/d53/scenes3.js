@@ -104,8 +104,8 @@
     [['red', '0.05'], ['orange', '0.01'], ['green', 'Base']].forEach(function (q, i) { s += G.field(816, 256 + i * 86, 330, i ? '' : 'Thresholds', q[1], { on: 7, off: 8, now: i ? [] : ['7@limit'], wait: 0 }, { dot: q[0] }); });
     s += A.face('cu14', 200, 520, 1.1, { on: 7, off: 8, wait: '@iris' }) + p(white(264, 530, 'Iris knows enough: act now', 33), { on: 7, off: 8, wait: '@iris' });
     // colours everywhere
-    s += G.page(96, 98, 1088, 546, { on: 8, wait: 0 }, { crumb: ['Dashboards', 'All in colour'] }); [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (i) { s += p(D.stat(114 + (i % 4) * 264, 158 + Math.floor(i / 4) * 158, 256, 148, '', ['91.7', '6.0', '414', '12', '3', '88', '0.4', '71', '5', '2.1', '640', '9'][i], '', { bg: ['red', 'green', 'orange', 'green', 'red', 'orange', 'green', 'red', 'orange', 'green', 'red', 'green'][i], z: 60 }), { on: 8, wait: L(8, '@red', 0) - 500 + i * 70 }); });
-    s += p('<rect class="own" x="330" y="316" width="620" height="112" rx="18" fill="#fff"/>' + big(640, 388, 'No colour helps now', 54, A.CLAY), { on: 8, wait: '@says' });
+    s += G.page(96, 98, 1088, 546, { on: 8, wait: 0 }, { crumb: ['Dashboards', 'All in color'] }); [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (i) { s += p(D.stat(114 + (i % 4) * 264, 158 + Math.floor(i / 4) * 158, 256, 148, '', ['91.7', '6.0', '414', '12', '3', '88', '0.4', '71', '5', '2.1', '640', '9'][i], '', { bg: ['red', 'green', 'orange', 'green', 'red', 'orange', 'green', 'red', 'orange', 'green', 'red', 'green'][i], z: 60 }), { on: 8, wait: L(8, '@red', 0) - 500 + i * 70 }); });
+    s += p('<rect class="own" x="330" y="316" width="620" height="112" rx="18" fill="#fff"/>' + big(640, 388, 'No color helps now', 54, A.CLAY), { on: 8, wait: '@says' });
     return { s: s, dy: 0 };
   };
 })();

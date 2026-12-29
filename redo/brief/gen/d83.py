@@ -132,7 +132,7 @@ Show the profile in your prompt. The file `prompt.zsh` of the lab does this for 
 """ + f("prompt.zsh") + """
 ```
 
-On the website of AWS, an administrator can also give each account a colour in the top line."""
+On the website of AWS, an administrator can also give each account a color in the top line."""
 
 S4 = """Test a wall from both sides: with the role that must not pass, and with the role that can.
 
@@ -372,7 +372,7 @@ SECTIONS = [
     {"h": "Four accounts, one person", "steps": [13, 16], "still": "15.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "How do you come from one account to four, with a shop that must not stop?",
      "next": "Does the wall hold, when the same script runs again?",
-     "refs": [doc("AWS Organizations: Access to the accounts", ORG + "orgs_manage_accounts_access.html"), doc("AWS Organizations: Make an account", ORG + "orgs_manage_accounts_create.html"), doc("AWS command line: Sign in with IAM Identity Center", "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"), doc("AWS Organizations: Limits", ORG + "orgs_reference_limits.html"), doc("AWS website: A colour for an account", "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html")]},
+     "refs": [doc("AWS Organizations: Access to the accounts", ORG + "orgs_manage_accounts_access.html"), doc("AWS Organizations: Make an account", ORG + "orgs_manage_accounts_create.html"), doc("AWS command line: Sign in with IAM Identity Center", "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"), doc("AWS Organizations: Limits", ORG + "orgs_reference_limits.html"), doc("AWS website: A color for an account", "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html")]},
     {"h": "The wall, its door, and the admin", "steps": [17, 19], "still": "19.96", "body": S4, "try": T4, "no_figure": "Four windows with the same columns are a table.",
      "q": "Does the wall hold, when the same script runs again?",
      "next": "Where must a rule stand, so that the admin of the account cannot remove it?",
@@ -464,7 +464,7 @@ L = {
          "why": "The exception is a door. If an admin can write the role `admin` into the trust policy of `pipeline`, the rule stops nobody."},
         {"q": "How does a person in one account get into another one, with no second user?", "from": "d13",
          "options": ["With the access key of a colleague", "With the root user", "The person takes a role there, and its trust policy names the person", "It is not possible"], "answer": 2,
-         "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then short keys come."}],
+         "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then temporary keys come."}],
     "terms": [
         {"term": "Account", "plain": "In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default."},
         {"term": "Organization", "plain": "A family of accounts, with one bill and with rules from one place."},

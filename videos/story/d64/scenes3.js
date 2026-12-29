@@ -26,7 +26,7 @@
     s += k.folder(96, 112, 520, 230, 'access', O(6, '@project', { off: 7 })) + Z.p(k.known('git', 180, 236, 64) + tx(230, 232, 'The project folder', 24, 0, 650) + tx(230, 264, 'Git keeps all of it', 23, 0, 600, C.MUT), O(6, '@project', { off: 7 }));
     s += Z.word(924, 380, 'Never in Git', 'ok', O(6, '@never', { off: 7 }), 25);
     s += t.ar('M534,240 H780', [794, 240], O(7, '@gives'), C.NAVY) + Z.word(664, 192, 'set-password.sh', '', O(7, '@script'), 25) + Z.db(812, 112, 372, 230, 'Database', O(7, '@database', { h: 1 }), { r: 28 });
-    var T = Z.term(96, 470, 1088, 164, 'Terminal of Daniel', O(5, 0)); s += T.s + T.l(0, '$ echo "DB_PASSWORD=$(openssl rand -hex 12)" &gt; ~/keys/shop-db.env', O(5, '@random', { h: 1, n: ['6@file'] })) + T.typ('c9', 1, '$ ./set-password.sh ~/keys/shop-db.env', O(7, 0), L(7, '@small', 0) - 200, 44);
+    var T = Z.term(96, 470, 1088, 164, 'Daniel’s terminal', O(5, 0)); s += T.s + T.l(0, '$ echo "DB_PASSWORD=$(openssl rand -hex 12)" &gt; ~/keys/shop-db.env', O(5, '@random', { h: 1, n: ['6@file'] })) + T.typ('c9', 1, '$ ./set-password.sh ~/keys/shop-db.env', O(7, 0), L(7, '@small', 0) - 200, 44);
     return k.typed({ s: s, dy: 0, go: Z.each(7, function (n, mv) { Z.pick('l9-', ['o', 'n'], mv && n === 2, n < 2 || (mv && n === 2) ? 'o' : 'n', mv && n === 2 ? [[L(2, '@password', 0), 'n']] : []); }) }, 7);
   };
 
@@ -45,14 +45,14 @@
     // the session on a line of time
     s += Z.sheet(96, 452, 1088, 92, tx(124, 507, 'Session', 30, 0, 700), O(4, '@time', { off: 6 })) + Z.p(Z.R(420, 478, 560, 40, 10, '#4F7DB8') + '<circle class="own" cx="420" cy="498" r="13" fill="#fff" stroke="#1F3A78" stroke-width="5"/>' + tx(396, 506, 'Sign-in', 23, 'end', 650), O(4, '@sign', { off: 6 })) + Z.p('<circle class="own" cx="980" cy="498" r="13" fill="#fff" stroke="#1F3A78" stroke-width="5"/>' + tx(1006, 506, 'End', 23, 0, 650), O(4, '@end', { off: 6 }));
     s += Z.sheet(96, 562, 1088, 78, k.tick(130, 601) + tx(160, 610, 'The script also ends each open session of the name shop', 26, 0, 650), O(5, '@script', { off: 6 }));
-    var T = Z.term(96, 470, 1088, 164, 'Terminal of Daniel', O(6, 0)); s += T.s + T.l(0, '$ ./set-password.sh ~/keys/shop-db.env', O(6, 0)) + T.l(1, Z.gd('0') + ' open sessions ended', O(6, '@many', { n: ['6@nobody'] })) + T.l(2, 'The user shop has a new password.', O(6, '@many'));
+    var T = Z.term(96, 470, 1088, 164, 'Daniel’s terminal', O(6, 0)); s += T.s + T.l(0, '$ ./set-password.sh ~/keys/shop-db.env', O(6, 0)) + T.l(1, Z.gd('0') + ' open sessions ended', O(6, '@many', { n: ['6@nobody'] })) + T.l(2, 'The user shop has a new password.', O(6, '@many'));
     s += Z.word(610, Y + 158, 'Nobody inside', 'ok', O(6, '@nobody'), 26);
     return { s: s, dy: 0, go: Z.each(6, function (n, mv) { var a = L(2, '@password', 0), u = L(5, '@ends', 0) + 300; Z.pick('p10-', ['o', 'n'], mv && n === 2, n < 2 || (mv && n === 2) ? 'o' : 'n', mv && n === 2 ? [[a + 200, 'n']] : []);
       if (mv && n === 5) Z.go('x10', mv, [[0, [0, 0], 1], [u, [0, 0], 1], [u + 500, [0, 60], 0]]); else k.see('x10', n < 5); }) };
   };
 
   S[11] = function () {
-    k.dir = 'access'; var s = '', T = Z.term(96, 112, 780, 348, 'Terminal of Daniel', O(0, 0)), P = [['olive tree', 1, 89], ['lemon tree', 1, 64], ['lavender  ', 1, 6], ['rosemary  ', 1, 4]];
+    k.dir = 'access'; var s = '', T = Z.term(96, 112, 780, 348, 'Daniel’s terminal', O(0, 0)), P = [['olive tree', 1, 89], ['lemon tree', 1, 64], ['lavender  ', 1, 6], ['rosemary  ', 1, 4]];
     s += T.s + T.l(0, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">access</tspan>', O(0, 0, { off: 2 }));
     s += T.l(0, '$ ./sign-in.sh ~/keys/shop-db-old.env', O(2, '@signs', { off: 4, h: 1 })) + T.l(1, 'psql: error: connection to server at', O(3, '@database', { off: 4 })) + T.l(2, '"db.greenleaf.example" ...', O(3, '@database', { off: 4 })) + T.l(3, Z.rd('FATAL:  password authentication failed for user "shop"'), O(3, '@authentication', { off: 4, h: 1 }));
     s += T.l(0, '$ ./sign-in.sh ~/keys/shop-db.env', O(4, '@new', { h: 1 }));
@@ -87,7 +87,7 @@
   };
 
   S[13] = function () {
-    k.dir = 'access'; var s = '', TW = 730, T = Z.term(96, 112, TW, 408, 'Terminal of Daniel', O(0, 0)), RX = 858, RW = 314, py = function (i) { return 262 + i * 126; };
+    k.dir = 'access'; var s = '', TW = 730, T = Z.term(96, 112, TW, 408, 'Daniel’s terminal', O(0, 0)), RX = 858, RW = 314, py = function (i) { return 262 + i * 126; };
     s += T.s; ['$ kubectl create secret generic shop-db -n shop \\', '    --from-env-file="$HOME/keys/shop-db.env" \\', '    --dry-run=client -o yaml | kubectl apply -f -'].forEach(function (q, i) { s += T.l(i, q, O(1, '@puts', { h: 1 })); });
     s += T.l(3, 'secret/shop-db configured', O(1, '@secret', { h: 1 }));
     s += T.l(5, '$ kubectl rollout restart deployment/shop -n shop', O(4, '@tells', { h: 1 })) + T.l(6, 'deployment.apps/shop restarted', O(4, '@restart')) + T.l(8, '$ curl localhost:8000/price/olive-tree', O(5, '@reads')) + T.l(9, Z.gd('olive tree: 89 euros'), O(5, '@olive', { h: 1 }));

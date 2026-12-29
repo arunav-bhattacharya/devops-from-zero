@@ -88,11 +88,11 @@ step("Three parts for this work", "The big picture: in the cluster the namespace
     They are normal Pods, thin boxes around containers, in a namespace: a folder for names.""")
 step("Grace installs it for a test", "The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.", """
     Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-    The next command makes a namespace for the three parts, with the name argocd.
+    The next command makes a namespace with the name argocd, for the three parts.
     Then she applies one long file of the project. Its version is fixed, so each install is the same.
     The option server-side is important. A normal apply writes a copy of each file onto its object.
     One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
-    After some minutes, seven Pods run.""")
+    After a few minutes, seven Pods run.""")
 step("The files go into Git", "The big picture, the left side: a laptop with the folder booking/k8s and its three files, one after the other at its word: configmap.yaml, deployment.yaml, service.yaml. At sentence 3 a small server with the sign of Git beside the cluster, with the clear label “practice Git server, in place of GitHub”. Then the terminal: git push -u origin main. The commit goes from the laptop to the server. At the last sentence the file configmap.yaml opens: CALENDAR_URL: http://calendar-old, red.", """
     Argo CD needs a repository that it can read. The repository of the clinic has the folder k8s.
     Three files are in it. The first one has the settings.
@@ -134,7 +134,7 @@ step("Two good words, one broken page", "At the left the line clinic Synced Heal
     So the plan itself must be right, and you still test the page.""")
 step("Grace plays Friday again", "The terminal: typed: the kubectl patch command with CALENDAR_URL (in two lines), answer configmap/clinic-config patched. Then kubectl -n argocd get application clinic: OutOfSync, Healthy; the word OutOfSync gets the mark. Then argocd app diff clinic, only the two lines with the address. In the big picture the value in the cluster is calendar-new, and Git has calendar-old, with a sign “not equal”. At the last sentence python book.py: Visit booked: 13 January, 09:30.", """
     She does the work of Friday again. She writes the new address into the cluster by hand.
-    Some seconds later, the state is OutOfSync, because Argo CD watches the cluster all the time.
+    Two seconds later, the state is OutOfSync, because Argo CD watches the cluster all the time.
     The command argocd app diff shows the one line that is different.
     Self-heal is off, so Argo CD only reports the change and does not touch it.
     Grace starts the copies again, and the page books a visit.
@@ -145,12 +145,12 @@ step("Does the change stay?", "A line of time. At the left the change by hand, c
     Argo CD sees a new commit, and it syncs. A sync takes all files, not only the changed one.
     So the old address comes back, exactly as on Monday.
     Argo CD does not save a repair by hand. But this time, a word warned you before.""")
-step("Can it set the value back alone?", "The editor with application.yaml: in line 18, false becomes true at “self-heal”: selfHeal: true. Then the big picture, large: a hand sets calendar-new in the cluster; the controller sees it, waits a short moment, and sets calendar-old, with a small stopwatch: 1 second. The hand does it a second time, and the value goes back again: 5 seconds. At sentence 5 two people pull at the same value: the hand and the controller. At the last sentence an arrow from the hand to Git.", """
+step("Can it set the value back by itself?", "The editor with application.yaml: in line 18, false becomes true at “self-heal”: selfHeal: true. Then the big picture, large: a hand sets calendar-new in the cluster; the controller sees it, waits a short moment, and sets calendar-old, with a small stopwatch: 1 second. The hand does it a second time, and the value goes back again: 5 seconds. At sentence 5 two people pull at the same value: the hand and the controller. At the last sentence an arrow from the hand to Git.", """
     A warning helps only when somebody reads it. Can Argo CD set the value back by itself?
     Yes. This option has the name self-heal, and Grace turns it on.
     Then she writes the new address by hand one more time, and she looks at the clock.
     After about one second, the old address is back.
-    She tries it again. This time it takes some seconds longer, but it comes back too.
+    She tries it again. This time it takes about five seconds, but it comes back too.
     The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
     So a change by hand has no chance any more, good or bad.
     This sounds hard. But now each person sees at once that the repair belongs in Git.""")
@@ -245,7 +245,7 @@ T = {
                "The times of self-heal, refresh and webhook are from one Mac with 18 cores. The two to three minutes between two questions come from the documentation. The wait of up to six minutes is the sum of two times from the documentation (a question after two to three minutes, an answer that is kept for three), and our waits fit it (wait.log, wait2.log). The line of time in step 23 is an example, and it says so.",
                "The limit of one minute before Degraded stands in the file of the lab (progressDeadlineSeconds: 60). The default of Kubernetes is ten minutes."],
     "poster": "1.96", "fine": ["morning", "evening", "running", "nothing"],
-    "say": {"yaml": "yammel", "Argo CD": "Argo C D", "argocd": "argo c d", "GitOps": "git ops", "ConfigMap": "config map", "calendar-old": "calendar old", "calendar-new": "calendar new", "clinic-config-2": "clinic config two", "k8s": "k eight s", "OutOfSync": "out of sync", "GitHub": "git hub"},
+    "say": {"argocd": "Argo C D", "calendar-old": "calendar old", "calendar-new": "calendar new", "clinic-config-2": "clinic config two", "k8s": "k eight s", "OutOfSync": "out of sync", "Repo": "Ree-poh", "repo": "ree-poh"},
     "view": {"open": [1], "analogy": [6, 7], "back": [7], "job": [12, 27], "where": [2, 5, 8, 12, 14, 19, 22, 26, 31], "when": [29], "dos": [30],
              "hard": {"apply writes each value": [3, 4, 5], "a program compares, not a person": [8, 9, 10], "equal is not healthy, and healthy is not right": [16, 17, 18], "a repair by hand goes away": [19, 20, 21], "why a new commit comes later": [23, 24], "go back in Git": [26, 27]}},
     "steps": S}

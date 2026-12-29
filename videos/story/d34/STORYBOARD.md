@@ -40,7 +40,7 @@
 | 12 | Terraform must find the module first |  | 21 s |
 | 13 | What is a validation? |  | 31 s |
 | 14 | The plan wants to destroy both things |  | 34 s |
-| 15 | Test first |  | 27 s |
+| 15 | Test first |  | 28 s |
 | 16 | Then production |  | 36 s |
 | 17 | What is terraform test? |  | 41 s |
 | 18 | What is a mock provider? |  | 36 s |
@@ -51,7 +51,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | Thank you, Frank Weber, and your turn |  | 32 s |
 
-Total: about 12:57.
+Total: about 12:58.
 
 ### 1. Test Testman, thank you for your order
 
@@ -207,7 +207,7 @@ Total: about 12:57.
 **Picture:** The terminal, folder test: terraform apply, “Plan: 0 to add, 0 to change, 0 to destroy.”, “Enter a value: yes”, “Apply complete! Resources: 0 added, 0 changed, 0 destroyed.”, “address = "http://localhost:8201"”. At the right the container mailer-test with its id 2ca5c8372cdb; it does not move. The notebook of test: docker_container.mail becomes module.mailer.docker_container.mail, and the id 2ca5c8372cdb beside it stays, green. At “email” the command curl localhost:8201/mail/1250/frank@example.com with “To: test-inbox@example.com” and “Thank you, Test Testman, for your order 1250:”; green, because this is test.
 
 1. He types terraform apply, and then yes. Zero added, zero changed, zero destroyed.
-2. Only the address in the state is new. The container is the same one, with the same id.
+2. Only the address in the state is new. The container is the same one, and its id did not change.
 3. At the end, Terraform prints the output: the address of the mail program.
 4. Peter asks the test for an email. It says Test Testman, and here this is right.
 5. Test works as before, now with the module. So production is next.
@@ -220,7 +220,7 @@ Total: about 12:57.
 2. Then he types terraform plan, and reads it: one to add, and one to destroy.
 3. This time, the plan is right. It shows the old mistake: db-test goes, and db-prod comes.
 4. Docker cannot change this setting in a container that runs, so Terraform replaces it.
-5. Peter types apply, and yes. The mail program is away for some seconds, and it has no data to lose.
+5. Peter types apply, and yes. The mail program is away for a few seconds, and has no data to lose.
 6. He asks for order twelve fifty again. Thank you, Frank Weber, for your order: Earl Grey tea.
 
 ### 17. What is terraform test?
@@ -241,7 +241,7 @@ Total: about 12:57.
 
 1. As it stands, this test builds a real container, and destroys it at the end.
 2. In a cloud, this costs time and money, and it needs a password.
-3. A mock provider is a stand-in. It says yes to each request, and invents values such as the id.
+3. A mock provider is a stand-in. It says yes to each request, and invents the id and other values.
 4. Peter needs one line for it. In the folder of the module, he types init, and terraform test.
 5. Two passed, zero failed. The test also passes on a computer with no Docker at all.
 6. But a stand-in does not know if the real Docker accepts your settings. Only an apply shows this.

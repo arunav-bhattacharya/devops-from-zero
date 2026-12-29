@@ -71,7 +71,7 @@ Total: about 13:01.
 3. In the morning, he opens the page of the run. The job deploy has four steps.
 4. The first two are green. The third one, the deploy, is red.
 5. The new version needs a setting that the server does not have, so it stopped at once.
-6. Under it stands the alarm, and it is grey. This means skipped: GitHub did not run it.
+6. Under it stands the alarm, and it is gray. This means skipped: GitHub did not run it.
 7. GitHub also sent him an email. But an email wakes nobody.
 
 ### 3. The condition looks right

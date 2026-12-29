@@ -76,7 +76,7 @@ S1 = """Give your lines one or two labels, and leave everything else in the text
 | Status | No | It is in the line, and `json` reads it |
 | Student, order, address | No | Each new one makes a new stream |
 
-The numbers multiply. Three services, two systems and two data centres are 3 × 2 × 2 = 12 streams. With 1,000 students as a label, they are 12,000.
+The numbers multiply. Three services, two systems and two data centers are 3 × 2 × 2 = 12 streams. With 1,000 students as a label, they are 12,000.
 
 A script of the lab sends the same 1,000 lines in both ways, and then 6,000:
 

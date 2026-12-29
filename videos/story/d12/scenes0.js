@@ -9,7 +9,7 @@
     var win = function (id, px, s, fill, col, st) { return T.g(id, T.svg(T.box(px + 12, y + 106, w - 24, 104, 6, fill, 2, st)) + T.row(px + 12, y + 106, 104, s, 30, { b: 2, c: col, w: w - 24, al: 'center' }), px + w / 2, y + 158); };
     var plug = function (id, px, s, fill, col, st) { return T.svg(T.box(px, g + 88, 120, 50, 9, fill, 2, st)) + T.row(px, g + 88, 50, s, 27, { b: 2, c: col, w: 120, al: 'center' }); };
     var a = X[0] + w / 2, b = X[1] + w / 2, one = function (col, sw) { return d.line('M' + a + ' ' + g + 'v44H' + b + 'M' + b + ' ' + g + 'v44M' + (x + w) + ' ' + (g + 44) + 'v44', col, sw); };
-    return T.top('h0', '', 'The data centre') + T.top('h1', '', 'No power, five hours', T.CLAY) + T.top('h2', '', 'One building for both', T.CLAY) + T.top('hq', '', 'Nobody asked: where?', T.CLAY) + T.top('h3', '', 'Two copies, two zones', OK)
+    return T.top('h0', '', 'The data center') + T.top('h1', '', 'No power, five hours', T.CLAY) + T.top('h2', '', 'One building for both', T.CLAY) + T.top('hq', '', 'Nobody asked: where?', T.CLAY) + T.top('h3', '', 'Two copies, two zones', OK)
       // the ways of the power, under the house
       + T.g('c0', T.svg(one(c.deep, 6)) + plug('', x + w - 60, 'power', '#fff', T.BLUE, c.deep)) + T.g('c1', T.svg(one(c.red, 6)) + plug('', x + w - 60, 'zone a', c.clay, T.CLAY, c.red)) + T.g('ca', T.svg(d.line('M' + a + ' ' + g + 'v88', c.red, 6)) + plug('', a - 60, 'zone a', c.clay, T.CLAY, c.red)) + T.g('cb', T.svg(d.line('M' + b + ' ' + g + 'v88', c.ok, 6)) + plug('', b - 60, 'zone b', c.green, '#1F5B3E', c.ok))
       + T.g('ha', T.svg(half(X[0], 0))) + T.g('hb', T.svg(half(X[1], 0))) + T.g('da', T.svg(half(X[0], 1))) + T.g('db', T.svg(half(X[1], 1)))

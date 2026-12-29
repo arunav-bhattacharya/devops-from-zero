@@ -42,7 +42,7 @@
 | 14 | The full night by time |  | 29 s |
 | 15 | The second rule: the same place |  | 32 s |
 | 16 | The same time and the same place |  | 35 s |
-| 17 | What is a split alarm? |  | 35 s |
+| 17 | What is a split alarm? |  | 34 s |
 | 18 | The full night by time and place |  | 27 s |
 | 19 | The third rule: equal words |  | 30 s |
 | 20 | Is one half enough? |  | 30 s |
@@ -55,7 +55,7 @@
 | 27 | Dos and don’ts |  | 40 s |
 | 28 | The night again, and your turn |  | 36 s |
 
-Total: about 16:05.
+Total: about 16:04.
 
 ### 1. Three hundred alarms in four minutes
 
@@ -76,7 +76,7 @@ Total: about 16:05.
 
 1. This was the night of Max. He is on call: the alarms of an online bookshop come to his phone.
 2. The shop runs on servers: computers that wait for a question and send an answer.
-3. They stand in a data centre, a hall full of computers, in tall cupboards.
+3. They stand in a data center, a hall full of computers, in tall cupboards.
 4. One such cupboard is a rack. Rack seven has twenty-four servers of the shop.
 5. From each server, a cable goes to one small box at the top. This is the network box.
 6. All messages to these servers, and all their answers, go through it.
@@ -240,7 +240,7 @@ Total: about 16:05.
 
 **Picture:** Two lines large: “page check: /cart does not answer” and “page check: /search does not answer”. At “opens one page” a phone page of the shop with the address /cart. At “no server” the list places.csv comes at the right, and the words go through it and find nothing (dashed, grey). At “split alarm” the frame rack-7 stands at the left, and the two lines stand outside, with a yellow mark and the name. At the last two sentences two cards: “hidden: a fault that nobody sees” (red) and “split: one more line to read” (yellow).
 
-1. Two alarms say: page check, slash cart does not answer, and slash search does not answer.
+1. Two alarms say: page check, /cart does not answer, and /search does not answer.
 2. A page check opens one page of the shop, as a customer does. These names are addresses of pages.
 3. The text names no server. So the script finds no place, and each of the two stays alone.
 4. This is a split alarm: it has the same cause as a group, but it stands outside.
@@ -262,7 +262,7 @@ Total: about 16:05.
 **Picture:** The two page checks one above the other, each word in a small card: page, check, /cart, does, not, answer and page, check, /search, does, not, answer. At “five” the five equal pairs get joined by short lines, and the counter “in both: 5” comes. At “seven” all different words go into one row: page, check, /cart, /search, does, not, answer, with “all words: 7”. At “divided” the fraction 5 / 7 = 0.71. At “likeness” the name comes in blue. At the last sentence a scale from 0 (“no word in both”) to 1 (“the same words”) with the needle at 0.71.
 
 1. The page checks have no place, but their texts look almost the same. How can a script see this?
-2. It counts words. Take the two texts with slash cart and slash search.
+2. It counts words. Take the two texts with /cart and /search.
 3. Five words stand in both texts: page, check, does, not, answer.
 4. Together, the two texts have seven different words.
 5. Five divided by seven is about zero point seven. Max calls this number the likeness.

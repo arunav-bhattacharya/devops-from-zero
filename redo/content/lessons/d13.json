@@ -9,7 +9,7 @@
   "branch": ""
  },
  "lead": "A script stands on a public page for one night, with an access key in line four. The next evening, the cloud bill is 4,300 dollars. The cure is an account with no key to steal.",
- "goal": "By the end, you can make an account of AWS safe and sign in from the terminal with short keys. You can also store a report in a closed bucket, and give a script a role in place of a key.",
+ "goal": "By the end, you can make an account of AWS safe and sign in from the terminal with temporary keys. You can also store a report in a closed bucket, and give a script a role in place of a key.",
  "before": [
   {
    "id": "d12",
@@ -129,7 +129,7 @@
     12
    ],
    "still": "12.96",
-   "body": "Sign in with `aws login`, and then ask who you are. You need version 2.32.0 of the command line, or a newer one.\n\n```bash\n$ aws login --profile learn\n$ export AWS_PROFILE=learn\n$ aws sts get-caller-identity\n```\n\nSTS is short for Security Token Service, the part of AWS that gives out short keys. The answer has an ARN, an Amazon Resource Name. This is the full name of one thing in AWS:\n\n```text\narn:aws:iam::123456789012:user/kate\n```\n\nRead it from the left to the right: AWS, the service `iam`, the number of the account, and the user `kate`. Between `iam` and the number is an empty place for the region, because a user belongs to no region.\n\nOn a computer with no browser, `aws login --remote` prints an address. You open it on a different device, and type the code back.\n\nAfter the sign-in, the settings have no key, only the name of the session:\n\n```ini .aws/config:2\n[profile learn]\nlogin_session = arn:aws:iam::123456789012:user/kate\nregion = eu-central-1\n```\n\nThe short keys are in the folder `~/.aws/login/cache`. The command line gets new ones when it needs them, about each 15 minutes. After 12 hours at most, you sign in again.\n\nNow the important question: when more than one key is there, which one wins? The command line takes the first place that has a key:\n\n| Place | Example |\n|---|---|\n| 1. The environment | `AWS_ACCESS_KEY_ID` |\n| 2. A role in the profile | `role_arn` in `~/.aws/config` |\n| 3. The company sign-in | `sso_session` in `~/.aws/config` |\n| 4. The credentials file | A key in `~/.aws/credentials` |\n| 5. The sign-in of `aws login` | `login_session` in `~/.aws/config` |\n| 6. The server itself | The role of a server in AWS |\n\nThe list of the documentation does not name `aws login`. Place 5 comes from the code of version 2.39.6 and from a test. One exception helps you: with `--profile learn` on the command, the environment does not win.\n\nSo an old key in one of the first places wins over your new sign-in, and no message tells you. `aws configure list` shows the winner in the column `TYPE`. After a real sign-in, the word there is `login`.",
+   "body": "Sign in with `aws login`, and then ask who you are. You need version 2.32.0 of the command line, or a newer one.\n\n```bash\n$ aws login --profile learn\n$ export AWS_PROFILE=learn\n$ aws sts get-caller-identity\n```\n\nSTS is short for Security Token Service, the part of AWS that gives out temporary keys. The answer has an ARN, an Amazon Resource Name. This is the full name of one thing in AWS:\n\n```text\narn:aws:iam::123456789012:user/kate\n```\n\nRead it from the left to the right: AWS, the service `iam`, the number of the account, and the user `kate`. Between `iam` and the number is an empty place for the region, because a user belongs to no region.\n\nOn a computer with no browser, `aws login --remote` prints an address. You open it on a different device, and type the code back.\n\nAfter the sign-in, the settings have no key, only the name of the session:\n\n```ini .aws/config:2\n[profile learn]\nlogin_session = arn:aws:iam::123456789012:user/kate\nregion = eu-central-1\n```\n\nThe temporary keys are in the folder `~/.aws/login/cache`. The command line gets new ones when it needs them, about each 15 minutes. After 12 hours at most, you sign in again.\n\nNow the important question: when more than one key is there, which one wins? The command line takes the first place that has a key:\n\n| Place | Example |\n|---|---|\n| 1. The environment | `AWS_ACCESS_KEY_ID` |\n| 2. A role in the profile | `role_arn` in `~/.aws/config` |\n| 3. The company sign-in | `sso_session` in `~/.aws/config` |\n| 4. The credentials file | A key in `~/.aws/credentials` |\n| 5. The sign-in of `aws login` | `login_session` in `~/.aws/config` |\n| 6. The server itself | The role of a server in AWS |\n\nThe list of the documentation does not name `aws login`. Place 5 comes from the code of version 2.39.6 and from a test. One exception helps you: with `--profile learn` on the command, the environment does not win.\n\nSo an old key in one of the first places wins over your new sign-in, and no message tells you. `aws configure list` shows the winner in the column `TYPE`. After a real sign-in, the word there is `login`.",
    "try": {
     "title": "See an old key win",
     "minutes": 4,
@@ -169,7 +169,7 @@
     15
    ],
    "still": "15.96",
-   "body": "Give each bucket a name that nobody else has, and keep it in a variable. The account number at the end is enough.\n\nThe reason is the web address. S3, the Simple Storage Service, makes the name a part of it: `https://NAME.s3.eu-central-1.amazonaws.com`. A web address can lead to one place only.\n\n```bash\n$ export BUCKET=practice-desk-reports-123456789012\n$ aws s3 mb s3://$BUCKET\n```\n\nAWS also has a newer way: a bucket in the namespace of your account. Its name ends with the account number, the region and `-an`, and no other account can ever have this name. Use it for new buckets at work.\n\nA file in a bucket is different from a file on your disk:\n\n- You write the file as one piece. You cannot change one line in the middle.\n- `reports/2026-11-06.csv` is one long name. The bucket has no real folders.\n- With versions, a delete only puts a mark on top. Remove the mark, and the file is back.\n\nFour ways to give somebody a file, from small to large:\n\n| Way | Who can read | It ends |\n|---|---|---|\n| Signed link | Each person with the link | After the time that you set |\n| Role with a policy | Programs and people of your choice | When you delete the right |\n| Policy on the bucket | For example a different account | When you delete it |\n| Public bucket | All people on the internet | When you close it |\n\nA signed link has one more limit: it ends with the keys that made it. Kate signs with short keys. So a link for seven days from her laptop stops much earlier. Seven days are the longest time, and they need a key with no end.\n\nYour command line makes the link alone, with no call to AWS. So it also makes a link for a file that does not exist, and for a file that you may not read. Open the link one time before you send it.",
+   "body": "Give each bucket a name that nobody else has, and keep it in a variable. The account number at the end is enough.\n\nThe reason is the web address. S3, the Simple Storage Service, makes the name a part of it: `https://NAME.s3.eu-central-1.amazonaws.com`. A web address can lead to one place only.\n\n```bash\n$ export BUCKET=practice-desk-reports-123456789012\n$ aws s3 mb s3://$BUCKET\n```\n\nAWS also has a newer way: a bucket in the namespace of your account. Its name ends with the account number, the region and `-an`, and no other account can ever have this name. Use it for new buckets at work.\n\nA file in a bucket is different from a file on your disk:\n\n- You write the file as one piece. You cannot change one line in the middle.\n- `reports/2026-11-06.csv` is one long name. The bucket has no real folders.\n- With versions, a delete only puts a mark on top. Remove the mark, and the file is back.\n\nFour ways to give somebody a file, from small to large:\n\n| Way | Who can read | It ends |\n|---|---|---|\n| Signed link | Each person with the link | After the time that you set |\n| Role with a policy | Programs and people of your choice | When you delete the right |\n| Policy on the bucket | For example a different account | When you delete it |\n| Public bucket | All people on the internet | When you close it |\n\nA signed link has one more limit: it ends with the keys that made it. Kate signs with temporary keys. So a link for seven days from her laptop stops much earlier. Seven days are the longest time, and they need a key with no end.\n\nYour command line makes the link alone, with no call to AWS. So it also makes a link for a file that does not exist, and for a file that you may not read. Open the link one time before you send it.",
    "try": {
     "title": "Store a report, and share it",
     "minutes": 6,
@@ -215,7 +215,7 @@
     18
    ],
    "still": "18.96",
-   "body": "Write a policy with the two names that S3 needs: the bucket, and the files in it. The second one ends with `/*`.\n\n```json reader-policy.json:11\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports-123456789012\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports-123456789012/*\"\n    }\n  ]\n}\n```\n\nThe trust policy is a different file with a different question: who may take this role?\n\n```json reader-trust.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"AWS\": \"arn:aws:iam::123456789012:user/kate\" },\n      \"Action\": \"sts:AssumeRole\"\n    }\n  ]\n}\n```\n\n`Principal` is the person or the program that may take the role. A star there opens the role for all accounts of AWS, so never write one.\n\n| | Trust policy | Rights of the role |\n|---|---|---|\n| Question | Who may take it? | What may it do? |\n| Word | `Principal` | `Resource` |\n| Action | `sts:AssumeRole` | For example `s3:GetObject` |\n| When it is wrong | Nobody gets the short keys | The short keys work, the call is refused |\n\nThe short keys of a role end after one hour, if you do not set a different time. The command line keeps them in `~/.aws/cli/cache` until then. Their ID begins with `ASIA`. A stored key begins with `AKIA`, so you can see the difference in a log.",
+   "body": "Write a policy with the two names that S3 needs: the bucket, and the files in it. The second one ends with `/*`.\n\n```json reader-policy.json:11\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports-123456789012\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports-123456789012/*\"\n    }\n  ]\n}\n```\n\nThe trust policy is a different file with a different question: who may take this role?\n\n```json reader-trust.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"AWS\": \"arn:aws:iam::123456789012:user/kate\" },\n      \"Action\": \"sts:AssumeRole\"\n    }\n  ]\n}\n```\n\n`Principal` is the person or the program that may take the role. A star there opens the role for all accounts of AWS, so never write one.\n\n| | Trust policy | Rights of the role |\n|---|---|---|\n| Question | Who may take it? | What may it do? |\n| Word | `Principal` | `Resource` |\n| Action | `sts:AssumeRole` | For example `s3:GetObject` |\n| When it is wrong | Nobody gets the temporary keys | The temporary keys work, the call is refused |\n\nThe temporary keys of a role end after one hour, if you do not set a different time. The command line keeps them in `~/.aws/cli/cache` until then. Their ID begins with `ASIA`. A stored key begins with `AKIA`, so you can see the difference in a log.",
    "try": {
     "title": "Take a role, and test its limits",
     "minutes": 6,
@@ -235,8 +235,8 @@
    "figure": {
     "title": "The script asks two times: first for a card, then for the file",
     "lead": "Time goes from the top to the bottom. A solid arrow is a request. A dashed arrow is an answer.",
-    "svg": "<svg viewBox=\"0 0 700 344\" role=\"img\" aria-label=\"The script asks AWS for the card of the role, with the keys of the profile learn. AWS checks the trust policy and sends short keys for one hour. With them, the script asks the bucket for the report and gets it. Then it asks to delete the report, and the answer is access denied.\"><line class=\"axis\" x1=\"116.667\" y1=\"46\" x2=\"116.667\" y2=\"340\"/><line class=\"axis\" x1=\"350\" y1=\"46\" x2=\"350\" y2=\"92\"/><line class=\"axis\" x1=\"350\" y1=\"122\" x2=\"350\" y2=\"165\"/><line class=\"axis\" x1=\"350\" y1=\"185\" x2=\"350\" y2=\"197\"/><line class=\"axis\" x1=\"350\" y1=\"217\" x2=\"350\" y2=\"229\"/><line class=\"axis\" x1=\"350\" y1=\"249\" x2=\"350\" y2=\"305\"/><line class=\"axis\" x1=\"350\" y1=\"325\" x2=\"350\" y2=\"340\"/><line class=\"axis\" x1=\"583.333\" y1=\"46\" x2=\"583.333\" y2=\"264\"/><line class=\"axis\" x1=\"583.333\" y1=\"294\" x2=\"583.333\" y2=\"340\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"116.667\" y=\"31.5\" text-anchor=\"middle\">report.sh</text><rect class=\"card peach\" x=\"245.333\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"31.5\" text-anchor=\"middle\">AWS, for roles</text><rect class=\"card lilac\" x=\"478.667\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"31.5\" text-anchor=\"middle\">Bucket</text><text class=\"cap\" x=\"233.333\" y=\"71\" text-anchor=\"middle\">take report-reader</text><line class=\"ln\" x1=\"119.667\" y1=\"79\" x2=\"346\" y2=\"79\"/><path class=\"ah\" d=\"M346 79L338.0 75.4L338.0 82.6Z\"/><rect class=\"card peach\" x=\"241.812\" y=\"92\" width=\"216.375\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"111.5\" text-anchor=\"middle\">trust policy: kate, yes</text><text class=\"cap\" x=\"233.333\" y=\"147\" text-anchor=\"middle\">short keys, 1 hour</text><line class=\"ln-r\" x1=\"347\" y1=\"155\" x2=\"120.667\" y2=\"155\"/><path class=\"ah\" d=\"M120.667 155L128.7 158.6L128.7 151.4Z\"/><text class=\"cap\" x=\"350\" y=\"179\" text-anchor=\"middle\">read the report</text><line class=\"ln\" x1=\"119.667\" y1=\"187\" x2=\"579.333\" y2=\"187\"/><path class=\"ah\" d=\"M579.333 187L571.3 183.4L571.3 190.6Z\"/><text class=\"cap\" x=\"350\" y=\"211\" text-anchor=\"middle\">1520 appointments</text><line class=\"ln-r\" x1=\"580.333\" y1=\"219\" x2=\"120.667\" y2=\"219\"/><path class=\"ah\" d=\"M120.667 219L128.7 222.6L128.7 215.4Z\"/><text class=\"cap\" x=\"350\" y=\"243\" text-anchor=\"middle\">delete the report</text><line class=\"ln\" x1=\"119.667\" y1=\"251\" x2=\"579.333\" y2=\"251\"/><path class=\"ah\" d=\"M579.333 251L571.3 247.4L571.3 254.6Z\"/><rect class=\"card acc\" x=\"501.021\" y=\"264\" width=\"164.625\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"583.333\" y=\"283.5\" text-anchor=\"middle\">no line allows it</text><text class=\"cap\" x=\"350\" y=\"319\" text-anchor=\"middle\">access denied</text><line class=\"ln-r\" x1=\"580.333\" y1=\"327\" x2=\"120.667\" y2=\"327\"/><path class=\"ah\" d=\"M120.667 327L128.7 330.6L128.7 323.4Z\"/></svg>",
-    "phone": "<svg viewBox=\"0 0 340 344\" role=\"img\" aria-label=\"The script asks AWS for the card of the role, with the keys of the profile learn. AWS checks the trust policy and sends short keys for one hour. With them, the script asks the bucket for the report and gets it. Then it asks to delete the report, and the answer is access denied.\"><line class=\"axis\" x1=\"56.6667\" y1=\"46\" x2=\"56.6667\" y2=\"340\"/><line class=\"axis\" x1=\"170\" y1=\"46\" x2=\"170\" y2=\"92\"/><line class=\"axis\" x1=\"170\" y1=\"122\" x2=\"170\" y2=\"165\"/><line class=\"axis\" x1=\"170\" y1=\"185\" x2=\"170\" y2=\"197\"/><line class=\"axis\" x1=\"170\" y1=\"217\" x2=\"170\" y2=\"229\"/><line class=\"axis\" x1=\"170\" y1=\"249\" x2=\"170\" y2=\"305\"/><line class=\"axis\" x1=\"170\" y1=\"325\" x2=\"170\" y2=\"340\"/><line class=\"axis\" x1=\"283.333\" y1=\"46\" x2=\"283.333\" y2=\"264\"/><line class=\"axis\" x1=\"283.333\" y1=\"294\" x2=\"283.333\" y2=\"340\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"56.6667\" y=\"31.5\" text-anchor=\"middle\">report.sh</text><rect class=\"card peach\" x=\"116.833\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"170\" y=\"31.5\" text-anchor=\"middle\">Roles</text><rect class=\"card lilac\" x=\"230.167\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"283.333\" y=\"31.5\" text-anchor=\"middle\">Bucket</text><text class=\"cap\" x=\"113.333\" y=\"71\" text-anchor=\"middle\">take role</text><line class=\"ln\" x1=\"59.6667\" y1=\"79\" x2=\"166\" y2=\"79\"/><path class=\"ah\" d=\"M166 79L158.0 75.4L158.0 82.6Z\"/><rect class=\"card peach\" x=\"122.188\" y=\"92\" width=\"95.625\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"111.5\" text-anchor=\"middle\">kate: yes</text><text class=\"cap\" x=\"113.333\" y=\"147\" text-anchor=\"middle\">short keys</text><line class=\"ln-r\" x1=\"167\" y1=\"155\" x2=\"60.6667\" y2=\"155\"/><path class=\"ah\" d=\"M60.6667 155L68.7 158.6L68.7 151.4Z\"/><text class=\"cap\" x=\"170\" y=\"179\" text-anchor=\"middle\">read</text><line class=\"ln\" x1=\"59.6667\" y1=\"187\" x2=\"279.333\" y2=\"187\"/><path class=\"ah\" d=\"M279.333 187L271.3 183.4L271.3 190.6Z\"/><text class=\"cap\" x=\"170\" y=\"211\" text-anchor=\"middle\">the report</text><line class=\"ln-r\" x1=\"280.333\" y1=\"219\" x2=\"60.6667\" y2=\"219\"/><path class=\"ah\" d=\"M60.6667 219L68.7 222.6L68.7 215.4Z\"/><text class=\"cap\" x=\"170\" y=\"243\" text-anchor=\"middle\">delete</text><line class=\"ln\" x1=\"59.6667\" y1=\"251\" x2=\"279.333\" y2=\"251\"/><path class=\"ah\" d=\"M279.333 251L271.3 247.4L271.3 254.6Z\"/><rect class=\"card acc\" x=\"244.146\" y=\"264\" width=\"78.375\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"283.333\" y=\"283.5\" text-anchor=\"middle\">no line</text><text class=\"cap\" x=\"170\" y=\"319\" text-anchor=\"middle\">denied</text><line class=\"ln-r\" x1=\"280.333\" y1=\"327\" x2=\"60.6667\" y2=\"327\"/><path class=\"ah\" d=\"M60.6667 327L68.7 330.6L68.7 323.4Z\"/></svg>",
+    "svg": "<svg viewBox=\"0 0 700 344\" role=\"img\" aria-label=\"The script asks AWS for the card of the role, with the keys of the profile learn. AWS checks the trust policy and sends temporary keys for one hour. With them, the script asks the bucket for the report and gets it. Then it asks to delete the report, and the answer is access denied.\"><line class=\"axis\" x1=\"116.667\" y1=\"46\" x2=\"116.667\" y2=\"340\"/><line class=\"axis\" x1=\"350\" y1=\"46\" x2=\"350\" y2=\"92\"/><line class=\"axis\" x1=\"350\" y1=\"122\" x2=\"350\" y2=\"165\"/><line class=\"axis\" x1=\"350\" y1=\"185\" x2=\"350\" y2=\"197\"/><line class=\"axis\" x1=\"350\" y1=\"217\" x2=\"350\" y2=\"229\"/><line class=\"axis\" x1=\"350\" y1=\"249\" x2=\"350\" y2=\"305\"/><line class=\"axis\" x1=\"350\" y1=\"325\" x2=\"350\" y2=\"340\"/><line class=\"axis\" x1=\"583.333\" y1=\"46\" x2=\"583.333\" y2=\"264\"/><line class=\"axis\" x1=\"583.333\" y1=\"294\" x2=\"583.333\" y2=\"340\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"116.667\" y=\"31.5\" text-anchor=\"middle\">report.sh</text><rect class=\"card peach\" x=\"245.333\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"31.5\" text-anchor=\"middle\">AWS, for roles</text><rect class=\"card lilac\" x=\"478.667\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"31.5\" text-anchor=\"middle\">Bucket</text><text class=\"cap\" x=\"233.333\" y=\"71\" text-anchor=\"middle\">take report-reader</text><line class=\"ln\" x1=\"119.667\" y1=\"79\" x2=\"346\" y2=\"79\"/><path class=\"ah\" d=\"M346 79L338.0 75.4L338.0 82.6Z\"/><rect class=\"card peach\" x=\"241.812\" y=\"92\" width=\"216.375\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"111.5\" text-anchor=\"middle\">trust policy: kate, yes</text><text class=\"cap\" x=\"233.333\" y=\"147\" text-anchor=\"middle\">temporary keys, 1 hour</text><line class=\"ln-r\" x1=\"347\" y1=\"155\" x2=\"120.667\" y2=\"155\"/><path class=\"ah\" d=\"M120.667 155L128.7 158.6L128.7 151.4Z\"/><text class=\"cap\" x=\"350\" y=\"179\" text-anchor=\"middle\">read the report</text><line class=\"ln\" x1=\"119.667\" y1=\"187\" x2=\"579.333\" y2=\"187\"/><path class=\"ah\" d=\"M579.333 187L571.3 183.4L571.3 190.6Z\"/><text class=\"cap\" x=\"350\" y=\"211\" text-anchor=\"middle\">1520 appointments</text><line class=\"ln-r\" x1=\"580.333\" y1=\"219\" x2=\"120.667\" y2=\"219\"/><path class=\"ah\" d=\"M120.667 219L128.7 222.6L128.7 215.4Z\"/><text class=\"cap\" x=\"350\" y=\"243\" text-anchor=\"middle\">delete the report</text><line class=\"ln\" x1=\"119.667\" y1=\"251\" x2=\"579.333\" y2=\"251\"/><path class=\"ah\" d=\"M579.333 251L571.3 247.4L571.3 254.6Z\"/><rect class=\"card acc\" x=\"501.021\" y=\"264\" width=\"164.625\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"583.333\" y=\"283.5\" text-anchor=\"middle\">no line allows it</text><text class=\"cap\" x=\"350\" y=\"319\" text-anchor=\"middle\">access denied</text><line class=\"ln-r\" x1=\"580.333\" y1=\"327\" x2=\"120.667\" y2=\"327\"/><path class=\"ah\" d=\"M120.667 327L128.7 330.6L128.7 323.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 344\" role=\"img\" aria-label=\"The script asks AWS for the card of the role, with the keys of the profile learn. AWS checks the trust policy and sends temporary keys for one hour. With them, the script asks the bucket for the report and gets it. Then it asks to delete the report, and the answer is access denied.\"><line class=\"axis\" x1=\"56.6667\" y1=\"46\" x2=\"56.6667\" y2=\"133\"/><line class=\"axis\" x1=\"56.6667\" y1=\"153\" x2=\"56.6667\" y2=\"340\"/><line class=\"axis\" x1=\"170\" y1=\"46\" x2=\"170\" y2=\"92\"/><line class=\"axis\" x1=\"170\" y1=\"122\" x2=\"170\" y2=\"133\"/><line class=\"axis\" x1=\"170\" y1=\"153\" x2=\"170\" y2=\"165\"/><line class=\"axis\" x1=\"170\" y1=\"185\" x2=\"170\" y2=\"197\"/><line class=\"axis\" x1=\"170\" y1=\"217\" x2=\"170\" y2=\"229\"/><line class=\"axis\" x1=\"170\" y1=\"249\" x2=\"170\" y2=\"305\"/><line class=\"axis\" x1=\"170\" y1=\"325\" x2=\"170\" y2=\"340\"/><line class=\"axis\" x1=\"283.333\" y1=\"46\" x2=\"283.333\" y2=\"264\"/><line class=\"axis\" x1=\"283.333\" y1=\"294\" x2=\"283.333\" y2=\"340\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"56.6667\" y=\"31.5\" text-anchor=\"middle\">report.sh</text><rect class=\"card peach\" x=\"116.833\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"170\" y=\"31.5\" text-anchor=\"middle\">Roles</text><rect class=\"card lilac\" x=\"230.167\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"283.333\" y=\"31.5\" text-anchor=\"middle\">Bucket</text><text class=\"cap\" x=\"113.333\" y=\"71\" text-anchor=\"middle\">take role</text><line class=\"ln\" x1=\"59.6667\" y1=\"79\" x2=\"166\" y2=\"79\"/><path class=\"ah\" d=\"M166 79L158.0 75.4L158.0 82.6Z\"/><rect class=\"card peach\" x=\"122.188\" y=\"92\" width=\"95.625\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"111.5\" text-anchor=\"middle\">kate: yes</text><text class=\"cap\" x=\"113.333\" y=\"147\" text-anchor=\"middle\">temporary keys</text><line class=\"ln-r\" x1=\"167\" y1=\"155\" x2=\"60.6667\" y2=\"155\"/><path class=\"ah\" d=\"M60.6667 155L68.7 158.6L68.7 151.4Z\"/><text class=\"cap\" x=\"170\" y=\"179\" text-anchor=\"middle\">read</text><line class=\"ln\" x1=\"59.6667\" y1=\"187\" x2=\"279.333\" y2=\"187\"/><path class=\"ah\" d=\"M279.333 187L271.3 183.4L271.3 190.6Z\"/><text class=\"cap\" x=\"170\" y=\"211\" text-anchor=\"middle\">the report</text><line class=\"ln-r\" x1=\"280.333\" y1=\"219\" x2=\"60.6667\" y2=\"219\"/><path class=\"ah\" d=\"M60.6667 219L68.7 222.6L68.7 215.4Z\"/><text class=\"cap\" x=\"170\" y=\"243\" text-anchor=\"middle\">delete</text><line class=\"ln\" x1=\"59.6667\" y1=\"251\" x2=\"279.333\" y2=\"251\"/><path class=\"ah\" d=\"M279.333 251L271.3 247.4L271.3 254.6Z\"/><rect class=\"card acc\" x=\"244.146\" y=\"264\" width=\"78.375\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"283.333\" y=\"283.5\" text-anchor=\"middle\">no line</text><text class=\"cap\" x=\"170\" y=\"319\" text-anchor=\"middle\">denied</text><line class=\"ln-r\" x1=\"280.333\" y1=\"327\" x2=\"60.6667\" y2=\"327\"/><path class=\"ah\" d=\"M60.6667 327L68.7 330.6L68.7 323.4Z\"/></svg>",
     "caption": "The delete is a test by hand in the terminal, because `report.sh` only reads. Each request is signed, and each one is checked."
    },
    "q": "What may a program do in this bucket, and who decides it?",
@@ -382,7 +382,7 @@
     "`ASIA`"
    ]
   ],
-  "note": "Short keys can leak too. They are dangerous until they end, so do not print them in a log."
+  "note": "Temporary keys can leak too. They are dangerous until they end, so do not print them in a log."
  },
  "worked": {
   "title": "Be AWS for one delete",
@@ -443,7 +443,7 @@
  "recap": [
   "An access key works for each person who has it, until somebody deletes it.",
   "After a leak, delete the key first. Then look for servers and users in all regions.",
-  "`aws login` gives the terminal short keys. They end after 12 hours at most.",
+  "`aws login` gives the terminal temporary keys. They end after 12 hours at most.",
   "A role has two policies: who may take it, and what it may do.",
   "A signed link opens one file until its end time, for each person who has the link.",
   "A bucket with versions is empty only when each version is gone."
@@ -466,7 +466,7 @@
     "The sign-in works, and `env` is its normal type",
     "An old key in the environment wins over your sign-in",
     "The profile has no region",
-    "The short keys are at their end"
+    "The temporary keys are at their end"
    ],
    "answer": 1,
    "why": "The environment is the first place that the command line looks at. After a sign-in, the type is `login`. Remove `AWS_ACCESS_KEY_ID` from the environment."
@@ -485,13 +485,13 @@
   {
    "q": "You sign a link for seven days on your laptop, after `aws login`. On the next day, the link gives 403. Why?",
    "options": [
-    "The link ends with the short keys that signed it",
+    "The link ends with the temporary keys that signed it",
     "A signed link works only one time",
     "The bucket has versions",
     "The colleague has no account"
    ],
    "answer": 0,
-   "why": "A link never lives longer than the keys that made it. The short keys of a sign-in are gone on the next day. A role with a longer time or a copy of the file in a different place can help."
+   "why": "A link never lives longer than the keys that made it. The temporary keys of a sign-in are gone on the next day. A role with a longer time or a copy of the file in a different place can help."
   },
   {
    "q": "Your budget is 5 dollars, and a test server runs all night. What occurs at 5 dollars?",
@@ -533,7 +533,7 @@
   },
   {
    "term": "Role",
-   "plain": "A name with rights, and with no password and no stored key. Who takes it gets short keys."
+   "plain": "A name with rights, and with no password and no stored key. Who takes it gets temporary keys."
   },
   {
    "term": "Trust policy",
@@ -543,7 +543,7 @@
  "commands": [
   {
    "cmd": "aws login --profile learn",
-   "what": "Sign in with the browser, and get short keys."
+   "what": "Sign in with the browser, and get temporary keys."
   },
   {
    "cmd": "aws sts get-caller-identity",
@@ -573,7 +573,7 @@
  "interview": [
   {
    "q": "What is the difference between an IAM user and a role?",
-   "a": "A user is for one person or one tool, and it can have a password and stored keys. A role has no password and no stored key. A person or a program takes it, and gets short keys. The trust policy says who may take it, and its other policies say what it may do."
+   "a": "A user is for one person or one tool, and it can have a password and stored keys. A role has no password and no stored key. A person or a program takes it, and gets temporary keys. The trust policy says who may take it, and its other policies say what it may do."
   },
   {
    "q": "An access key of your team is in a public repository. What do you do?",
@@ -581,7 +581,7 @@
   },
   {
    "q": "How does a program get rights in AWS with no stored key?",
-   "a": "It takes a role. On a server or in a container in AWS, the platform gives the short keys to the program. A workflow on GitHub shows a signed token of GitHub, and AWS gives short keys for it. The code has no key in the three cases."
+   "a": "It takes a role. On a server or in a container in AWS, the platform gives the temporary keys to the program. A workflow on GitHub shows a signed token of GitHub, and AWS gives temporary keys for it. The code has no key in the three cases."
   },
   {
    "q": "Why do you not use the root user for daily work?",
@@ -1129,7 +1129,7 @@
     "part": 1
    },
    {
-    "title": "The terminal gets short keys",
+    "title": "The terminal gets temporary keys",
     "show": [
      "iam",
      "kate",
@@ -1198,7 +1198,7 @@
       }
      },
      {
-      "say": "Short keys come back, and each one ends after fifteen minutes.",
+      "say": "Temporary keys come back, and each one ends after fifteen minutes.",
       "mark": [
        "kate"
       ],
@@ -1493,7 +1493,7 @@
       }
      },
      {
-      "say": "It gets short keys back, and they end after one hour.",
+      "say": "It gets temporary keys back, and they end after one hour.",
       "mark": [
        "script"
       ],

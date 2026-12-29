@@ -8,7 +8,7 @@
 |---|---|
 | The lead | The person who leads and holds no hose |
 | The worker, who changes the system | The team with the hose |
-| The speaker | The person who talks to the neighbours |
+| The speaker | The person who talks to the neighbors |
 | The writer, with the page incident.md | The board with the times |
 | Stop the damage first | First the water, then the question who left the candle on |
 
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 35 s |
 | 32 | One hand on the wheel, and your turn |  | 37 s |
 
-Total: about 19:44.
+Total: about 19:45.
 
 ### 1. A repair undoes a repair
 
@@ -154,7 +154,7 @@ Total: about 19:44.
 1. A house burns, and the fire brigade arrives.
 2. One person leads. This person stands on the street, sees the full house, and holds no hose.
 3. One team works at the fire with the hose, and only this team.
-4. One person talks to the neighbours, so nobody has to shout at the team.
+4. One person talks to the neighbors, so nobody has to shout at the team.
 5. One person writes each time on a board: arrived, water on, all people out.
 6. And nobody asks now who left the candle on. First the water, then this question.
 
@@ -178,7 +178,7 @@ Total: about 19:44.
 4. After an hour, your first ideas are used up, so you need more people.
 5. One yes is enough. Then the fault is an incident: now it goes before all other work.
 6. Somebody says this word aloud, and from this moment, the roles count.
-7. Say it early. If it was not necessary, you lose some minutes of talk.
+7. Say it early. If it was not necessary, you lose a few minutes of talk.
 8. If you say it late, you lose ten payments in each minute.
 
 ### 11. How bad is it?

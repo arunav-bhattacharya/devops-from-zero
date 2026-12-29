@@ -50,7 +50,7 @@
   };
 
   S[11] = function () {
-    var s = '', TY = 312, i; k.dir = '~'; var T = Z.term(96, TY, 1088, 330, 'Terminal of Olivia', O(3, '@command'));
+    var s = '', TY = 312, i; k.dir = '~'; var T = Z.term(96, TY, 1088, 330, 'Olivia’s terminal', O(3, '@command'));
     s += Z.p(k.draw('Figure', 250, 560, 4.2, Object.assign({ pose: 'stand' }, k.CAST.Olivia)) + k.label(250, 610, 'Olivia'), O(1, 0, { off: 3 })) + Z.sheet(440, 180, 744, 130, k.known('person', 510, 245, 72, { c: Z.COL.print }) + tx(570, 234, 'She plays a team', 32, 0, 700) + tx(570, 276, 'that needs a new service', 26, 0, 600, C.MUT), O(1, '@plays', { h: 1, off: 3 }));
     s += Z.sheet(440, 340, 744, 240, Z.parcel(1060, 460, 1.5) + tx(470, 396, 'Team', 23, 0, 600, C.MUT) + tx(470, 434, 'print', 34, 0, 750, Z.COL.print) + tx(470, 488, 'Service', 23, 0, 600, C.MUT) + mn(470, 528, 'parcel-print', 32, 0, 700), O(2, 0, { off: 3 })) + Z.p(tx(790, 420, 'The sticker', 25, 0, 700) + Z.ln('M926,414 C980,404 1050,410 1084,446', '#4F7DB8', 3), O(2, '@sticker', { off: 3 }));
     // the way of the files
@@ -66,7 +66,7 @@
   };
 
   S[12] = function () {
-    k.dir = 'parcel-print'; var s = '', TY = 288, T = Z.term(96, TY, 1088, 356, 'Terminal of Olivia', O(0, 0)), prompt = '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">parcel-print</tspan>';
+    k.dir = 'parcel-print'; var s = '', TY = 288, T = Z.term(96, TY, 1088, 356, 'Olivia’s terminal', O(0, 0)), prompt = '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">parcel-print</tspan>';
     var card = function (x, w, h1, o) { return Z.sheet(x, 108, w, 158, tx(x + 24, 146, h1, 23, 0, 650, C.MUT), o); };
     s += card(96, 532, 'Two old words in the files', O(1, 0)) + Z.pill(230, 206, 'parcel-track', 'bad', O(1, '@parcel', { off: '2@both' }), 25) + Z.pill(480, 206, 'my-team', 'bad', O(1, '@my', { off: '2@both' }), 25);
     s += Z.pill(230, 206, 'parcel-print', 'ok', O(2, '@both'), 25) + Z.pill(480, 206, 'print', 'ok', O(2, '@both+200'), 25);
@@ -85,7 +85,7 @@
   };
 
   S[13] = function () {
-    k.dir = 'parcel-photo'; var s = '', T = Z.term(96, 322, 1088, 322, 'Terminal of Olivia', O(5, '@tests')), i;
+    k.dir = 'parcel-photo'; var s = '', T = Z.term(96, 322, 1088, 322, 'Olivia’s terminal', O(5, '@tests')), i;
     var proj = function (x, w, icon, a, b, o, kind) { return Z.sheet(x, 126, w, 150, k.known(icon, x + 40, 168, 48, kind === 'bad' ? { state: 'dead' } : kind === 'ok' ? { state: 'new' } : 0) + mn(x + 74, 176, a, 21, 0, 700) + tx(x + 24, 236, b, 24, 0, 700, kind === 'bad' ? C.BADT : kind === 'ok' ? C.OKT : C.MUT), o, kind === 'bad' ? { c: '#FFF6F3', s: C.BAD } : kind === 'ok' ? { c: '#F1F8F3', s: C.OK } : 0); };
     var up = proj(96, 260, 'package', 'parcel-print', 'All checks pass', O(1, 0), 'ok');
     up += proj(420, 330, 'source', 'service-template', 'Old instructions', O(1, '@template', { off: '3@repairs' }), 'bad') + proj(420, 330, 'source', 'service-template', '', O(3, '@repairs'), 'ok') + Z.p('<g id="f13">' + k.known('shell', 458, 230, 38) + mn(486, 238, 'start.sh', 24, 0, 700, C.OKT) + '</g>', O(3, '@script'));

@@ -24,7 +24,7 @@
   // the nine Pods: [team, request]
   var PODS = [['addresses', .5], ['drivers', .25], ['print', .1], ['print', .1], ['tracking', .2], ['tracking', .2], ['pickup', .3], ['prices', .15], ['routes', 1]];
   S[21] = function () {
-    k.dir = 'cargobird'; var s = '', CW = 144, CX = function (i) { return 96 + i * 157.3; }, BY = 452, seen = {}, pos = [], order = Z.LST.map(function (q) { return q[0]; }), T = Z.term(96, 120, 690, 440, 'Terminal of Olivia', O(3, 0)), RX = 816, RW = 368;
+    k.dir = 'cargobird'; var s = '', CW = 144, CX = function (i) { return 96 + i * 157.3; }, BY = 452, seen = {}, pos = [], order = Z.LST.map(function (q) { return q[0]; }), T = Z.term(96, 120, 690, 440, 'Olivia’s terminal', O(3, 0)), RX = 816, RW = 368;
     PODS.forEach(function (q, i) { var c = order.indexOf(q[0]), n = seen[q[0]] = (seen[q[0]] || 0) + 1, x = CX(c), y = BY - n * 92; pos.push([96 + i % 5 * 222 - x, 130 + Math.floor(i / 5) * 108 - y]);
       s += Z.p('<g id="d21-' + i + '">' + Z.R(x, y, CW, 82, 12, '#fff', Z.COL[q[0]], 2.4) + Z.R(x, y, CW, 30, 12, Z.COL[q[0]]) + Z.R(x, y + 16, CW, 16, 0, Z.COL[q[0]]) + '<text class="onb" x="' + (x + CW / 2) + '" y="' + (y + 24) + '" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#fff">' + q[0] + '</text>' + tx(x + CW / 2, y + 67, two(q[1]), 28, 'middle', 750) + '</g>', O(1, 0, { off: 3 })); });
     Z.LST.forEach(function (q, i) { s += Z.p(Z.ln('M' + CX(i) + ',' + (BY + 4) + ' h' + CW, '#8896AE', 4) + tx(CX(i) + CW / 2, BY + 40, q[0], 23, 'middle', 700), O(1, '@pile', { off: 3 })) + Z.t(CX(i) + CW / 2, BY + 90, two(q[1]), O(2, '@adds+' + i * 60, { off: 3 }), 30, 'middle', 750) + Z.t(CX(i) + CW / 2, BY + 172, '$' + q[2], O(2, '@forty+' + i * 50, { off: 3 }), 34, 'middle', 750, C.OKT); });

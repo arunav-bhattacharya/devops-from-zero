@@ -33,11 +33,11 @@
 | 6 | A paper with everything on it |  | 26 s |
 | 7 | A right is one sentence |  | 32 s |
 | 8 | The same sentence for the script |  | 34 s |
-| 9 | What is a statement? |  | 35 s |
+| 9 | What is a statement? |  | 34 s |
 | 10 | What is a policy? |  | 32 s |
 | 11 | What is an action? |  | 36 s |
 | 12 | What is a resource? |  | 37 s |
-| 13 | How large is a star? |  | 32 s |
+| 13 | How large is a star? |  | 31 s |
 | 14 | An AWS on the laptop |  | 35 s |
 | 15 | The night again |  | 32 s |
 | 16 | No sentence means no |  | 33 s |
@@ -58,7 +58,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | Three buttons, and your turn |  | 37 s |
 
-Total: about 19:08.
+Total: about 19:06.
 
 ### 1. One wrong letter, and a year is gone
 
@@ -157,7 +157,7 @@ Total: about 19:08.
 1. The cloud reads JSON: a form of text in which each value has a name.
 2. Effect: Allow. This is the word may.
 3. Action: S3, delete object. This is the do what. An object is a file in a bucket.
-4. Resource: a long name, and its end is lists, slash, star. This is the thing.
+4. Resource: a long name, and its end is lists/*. This is the thing.
 5. These lines together are one statement. A statement is one sentence about a right.
 6. Where is the who? It does not stand in this text.
 7. Victor gives the text to the role counter. So the role is the who.
@@ -192,7 +192,7 @@ Total: about 19:08.
 2. Read it from the left: ARN, AWS, S3. Then come two empty places, for region and account.
 3. A bucket does not need them, because its name is enough to find it.
 4. Up to the name bookshop invoices, it means the bucket itself.
-5. With slash, lists, slash, star, it means the files in the folder lists.
+5. With /lists/*, it means the files in the folder lists.
 6. To show the names is a question to the bucket. To delete is an order for one file.
 7. So list bucket needs the first form, and delete object needs the second one.
 
@@ -200,8 +200,8 @@ Total: about 19:08.
 
 **Picture:** Three rings, one in the other, and beside them the end of the name. At “lists, slash, star” the small ring holds the files of the folder lists: “.../lists/*”. At “shorter” the middle ring holds the full bucket with the twelve invoices: “arn:aws:s3:::bookshop-invoices/*”. At “alone” the outer ring holds the full account: buckets, servers, users: “*”. At “Action” three short lines beside each other: s3:DeleteObject, s3:*, *. Then the rings go, and the editor shows all.json with "Action": "*" and "Resource": "*", red. At the last sentence the four cards of step 8 come back: “The role counter” | “may” | “do everything” | “with everything”.
 
-1. The star means: any text fits here. After lists, slash, it takes each file in this folder.
-2. Make the name shorter: bookshop invoices, slash, star. Now each invoice fits too.
+1. The star means: any text fits here. After lists/, it takes each file in this folder.
+2. Make the name shorter: bookshop-invoices/*. Now each invoice fits too.
 3. And a star alone fits each thing in the account: all buckets, all servers, all users.
 4. The same at Action: S3, colon, star is each action for files. A star alone is all.
 5. Now Victor opens the policy of his script. Action: star. Resource: star.
@@ -351,11 +351,11 @@ Total: about 19:08.
 **Picture:** The terminal, title “practice (moto)”: bash -u count-invoices.sh with “invoices: 12” and “count-invoices.sh: line 9: LIST: unbound variable”. At “unbound” the word LIST with an empty frame beside it. Then aws s3 ls s3://bookshop-invoices/lists/ with the line “... 624 names.txt”: at “still there” the paper lies in the folder lists, blue. Then the editor: line 2, set -euo pipefail, and the last line with $LISTS, the S green. At the last sentence two walls side by side: “set -u: a name with no value” and “the policy: each wrong order”.
 
 1. Now Victor repairs the letter too. First he asks: can bash find it for him?
-2. He starts the script with minus U. Then bash stops at a name that has no value.
+2. He starts the script with -u. Then bash stops at a name that has no value.
 3. Line nine: LIST, unbound variable. The script stops before it deletes.
 4. The list is still there. It shows him that the script did not come to its end.
 5. So he writes the letter, and adds strict mode: the script now stops at an error.
-6. Does he still need the short policy? Yes. Minus U finds only a name with no value.
+6. Does he still need the short policy? Yes. The option -u finds only a name with no value.
 7. A wrong name that has a value goes through. The policy stops this one too.
 
 ### 27. What is a condition?
@@ -365,7 +365,7 @@ Total: about 19:08.
 1. The paper of the doctor had one more part: until when. A statement can have such a part too.
 2. A condition is one more test. The statement counts only when the test is true.
 3. For example: the request must come from this one address, the computer that runs the script.
-4. Now a stranger steals the short keys of the role, and asks from a different place.
+4. Now a stranger steals the temporary keys of the role, and asks from a different place.
 5. The test is false, so the statement does not count. No sentence fits, and the answer is no.
 6. This part comes from the documentation of AWS. Moto does not test a condition for files.
 
@@ -388,7 +388,7 @@ Total: about 19:08.
 1. This role was easy: one script, and one kind of night. An old role often has many jobs.
 2. One night is not enough there. A report runs one time in a month, and a tax job each quarter.
 3. So look at ninety days, also at the end of a quarter.
-4. Then take away one service, and wait some days before the next one.
+4. Then take away one service, and wait a few days before the next one.
 5. Keep the old policy in Git. If something important stops, one command brings it back.
 6. A refused request is not bad here. It shows you a job that nobody knew.
 7. Give this job its one sentence, and not the star.

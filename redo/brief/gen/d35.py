@@ -85,7 +85,7 @@ S2 = """These lines name the region, and ask AWS for the number of the account. 
 """ + cut(MAIN, at(MAIN, 'provider "aws"'), at(MAIN, "data ")) + """
 ```
 
-The provider looks for credentials in the same places as the `aws` command. First it reads the variables of the terminal, then the files of `~/.aws`. So a sign-in with `aws login` is enough for both. An older tool can say that it finds no credentials. Then this line puts the short keys into the terminal:
+The provider looks for credentials in the same places as the `aws` command. First it reads the variables of the terminal, then the files of `~/.aws`. So a sign-in with `aws login` is enough for both. An older tool can say that it finds no credentials. Then this line puts the temporary keys into the terminal:
 
 ```bash
 $ eval "$(aws configure export-credentials --format env)"
@@ -342,7 +342,7 @@ T3 = step("Move the state into its own bucket", 7,
     "`9 added`. The bucket has the file `invoices.tfstate`, and the plan says `No changes.`",
     "cd ~/invoices/access\nterraform init\nterraform apply\ncd ~/invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan")
 T4 = step("Try what the role for the plan may not do", 5,
-    ["Run the first two lines. This terminal now has the short keys of the role `teashop-plan`.",
+    ["Run the first two lines. This terminal now has the temporary keys of the role `teashop-plan`.",
      "Run the plan. Then try to read the invoice, and to turn the switches off.",
      "Run the last two lines. You are Peter again."],
     "`assumed-role/teashop-plan`, and `No changes.` The invoice gives `403`, the change gives `AccessDenied`. At the end, `user/peter`.",
@@ -427,7 +427,7 @@ L = {
     "lead": "For three months, everybody was able to read the invoices of a shop, because somebody opened a bucket by hand. Peter writes the lock into the code, and a pipeline with no stored key checks it each night.",
     "goal": "By the end, you can build a private bucket with Terraform, and share its state with a lock. You can let a pipeline work with no stored key, and find a change that somebody made by hand.",
     "before": [
-        {"id": "d13", "idea": "A person signs in and gets short keys. A role is a name with rights, and a program borrows it."},
+        {"id": "d13", "idea": "A person signs in and gets temporary keys. A role is a name with rights, and a program borrows it."},
         {"id": "d33", "idea": "The state joins your files with the real things. A shared state needs one place and a lock."},
         {"id": "d34", "idea": "`terraform test` with a mock provider checks your files with no real cloud."}],
     "warmup": {
@@ -502,7 +502,7 @@ L = {
     "terms": [
         {"term": "Bucket", "plain": "A store for files in Amazon S3, with a name."},
         {"term": "Block public access", "plain": "Four switches in front of a bucket. With all four on, no rule can open it for everybody."},
-        {"term": "Credentials", "plain": "The proof of who you are, for example short keys after a sign-in."},
+        {"term": "Credentials", "plain": "The proof of who you are, for example temporary keys after a sign-in."},
         {"term": "Remote state", "plain": "The state in one place that all computers of the team use."},
         {"term": "State lock", "plain": "A small file beside the state. It stops a second run."},
         {"term": "OIDC", "plain": "A way to sign in with a signed pass from another system, and with no stored key."},

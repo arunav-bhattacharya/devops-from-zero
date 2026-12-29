@@ -18,7 +18,7 @@
     s += O.words(AX + AW / 2, 418, 'Which address has the calendar?', { on: 3, off: 4, wait: '@address' }, { a: 'middle' });
     s += O.sheet('s2', AX, 366, AW, { icon: 'configmap', name: 'clinic-config', kind: 'ConfigMap', code: 1, rows: [['CALENDAR_URL', 'calendar-old', { wait: '@names' }]] }, { on: 4, now: ['4@configmap'], wait: '@configmap' });
     s += part(O.chip(BX + 4, 382, 'calendar-old', 40, { a: 'start' }), KP({ on: 5, wait: '@old' })) + part(O.chip(BX + BW - 4, 434, 'calendar-new', 40), KP({ on: 6, wait: '@new' }));
-    s += t.term(96, 494, 1088, 152, 'Terminal of Grace: the cluster of the clinic', { on: 5, now: ['5@log'], wait: '@grace' }) + k.lines(96, 490, 1088, [['$ kubectl logs deployment/clinic', { on: 5, now: ['5@log'], wait: '@reads' }], ['booking page 1.3, calendar: ' + k.SND('http://calendar-old'), { on: 5, now: ['5@asks'], wait: '@asks' }], [k.RED('no calendar at http://calendar-old: ...'), { on: 6, now: ['6@nobody'], wait: 0 }]], 31);
+    s += t.term(96, 494, 1088, 152, 'Grace’s terminal: the cluster of the clinic', { on: 5, now: ['5@log'], wait: '@grace' }) + k.lines(96, 490, 1088, [['$ kubectl logs deployment/clinic', { on: 5, now: ['5@log'], wait: '@reads' }], ['booking page 1.3, calendar: ' + k.SND('http://calendar-old'), { on: 5, now: ['5@asks'], wait: '@asks' }], [k.RED('no calendar at http://calendar-old: ...'), { on: 6, now: ['6@nobody'], wait: 0 }]], 31);
     return { s: s, dy: 0, go: G.go(6, [O.podsLife('p2', 'aa', []), O.podsLife('c2', 'a.', [[5, '@old-200', '..'], [6, '@moved', '.a']])]) };
   };
 

@@ -405,10 +405,10 @@ SECTIONS = [
      "q": "It is still one machine. How does a second copy stay equal?", "next": "The first copy dies. What must happen, and in which order?",
      "refs": [docs("AWS: a second zone", A + "Concepts.MultiAZSingleStandby.html"), docs("Postgres: synchronous replication", "https://www.postgresql.org/docs/18/warm-standby.html#SYNCHRONOUS-REPLICATION"), docs("AWS: price file for Frankfurt", "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv")]},
     {"h": "First off, then on", "steps": [16, 18], "still": "18.96", "body": S5, "try": T5, "terminal": D("laptop"), "no_figure": FILM,
-     "q": "The first copy dies. What must happen, and in which order?", "next": "The second copy takes orders. Does the shop come back alone?",
+     "q": "The first copy dies. What must happen, and in which order?", "next": "The second copy takes orders. Does the shop come back by itself?",
      "refs": [docs("AWS: failover", A + "Concepts.MultiAZ.Failover.html"), docs("Postgres: pg_promote", "https://www.postgresql.org/docs/18/functions-admin.html")]},
     {"h": "The part that your app must do", "steps": [19, 23], "still": "20.96", "body": S6, "figure": F6, "try": T6, "terminal": D("laptop"),
-     "q": "The second copy takes orders. Does the shop come back alone?", "next": "A dead machine is no problem now. And a wrong command?",
+     "q": "The second copy takes orders. Does the shop come back by itself?", "next": "A dead machine is no problem now. And a wrong command?",
      "refs": [docs("AWS: best practices, names and a test of the failover", A + "CHAP_BestPractices.html"), docs("AWS: restart with a failover", A + "USER_RebootInstance.html")]},
     {"h": "Days, a second database, and a no", "steps": [24, 27], "still": "25.96", "body": S7, "try": T7, "terminal": D("cloud"), "no_figure": FILM,
      "q": "A dead machine is no problem now. And a wrong command?", "next": "Who does what, from now on?",
@@ -423,7 +423,7 @@ L = {
     "lead": "The disk of the Teashop database dies on a Sunday. A second copy is ready, but only one person knows how to use it. Kate gives this work to the cloud, and she finds out what stays hers.",
     "goal": "By the end, you can write a managed database as code, and say for each task if the cloud or your team does it.",
     "before": [
-        {"id": "d12", "idea": "A zone is one or more data centres with their own power. A private subnet has no way in from the internet."},
+        {"id": "d12", "idea": "A zone is one or more data centers with their own power. A private subnet has no way in from the internet."},
         {"id": "d74", "idea": "Postgres writes each change into its journal first. A copy and the journal give each moment after the copy."},
         {"id": "d35", "idea": "Terraform reads a text and builds it in the cloud. moto answers like AWS on your laptop."}],
     "warmup": {

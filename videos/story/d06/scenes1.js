@@ -12,7 +12,7 @@
     s += t.cmd(tx, 306, w, '$ cat /srv/reports/sales-2026-12.csv', o(2, '@cat', Object.assign({ now: ['2@cat'] }, C5)));
     D.BOOKS.forEach(function (q, i) { s += t.cmd(tx, 362 + i * 54, w, q + ',' + D.OLD[i], o(2, L(2, '@reads', 0) + i * 110, { off: '5@starts', now: i > 3 ? ['2@three'] : [] })); });
     s += t.term(X, 226, W, 150, 'Terminal', o(5, '@starts+200')) + t.cmd(tx, 290, w, '$ sudo -u report sales-report', o(5, '@sudo', { now: ['5@sudo'] })) + t.cmd(tx, 324, w, '/usr/local/bin/sales-report: line 12:', o(6, '@sees')) + t.cmd(tx, 356, w, '/srv/reports/sales-2026-12.csv: ' + D.red('Permission denied'), o(6, '@sees', { now: ['6@permission'] }), 1);
-    s += D.card(X, 398, 1088, 240, '', o(5, '@way', { off: '7@each' })) + '<g id="g2w">' + D.tag(X + 150, 470, 'victor', o(5, '@way', { off: '7@each' }), 1.25) + t.ar('M' + (X + 268) + ',470 H' + (X + 376), [X + 388, 470], o(5, '@minus', { off: '7@each' }), k.NAVY, { w: 3.4, k: 1.3 }) + D.tag(X + 510, 470, 'report', o(5, '@report', { off: '7@each' }), 1.25) + t.txt(X + 640, 479, 'The same user as in the night', { on: 5, off: '7@each', wait: '@report' }, { s: 'font-size:26px;font-weight:600' }) + '</g>';
+    s += D.card(X, 398, 1088, 240, '', o(5, '@way', { off: '7@each' })) + '<g id="g2w">' + D.tag(X + 150, 470, 'victor', o(5, '@way', { off: '7@each' }), 1.25) + t.ar('M' + (X + 268) + ',470 H' + (X + 376), [X + 388, 470], o(5, '@report', { off: '7@each' }), k.NAVY, { w: 3.4, k: 1.3 }) + D.tag(X + 510, 470, 'report', o(5, '@report', { off: '7@each' }), 1.25) + t.txt(X + 640, 479, 'The same user as in the night', { on: 5, off: '7@each', wait: '@report' }, { s: 'font-size:26px;font-weight:600' }) + '</g>';
     s += D.big(X + 544, 594, 'Permission denied', 58, '#B24A31', o(6, '@permission', { off: '7@each' }));
     // the job
     s += D.card(R, 112, RW, 264, '<g class="own">' + D.gear(R + 62, 176, 42, D.USER.report) + '</g>' + text(R + 124, 164, 'The job', { s: 'font-size:28px;font-weight:700' }), o(3, '@program', { now: ['3@program'] })) + part(D.mono(R + 124, 200, 'sales-report', 22, 0, 0, 650), KP(o(3, '@job')));
@@ -35,7 +35,7 @@
   // step 3
   S[3] = function () {
     var s = '', X = 818, y = 112, hd, T = {}, g = D.at(-72, 18), i, v;
-    s += D.hall({ on: 0, now: ['1@theatre', '1@door'] }); for (i = 0; i < 3; i++) s += D.open('h3o' + i, i, o(0, 0));
+    s += D.hall({ on: 0, now: ['1@theater', '1@door'] }); for (i = 0; i < 3; i++) s += D.open('h3o' + i, i, o(0, 0));
     s += list(y, o(1, '@list'), 0, [o(2, '@owner', { now: ['2@owner'] }), o(2, '@group', { now: ['2@group'] }), o(2, '@others', { now: ['2@others', '4@counts'] })]);
     [0, 1, 2].forEach(function (i) { v = y + 74 + i * 80 + 36; s += part(D.eye(X + W3 - 88, v, 1), KP(o(3, '@look', { cls: 'keep' }))) + part(D.pencil(X + W3 - 40, v, i < 2 ? 1 : 0), KP(o(3, '@change'))); });
     s += t.txt(X + 26, y + 356, 'Eye: look', { on: 3, wait: '@look' }, { c: 'k', s: 'font-size:22px' }) + t.txt(X + 156, y + 356, 'Pencil: also change', { on: 3, wait: '@change' }, { c: 'k', s: 'font-size:22px' });

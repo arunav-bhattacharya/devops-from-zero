@@ -320,7 +320,7 @@ STORY = {
         "In step 25 the first order after the stop came in the same five seconds in which the next order was due.",
     ],
     "poster": "1.96", "fine": ["morning", "evening", "string"],
-    "say": {"AI": "A I", "assistant.py": "assistant dot P Y", "PostgreSQL": "Postgres Q L", "shop.log": "shop dot log", "database.log": "database dot log", "report.log": "report dot log", "checked.txt": "checked dot text"},
+    "say": {"assistant.py": "assistant dot P Y", "shop.log": "shop dot log", "database.log": "database dot log", "report.log": "report dot log", "checked.txt": "checked dot text"},
     "view": {"open": [1], "analogy": [7, 8], "back": [9], "job": [11, 25], "where": [2, 25], "when": [29], "dos": [30],
              "hard": {"places and a leak": [3, 4, 5], "the model asks, the program does": [10], "read and not read": [11, 12, 13, 14], "a count shows what no log line says": [15], "small rights": [16, 17, 18, 19], "evidence, its check and its limit": [20, 21, 22, 23], "a test proves the cause": [25], "right answers, sure voice": [26, 27, 28]}},
     "steps": S,

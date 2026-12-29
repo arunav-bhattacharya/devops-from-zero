@@ -24,7 +24,7 @@
   // step 12: three days, and who makes the file
   S[12] = function () {
     k.dir = '~'; var s = '', T = {}, P = [96, 467, 838], w = 346, y = 192, h = 366, i, mid = function (i) { return P[i] + w / 2; };
-    s += t.txt(640, 150, 'Who makes the file is its owner', { on: 2, wait: '@makes' }, { a: 'middle', s: 'font-size:42px;font-weight:700;fill:#1F4FA8' }) + t.txt(640, 150, 'Why does it belong to root?', { on: 0, off: '2@makes' }, { a: 'middle', s: 'font-size:42px;font-weight:700' });
+    s += t.txt(640, 150, 'The maker of the file is its owner', { on: 2, wait: '@makes' }, { a: 'middle', s: 'font-size:42px;font-weight:700;fill:#1F4FA8' }) + t.txt(640, 150, 'Why does it belong to root?', { on: 0, off: '2@makes' }, { a: 'middle', s: 'font-size:42px;font-weight:700' });
     s += D.card(P[0], y, 1088, h, k.fileSign(500, y + 170, 190, 'bad') + D.mono(500, y + 304, D.F12, 26, 0, 'middle', 650), o(0, 0, { off: 3, now: ['1@file'] })) + D.tag(820, y + 170, 'root', o(0, 0, { off: 3, now: ['1@root', '2@owner'] }), 1.9);
     var head = function (i, a, b, on, w0, day, now, mon) { return D.card(P[i], y, w, h, text(P[i] + 22, y + 48, a, { s: 'font-size:27px;font-weight:700' }) + (b ? text(P[i] + 22, y + 80, b, { c: 'k', s: 'font-size:22px' }) : ''), o(on, w0, { now: now || [] })) + (day ? D.cal(P[i] + w - 98, y + 16, mon || 'Dec', day, o(on, w0), .7) : D.night(P[i] + w - 54, y + 52, 34, o(on, w0))); };
     // most nights

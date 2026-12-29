@@ -32,7 +32,7 @@ What does a second copy protect you from? It depends on its place:
 | What fails | Two copies in one zone | Two copies in two zones |
 |---|---|---|
 | One program or one server | The app is open | The app is open |
-| The power of one data centre | The app can be closed | The app is open |
+| The power of one data center | The app can be closed | The app is open |
 | One full zone | The app is closed | The app is open |
 | One full region | The app is closed | The app is closed |
 
@@ -44,7 +44,7 @@ S1 = """Choose the region first, and then use two of its zones. A name of AWS ha
 
 | | Region | Zone |
 |---|---|---|
-| What it is | A part of the world | One or more data centres in a region |
+| What it is | A part of the world | One or more data centers in a region |
 | Distance | Often in a different country | At most about 100 km from the other zones |
 | What it protects you from | The loss of a full region | The loss of power, a fire, a flood |
 | Copies of data | You must set them up | Fast enough for a copy of each change |
@@ -351,7 +351,7 @@ SECTIONS = [
 
 L = {
     "id": "d12", "format": 2, "title": "A small network in the cloud", "minutes": 75, "film": "d12-concept", "terminal": {"dir": "practice-desk-network", "branch": ""},
-    "lead": "A doctor opens a patient file, and the page stays white for five hours. The team pays for two copies of the app, but both copies are in one data centre, and it has no power.",
+    "lead": "A doctor opens a patient file, and the page stays white for five hours. The team pays for two copies of the app, but both copies are in one data center, and it has no power.",
     "goal": "By the end, you can plan and check a small network in two zones. You can also limit the rights of a program, and count the cost.",
     "before": [
         {"id": "d10", "idea": "A program is reached by an address and a port, and a name stands for the address."},
@@ -424,7 +424,7 @@ L = {
          "options": ["The page, but more slowly", "No connection, because nothing listens on this port", "A wrong address from DNS", "An expired certificate"],
          "answer": 1, "why": "A server has many ports, and a program answers only on its own. The address is right and the port is wrong, so the check of the load balancer fails."}],
     "terms": [
-        {"term": "Zone", "plain": "One or more data centres in a region, such as Frankfurt, with their own power and their own cables. The full name in AWS is Availability Zone."},
+        {"term": "Zone", "plain": "One or more data centers in a region, such as Frankfurt, with their own power and their own cables. The full name in AWS is Availability Zone."},
         {"term": "Private and public address", "plain": "A private address, such as 10.0.1.5, works only in its own network. A public address exists one time in the world, so the internet can find it."},
         {"term": "VPC", "plain": "Your private network in the cloud, with a block of addresses that you choose."},
         {"term": "Subnet", "plain": "A small block of the addresses of a network, for example 10.0.1.0/24 with 256 addresses. In AWS, it stands in one zone."},

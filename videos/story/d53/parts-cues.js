@@ -11,7 +11,7 @@ KIT.cues = {"2": [[2, "counts", "look", "counts its answers", 0], [3, "nine", "b
  "12": [[3, "share", "look", "error share", 0], [5, "name", "look", "value", 0], [6, "not", "bad", "the page does not say it", 0]],
  "13": [[4, "stat", "look", "Stat", 0], [5, "panel", "look", "a panel", 0]],
  "14": [[2, "guess", "look", "its unit", 0], [4, "chooses", "look", "Percent (0.0-1.0)", 0], [5, "old", "look", "0.917##3", 0], [6, "milliseconds", "look", "100 ms", 0]],
- "15": [[1, "eighty", "bad", "It gets red at 80", 0], [7, "threshold", "look", "threshold", 0], [8, "says", "bad", "No colour helps now", 0]],
+ "15": [[1, "eighty", "bad", "It gets red at 80", 0], [7, "threshold", "look", "threshold", 0], [8, "says", "bad", "No color helps now", 0]],
  "16": [[4, "answer", "bad", "no answer", 0], [6, "nobody", "bad", "0.0 req/s", 0]],
  "17": [[2, "ninety", "look", "number 95: 414 ms", 0], [6, "together", "look", "Read the four numbers together", 0]],
  "18": [[3, "began", "look", "09:55", 0]],

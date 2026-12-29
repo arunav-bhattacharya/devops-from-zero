@@ -397,7 +397,7 @@ SECTIONS = [
      "refs": [{"title": "GitHub: deployments and environments", "url": ENVDOC, "kind": "docs"},
               {"title": "GitHub: manage environments", "url": HOW + "deploy/configure-and-manage-deployments/manage-environments", "kind": "docs"},
               {"title": "GitHub: review a deployment", "url": HOW + "deploy/configure-and-manage-deployments/review-deployments", "kind": "docs"}]},
-    {"h": "From a tag to an image", "steps": [15, 17], "still": "16.96", "body": S5, "try": T5, "no_figure": "The film has the full way in one picture. Three surprises with a reason and a cure are a table.",
+    {"h": "From a tag to an image", "steps": [15, 17], "still": "16.96", "body": S5, "try": T5, "no_figure": "The film has the full path in one picture. Three surprises with a reason and a cure are a table.",
      "q": "How does a tag become an image, and how do you check it?",
      "next": "The first release is out. What changes in the next months?",
      "refs": [{"title": "GitHub: the container registry", "url": GHCR, "kind": "docs"},

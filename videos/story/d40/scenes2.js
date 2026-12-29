@@ -6,7 +6,7 @@
     k.dir = 'bookshop-shop';
     var s = '', go = {}, X = 96, W = 590, RX = 702, RW = 482, F = k.YAML(), PW = 146, px = function (i) { return RX + 14 + i * (PW + 8); }, PY = 470;
     s += t.ide(X, 112, W, 262, 'bookshop.yaml', { on: 0, now: ['2@file'] }); [0, 1, 2, 3, 4, 5].forEach(function (i) { s += t.src(X + 12, 184 + i * 34, W - 24, i + 1, F[i], { on: 0, now: i === 5 ? ['2@number'] : i === 1 ? ['1@deployment'] : [] }); });
-    s += t.term(X, 390, W, 132, 'Terminal of Sam', { on: 3, now: ['3@sends'], wait: '@sends' }) + t.cmd(X + 12, 460, W - 24, '$ kubectl apply -f bookshop.yaml', { on: 3, now: ['3@kubectl'], wait: '@sends' }) + t.cmd(X + 12, 494, W - 24, 'deployment.apps/bookshop created', { on: 3, now: [], wait: '@stores' });
+    s += t.term(X, 390, W, 132, 'Sam’s terminal', { on: 3, now: ['3@sends'], wait: '@sends' }) + t.cmd(X + 12, 460, W - 24, '$ kubectl apply -f bookshop.yaml', { on: 3, now: ['3@kubectl'], wait: '@sends' }) + t.cmd(X + 12, 494, W - 24, 'deployment.apps/bookshop created', { on: 3, now: [], wait: '@stores' });
     s += k.duoI('deployment', RX, 112, RW, 'Deployment', 'The plan for one app', { on: 1, now: ['1@deployment'], wait: '@deployment' }, {}, { on: 1, wait: '@plan' });
     [['image', 'Which image', '@image'], ['settings', 'Which settings', '@settings'], ['pod', 'How many copies', '@many']].forEach(function (q, i) { s += k.one(RX, 222 + i * 62, RW, q[0], q[1], { on: 1, now: i === 2 ? ['1@many', '2@copies'] : ['1' + q[2]], wait: q[2] }); });
     s += part(tx(RX + RW - 24, 222 + 124 + 35, '3', 27, 'end', 750), KP({ on: 2, wait: '@three' }));
@@ -45,7 +45,7 @@
   S[7] = function () {
     k.dir = 'bookshop-shop';
     var s = '', go = {}, W = 712, RX = 824, RW = 360, y = function (i) { return 180 + i * 33; }, DY = 296, A = { on: 3, now: [] };
-    s += t.term(96, 112, W, 158, 'Terminal of Sam', { on: 3, now: ['3@sees'], wait: 0 }) + t.cmd(108, y(0), W - 24, '$ kubectl get replicasets -l app=bookshop', { on: 3, now: ['3@kubectl'], wait: '@kubectl' }) + t.cmd(108, y(1), W - 24, 'NAME                  DESIRED   CURRENT   READY   AGE', { on: 3, now: [], wait: '@replicasets' }) + t.cmd(108, y(2), W - 24, 'bookshop-6f66667cd7   3         3         3       8s', { on: 3, now: ['3@three'], wait: '@replicasets+200' });
+    s += t.term(96, 112, W, 158, 'Sam’s terminal', { on: 3, now: ['3@sees'], wait: 0 }) + t.cmd(108, y(0), W - 24, '$ kubectl get replicasets -l app=bookshop', { on: 3, now: ['3@kubectl'], wait: '@kubectl' }) + t.cmd(108, y(1), W - 24, 'NAME                  DESIRED   CURRENT   READY   AGE', { on: 3, now: [], wait: '@replicasets' }) + t.cmd(108, y(2), W - 24, 'bookshop-6f66667cd7   3         3         3       8s', { on: 3, now: ['3@three'], wait: '@replicasets+200' });
     s += k.duoI('deployment', 96, 112, 348, 'Deployment', 'Makes no Pods itself', { on: 1, off: 3, now: ['1@deployment'], wait: '@deployment' }, {}, { on: 1, off: 3, wait: '@not' }) + k.duoI('replicaset', 460, 112, 348, 'ReplicaSet', 'Makes the Pods', { on: 1, off: 3, now: ['1@replicaset'], wait: '@replicaset' }, {}, { on: 1, off: 3, wait: '@makes#2' });
     s += k.duo(RX, 112, RW, 'ReplicaSet', 'One template, one number', { on: 2, off: 4, now: ['2@one'], wait: '@replicaset' }, NAVY, 0, { on: 2, off: 4, wait: '@one' });
     s += k.ring(120 + 9 * 12 + 5, y(2) - 12, 110, 24, 5, { on: 4, off: 5, wait: '@name' }) + k.ring(120 + 22 * 12 - 3, y(2) - 14, 18, 28, 5, { on: 3, off: 4, wait: '@wanted' }) + k.ring(120 + 42 * 12 - 3, y(2) - 14, 18, 28, 5, { on: 3, off: 4, wait: '@ready' });

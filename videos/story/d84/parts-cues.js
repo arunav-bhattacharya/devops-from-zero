@@ -6,7 +6,7 @@ KIT.cues = {"2": [[6, "good", "good", "200 = the request was good", 0], [7, "cri
  "7": [[6, "command", "bad", "His word was read as a command", 0]],
  "8": [[6, "normal", "good", "A normal word of SQL", 0]],
  "9": [[5, "codes", "bad", "BIRCH, 50 euros", 0]],
- "10": [[2, "glued", "bad", "Two writers, one line", 0], [3, "cannot", "bad", "and no colours", 0], [6, "cross", "good", "No text from outside crosses it", 0]],
+ "10": [[2, "glued", "bad", "Two writers, one line", 0], [3, "cannot", "bad", "and no colors", 0], [6, "cross", "good", "No text from outside crosses it", 0]],
  "12": [[5, "wrong", "bad", "This picture is wrong for code", 0]],
  "13": [[6, "costs", "good", "A change = a line on paper", 0]],
  "15": [[4, "database", "bad", "the full database", 0]],

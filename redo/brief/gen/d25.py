@@ -413,7 +413,7 @@ L = {
         {"q": "You add Python 3.15 to the matrix and remove 3.13. The rule on main stays as it is. The next pull request has only green checks, but the merge is closed. Why?",
          "options": ["The rule waits for `test (3.13)`, and this job does not exist any more", "The cache has the key of the old version", "A matrix needs two versions that follow each other", "GitHub does not know Python 3.15"],
          "answer": 0, "why": "The version is a part of the name of the check. A required name that no job has never gets a result, so GitHub waits for it. Change the names in the rule when you change the matrix."},
-        {"q": "A test is red, and you want its report. The step that uploads the report is grey. What is missing?",
+        {"q": "A test is red, and you want its report. The step that uploads the report is gray. What is missing?",
          "options": ["The option `--junitxml`", "A longer `retention-days`", "A second job with `needs: test`", "The line `if: ${{ !cancelled() }}` at this step"],
          "answer": 3, "why": "After a red step, GitHub does not start the next steps, if they have no condition of their own. With `!cancelled()`, the step also runs after a failure."},
         {"q": "You change one version in `requirements-dev.txt`. What does the cache of `pip` do in the next run?",

@@ -39,7 +39,7 @@ So keep the health check, because it finds a helper that is down. Then add three
 - Cost: what do you pay for the answers?
 - Quality: how many answers are right?"""
 
-S1 = """Connect each question of the call centre with a thing that you can measure. For a local model, Ollama sends most of these numbers with the last piece of each answer.
+S1 = """Connect each question of the call center with a thing that you can measure. For a local model, Ollama sends most of these numbers with the last piece of each answer.
 
 | The question | The number | Where it comes from |
 |---|---|---|
@@ -128,7 +128,7 @@ And the bag? @@BAG@@
 
 An instruction is not a lock. The old version has the sentence, and the model still did not follow it each time. So a good instruction helps, and only a measurement tells you how much."""
 
-S4 = """Write down two times, and not only one: the middle and the slowest. To get the middle, put all times in order and take the one in the centre. With an even number of times, take the average of the two in the centre.
+S4 = """Write down two times, and not only one: the middle and the slowest. To get the middle, put all times in order and take the one in the center. With an even number of times, take the average of the two in the center.
 
 The figure shows why one number is not enough.
 
@@ -374,7 +374,7 @@ L = {
         "why": "In our runs, this version got 24 questions with no rule, and it never said \"I do not know\". It invented gift cards, a repair service and a warranty. The status code was 200 each time."},
     "sections": SECTIONS,
     "analogy_part": 2,
-    "analogy": "The film compares the helper with a call centre. The manager asks how long the customer waited, what the call cost, and if the answer was right. These are your three numbers. The list of test calls is your `cases.json`, and a new worker who first answers the test calls is a new version at the gate. The picture stops at one place: a good worker gives the same answer tomorrow. A model can answer differently, so you count over many questions.",
+    "analogy": "The film compares the helper with a call center. The manager asks how long the customer waited, what the call cost, and if the answer was right. These are your three numbers. The list of test calls is your `cases.json`, and a new worker who first answers the test calls is a new version at the gate. The picture stops at one place: a good worker gives the same answer tomorrow. A model can answer differently, so you count over many questions.",
     "in_your_world": "You meet this when somebody writes \"I only changed the prompt\" in a pull request. Prompt is the usual word for the text that goes to a model, with the instruction in it. Such a change has no new line of code, so the tests of the code and the health check stay green. You also meet it when a company replaces a model with a newer version, and the answers of your app get longer over one night.",
     "mistake": "The usual mistake is to try two or three questions by hand and to say \"it sounds better\". The new version of Tom sounds better in each answer, also in the invented ones. A friendly sentence is no proof of a true one. Ask the same twenty questions before and after the change, with some that have no answer.",
     "compare": {
@@ -441,7 +441,7 @@ L = {
         {"term": "Token (of a model)", "plain": "A small piece of text: a word, a part of a word, or one character. It is not the secret token of an API."},
         {"term": "Hallucination", "plain": "An invented fact that a model writes in a sure sentence."},
         {"term": "Instruction of the app", "plain": "The text that tells the model how to answer. The app sends it with each question. It is often called the system prompt."},
-        {"term": "Middle value", "plain": "The value in the centre, when all values stand in order. Its usual name is median."},
+        {"term": "Middle value", "plain": "The value in the center, when all values stand in order. Its usual name is median."},
         {"term": "Test case", "plain": "A question together with the words of a right answer."},
         {"term": "Quality in percent", "plain": "The right answers divided by all answers of your test. It speaks only about these questions."},
         {"term": "Gate", "plain": "A stop with limits in front of the release. A version that breaks a limit does not go through."}],

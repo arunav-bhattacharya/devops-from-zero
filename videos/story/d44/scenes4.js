@@ -1,6 +1,6 @@
 /* Steps 13 to 18: the file of the Gateway, the certificate with a star, the door opens, the first route, two names through one door, one wrong letter. Files: labs/bookshop-shop. Lines of the terminals: redo/brief/runs/d44/film.log. */
 (function () {
-  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, D = k.d44, tx = k.tx, mo = k.mo, Y = D.Y, TT = 'Terminal of Sam, test cluster', H = D.H;
+  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, D = k.d44, tx = k.tx, mo = k.mo, Y = D.Y, TT = 'Sam’s terminal, test cluster', H = D.H;
 
   S[13] = function () {
     var s = '', W = 548, y = function (n) { return 174 + (n - 1) * 33; }, at = [[1, '@file'], [1, '@kind'], [1, '@name'], [1, '@name'], [2, '@class'], [2, '@class'], [3, '@listener'], [3, '@listener'], [4, '@port'], [4, '@port'], [5, '@host']], nw = [0, '1@kind', 0, '1@bookshop', 0, '2@class', '3@listener', 0, '4@port', '4@https', '5@star'], X = 668, WW = 516;

@@ -26,7 +26,7 @@
     DOORS.forEach(function (d, i) { var Y = y(i), o = { on: d[3], now: [], wait: d[4] };
       s += part('<rect class="hl" x="' + (BX - 38) + '" y="' + (Y - 118) + '" width="76" height="124" rx="12"/>' + V.doorD(BX, Y, 1.55), KP({ on: d[3], now: [d[3] + d[4]], wait: d[4] })) + t.ar('M392,' + (Y - 52) + ' H458', [472, Y - 52], Object.assign({}, o, { wait: d[5] }), '#7456A8');
       s += part('<rect class="hl" x="90" y="' + (Y - 104) + '" width="296" height="104" rx="14"/><rect class="sheet" x="96" y="' + (Y - 98) + '" width="284" height="92" rx="12"/>' + k.known(d[6], 136, Y - 52, 50) + text(172, Y - 59, d[0], V.fz(25)), KP({ on: d[3], now: [d[3] + d[4]], wait: d[4] })) + V.ltx(172, Y - 26, d[2], { on: d[3], wait: d[5] }, 20.5, C.vis[2], 600); });
-    s += V.pill(BX + 206, BY + 420, 'The colour: no door', 0, { on: 7, now: ['7@colour'], wait: '@colour' }, 22) + V.ctx(BX + 206, BY + 468, 'Nothing comes in', { on: 7, wait: '@nothing' }, 22, '#4A5670', 500);
+    s += V.pill(BX + 206, BY + 420, 'The color: no door', 0, { on: 7, now: ['7@color'], wait: '@color' }, 22) + V.ctx(BX + 206, BY + 468, 'Nothing comes in', { on: 7, wait: '@nothing' }, 22, '#4A5670', 500);
     return { s: s, dy: 0 };
   };
 

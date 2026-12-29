@@ -59,7 +59,7 @@
 | 29 | When is another tool better? |  | 44 s |
 | 30 | When is a simpler thing enough? |  | 28 s |
 | 31 | Dos and don’ts |  | 44 s |
-| 32 | The work is handed in |  | 38 s |
+| 32 | The work is handed in |  | 39 s |
 
 Total: about 20:48.
 
@@ -456,7 +456,7 @@ Total: about 20:48.
 
 **Picture:** David on the steps again (cu8-campus), some weeks later. At first Alice: her phone says 17:16, FIRING StoreAway; the page Homework is large: the graph goes up at 17:15, and the first line below says 17:15, no connection to the store. At “starts the store” the graph falls. A clock runs from 17:16 to 17:20. Then David at 17:50: his phone says “handed in” in green, and “closes at 18:00” below it. At “your turn” two short fields side by side: “name in the graph: …”, “name in the log: …”, and an equals sign between them.
 
-1. Some weeks later, the store stops again, at a quarter past five.
+1. A few weeks later, the store stops again, at a quarter past five.
 2. At sixteen minutes past, Alice gets the message.
 3. She opens the page. The graph goes up, and the line below it says: no connection to the store.
 4. She starts the store. At twenty past five, all is good again.

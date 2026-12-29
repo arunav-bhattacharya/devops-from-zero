@@ -380,7 +380,7 @@ L = {
     "terms": [
         {"term": "Alarm storm", "plain": "Hundreds of alarms close together, for example 300 in four minutes, usually from one or a few faults."},
         {"term": "Incident", "plain": "In this lesson: one cause together with all the alarms that it makes."},
-        {"term": "Rack", "plain": "A tall cupboard for servers in a data centre. One network box connects its servers with all others."},
+        {"term": "Rack", "plain": "A tall cupboard for servers in a data center. One network box connects its servers with all others."},
         {"term": "Hidden alarm", "plain": "An alarm in a group where most alarms have a different cause, so nobody looks at it."},
         {"term": "Split alarm", "plain": "An alarm with the same cause as a group, but outside of it."},
         {"term": "Likeness", "plain": "How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index."},

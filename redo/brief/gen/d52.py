@@ -258,7 +258,7 @@ T0 = step("Ask with the old name and with the new one", 6,
      "Run the first two lines of the box. The shop, Prometheus and Alertmanager start. The first start also builds the image.",
      "Run the next lines. They wait for the first visit, and ask with the old name.",
      "Run the last two lines. They show the page of the node exporter, and ask with the new name.",
-     "Open `localhost:9090/alerts` in the browser. Look at the colour of `DiskAlmostFull`."],
+     "Open `localhost:9090/alerts` in the browser. Look at the color of `DiskAlmostFull`."],
     "`no rows` for the old name. Then one line from the exporter, and a row with about 105 million bytes. In the browser, the broken rule is green.",
     FILES + "\ndocker compose up -d --wait\nsleep 30\n" + a(OLD) + "\ncurl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'\n" + a(NEW))
 T1 = step("Put a limit behind a query", 5,

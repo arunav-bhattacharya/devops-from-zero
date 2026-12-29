@@ -62,7 +62,7 @@ STEPS = [
              ["app", "redis"], [("kate", "req")], [("app", "Started", "mint"), ("redis", "Started", "mint")]),
         beat("Redis begins to read two million orders from its volume.", None,
              ["redis"], [("mount", "mine", 0, "back")], [("redis", "it reads its data", "sand")], vol={"open": 2}),
-        beat("The app asks Redis for the catalogue, and it gets no good answer.", None,
+        beat("The app asks Redis for the catalog, and it gets no good answer.", None,
              ["app"], [("net", "req"), ("net", "back", 1300, "back")], [("app", "no good answer", "danger")]),
         beat("So the app ends, and the browser of Kate finds no page.", None,
              ["app"], [], [("app", "Exited (1)", "danger")], ("app",), off=["net"]),
@@ -108,7 +108,7 @@ STEPS = [
              ["check"], [("mount", "mine", 0, "back")], [("mid", "1: starting", "danger")], ("app",), off=["net"], vol={"open": 2}),
         beat("Then Redis answers PONG, and the check ends with 0.", "Then Redis answers pong, and the check ends with zero.",
              ["check"], [], [("mid", "0: healthy", "mint")], ("app",), off=["net"], check={"state": "open"}),
-        beat("Only now does Compose start the app, and the app gets its catalogue.", None,
+        beat("Only now does Compose start the app, and the app gets its catalog.", None,
              ["app"], [("net", "req"), ("net", "back", 1300, "back")], [("app", "tools: 3, orders: 2000000", "mint")]),
     ], ("tip", "Do this", "Write a check that reads the answer, and wait for service_healthy.")),
 

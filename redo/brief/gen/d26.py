@@ -27,7 +27,7 @@ def job(name, file):
 
 RING1 = "      - name: Deploy\n" + code("repaired/deploy-1-alarm.yml").split("      - name: Deploy\n")[1]
 
-S0 = """Look at the grey steps of a run, and not only at the red ones. A grey step can be correct, or it can be an alarm that never rings. These are the last two steps of the old file:
+S0 = """Look at the gray steps of a run, and not only at the red ones. A gray step can be correct, or it can be an alarm that never rings. These are the last two steps of the old file:
 
 ```yaml .github/workflows/deploy.yml:9
       - name: Deploy
@@ -102,7 +102,7 @@ S2 = """Write `failure()` first, and then the exact step. This is the repaired f
 
 The second part decides which faults ring. When `Get the package` fails, the old version still runs, and nobody must get up. Do you want an alarm for each fault of the job? Then `failure()` alone is enough.
 
-A deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A cancelled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.
+A deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A canceled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.
 
 On GitHub, we tried both with a deploy that slept, and with shorter limits: one minute for the step, two for the job. The alarm ran only with the limit at the step.
 
@@ -284,7 +284,7 @@ T2 = step("Repair the alarm, and prove it", 5,
      "Run the first line of the box. No output means that the file is correct.",
      "Run the next two lines. They commit the repair and break the deploy again.",
      "Run the last line: a good run."],
-    "After the broken deploy: `✓ Ring the alarm` and `ALARM: The deploy failed`. After the good run: `- Ring the alarm`. Now the grey line is right.",
+    "After the broken deploy: `✓ Ring the alarm` and `ALARM: The deploy failed`. After the good run: `- Ring the alarm`. Now the gray line is right.",
     "uvx --from actionlint-py actionlint\ngit commit -am \"Ring after a failed deploy\"\n" + RUN + "deploy.yml -f break-deploy=true --why\n" + RUN + "deploy.yml")
 T3 = step("Be the runner for one step", 4,
     ["Run the first two lines of the box. They do the work of the runner: they make an empty file and give the id of your commit.",
@@ -316,7 +316,7 @@ T0["code"]["terminal"] = {"dir": "when-a-step-runs", "branch": ""}
 T5["code"]["terminal"] = {"dir": "bookshop", "branch": "tidy"}
 
 SECTIONS = [
-    {"h": "The alarm that did not ring", "steps": [1, 3], "still": "3.96", "body": S0, "try": T0, "no_figure": "The film shows the run and the grey step. Four results with the same properties are a table.",
+    {"h": "The alarm that did not ring", "steps": [1, 3], "still": "3.96", "body": S0, "try": T0, "no_figure": "The film shows the run and the gray step. Four results with the same properties are a table.",
      "q": "Why was the step for the alarm skipped?",
      "next": "The condition looks right. What does GitHub ask?",
      "refs": [{"title": "GitHub: the steps context, outcome and conclusion", "url": CTX + "#steps-context", "kind": "docs"}]},
@@ -367,8 +367,8 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 2,
     "analogy": "The film compares the conditions with three lamps in a stairwell. The normal lamp is on while the power is good: `success()`. The emergency lamp comes on only if the power fails: `failure()`. The exit sign is always on: `always()`. The alarm of Sam is an emergency lamp behind the normal lamp, so it can never come on. This picture stops at one place: a lamp can come on at any time, but a step gets only one turn.",
-    "in_your_world": "Open the page Actions of a project on GitHub, and click a red run. The grey steps under the red one had the hidden `success()`. A step that ran after the red one has its own condition. GitLab has the same idea with one word for a job: `when: on_success`, `when: on_failure` and `when: always`. In Jenkins, the block `post` has the parts `success`, `failure` and `always`.",
-    "mistake": "The usual mistake is a condition that names the fault but not the function: `if: steps.deploy.outcome == 'failure'`. It reads well, no tool finds a fault in it, and in each good run it is grey, as it must be. It fails on the one night when you need it. Break the step on purpose after each change of the alarm, and look for the tick.",
+    "in_your_world": "Open the page Actions of a project on GitHub, and click a red run. The gray steps under the red one had the hidden `success()`. A step that ran after the red one has its own condition. GitLab has the same idea with one word for a job: `when: on_success`, `when: on_failure` and `when: always`. In Jenkins, the block `post` has the parts `success`, `failure` and `always`.",
+    "mistake": "The usual mistake is a condition that names the fault but not the function: `if: steps.deploy.outcome == 'failure'`. It reads well, no tool finds a fault in it, and in each good run it is gray, as it must be. It fails on the one night when you need it. Break the step on purpose after each change of the alarm, and look for the tick.",
     "compare": {
         "title": "Three conditions for the same alarm",
         "head": ["What happens", "Only the outcome", "Only failure", "Both"],
@@ -396,12 +396,12 @@ L = {
         "run": "git switch main\ncp ../task/deploy.yml .github/workflows/deploy.yml\ngit commit -am \"The deploy of another team\"\nuv run ../practice_runner.py . deploy.yml",
         "steps": ["Run the commands above in the folder `bookshop`. The code is good, but the deploy is red. Read the message of `tar`: which part of the name is missing?",
                   "Run `actionlint`. It shows the path of the version. Repair the two faults that break this path, make a commit, and run the last command again.",
-                  "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are grey, and `actionlint` says nothing about them.",
+                  "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are gray, and `actionlint` says nothing about them.",
                   "Repair the two conditions. Make a commit, and run the broken deploy and the good deploy again."],
         "hints": ["The version leaves its job only through a job output. Compare the job `version` with the part about the next step.",
                   "The job `deploy` reads `needs.version`. Look at the list in its line `needs`.",
                   "An alarm runs after a fault. A log is useful after a good run and after a fault. These are two different functions."],
-        "done_when": "After the broken deploy, `Keep the log of the shop` and `Ring the alarm` have a tick, and the alarm names the version. After the good deploy, the log is kept and the alarm is grey."},
+        "done_when": "After the broken deploy, `Keep the log of the shop` and `Ring the alarm` have a tick, and the alarm names the version. After the good deploy, the log is kept and the alarm is gray."},
     "drill": {
         "title": "Write the job with the alarm from memory", "minutes": 8,
         "prompt": "Close this page. Write the job `deploy`. It needs `version` and `build`, and it puts the version into a variable. It deploys, and it rings only after a failed deploy. Then compare it with the answer.",
@@ -445,8 +445,8 @@ L = {
         {"cmd": "actionlint", "what": "Look for faults in the workflow files before you push them."},
         {"cmd": "echo \"name=value\" >> \"$GITHUB_OUTPUT\"", "what": "Write a step output, inside a workflow."}],
     "explain_back": {
-        "prompt": "A teammate says: \"Our alarm works. In each run I see that step, and it is grey because nothing failed.\" Explain what the grey step proves, and what you do next.",
-        "answer": "It proves nothing. A step is grey when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay grey after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."},
+        "prompt": "A teammate says: \"Our alarm works. In each run I see that step, and it is gray because nothing failed.\" Explain what the gray step proves, and what you do next.",
+        "answer": "It proves nothing. A step is gray when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay gray after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."},
     "interview": [
         {"q": "A cleanup step does not run when a test fails. What do you look at?",
          "a": "First the condition of the step. With no `if`, it has the hidden `success()`, and after a failure this is false. For a cleanup I write `!cancelled()`, or `always()` with a limit of five minutes if it must also run after a stop. Then I make a test fail on purpose and look if the step has a tick."},

@@ -37,7 +37,7 @@
 | 9 | A queue on the laptop |  | 36 s |
 | 10 | What is a message? |  | 38 s |
 | 11 | The same failure, a different answer |  | 33 s |
-| 12 | Who takes the message? |  | 35 s |
+| 12 | Who takes the message? |  | 36 s |
 | 13 | Why take and delete are two things |  | 32 s |
 | 14 | What is the visibility timeout? |  | 40 s |
 | 15 | The worker dies after the work |  | 34 s |
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | One wish, one parcel, and your turn |  | 40 s |
 
-Total: about 20:13.
+Total: about 20:14.
 
 ### 1. One wish, two parcels
 
@@ -153,7 +153,7 @@ Total: about 20:13.
 4. One program puts a piece of work there. Another program takes it later.
 5. Such a place is called a queue.
 6. You can rent one in the cloud. At AWS, it is SQS, the Simple Queue Service.
-7. It keeps each piece of work in more than one data centre, so one dead computer loses nothing.
+7. It keeps each piece of work in more than one data center, so one dead computer loses nothing.
 
 ### 9. A queue on the laptop
 
@@ -200,7 +200,7 @@ Total: about 20:13.
 4. The mail program is up again, and Peter starts the worker.
 5. Each line begins with the seconds since the start: message taken, email sent, message deleted.
 6. The queue is empty, and Ingrid has her email.
-7. It came some minutes late, but nobody saw an error.
+7. It came a few minutes late, but nobody saw an error.
 
 ### 13. Why take and delete are two things
 

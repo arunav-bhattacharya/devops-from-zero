@@ -13,7 +13,7 @@
   d.each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
   d.GR = function (q) { return '<tspan fill="#7FD3A2">' + q + '</tspan>'; }; d.RD = function (q) { return '<tspan fill="#FFA79C">' + q + '</tspan>'; }; d.GY = function (q) { return '<tspan fill="#9AA3B2">' + q + '</tspan>'; };
   // a line on the server, in a session: the prompt is a plain $
-  d.sh = function (x, y, w, s, o) { if (s !== '$ ' && !k.LINES[s]) throw new Error('no colours for: ' + s); return t.cmd(x, y, w, '<tspan fill="#C9CED8">$</tspan> ' + (k.LINES[s] || ''), o); };
+  d.sh = function (x, y, w, s, o) { if (s !== '$ ' && !k.LINES[s]) throw new Error('no colors for: ' + s); return t.cmd(x, y, w, '<tspan fill="#C9CED8">$</tspan> ' + (k.LINES[s] || ''), o); };
 
   k.known.add('telephone', 'Telephone', '#3F8F5F', '<path d="M-6.600,-5.400 c0,-1.200 1.600,-2 2.700,-1.900 c1.200,.1 2,2.600 2.100,3.600 c.1,1 -1.500,1.700 -1.400,2.500 c.2,1.700 2.900,4.400 4.600,4.600 c.8,.1 1.500,-1.500 2.500,-1.400 c1,.1 3.500,.9 3.600,2.100 c.1,1.100 -.7,2.700 -1.900,2.700 c-6.500,.3 -12.300,-5.500 -12.200,-12.200 Z" fill="#fff"/>');
   k.known.add('session', 'Session Manager', '#2F6F9F', '<rect x="-7.600" y="-6" width="15.200" height="12" rx="2.600" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M-4.200,-2.400 L-1.400,0 L-4.200,2.400 M.6,2.600 H4.200" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>');

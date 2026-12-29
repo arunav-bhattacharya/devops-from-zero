@@ -48,7 +48,7 @@
 
   S[4] = function () {
     k.dir = 'shop-code';
-    var s = '', T = Z.term(96, 112, 1088, 128, 'Terminal of Daniel', O(0, 0)), GX = 230, GG = 273;
+    var s = '', T = Z.term(96, 112, 1088, 128, 'Daniel’s terminal', O(0, 0)), GX = 230, GG = 273;
     s += T.s + T.l(0, '$ git grep -n DB_PASSWORD settings.py', O(1, '@searches', { h: 1 })) + T.l(1, 'settings.py:5:DB_PASSWORD = os.environ["DB_PASSWORD"]', O(1, '@there', { n: ['1@there'] }));
     s += k.ring(120 + 12 * 28 - 3, T.y(1) - 13, 12 * 25 + 6, 26, 5, O(2, '@program', { off: 3 }));
     s += Z.sheet(640, 330, 544, 120, k.known('settings', 700, 390, 66) + tx(752, 382, 'The value comes from outside', 26, 0, 650) + tx(752, 418, 'when the program starts', 24, 0, 600, C.MUT), O(2, '@value', { h: 1, off: 3 })) + t.ar('M620,390 H480 V268', [480, 256], O(2, '@outside', { off: 3 }), '#4F7DB8', { a: -90 }) + Z.word(330, 390, 'No password here', 'ok', O(2, '@no', { off: 3 }), 26);
@@ -69,7 +69,7 @@
 
   S[5] = function () {
     k.dir = 'shop-code';
-    var s = '', T = Z.term(96, 268, 1088, 372, 'Terminal of Daniel', O(0, 0)), GX = 168, GG = 187, CMD = "$ git log -p --oneline -S'DB_PASSWORD' settings.py", col = function (a) { return 276 + 12 * (a - 2); };
+    var s = '', T = Z.term(96, 268, 1088, 372, 'Daniel’s terminal', O(0, 0)), GX = 168, GG = 187, CMD = "$ git log -p --oneline -S'DB_PASSWORD' settings.py", col = function (a) { return 276 + 12 * (a - 2); };
     s += Z.sheet(96, 112, 730, 138, '', O(0, 0)) + Z.hist(GX, 156, GG, O(0, 0, { off: 4 }), { r: 18 }) + Z.hist(GX, 156, GG, O(4, '@two'), { r: 18, grey: [1, 3] });
     s += Z.p('<g id="r5"><circle class="own" cx="' + GX + '" cy="156" r="27" fill="none" stroke="' + C.SAND + '" stroke-width="5"/></g>', O(1, '@open', { off: 2 }));
     [0, 2].forEach(function (i) { s += Z.p('<circle class="own" cx="' + (GX + i * GG) + '" cy="156" r="26" fill="none" stroke="#4F8AEA" stroke-width="5"/>', O(4, i ? '@new' : '@old')); });

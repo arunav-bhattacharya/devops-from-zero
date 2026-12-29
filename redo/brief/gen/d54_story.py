@@ -317,7 +317,7 @@ step("Dos and don’ts",
 
 step("The work is handed in",
      "David on the steps again (cu8-campus), some weeks later. At first Alice: her phone says 17:16, FIRING StoreAway; the page Homework is large: the graph goes up at 17:15, and the first line below says 17:15, no connection to the store. At “starts the store” the graph falls. A clock runs from 17:16 to 17:20. Then David at 17:50: his phone says “handed in” in green, and “closes at 18:00” below it. At “your turn” two short fields side by side: “name in the graph: …”, “name in the log: …”, and an equals sign between them.",
-     "Some weeks later, the store stops again, at a quarter past five. At sixteen minutes past, Alice gets the message.",
+     "A few weeks later, the store stops again, at a quarter past five. At sixteen minutes past, Alice gets the message.",
      "She opens the page. The graph goes up, and the line below it says: no connection to the store.",
      "She starts the store. At twenty past five, all is good again.",
      "At ten to six, David hands in his work. The page says: handed in.",
@@ -342,7 +342,7 @@ story = {
         "The day with 864,000 lines is invented, made by a script of the lab. The number of the read lines is measured."],
     "poster": "1.96",
     "fine": ["morning", "nothing", "evening", "during", "string", "thing", "provisioning", "warning", "everything", "monitoring", "reading", "building", "something", "beginning", "homework"],
-    "say": {"Loki": "low-key", "Grafana": "gra-FAH-na", "UTC": "U T C", "JSON": "jason", "LogQL": "log Q L", "look.py": "look dot P Y", "ConnectionError": "connection error"},
+    "say": {"LogQL": "log Q L", "ConnectionError": "connection error"},
     "view": {"open": [1], "analogy": [7, 8], "back": [9], "job": [16, 27], "where": [2, 16, 22, 26], "when": [29, 30], "dos": [31],
              "hard": {"two names and two clocks": [3, 6], "a label finds, the text is read": [9, 13], "who puts the label on": [14, 15], "one moment on both sides": [17, 22], "an empty answer has two meanings": [27, 27]}},
     "steps": S}

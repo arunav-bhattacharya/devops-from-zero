@@ -58,7 +58,7 @@
 | 30 | Dos and don’ts |  | 40 s |
 | 31 | The ship with walls, and your turn |  | 36 s |
 
-Total: about 19:13.
+Total: about 19:14.
 
 ### 1. The test that made the live shop small
 
@@ -204,7 +204,7 @@ Total: about 19:13.
 **Picture:** The old room 123456789012 with the live table and, in a dashed corner, the test things. Two ways to split as two cards: “move production out” with the full live table, customers and a road, and a red clock “a night with no shop”; “move test out” with one empty table and a green tick. At “stays” the old room gets the sign “production”. At “brand new” an empty room comes above it: “top”. At “invitation” a letter goes from top to the old room, and at “joins” a line joins them. At “no shop” the room top stays empty but for one desk.
 
 1. Everything stands in one old account now. Which part moves out, test or production?
-2. To move a live table, the shop must stop, or two tables must agree for some hours.
+2. To move a live table, the shop must stop, or two tables must agree for a few hours.
 3. The test data has no worth. The script makes it new in each run. So the test moves.
 4. The old account stays as it is, and from now on, it is only production.
 5. And the top account? It is brand new, and no shop runs in it. You will see why.
@@ -410,7 +410,7 @@ Total: about 19:13.
 **Picture:** The opening again: Leo at his desk, the script with three times “good”. The ship from the side, now with a wall between “test” and “production” and the line above production, green. At “hole” the small hole comes again in the part test: the water stays there. At “sign in” the phone page of the shop: “Hello, Anna”. At “Your turn” the terminal, large: aws sts get-caller-identity --query Account --output text with a line of twelve pale places. Below it two questions for the viewer: “1. Is this number test or production?” and “2. Where is the wall?”.
 
 1. Think of this afternoon one last time. The script runs, and one word in the terminal is wrong.
-2. Now the ship has walls. The script makes a small table in test, and no customer feels it.
+2. Like a ship, the cloud now has walls. The small table is in test, and no customer feels it.
 3. And if it runs as admin in production, the rule above says no.
 4. Leo did not get more careful. The walls do this work for him.
 5. Now it is your turn. Before your next command in the cloud, ask for the number of the account.

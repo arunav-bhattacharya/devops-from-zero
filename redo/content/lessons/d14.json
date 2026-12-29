@@ -133,7 +133,7 @@
     10
    ],
    "still": "9.96",
-   "body": "Check four things before you call a server with Session Manager. If one of the first three is missing, the message is `TargetNotConnected`, and it does not say which one.\n\n| What | Where | In this lesson |\n|---|---|---|\n| Agent | On the server | It is in the Ubuntu image already |\n| Right | The role of the server | `AmazonSSMManagedInstanceCore` |\n| Way out | Port 443, to `ssm`, `ssmmessages` and `ec2messages` | Open by default |\n| Plugin | Your laptop | Version 1.2.764.0 or newer |\n\nA rule for the way in names the addresses that may call, as in [the plan of the network](#d12). The number after the slash says how much of the address is fixed:\n\n| In the rule | Who may call |\n|---|---|\n| `203.0.113.9/32` | One address: all four numbers are fixed |\n| `10.0.1.0/24` | 256 addresses: the first three numbers are fixed |\n| `0.0.0.0/0` | Each address of the internet: nothing is fixed |\n\nThe test server has a public address for its way out, but no rule lets a call in. A server in a private subnet has no public address. It uses a NAT gateway or private endpoints of AWS for the way out.\n\nThe same message also comes when the region of your profile is wrong.\n\nThe role has two policies. The first one is from AWS, for the agent. The second one is your own, for the app files:\n\n```json server-policy.json:12\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*/app/*\"\n    }\n  ]\n}\n```\n\nWho may take this role? Not a user, but the service EC2:\n\n```json server-trust.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"Service\": \"ec2.amazonaws.com\" },\n      \"Action\": \"sts:AssumeRole\"\n    }\n  ]\n}\n```\n\nThe lesson [An AWS account with no stored key](#d13) explains the two kinds of policy.\n\nEC2 gives the role to the server in an instance profile. This is only a cover around one role. The website makes it alone, and a script must make it.\n\nA program on the server gets the short keys from the address `169.254.169.254`. Only the server itself can reach it. AWS changes the keys by itself before they end. `server-up.sh` sets `HttpTokens=required`: a program must first get a token there. This makes it harder to steal the keys through a fault in the app.",
+   "body": "Check four things before you call a server with Session Manager. If one of the first three is missing, the message is `TargetNotConnected`, and it does not say which one.\n\n| What | Where | In this lesson |\n|---|---|---|\n| Agent | On the server | It is in the Ubuntu image already |\n| Right | The role of the server | `AmazonSSMManagedInstanceCore` |\n| Way out | Port 443, to `ssm`, `ssmmessages` and `ec2messages` | Open by default |\n| Plugin | Your laptop | Version 1.2.764.0 or newer |\n\nA rule for the way in names the addresses that may call, as in [the plan of the network](#d12). The number after the slash says how much of the address is fixed:\n\n| In the rule | Who may call |\n|---|---|\n| `203.0.113.9/32` | One address: all four numbers are fixed |\n| `10.0.1.0/24` | 256 addresses: the first three numbers are fixed |\n| `0.0.0.0/0` | Each address of the internet: nothing is fixed |\n\nThe test server has a public address for its way out, but no rule lets a call in. A server in a private subnet has no public address. It uses a NAT gateway or private endpoints of AWS for the way out.\n\nThe same message also comes when the region of your profile is wrong.\n\nThe role has two policies. The first one is from AWS, for the agent. The second one is your own, for the app files:\n\n```json server-policy.json:12\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*/app/*\"\n    }\n  ]\n}\n```\n\nWho may take this role? Not a user, but the service EC2:\n\n```json server-trust.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"Service\": \"ec2.amazonaws.com\" },\n      \"Action\": \"sts:AssumeRole\"\n    }\n  ]\n}\n```\n\nThe lesson [An AWS account with no stored key](#d13) explains the two kinds of policy.\n\nEC2 gives the role to the server in an instance profile. This is only a cover around one role. The website makes it alone, and a script must make it.\n\nA program on the server gets the temporary keys from the address `169.254.169.254`. Only the server itself can reach it. AWS changes the keys by itself before they end. `server-up.sh` sets `HttpTokens=required`: a program must first get a token there. This makes it harder to steal the keys through a fault in the app.",
    "try": {
     "title": "Make the parts, but no server",
     "minutes": 6,
@@ -175,7 +175,7 @@
      "kind": "docs"
     },
     {
-     "title": "AWS: the short keys on a server",
+     "title": "AWS: the temporary keys on a server",
      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html",
      "kind": "docs"
     }
@@ -519,7 +519,7 @@
     "With a role that allows only this"
    ],
    "answer": 3,
-   "why": "The role gives short keys to the programs on the server. No stored key is on the disk or in the script, and the policy allows only to read these files."
+   "why": "The role gives temporary keys to the programs on the server. No stored key is on the disk or in the script, and the policy allows only to read these files."
   }
  ],
  "terms": [
@@ -549,7 +549,7 @@
   },
   {
    "term": "Instance role",
-   "plain": "The rights of a server. Programs on it get short keys, and no key is on the disk."
+   "plain": "The rights of a server. Programs on it get temporary keys, and no key is on the disk."
   },
   {
    "term": "Alarm",
@@ -597,7 +597,7 @@
   },
   {
    "q": "How does a program on a server read from a closed bucket, with no key on the disk?",
-   "a": "The server has a role with a policy for this bucket. The command line and the libraries of AWS ask an address that only the server can reach, and they get short keys. AWS changes these keys by itself."
+   "a": "The server has a role with a policy for this bucket. The command line and the libraries of AWS ask an address that only the server can reach, and they get temporary keys. AWS changes these keys by itself."
   }
  ],
  "deeper": {

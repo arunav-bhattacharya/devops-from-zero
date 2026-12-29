@@ -309,7 +309,7 @@ Total: about 14:05.
 1. Look at the Tuesday of Grace one more time.
 2. Again, the line from the web page takes three commits away. But now she does not write them again.
 3. She opens the reflog, finds her last commit, gives it a name, and goes back to it.
-4. The three photos hang on their pegs again, and the cart is complete.
+4. The three photos are back in their places, and the cart is complete.
 5. What you committed comes back. An edit that you never gave to Git is gone after a hard reset.
 6. Now you: make a test repository with two commits, and go one back with a hard reset.
 7. Then get the lost commit back with git reflog.

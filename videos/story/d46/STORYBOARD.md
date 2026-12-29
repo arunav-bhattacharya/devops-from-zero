@@ -296,7 +296,7 @@ Total: about 19:52.
 4. It asks Linux for the highest use since the start. The answer: one hundred sixteen mebibytes.
 5. So he sets the limit to two hundred fifty-six, a little more than two times as much.
 6. Why not exactly the highest use? Next month, the shop has more orders to read.
-7. Why not ten times? Then a fault in this program can take the memory of its neighbours.
+7. Why not ten times? Then a fault in this program can take the memory of its neighbors.
 
 ### 21. All is healthy, and nobody gets an answer
 

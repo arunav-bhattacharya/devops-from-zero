@@ -6,7 +6,7 @@
   var pod = function (x, y, w, name, team, o, kind) { return Z.p(k.podOpen(x, y, w, 112, name, { state: kind === 'none' ? 'error' : 0 }) + Z.tagArt(x + w / 2, y + 80, team || ' ', kind || 'ok', 20, w - 30), o); };
 
   S[15] = function () {
-    k.dir = 'cargobird'; var s = '', TY = 330, T = Z.term(96, TY, 1088, 312, 'Terminal of Olivia', O(4, '@builds')), i;
+    k.dir = 'cargobird'; var s = '', TY = 330, T = Z.term(96, TY, 1088, 312, 'Olivia’s terminal', O(4, '@builds')), i;
     // the page and the computers
     s += Z.sheet(96, 150, 440, 330, Z.R(96, 150, 440, 60, 14, '#E4ECFA') + tx(122, 190, 'The catalog', 26, 0, 700) + mn(122, 268, 'parcel-track', 24) + tx(410, 268, 'tracking', 24, 0, 700) + mn(122, 330, 'parcel-photo', 24) + tx(410, 330, 'delivery', 24, 0, 700) + mn(122, 392, 'parcel-print', 24) + tx(410, 392, 'print', 24, 0, 700, Z.COL.print), O(1, 0, { off: 2, n: ['1@catalog'] }));
     s += Z.room(780, 150, 404, 330, 'cluster', 'The computers', O(1, '@computers', { off: 2 })) + [0, 1].map(function (j) { return Z.p(Z.rackAt(806, 212 + j * 126, 352, 112), O(1, '@computers', { off: 2 })); }).join('') + Z.t(658, 300, 'They do not', O(1, '@read', { off: 2 }), 26, 'middle', 700, C.BADT) + Z.t(658, 334, 'read this page', O(1, '@read', { off: 2 }), 26, 'middle', 700, C.BADT);
@@ -69,7 +69,7 @@
   };
 
   S[18] = function () {
-    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Terminal of Olivia', O(5, 0, { off: 7 }));
+    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Olivia’s terminal', O(5, 0, { off: 7 }));
     // the question
     s += Z.way(150, { gate: O(1, 0, { off: 4, n: ['1@check'] }), guard: O(1, 0, { off: 4 }), room: O(1, 0, { off: 4 }) }) + Z.app(96, 200, 300, 'an old app', '', O(1, '@app', { off: 3 })) + Z.wayAr(245, 406, 458, O(1, '@app', { off: 4 }));
     s += Z.p(tx(640, 460, 'Refuse it?', 60, 'middle', 750) + tx(640, 516, 'The check can say no', 28, 'middle', 600, C.MUT), O(1, '@refuse', { off: 2 }));
@@ -102,7 +102,7 @@
   var line = function (q, ok, age) { return q[0] + '   Deployment   ' + q[1] + '   ' + (ok ? gr('1') + '      0' : '0      ' + rd('1')) + '      0      0       0      ' + (age || '10s'); };
 
   S[19] = function () {
-    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Terminal of Olivia', O(4, 0, { off: 6 })), N = [['address-check', 'addresses', 'grace'], ['pickup-time', 'pickup', 'tom'], ['price-list', 'prices', 'zoe'], ['route-plan', 'routes', 'max']], X = function (i) { return 96 + i * 278; };
+    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Olivia’s terminal', O(4, 0, { off: 6 })), N = [['address-check', 'addresses', 'grace'], ['pickup-time', 'pickup', 'tom'], ['price-list', 'prices', 'zoe'], ['route-plan', 'routes', 'max']], X = function (i) { return 96 + i * 278; };
     // whose is this?
     N.forEach(function (q, i) { s += Z.app(X(i), 120, 254, q[0], '', O(1, 0, { off: 2 })) + Z.p(Z.ln('M' + (X(i) + 127) + ',222 V300', C.OK, 4), O(1, '@owner+' + i * 140, { off: 2 })) + Z.p(k.draw('Figure', X(i) + 127, 570, 3.1, Object.assign({ pose: 'raise' }, Z.WHO[q[2]][1])) + k.label(X(i) + 127, 614, 'Team ' + q[1]), O(1, '@owner+' + i * 140, { off: 2 })); });
     // one line in each file

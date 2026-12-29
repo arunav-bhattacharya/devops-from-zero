@@ -38,7 +38,7 @@
 | 13 | What is a deployment? |  | 34 s |
 | 14 | Is a release the same as a deployment? |  | 43 s |
 | 15 | Does it work in production? |  | 38 s |
-| 16 | The full way in one picture |  | 33 s |
+| 16 | The full path in one picture |  | 33 s |
 | 17 | How often does the team deploy? |  | 32 s |
 | 18 | How long is a change on its way? |  | 35 s |
 | 19 | How often does a change hurt? |  | 31 s |
@@ -49,7 +49,7 @@
 | 24 | Dos and don’ts |  | 35 s |
 | 25 | The price fix again, and your turn |  | 36 s |
 
-Total: about 15:03.
+Total: about 15:04.
 
 ### 1. The price fix that waits nineteen days
 
@@ -136,7 +136,7 @@ Total: about 15:03.
 
 **Picture:** The board again, with the new way. At the top the date: Friday, 9:00. The page of the shop shows a book for 25 euros in place of 20, and a small gift box with “+ 5” hangs on it, red. Olivia sits at her laptop and sends the fix. At “pipeline” a belt of four stations comes, one after the other: build, test, package, deploy. A machine arm stands at each one, no person. The blue box “price fix” goes onto the belt. At “person” a person points at the box, at “machine” the four stations light up. At the last sentence the station “test” is empty, and a box goes past it (red).
 
-1. Some months later, the Bookshop works in this way, and a price is five euros too high again.
+1. A few months later, the Bookshop works in this way, and a price is five euros too high again.
 2. This time, a new page adds the gift wrap to each book, even when nobody asked for it.
 3. On Friday at nine, Olivia sends her fix. No person carries it from here.
 4. It goes into a pipeline: fixed steps that a machine does in the same order for each change.
@@ -229,11 +229,11 @@ Total: about 15:03.
 6. Without it, Olivia only hopes that the fix works, until a customer calls.
 7. And what she sees gives her the next change: a test for each part of the price.
 
-### 16. The full way in one picture
+### 16. The full path in one picture
 
 **Picture:** One map with three fields from left to right: Make, Deliver, Run. Each field comes at its word, and its three parts one after the other. Make: code, build, test. Deliver: package, release, deploy. Run: run, observe, feedback. The blue box “price fix” goes through all nine parts while the voice names them, with 9:00 at the start and 11:00 at “deploy”. At “loop” an arrow goes from feedback back to code. At the last sentence the place of the old wall, between Make and Deliver, lights up for a moment as a thin dashed line and goes away.
 
-1. This is the full way in one picture. It has three fields: make, deliver and run.
+1. This is the full path in one picture. It has three fields: make, deliver and run.
 2. Make: Olivia writes the code, and the machine builds the shop and tests it.
 3. Deliver: the machine packs the shop, the team releases it, and the machine deploys it.
 4. Run: the shop runs, the team observes it, and what they learn is the feedback.
@@ -296,7 +296,7 @@ Total: about 15:03.
 3. Now imagine a manager who says: I want five deployments each day.
 4. The team cuts one change into five pieces, and the number looks good.
 5. But the customers get nothing more. The number was the target, not the shop.
-6. And do not compare a small shop with a bank. Compare your team with itself, some months ago.
+6. And do not compare a small shop with a bank. Compare your team with itself, a few months ago.
 
 ### 22. What do you change first?
 

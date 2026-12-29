@@ -55,11 +55,11 @@
 | 27 | A slow loss becomes normal |  | 30 s |
 | 28 | One third is gone |  | 37 s |
 | 29 | What do the usual products add? |  | 34 s |
-| 30 | When is a simpler thing enough? |  | 34 s |
+| 30 | When is a simpler thing enough? |  | 35 s |
 | 31 | Dos and don’ts |  | 41 s |
 | 32 | The Monday again, and your turn |  | 36 s |
 
-Total: about 18:17.
+Total: about 18:18.
 
 ### 1. Fourteen orders, and no alarm
 
@@ -257,7 +257,7 @@ Total: about 18:17.
 3. Nothing is broken, so this is a false alarm.
 4. On the Monday at ten, the shop is broken, and three orders come. The old alarm is silent.
 5. This is a missed fault.
-6. False alarms cost sleep, and after some nights nobody looks at the phone.
+6. False alarms cost sleep, and after a few nights nobody looks at the phone.
 7. A missed fault costs orders.
 
 ### 19. The eight bad hours
@@ -394,7 +394,7 @@ Total: about 18:17.
 
 1. Some numbers are the same at each hour. For a disk that gets full, a fixed limit is good.
 2. For the fault of Adam, a direct question is faster: can a customer buy a hammer?
-3. A program asks this every five minutes. So it finds the fault some minutes after seven.
+3. A program asks this every five minutes. So it finds the fault at most five minutes after seven.
 4. Or compare the stock list with the one of yesterday. If it is half as long, do not load it.
 5. Do these things first, because they also tell you what is broken.
 6. The band is for the faults that nobody thought of.

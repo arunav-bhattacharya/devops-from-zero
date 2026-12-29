@@ -39,7 +39,7 @@
 | 13 | One copy goes, one comes |  | 25 s |
 | 14 | The repair: rollout restart |  | 30 s |
 | 15 | What is a mounted file? |  | 29 s |
-| 16 | The file changes alone |  | 29 s |
+| 16 | The file changes by itself |  | 29 s |
 | 17 | A new name for each change |  | 32 s |
 | 18 | A name that is not there |  | 30 s |
 | 19 | What is a Secret? |  | 26 s |
@@ -208,7 +208,7 @@ Total: about 11:38.
 4. This is a mounted file: it is in the container, but it comes from outside.
 5. For the test, the copy gets the price two times: as a variable and as a file.
 
-### 16. The file changes alone
+### 16. The file changes by itself
 
 **Picture:** At the left the sheet of the namespace test: at “six” 4 becomes 6. In the container the tag 4 and the file 4. At sentence 2 a small clock begins, and the kubelet looks at the sheet from time to time. At “minute” the file becomes 6, green, and the tag stays 4, sand. The same container stands there all the time. Then the terminal: kubectl exec -n test deployment/bookshop-file -- python look.py, with environment: 4, file: 6, page: Delivery: 6 euros. At sentence 4 the app opens the file for each page. At the last sentence a second app read its file one time in the morning, and it still shows 4, red.
 

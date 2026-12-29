@@ -379,7 +379,7 @@ S = {
         "k6, the shop and the database share one laptop. For a real test, k6 runs on its own computer."],
     "poster": "1.96",
     "fine": [],
-    "say": {"k6": "K six", "p95": "P ninety-five", "guest.js": "guest dot J S", "Postgres": "post-gress", "docker stats": "docker stats", "vus": "V U S"},
+    "say": {"k6": "K six", "guest.js": "guest dot J S", "vus": "V U S", "JavaScript": "java script"},
     "view": {"open": [1], "analogy": [3, 4], "back": [5], "job": [9, 29], "where": [2, 9, 20, 30], "when": [31], "dos": [32],
              "hard": {"why a queue grows": [6, 7], "full and not busy": [8, 22], "guests who do not wait for each other": [12, 14], "the average hides the slow end": [15, 15], "lines and seconds give the limit": [21, 23]}},
     "steps": STEPS}

@@ -79,7 +79,7 @@ Total: about 19:32.
 
 1. Nina looks after the cluster of Tabletop: a group of computers that Kubernetes manages as one.
 2. Each copy of the order app lives in a Pod, the small house around its container.
-3. She asks for the Pods, and the option o wide adds a column: the machine on which each one runs.
+3. She asks for the Pods, and the option -o wide adds a column: the machine on which each one runs.
 4. Both copies are ready. But both stand on the same machine, worker two.
 5. And the record of the update says: before noon, both stood on worker. This machine was updated.
 6. So one update stopped both copies. And the next one can do the same again.
@@ -334,7 +334,7 @@ Total: about 19:32.
 4. Thirty-three is too old, and thirty-eight is newer, so both are not allowed.
 5. The control plane itself goes up one minor version at a time.
 6. Why no jump? Each version can take old things away, and Kubernetes supports only the single step.
-7. Three versions are about one year. So the machines do not hurry, and Nina can take some days.
+7. Three versions are about one year. So the machines do not hurry, and Nina can take a few days.
 
 ### 25. What is an API version?
 
@@ -423,5 +423,5 @@ Total: about 19:32.
 2. The order is taken. One basket is lifted from the table, and one egg stays there.
 3. She eats in her break, and she never hears about the update.
 4. Two copies are not enough. They must stand on two machines, and one must stay ready.
-5. Now it is your turn. Run kubectl get pods, with the options capital A and o wide.
+5. Now it is your turn. Run kubectl get pods, with the options -A and -o wide.
 6. It shows the Pods of all apps. Look for an app that has all its copies on one machine.

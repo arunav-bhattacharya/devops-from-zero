@@ -40,7 +40,7 @@
 | 15 | From the events to the cause |  | 34 s |
 | 16 | What is a problem? |  | 28 s |
 | 17 | All parts in one picture |  | 28 s |
-| 18 | A free place to practise |  | 32 s |
+| 18 | A free place to practice |  | 32 s |
 | 19 | From the card to one request |  | 30 s |
 | 20 | One question to the store |  | 36 s |
 | 21 | Where does it stop? |  | 36 s |
@@ -235,13 +235,13 @@ Total: about 13:22.
 
 **Picture:** One map in three fields: collect, keep, explain. Left, collect: servers with OneAgent, the database, the ActiveGate at the edge. Middle, keep: Grail with Smartscape and PurePath. Right, explain: Dynatrace Intelligence and the card problem. Each part lights up at its name; at the last sentence one signal runs through the full picture from the database to the card.
 
-1. This is the full way in one picture. It has three fields: collect, keep, explain.
+1. This is the full path in one picture. It has three fields: collect, keep, explain.
 2. OneAgent collects on each server, and the ActiveGate is the door and asks the database.
 3. Grail keeps all signals. Smartscape is the map, and a PurePath is one way through it.
 4. Dynatrace Intelligence follows the map, and it writes one problem.
 5. One signal goes this way: the database is full, a record in Grail, a problem with a cause.
 
-### 18. A free place to practise
+### 18. A free place to practice
 
 **Picture:** Emma at her laptop. At “Playground” a drawn, neutral sandbox with four small shops stands beside her; one has the name Astroshop. The two words that she selects stand as plain labels, with the note “names from the documentation”: “Try it free”, then “Explore Playground”. Then a simple list, drawn as an idea and marked “Example”, with three rows; the first row gets a blue ring at “chooses one”. No screen of Dynatrace is copied.
 

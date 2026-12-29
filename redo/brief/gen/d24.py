@@ -347,7 +347,7 @@ L = {
          "options": ["Red, because the prices are zero", "Green, because all remaining tests pass", "No result, because a test is missing", "Yellow, as a warning"],
          "answer": 1, "why": "The workflow knows only the exit code of the tests that exist. We tried it: green, and each book costs 0.00 dollars. A person must read such a change, in a pull request."},
         {"q": "A script catches each error and ends with 0, also when it did no work. The script is a step in your workflow. Which color has the step after a failure?", "from": "d15",
-         "options": ["Red, because GitHub reads the text of the log", "Red, because the script wrote no result", "Green, because the exit code is 0", "Grey, because the step did not start"],
+         "options": ["Red, because GitHub reads the text of the log", "Red, because the script wrote no result", "Green, because the exit code is 0", "Gray, because the step did not start"],
          "answer": 2, "why": "GitHub reads only the exit code. A script that hides its failure makes a green step."}],
     "terms": [
         {"term": "Workflow", "plain": "A file in .github/workflows that says what GitHub does, and when."},

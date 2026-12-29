@@ -347,7 +347,7 @@ L = {
     "before": [
         {"id": "d13", "idea": "A role is a name with rights, and with no password and no stored key. A bucket is a store for files."},
         {"id": "d07", "idea": "In a script, a variable with no value is an empty text. Strict mode stops the script there."},
-        {"id": "d35", "idea": "A program takes a role, and gets short keys for it."}],
+        {"id": "d35", "idea": "A program takes a role, and gets temporary keys for it."}],
     "warmup": {
         "q": "A role has a policy with one sentence: it may read each file in the folder `reports`. The program now tries to delete a file in `reports`. What does the cloud answer?",
         "options": ["Yes, because the program may use this folder", "No, because no sentence says that it may delete", "It asks the owner of the account", "Yes, because no sentence says that it may not delete"],
@@ -409,7 +409,7 @@ L = {
          "options": ["The role deleted a file yesterday", "The role read a file yesterday", "The role needs `s3:*`", "The role sent a request to S3 yesterday, but not which one for files"], "answer": 3,
          "why": "For files, this page knows only the service. The request can even be a refused one. The data events in CloudTrail show the action and the file."},
         {"q": "You looked at one week, and cut a role to what it used. What is the danger?",
-         "options": ["The policy is now too long", "A job at the end of the month did not run in these days, and it gets refused", "The role can no longer take short keys", "AWS deletes the role after 90 days"], "answer": 1,
+         "options": ["The policy is now too long", "A job at the end of the month did not run in these days, and it gets refused", "The role can no longer take temporary keys", "AWS deletes the role after 90 days"], "answer": 1,
          "why": "You see only the jobs that ran in your window. Look at 90 days, also at the end of a quarter, and keep the old policy in Git."},
         {"q": "Who may take the role, and what may the role do? In which files do the two answers stand?", "from": "d13",
          "options": ["Both stand in the policy of the role", "Both stand in the trust policy", "Who: in the trust policy. What: in the policy of the role", "Who: in the bucket. What: in the trust policy"], "answer": 2,

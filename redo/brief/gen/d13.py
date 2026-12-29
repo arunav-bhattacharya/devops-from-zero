@@ -82,7 +82,7 @@ $ export AWS_PROFILE=learn
 $ aws sts get-caller-identity
 ```
 
-STS is short for Security Token Service, the part of AWS that gives out short keys. The answer has an ARN, an Amazon Resource Name. This is the full name of one thing in AWS:
+STS is short for Security Token Service, the part of AWS that gives out temporary keys. The answer has an ARN, an Amazon Resource Name. This is the full name of one thing in AWS:
 
 ```text
 arn:aws:iam::123456789012:user/kate
@@ -100,7 +100,7 @@ login_session = arn:aws:iam::123456789012:user/kate
 region = eu-central-1
 ```
 
-The short keys are in the folder `~/.aws/login/cache`. The command line gets new ones when it needs them, about each 15 minutes. After 12 hours at most, you sign in again.
+The temporary keys are in the folder `~/.aws/login/cache`. The command line gets new ones when it needs them, about each 15 minutes. After 12 hours at most, you sign in again.
 
 Now the important question: when more than one key is there, which one wins? The command line takes the first place that has a key:
 
@@ -143,7 +143,7 @@ Four ways to give somebody a file, from small to large:
 | Policy on the bucket | For example a different account | When you delete it |
 | Public bucket | All people on the internet | When you close it |
 
-A signed link has one more limit: it ends with the keys that made it. Kate signs with short keys. So a link for seven days from her laptop stops much earlier. Seven days are the longest time, and they need a key with no end.
+A signed link has one more limit: it ends with the keys that made it. Kate signs with temporary keys. So a link for seven days from her laptop stops much earlier. Seven days are the longest time, and they need a key with no end.
 
 Your command line makes the link alone, with no call to AWS. So it also makes a link for a file that does not exist, and for a file that you may not read. Open the link one time before you send it."""
 
@@ -166,9 +166,9 @@ The trust policy is a different file with a different question: who may take thi
 | Question | Who may take it? | What may it do? |
 | Word | `Principal` | `Resource` |
 | Action | `sts:AssumeRole` | For example `s3:GetObject` |
-| When it is wrong | Nobody gets the short keys | The short keys work, the call is refused |
+| When it is wrong | Nobody gets the temporary keys | The temporary keys work, the call is refused |
 
-The short keys of a role end after one hour, if you do not set a different time. The command line keeps them in `~/.aws/cli/cache` until then. Their ID begins with `ASIA`. A stored key begins with `AKIA`, so you can see the difference in a log."""
+The temporary keys of a role end after one hour, if you do not set a different time. The command line keeps them in `~/.aws/cli/cache` until then. Their ID begins with `ASIA`. A stored key begins with `AKIA`, so you can see the difference in a log."""
 
 S5 = """Compare the two scripts line by line. The command that reads the report is the same. The key in line 4 is shortened here. In the file, it is the example key from the documentation of AWS, and it opens nothing.
 
@@ -308,7 +308,7 @@ SECTIONS = [
 L = {
     "id": "d13", "format": 2, "title": "An AWS account with no stored key", "minutes": 80, "film": "d13-concept", "terminal": {"dir": "practice-desk-access", "branch": ""},
     "lead": "A script stands on a public page for one night, with an access key in line four. The next evening, the cloud bill is 4,300 dollars. The cure is an account with no key to steal.",
-    "goal": "By the end, you can make an account of AWS safe and sign in from the terminal with short keys. You can also store a report in a closed bucket, and give a script a role in place of a key.",
+    "goal": "By the end, you can make an account of AWS safe and sign in from the terminal with temporary keys. You can also store a report in a closed bucket, and give a script a role in place of a key.",
     "before": [
         {"id": "d12", "idea": "A cloud has regions, a policy says what a program may do, and a budget only sends an email."},
         {"id": "d05", "idea": "A script gets a value from outside with `$1`, and `set -e` stops it at the first fault."},
@@ -330,7 +330,7 @@ L = {
                  ["It ends", "Never alone", "After 15 minutes, with new ones for up to 12 hours", "After 1 hour, if you do not change it"],
                  ["Second proof", "No", "Yes, at the sign-in", "No, but the trust policy says who"],
                  ["The ID begins with", "`AKIA`", "`ASIA`", "`ASIA`"]],
-        "note": "Short keys can leak too. They are dangerous until they end, so do not print them in a log."},
+        "note": "Temporary keys can leak too. They are dangerous until they end, so do not print them in a log."},
     "worked": {
         "title": "Be AWS for one delete",
         "steps": [
@@ -359,7 +359,7 @@ L = {
         "answer": {"lang": "json", "src": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::backup-of-kate\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::backup-of-kate/*\"\n    }\n  ]\n}"}},
     "recap": ["An access key works for each person who has it, until somebody deletes it.",
               "After a leak, delete the key first. Then look for servers and users in all regions.",
-              "`aws login` gives the terminal short keys. They end after 12 hours at most.",
+              "`aws login` gives the terminal temporary keys. They end after 12 hours at most.",
               "A role has two policies: who may take it, and what it may do.",
               "A signed link opens one file until its end time, for each person who has the link.",
               "A bucket with versions is empty only when each version is gone."],
@@ -368,14 +368,14 @@ L = {
          "options": ["Nothing, because ten minutes are too short", "Delete the key, and look for servers in all regions", "Change the password of the user", "Wait for an email of AWS"],
          "answer": 1, "why": "A program can copy the key in seconds, and the copy still works. A new password does not change the access key. Only a delete or \"inactive\" stops it."},
         {"q": "You ran `aws login --profile learn`, and `AWS_PROFILE` is `learn`. `aws configure list` shows the type `env` for the key. What is true?",
-         "options": ["The sign-in works, and `env` is its normal type", "An old key in the environment wins over your sign-in", "The profile has no region", "The short keys are at their end"],
+         "options": ["The sign-in works, and `env` is its normal type", "An old key in the environment wins over your sign-in", "The profile has no region", "The temporary keys are at their end"],
          "answer": 1, "why": "The environment is the first place that the command line looks at. After a sign-in, the type is `login`. Remove `AWS_ACCESS_KEY_ID` from the environment."},
         {"q": "A role has the right policy for your bucket. When the script takes the role, the message is `AccessDenied` for `AssumeRole`. Where do you look?",
          "options": ["At the `Resource` of the rights", "At the settings of the bucket", "At the trust policy, and at the user who takes the role", "At the end time of the signed link"],
          "answer": 2, "why": "The call `AssumeRole` comes before each call to the bucket. The trust policy decides who may take the role. The rights of the role count only after that."},
         {"q": "You sign a link for seven days on your laptop, after `aws login`. On the next day, the link gives 403. Why?",
-         "options": ["The link ends with the short keys that signed it", "A signed link works only one time", "The bucket has versions", "The colleague has no account"],
-         "answer": 0, "why": "A link never lives longer than the keys that made it. The short keys of a sign-in are gone on the next day. A role with a longer time or a copy of the file in a different place can help."},
+         "options": ["The link ends with the temporary keys that signed it", "A signed link works only one time", "The bucket has versions", "The colleague has no account"],
+         "answer": 0, "why": "A link never lives longer than the keys that made it. The temporary keys of a sign-in are gone on the next day. A role with a longer time or a copy of the file in a different place can help."},
         {"q": "Your budget is 5 dollars, and a test server runs all night. What occurs at 5 dollars?", "from": "d12",
          "options": ["AWS stops the server", "AWS deletes the server and keeps the disk", "The region closes", "An email comes up to 12 hours later, and the server runs"],
          "answer": 3, "why": "A budget with an email only tells you, and its numbers come up to three times a day. Only you stop the server."}],
@@ -386,10 +386,10 @@ L = {
         {"term": "Profile", "plain": "A set of settings for the command line with a name: which user or role, and which region."},
         {"term": "Bucket", "plain": "A store for files in AWS, with a name. A new one is closed for the internet."},
         {"term": "Signed link", "plain": "An address with an end time and a signature. It opens one file, for each person who has it."},
-        {"term": "Role", "plain": "A name with rights, and with no password and no stored key. Who takes it gets short keys."},
+        {"term": "Role", "plain": "A name with rights, and with no password and no stored key. Who takes it gets temporary keys."},
         {"term": "Trust policy", "plain": "The part of a role that says who may take it."}],
     "commands": [
-        {"cmd": "aws login --profile learn", "what": "Sign in with the browser, and get short keys."},
+        {"cmd": "aws login --profile learn", "what": "Sign in with the browser, and get temporary keys."},
         {"cmd": "aws sts get-caller-identity", "what": "Show the account and the user of this terminal."},
         {"cmd": "aws configure list", "what": "Show which key wins, and from which place it comes."},
         {"cmd": "aws s3 presign s3://BUCKET/FILE --expires-in 300", "what": "Make a link for one file that ends after five minutes."},
@@ -400,11 +400,11 @@ L = {
         "answer": "The key is still in the old commit, and somebody can have a copy. So I delete the key in IAM first. Then no copy works. After that I look for servers in all regions, and for new users and keys. At the end, the script gets a role, so that the next leak shows only a name."},
     "interview": [
         {"q": "What is the difference between an IAM user and a role?",
-         "a": "A user is for one person or one tool, and it can have a password and stored keys. A role has no password and no stored key. A person or a program takes it, and gets short keys. The trust policy says who may take it, and its other policies say what it may do."},
+         "a": "A user is for one person or one tool, and it can have a password and stored keys. A role has no password and no stored key. A person or a program takes it, and gets temporary keys. The trust policy says who may take it, and its other policies say what it may do."},
         {"q": "An access key of your team is in a public repository. What do you do?",
          "a": "I make the key inactive or delete it at once, because a copy works until then. I look for servers in each region, and for new users, keys and roles. I read CloudTrail to see what the key did, and I write to AWS Support. Then I replace the key with a role, so that it cannot occur again."},
         {"q": "How does a program get rights in AWS with no stored key?",
-         "a": "It takes a role. On a server or in a container in AWS, the platform gives the short keys to the program. A workflow on GitHub shows a signed token of GitHub, and AWS gives short keys for it. The code has no key in the three cases."},
+         "a": "It takes a role. On a server or in a container in AWS, the platform gives the temporary keys to the program. A workflow on GitHub shows a signed token of GitHub, and AWS gives temporary keys for it. The code has no key in the three cases."},
         {"q": "Why do you not use the root user for daily work?",
          "a": "No policy in the account limits it, and it can close the account. One mistake or one stolen session is then the largest possible damage. I give it two second proofs and no access key, and I use a normal user or the company sign-in for the work."}],
     "deeper": {"minutes": 8, "body": """How do you replace a stored key that a program still uses, with no stop for its customers? Do not delete first. A user can have two keys, and this gives you the way.

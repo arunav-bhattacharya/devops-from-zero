@@ -34,10 +34,10 @@ step("What happened this week?", "A line of time with four marks: Monday, Tuesda
     It was only one line, so he gave the image the same name.
     On Thursday, production got version one point four point two.""")
 step("A line that looks harmless", "The editor with shop.py, only the lines that count: VOUCHERS = [\"BOOK10\"], then the new line code = code.lower() in green with a plus, then if code in VOUCHERS:. At “BOOK ten” Henry's word BOOK10 comes in from the left as a card. At “small” it goes through the new line and becomes book10. At “finds nothing” the card book10 lies beside the list BOOK10, with a red “not equal”. At “no error” an empty log beside it.", """
-    What did this one line do? The shop has a list of its vouchers, and the word has big letters.
+    What did this one line do? The shop has a list of its vouchers, and the word has capital letters.
     Some customers type small letters. So the new line makes each letter small.
-    Now Henry types his word in big letters, and the line changes them to small letters.
-    The shop looks for the small word in its list with big letters, and finds nothing.
+    Now Henry types his word in capital letters, and the line changes them to small letters.
+    The shop looks for the small word in its list with capital letters, and finds nothing.
     So it takes the full price. It shows no error, because customers often type a wrong voucher.
     One order in the test shop can find this fault. But the test shop never got this program.""")
 step("Grace asks both places", "The terminal: kubectl get pods with three columns (notes): PLACE, IMAGE, IMAGE ID. One row for test, one for prod. The option with the columns stands in the second and third line of the command, small. At “first column” PLACE gets a mark; at “second” both names ...:1.4.2 get a blue mark and an equals sign; at “third” the two numbers @@AS@@ and @@BS@@ get a mark, violet and orange, and a red “not equal” between them. The other two rows of prod are the same, so show one and “3 copies”.", """
@@ -48,17 +48,17 @@ step("Grace asks both places", "The terminal: kubectl get pods with three column
     The third column is a long number for the content that the server really got.
     These two numbers are different. So one name stands for two programs.""")
 step("One set, two stages", "Soft 3D: a theatre with two stages, a small rehearsal stage at the left and the large main stage at the right with seats. In a workshop, two people build a set: a small house of wood. At “rehearsal” the set stands on the small stage, and an actor opens its door. At “the same set” two people carry it to the main stage. At “new one” a second set, nearly equal, stands in the workshop, grey; at “tested the door” its door has a question mark, red. At “burn” the number 71 is burned into the wood of the first set.", """
-    Think of a theatre. The workshop builds one set for a play: a small house of wood.
+    Think of a theater. The workshop builds one set for a play: a small house of wood.
     First, it stands on the rehearsal stage. The actors open its door and climb its stairs.
     All works. So the workers carry the same set to the main stage.
     Nobody builds a new one for the first evening, because nobody tested the door of a new one.
     The workshop also burns a number into the wood. So all can see that it is the same set.""")
-step("The theatre and the software", "The theatre stays at the left, small. At the right flat, each pair at its word: the rehearsal stage and the field test; the main stage and the field production; the set and one container; the burned number and a plate with a long number; a director with a pen and a page with one line and a green tick. At the last two sentences the set leaves the small stage and it is empty; the container is copied, and both fields have one.", """
+step("The theater and the software", "The theatre stays at the left, small. At the right flat, each pair at its word: the rehearsal stage and the field test; the main stage and the field production; the set and one container; the burned number and a plate with a long number; a director with a pen and a page with one line and a green tick. At the last two sentences the set leaves the small stage and it is empty; the container is copied, and both fields have one.", """
     The rehearsal stage is the test, and the main stage is production.
     The set is the image: built one time, and then used in both places.
     The burned number is the number of the content.
     And before the set moves, the director says yes. Later, a colleague does this for Grace.
-    One thing is different. The theatre has only one set, and it moves.
+    One thing is different. The theater has only one set, and it moves.
     An image is copied, so both places can run it at the same time.""")
 step("What does a tag tell you?", "Flat and large: a store with the sign “registry”. At “sticker” the violet box gets a sticker 1.4.2. At “Wednesday” the orange box comes; the same sticker goes off the violet box and onto the orange one. At “still there” the violet box stands in the store with no sticker. At the last sentence a hand with a pen writes on a sticker, and the box beside it is closed, with a question mark.", """
     First, look at the name. A tag is like a sticker on a box.
@@ -142,7 +142,7 @@ step("One file, two Applications", "The editor with applicationset.yaml, only th
     For a third place, she adds one more word and one more folder.""")
 step("A new version, built one time", "The editor with shop.py and two changes, one after the other: code = code.upper() (green) in place of the line of Wednesday, then VOUCHERS = os.environ.get(\"VOUCHERS\", \"\").split(). At “big” the cards book10 and BOOK10 both become BOOK10, with a tick at the list. At “setting” the list moves out of the program and becomes a card VOUCHERS = BOOK10 beside it. Then the terminal: typed: docker push localhost:5001/bookshop:1.4.3, last line 1.4.3: digest: @@NS@@ size: ... . A green box with the plate @@N4@@.", """
     Now the next version, one point four point three. It must accept small letters in the right way.
-    The new line makes each letter big, exactly as in the list. So big and small letters both work.
+    The new line makes each letter a capital, as in the list. So capital and small letters both work.
     Grace changes one more thing. The list of vouchers is no longer in the program.
     It is a setting: the shop reads it from outside when it starts.
     So the team can add a voucher with no new build.
@@ -241,22 +241,22 @@ step("Henry gets his voucher, and your turn", "Henry in the book shop again. The
     Voucher counted: eighteen euros.
     A tag is a sticker, and a person can move it. A digest comes from the content.
     So test one image, and send exactly this number to production.
-    Now it is your turn. Take one app that runs in two places, and ask both for the image ID.
+    Now it is your turn. Take one app in two places, and ask both for the ID of its image.
     Are the two numbers equal? If not, your customers use a program that you did not test.""")
 
 T = {
     "slug": "d48-concept", "lesson": "d48", "title": "From test to production with GitOps",
     "claim": "Build the image one time, and move exactly this image to production with one line in a pull request.",
-    "idea": "The bookshop tested version 1.4.2 for three days, and then a second image got the same name. A theatre that carries one set from the rehearsal stage to the main stage shows one time, in steps 6 and 7, why nobody builds again for the big evening. After that, the story is only the work of Grace: two text files with one name, a number that she calculates by hand, two images with one tag, the digest in the files, two places from one pattern, a promotion with a pull request, a setting that is missing, and the way back.",
+    "idea": "The bookshop tested version 1.4.2 for three days, and then a second image got the same name. A theater that carries one set from the rehearsal stage to the main stage shows one time, in steps 6 and 7, why nobody builds again for the big evening. After that, the story is only the work of Grace: two text files with one name, a number that she calculates by hand, two images with one tag, the digest in the files, two places from one pattern, a promotion with a pull request, a setting that is missing, and the way back.",
     "map": [["The test environment", "The rehearsal stage"], ["Production", "The main stage"], ["The image", "The set, which is built one time"], ["The digest", "The number that is burned into the wood"], ["The pull request", "The director, who says yes before the set moves"]],
-    "limits": ["A theatre has one set, and it moves. An image is copied, so both places can run it at the same time. Step 7 says this.",
+    "limits": ["A theater has one set, and it moves. An image is copied, so both places can run it at the same time. Step 7 says this.",
                "Henry, Sam, the week, the three days of tests and the prices are examples. Each terminal line comes from a real run with kind on a Mac (redo/brief/runs/d48). In the run, minutes stand for the days of the story, and a small registry on the laptop (localhost:5001) stands in for the registry of the company.",
-               "The pages of GitHub (the pull request, the approval, the check, the grey button) come from the documentation of GitHub and were not run. In the run, a branch and git merge did this work, and a small Git server stood in for GitHub. Step 18 names the Git server.",
+               "The pages of GitHub (the pull request, the approval, the check, the gray button) come from the documentation of GitHub and were not run. In the run, a branch and git merge did this work, and a small Git server stood in for GitHub. Step 18 names the Git server.",
                "Both places are in one cluster here, each with a server of its own. In many companies, production is a cluster of its own. The files are the same, only the address of the cluster is different.",
                "The digests are the ones of this run. Each new build gives other numbers. The two numbers of the text files are the same on each computer.",
                "“Add the digits” is an example of a weak rule. SHA-256 works in a different way. Different contents with the same SHA-256 must exist, but nobody ever found two."],
     "poster": "1.96", "fine": ["morning", "evening", "running", "nothing", "missing", "rehearsal", "during", "building"],
-    "say": {"yaml": "yammel", "CD": "C D", "argocd": "argo c d", "GitOps": "git ops", "kubectl": "cube control", "Kubectl": "cube control", "kustomize": "customize", "SHA": "S H A", "shasum": "shah sum", "GitHub": "git hub", "VOUCHERS": "vouchers", "ApplicationSet": "application set", "compare.py": "compare dot P Y"},
+    "say": {"shasum": "shah sum", "VOUCHERS": "vouchers", "ApplicationSet": "application set", "compare.py": "compare dot P Y"},
     "view": {"open": [1], "analogy": [6, 7], "back": [7], "job": [12, 30], "where": [2, 3, 13, 14, 18, 20, 24, 28, 32], "when": [30], "dos": [31],
              "hard": {"one tag with two contents": [3, 5, 8, 12], "a number from the content": [9, 10, 11], "why the test stayed good": [13], "why nobody builds again": [16], "one pattern for two places": [17, 18], "what a reader of the pull request must see": [22, 23], "the same image with other settings": [25, 27, 28], "the way back": [26]}},
     "steps": S}

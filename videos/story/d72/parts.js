@@ -50,7 +50,7 @@
   // ---- the call centre: a room with three desks, each with a telephone. H.call.at(u, v) = a place on its floor
   var F = 1.62, RX = 420, RY = 412, U = 128, V = 66, DU = [-82, 0, 82], DV = 12;
   K.D72Room = function (x, y) {
-    var b = P.r(26, 14, 84, 40, '#FFFFFF', { s: 1, rx: 2 }) + '<text x="68" y="32" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#24345A">Call centre</text>' + P.r(38, 40, 60, 4, '#BFD0EE', { rx: 2 });
+    var b = P.r(26, 14, 84, 40, '#FFFFFF', { s: 1, rx: 2 }) + '<text x="68" y="32" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#24345A">Call center</text>' + P.r(38, 40, 60, 4, '#BFD0EE', { rx: 2 });
     return P.room(x, y, U, V, 92, P.T.blue, b, P.view(-40, 18, 60, 36, 2), null, { ground: 'tile' });
   };
   var at = function (u, v) { var q = P.Q(0, 0, u, v, 0); return [RX + F * q[0], RY + F * q[1]]; };

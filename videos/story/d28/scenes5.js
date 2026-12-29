@@ -12,7 +12,7 @@
   S[15] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 580, y = function (i) { return 170 + i * 37; }, A = graph(), run = L(1, '@four', 0);
-    s += t.term(X, 104, W, 296, 'Terminal of Leo', { on: 0, now: [] });
+    s += t.term(X, 104, W, 296, 'Leo’s terminal', { on: 0, now: [] });
     var one = { off: '5@with' }, o = function (n, w, now) { return Object.assign({ on: n, wait: w, now: now || [] }, one); };
     s += t.cmd(X + 12, y(0), W - 24, '$ ./gradlew build', o(1, 0, ['1@first'])) + G.out(X + 12, y(1), W - 24, [[R.ok, o(1, '@ended')], [R.first[1], o(1, '@ended', ['1@four'])]], 37);
     s += t.cmd(X + 12, y(3), W - 24, '$ ./gradlew build', o(2, '@starts', ['2@starts'])) + G.out(X + 12, y(4), W - 24, [[R.second[0], o(3, '@now')], [R.second[1], o(3, '@now', ['3@four', '4@date'])]], 37);
@@ -58,7 +58,7 @@
     s += t.ide(X, 104, W, 254, 'FareTest.java', { on: 0, now: ['1@test'] }, 'in short');
     [[Q, 0], [V + D.f('twoBags') + '() { ... }', 0], [Q, 1], [V + D.f('noBag') + '() {', 1], ['    ' + D.f('assertEquals') + '(' + D.n('120') + ', Fare.total(' + D.n('120') + ', ' + D.n('0') + '));', 1], ['}', 1]].forEach(function (q, i) { s += t.src(X + 8, y(i) + 6, W - 16, [8, 9, 13, 14, 15, 16][i], q[0], q[1] ? { on: 1, wait: '@second', now: i === 4 ? ['1@costs', '2@tests'] : [] } : { on: 0, now: [] }, q[1] ? 'add' : ''); });
     s += k.duoI('cloudbird', X, 376, W, 'The app', 'It did not change', { on: 2, off: 3, now: ['2@app'], wait: '@app' }, {}, { on: 2, off: 3, wait: '@change' }) + k.duoI('test', X, 494, W, 'FareTest.java', 'Only this file changed', { on: 2, off: 3, now: ['2@file'], wait: '@file' }, {}, { on: 2, off: 3, wait: '@changed' });
-    s += t.term(X, 372, W, 272, 'Terminal of Leo', { on: 3, now: [], wait: 0 }) + t.cmd(X + 12, z(0) + 8, W - 24, '$ ./gradlew build --console=plain', { on: 3, now: ['3@builds'], wait: 0 });
+    s += t.term(X, 372, W, 272, 'Leo’s terminal', { on: 3, now: [], wait: 0 }) + t.cmd(X + 12, z(0) + 8, W - 24, '$ ./gradlew build --console=plain', { on: 3, now: ['3@builds'], wait: 0 });
     s += G.out(X + 12, z(1) + 8, W - 24, [[task('compileJava', 'UP-TO-DATE'), { on: 3, wait: '@compile', now: ['3@compile'] }], [task('jar', 'UP-TO-DATE'), { on: 3, wait: '@jar', now: ['3@jar'] }], [task('compileTestJava'), { on: 4, wait: '@compiles', now: ['4@compiles'] }], [task('test'), { on: 4, wait: '@runs', now: ['4@runs'] }], [R.test[1], { on: 4, wait: '@runs+300', now: ['6@two'] }]], 33);
     s += ways(A); var at = { compileJava: '3@date', jar: '3@jar', compileTestJava: '4@compiles', test: '4@runs' };
     WORK.forEach(function (n, i) { var q = at[n].split('@'), up = i < 2; s += A.card(n, '', { on: 0, off: at[n], now: [] }) + A.card(n, up ? 'uptodate' : 'run', { on: +q[0], wait: '@' + q[1], off: up ? 99 : 5, now: [at[n]].concat(up ? ['6@out'] : []) }) + (up ? '' : A.card(n, 'done', { on: 5, now: ['5@tests'], wait: 0 })); });
@@ -81,7 +81,7 @@
     WORK.forEach(function (n, i) { s += k.G18(n, X[2] + 16 + (i % 2) * 126 - 0, 168 + i * 40, i, at); });
     // the print line
     s += t.ide(X[2], 362, W, 152, 'app/build.gradle', { on: 5, off: 7, now: ['5@line'], wait: '@writes' }) + t.src(X[2] + 6, 446, W - 12, 16, D.f('println') + ' ' + D.s("'I read the"), { on: 5, off: 7, now: ['5@print'], wait: '@print' }, 'add') + t.src(X[2] + 6, 480, W - 12, ' ', D.s("        build script'"), { on: 5, off: 7, now: ['5@print'], wait: '@print' }, 'add');
-    s += t.term(96, 362, 716, 250, 'Terminal of Leo', { on: 5, off: 7, now: [], wait: '@writes' }) + t.cmd(108, y(0), 692, '$ ./gradlew build', { on: 5, off: 7, now: [], wait: '@into' }) + G.out(108, y(1), 692, [[R.print[0], { on: 5, off: 7, wait: '@text' }], [R.print[1], { on: 5, off: 7, wait: '@text', now: ['5@text', '6@before'] }], [R.print[2], { on: 5, off: 7, wait: '@tasks' }], [R.print[3], { on: 5, off: 7, wait: '@tasks', now: ['5@date'] }]], 34);
+    s += t.term(96, 362, 716, 250, 'Leo’s terminal', { on: 5, off: 7, now: [], wait: '@writes' }) + t.cmd(108, y(0), 692, '$ ./gradlew build', { on: 5, off: 7, now: [], wait: '@into' }) + G.out(108, y(1), 692, [[R.print[0], { on: 5, off: 7, wait: '@text' }], [R.print[1], { on: 5, off: 7, wait: '@text', now: ['5@text', '6@before'] }], [R.print[2], { on: 5, off: 7, wait: '@tasks' }], [R.print[3], { on: 5, off: 7, wait: '@tasks', now: ['5@date'] }]], 34);
     s += t.tag('Before the first task', X[2] + W / 2, 560, { on: 6, off: 7, now: ['6@first'], wait: '@each' });
     // back to line 2
     s += G.line2(210, 372, 860, 'old', { on: 7, now: ['7@line'], wait: 0 }, 'bad') + part('<g></g>', { on: 7 });

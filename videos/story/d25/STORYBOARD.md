@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 1 | The day of the release |  | 38 s |
 | 2 | One job, and the slow work first |  | 42 s |
-| 3 | The merge first, the result later |  | 37 s |
+| 3 | The merge first, the result later |  | 38 s |
 | 4 | The engine first | Hall | 27 s |
 | 5 | The lamps first, and no road without the stamp | Hall | 28 s |
 | 6 | Three jobs in place of one |  | 32 s |
@@ -82,7 +82,7 @@ Total: about 12:42.
 3. The checks are not complete, but the button for the merge works already.
 4. So the person merges, and begins the next work. The red result comes later.
 5. And one red change makes the next ones red too, because each one is tested with main.
-6. After some days, red is normal. Nobody looks for the cause.
+6. After a few days, red is normal. Nobody looks for the cause.
 7. Two things are wrong: the quick answer comes late, and red does not stop a merge.
 
 ### 4. The engine first
@@ -174,7 +174,7 @@ Total: about 12:42.
 4. The log says why: this function does not exist in the version of the server.
 5. One more line is important here: fail-fast, false.
 6. Without it, GitHub stops the other job when one is red.
-7. With it, both go to their end, and Zoe sees that only one version has the fault.
+7. With it, both run to the end, and Zoe sees that only one version has the fault.
 
 ### 12. What is a cache?
 
@@ -295,7 +295,7 @@ Total: about 12:42.
 
 **Picture:** The train of the opening, with Zoe and her laptop. The list of commits on main: six commits, each with a green tick. For one of them, a small look back: a red cross on its pull request, then the repair, then the tick. `Release` goes out, the train goes past a station. The tower of sieves of the opening, small, with the coarse sieve on top. The claim as one large line. Below, two steps for the viewer: “1. Look at your last ten merges” and “2. Put the quick check first”.
 
-1. It is the day of the next release, and Zoe is in the train again.
+1. It is the day of the next release, and Zoe is on the train again.
 2. Main is green. Each of the last six changes came in with four ticks.
 3. One of them was red at first. Its author repaired it, and main never saw the fault.
 4. Zoe sends the new version before the next station.

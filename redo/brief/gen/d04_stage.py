@@ -107,7 +107,7 @@ STEPS = [
              ["log"], [], [("log", "44612: key expired", "mint")]),
     ], ("warn", "The trap", "An empty answer can also mean that the pattern is wrong.")),
 
-    step("The line and its neighbours", [
+    step("The line and its neighbors", [
         beat("The lines around it show the last good payment, two seconds before.", None,
              ["log"], [("max", "req"), ("max", "back", 1200, "back")], [("max", "grep -C 2", "violet"), ("log", "22:00:01 paid", "mint")]),
         beat("Max gets a new key, and the service starts again.", None,

@@ -37,7 +37,7 @@
 | 11 | The label moves |  | 34 s |
 | 12 | Why did server one not change? |  | 37 s |
 | 13 | What is a digest? |  | 37 s |
-| 14 | One name, two digests |  | 31 s |
+| 14 | One name, two digests |  | 30 s |
 | 15 | The new build gets a version |  | 32 s |
 | 16 | The digest is in the last line |  | 35 s |
 | 17 | The same content on each server |  | 30 s |
@@ -46,9 +46,9 @@
 | 20 | When is a tag enough? |  | 28 s |
 | 21 | Dos and don’ts |  | 35 s |
 | 22 | One price for Alice |  | 31 s |
-| 23 | Your turn |  | 34 s |
+| 23 | Your turn |  | 33 s |
 
-Total: about 13:17.
+Total: about 13:15.
 
 ### 1. 79 euros, then 89
 
@@ -210,7 +210,7 @@ Total: about 13:17.
 **Picture:** The two servers beside each other, each with its terminal (bash, /srv/nailbox). typed on server 1, and it comes at the same time on server 2: docker images --digests. Show only the columns TAG and DIGEST. Server 1: latest, sha256:1da069bce6f6... Server 2: latest, sha256:cce9aceb19a9... The word latest gets the same grey on both at "same". The first characters light up at their words: 1da0 in one colour, cce9 in a different one. At "proof" a sign "not equal" stands between them, and below the prices 79 and 89.
 
 1. Now she asks the servers a better question: not for the name, but for the digest.
-2. The command is docker images, with the option minus minus digests.
+2. The command is docker images, with the option --digests.
 3. The tag is the same on the two servers: latest.
 4. But on server one, the digest starts with the digit one.
 5. On server two, it starts with the letter C, so the content is different.
@@ -316,6 +316,6 @@ Total: about 13:17.
 2. Open the file that says which images your servers start, for example a compose file.
 3. A compose file is a list of all containers of an app. A later video builds one.
 4. Search for the word latest, and for images with no tag.
-5. Ask for the digest of one of them, with docker images and minus minus digests.
+5. Ask for the digest of one of them, with docker images and --digests.
 6. Then write a version and the digest into your file.
 7. From now on, a new server gets the same content as the old one.

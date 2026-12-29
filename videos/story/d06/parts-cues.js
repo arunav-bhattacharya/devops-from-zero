@@ -9,7 +9,7 @@ KIT.cues = {"2": [[4, "name", "look", "Its account", 0], [6, "denied", "bad", "P
  "9": [[3, "one", "good", "One permission for a full team", 0], [4, "no", "good", "The file does not change", 0], [5, "two", "look", "The same name, two times", 0]],
  "10": [[1, "file", "look", "A file", 0], [4, "missing", "look", "Missing", 0], [5, "write", "look", "Read and write", 0]],
  "11": [[4, "permits", "bad", "May read, may not write", 0], [5, "denied", "bad", "Permission denied", 0], [6, "old", "bad", "Nine days old, and no error", 0]],
- "12": [[2, "owner", "look", "Who makes the file is its owner", 0], [3, "stays", "good", "The owner stays", 0], [4, "makes", "look", "Who is first makes it", 0], [5, "root", "bad", "The job: too late", 0], [6, "owner", "good", "The owner stays##2", 0], [7, "hide", "bad", "Hidden for many months", 0]],
+ "12": [[2, "owner", "look", "The maker of the file is its owner", 0], [3, "stays", "good", "The owner stays", 0], [4, "makes", "look", "Who is first makes it", 0], [5, "root", "bad", "The job: too late", 0], [6, "owner", "good", "The owner stays##2", 0], [7, "hide", "bad", "Hidden for many months", 0]],
  "13": [[1, "change", "look", "Change owner", 0], [3, "correct", "good", "Only root gives a file away, so sudo is right here", 0], [5, "eight", "good", "828 books##2", 0], [6, "hundred", "good", "411", 0]],
  "14": [[1, "shorter", "look", "The shorter answer", 0], [5, "each", "bad", "Can write##2", 0], [6, "user", "look", "runs as", 0], [7, "sales", "bad", "0", 0]],
  "15": [[2, "nothing", "look", "On the disk: does nothing", 0], [4, "web", "look", "Its own user: www-data", 0], [5, "user", "look", "Starts", 0], [6, "question", "look", "Who starts the job?", 0]],

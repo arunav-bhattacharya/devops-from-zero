@@ -100,7 +100,7 @@
   };
 
   // step 31
-  S[31] = function () { return { s: k.dos([['One dashboard, one job', 'A page for everything answers nothing', 1, '@one', '@because'], ['A unit on each panel', 'At night, nobody knows your query', 2, '@unit', '@because'], ['The file in Git', 'A second person sees each change', 3, '@file', '@because']], [['A new line for each new idea', 'Make a second page, or ask Prometheus', 4, '@line', '@make'], ['A colour on everything', 'Nobody sees the one that matters', 5, '@colour', '@nobody'], ['A fixed window on a long graph', 'A short fault gets lost', 6, '@fixed', '@short']]), dy: 0 }; };
+  S[31] = function () { return { s: k.dos([['One dashboard, one job', 'A page for everything answers nothing', 1, '@one', '@because'], ['A unit on each panel', 'At night, nobody knows your query', 2, '@unit', '@because'], ['The file in Git', 'A second person sees each change', 3, '@file', '@because']], [['A new line for each new idea', 'Make a second page, or ask Prometheus', 4, '@line', '@make'], ['A color on everything', 'Nobody sees the one that matters', 5, '@color', '@nobody'], ['A fixed window on a long graph', 'A short fault gets lost', 6, '@fixed', '@short']]), dy: 0 }; };
 
   // step 32: the evening again
   S[32] = function () {

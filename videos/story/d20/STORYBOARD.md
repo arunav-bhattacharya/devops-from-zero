@@ -32,7 +32,7 @@
 | 7 | Why the file was in the container |  | 35 s |
 | 8 | What is a volume? |  | 27 s |
 | 9 | What is a mount? |  | 29 s |
-| 10 | A database with a volume |  | 48 s |
+| 10 | A database with a volume |  | 47 s |
 | 11 | Localhost is only the app itself |  | 30 s |
 | 12 | What is a container network? |  | 28 s |
 | 13 | The name is the address |  | 31 s |
@@ -161,7 +161,7 @@ Total: about 11:41.
 4. She takes Redis, a small and fast database. Many real shops take Postgres.
 5. First she makes the volume. It gets the name nailbox data.
 6. Then she starts Redis in a container of its own.
-7. The option minus v mounts the volume at /data, because Redis writes its files there.
+7. The option -v mounts the volume at /data, because Redis writes its files there.
 8. The last words of the command tell Redis to write each change to its file at once.
 9. Without them, Redis keeps new orders in memory first, and a sudden stop loses them.
 

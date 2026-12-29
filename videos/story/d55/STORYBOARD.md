@@ -2,14 +2,14 @@
 
 **Claim:** The log goes away with its container, so send each line to one store at once.
 
-**The idea:** Carl paid two times for one train ticket, and the log that knows the reason was deleted with the old container. A ship that sends each line of its log book to the harbour shows the cure one time, in steps 5 and 6. After that, the story is only the work of Max: he sends the lines of his ticket shop to Elasticsearch, plays the evening of Carl again, and finds the two payments of order 4711, the line that is missing, and the other customers who paid two times.
+**The idea:** Carl paid two times for one train ticket, and the log that knows the reason was deleted with the old container. A ship that sends each line of its log book to the harbor shows the cure one time, in steps 5 and 6. After that, the story is only the work of Max: he sends the lines of his ticket shop to Elasticsearch, plays the evening of Carl again, and finds the two payments of order 4711, the line that is missing, and the other customers who paid two times.
 
 | Real thing | In the story |
 |---|---|
 | The container | The ship |
 | Its log | The log book on the ship |
 | Fluent Bit | The radio operator, who sends each new line |
-| Elasticsearch | The archive in the harbour, with an index of all words |
+| Elasticsearch | The archive in the harbor, with an index of all words |
 | Kibana | The desk where you ask the archive |
 
 ## Where the comparison stops
@@ -28,8 +28,8 @@
 | 2 | What is a container log? |  | 34 s |
 | 3 | The log goes with its container |  | 34 s |
 | 4 | Is it better on Kubernetes? |  | 29 s |
-| 5 | A ship and its harbour | Harbour | 23 s |
-| 6 | The lines in the harbour stay | Harbour | 29 s |
+| 5 | A ship and its harbor | Harbor | 23 s |
+| 6 | The lines in the harbor stay | Harbor | 29 s |
 | 7 | What does a good line look like? |  | 33 s |
 | 8 | What never goes into a line |  | 27 s |
 | 9 | What is Fluent Bit? |  | 27 s |
@@ -98,20 +98,20 @@ Total: about 13:16.
 5. Max asks for the log of the old Pod by its name. The answer: not found.
 6. So a container is a bad place for the only copy of a log.
 
-### 5. A ship and its harbour
+### 5. A ship and its harbor
 
 **Picture:** Soft 3D: a small cargo ship on calm water, with a radio mast, and a harbour house on the shore at the right. A captain on the bridge writes a line into a log book. At “radio” waves go from the mast to the harbour, and the same line comes on a page in the archive there. At “each” a second and a third line go the same way.
 
 1. Think of a ship on the sea. Its captain writes each event into a log book.
 2. The book is on the ship. When the ship sinks, the book sinks too.
-3. So the radio operator sends each new line to the harbour at once.
-4. In the harbour, an archive keeps the lines of all ships, and an index says where each word is.
+3. So the radio operator sends each new line to the harbor at once.
+4. In the harbor, an archive keeps the lines of all ships, and an index says where each word is.
 
-### 6. The lines in the harbour stay
+### 6. The lines in the harbor stay
 
 **Picture:** The same picture. The ship sinks slowly, and its book goes down with it (red). In the harbour, the lines stay, the last one is marked green at “last”. A desk in the archive: a woman asks, and a page comes. At “breaks” the names come on the parts, one after the other: ship = container, radio operator = Fluent Bit, archive = Elasticsearch, desk = Kibana. At “purpose” the ship is replaced by a new one from a crane: a container goes away on purpose.
 
-1. One night, the ship sinks. But the harbour has each line, up to the last one.
+1. One night, the ship sinks. But the harbor has each line, up to the last one.
 2. At a desk, you ask for a word, and you get all lines with this word.
 3. Our ship is the container. The lines must leave it at once, not when somebody needs them.
 4. In one thing, the picture is wrong. A ship sinks by accident.

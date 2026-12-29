@@ -34,7 +34,7 @@
   S[23] = function () {
     return { s: k.dos([
       ['Write a version', 'If not, you can get a different one', 2, '@write', '@without'],
-      ['Give it a name, if it stays', 'Easier than a long ID', 3, '@give', '@easier'],
+      ['Give it a name, if it stays', 'Easier than a long ID', 3, '@give', '@harder'],
       ['Use --rm for a short test', 'Old containers fill your list', 4, '@use', '@old']], [
       ['Keep important files in it', 'docker rm deletes them', 5, '@keep', '@deletes'],
       ['Repair it by hand', 'The next one has no repair', 6, '@repair', '@next'],

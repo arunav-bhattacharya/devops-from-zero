@@ -42,7 +42,7 @@
   };
 
   S[23] = function () {
-    k.dir = 'access'; var s = '', I = Z.ide(96, 112, 880, 364, 'no-secret-in-own-pod.yaml', O(0, 0)), T = Z.term(96, 502, 880, 134, 'Terminal of Daniel', O(5, 0)), X = 994, W = 190;
+    k.dir = 'access'; var s = '', I = Z.ide(96, 112, 880, 364, 'no-secret-in-own-pod.yaml', O(0, 0)), T = Z.term(96, 502, 880, 134, 'Daniel’s terminal', O(5, 0)), X = 994, W = 190;
     s += I.s; [[9, '      ' + Z.y('matchLabels', '{kubernetes.io/metadata.name: ' + Z.a('shop') + '}'), 0, ['1@namespace']], [14, '        ' + Z.y('resources', Z.a('[pods]')), 0, ['1@pod']], [16, '    - ' + Z.y('name', Z.a('not-from-a-deployment')), 0, ['3@part']], [17, '      ' + Z.y('expression', Z.a('&gt;-')), 0, []], [18, Z.a('        !request.userInfo.username.startsWith('), 0, ['3@person']], [19, Z.a("        'system:serviceaccount:kube-system:')"), 0, ['3@person']], [24, '    - ' + Z.y('message', Z.a('"A Pod that you start yourself cannot use a Secret."')), 0, ['4@what']]].forEach(function (q, i) { s += I.l(i + (i > 1 ? 1 : 0) + (i > 5 ? 1 : 0), q[0], q[1], O(0, 0, { n: q[3] })); });
     [2, 7].forEach(function (i) { s += I.l(i, '', Z.gy('...'), O(0, 0)); });
     [['1', 'Where', 1, '@where', 211], ['2', 'Who', 3, '@part', 310], ['3', 'What', 4, '@what', 409]].forEach(function (q) { s += k.num(860, q[4] - 1, q[0], O(q[2], q[3])) + Z.p('<text class="onb" x="882" y="' + (q[4] + 7) + '" style="font-size:22px;font-weight:700;fill:#fff">' + q[1] + '</text>', O(q[2], q[3])); });
@@ -55,7 +55,7 @@
   };
 
   S[24] = function () {
-    k.dir = 'access'; var s = '', GX = 536, GW = 240, RX = 800, RW = 384, T = Z.term(96, 402, 674, 236, 'Terminal of Daniel, as the helper', O(4, 350));
+    k.dir = 'access'; var s = '', GX = 536, GW = 240, RX = 800, RW = 384, T = Z.term(96, 402, 674, 236, 'Daniel’s terminal, as the helper', O(4, 350));
     s += Z.gate(GX, 112, GW, 256, 3, 'Is it good?', O(0, 0)) + Z.guard(GX + GW / 2, 224, 66, O(0, 0));
     // too strict
     s += Z.whatif(160, 134, O(1, 0, { off: 2 })) + Z.p(order(110, 190, 210, 116, 'hello', [['echo', 'ok']]), O(1, '@stop', { off: 2 })) + t.ar('M332,250 H504', [518, 250], O(1, '@stop', { off: 2 }), C.BAD) + Z.p(k.xmark(424, 226), O(1, '@good', { off: 2 })) + Z.word(1000, 240, 'A good Pod is stopped', 'bad', O(1, '@good', { off: 2 }), 28);
@@ -74,7 +74,7 @@
   };
 
   S[25] = function () {
-    k.dir = 'access'; var s = '', W = Z.WX, Y = Z.WY, H = Z.WH, my = Y + H / 2, T = Z.term(96, 396, 724, 246, 'Terminal of Daniel, as the helper', O(2, 0, { off: 6 })), RX = 846, RW = 338, wx = (W[0] + Z.WW[0] + W[1]) / 2;
+    k.dir = 'access'; var s = '', W = Z.WX, Y = Z.WY, H = Z.WH, my = Y + H / 2, T = Z.term(96, 396, 724, 246, 'Daniel’s terminal, as the helper', O(2, 0, { off: 6 })), RX = 846, RW = 338, wx = (W[0] + Z.WW[0] + W[1]) / 2;
     // the same line as in step 19; now it stops at its beginning
     s += Z.way('w25', { a: O(0, 0, { n: ['2@helper'] }), b: O(0, 0, { n: ['3@cluster'] }) }) + Z.p(Z.pillArt(W[1] + 118, Y + 148, NEW6, 'new', 19.5), O(0, 0)) + Z.t(W[2] + 100, my + 8, 'look', O(0, 0), 23, 'middle', 600, C.MUT) + Z.t(W[3] + 112, my + 8, 'Log', O(0, 0), 23, 'middle', 600, C.MUT);
     s += [1, 2, 3, 4].map(function (n) { return k.num(W[n - 1] - 2, Y - 6, n, O(0, 0)); }).join('') + Z.p([1, 2].map(function (i) { return Z.ln('M' + (W[i] + Z.WW[i] + 10) + ',' + my + ' H' + (W[i + 1] - 10), '#A9B3C4', 4, '4 11'); }).join(''), O(0, 0));
@@ -93,7 +93,7 @@
   };
 
   S[26] = function () {
-    k.dir = 'access'; var s = '', RX = 96, RW = 600, RY = 112, RH = 262, FX = 736, FW = 448, T = Z.term(96, 396, 1088, 246, 'Terminal of Daniel, as the helper', O(4, 0, { off: 5 })), U = Z.term(96, 396, 1088, 246, 'Terminal of Daniel', O(6, 0, { off: 8 }));
+    k.dir = 'access'; var s = '', RX = 96, RW = 600, RY = 112, RH = 262, FX = 736, FW = 448, T = Z.term(96, 396, 1088, 246, 'Daniel’s terminal, as the helper', O(4, 0, { off: 5 })), U = Z.term(96, 396, 1088, 246, 'Daniel’s terminal', O(6, 0, { off: 8 }));
     s += Z.p('<g transform="translate(' + RX + ' ' + RY + ')">' + k.rack(RW, RH, 'on', 'Server') + '</g>', O(1, 0));
     s += Z.pod(RX + 34, RY + 78, 220, 150, 'look-node', O(1, 0, { h: 1, off: '7@refuses', n: ['4@reads'] }), Z.pillArt(RX + 144, RY + 180, NEW6, 'old', 19.5).replace('<g>', '<g id="o26">'));
     [0, 1].forEach(function (i) { s += Z.pod(RX + 34, RY + 70 + i * 86, 220, 78, 'shop', O(7, L(7, '@shop', 0) + i * 250), '', 'new'); });

@@ -247,7 +247,7 @@ Total: about 12:44.
 
 **Picture:** One map in three fields. Left, bring in: the cluster with the operator, the file DynaKube, the log program and OneAgent. Middle, ask: Grail, and a DQL query with its four commands. Right, act: the report of Paula, and a gate with the words “release check”. Each part lights up at its name. At “range” and “names” two green ticks stand at the query. At the last sentence the gate gets the blue mark.
 
-1. This is the full way in one picture. It has three fields: bring in, ask, act.
+1. This is the full path in one picture. It has three fields: bring in, ask, act.
 2. The operator reads the DynaKube, and it starts the programs that bring in the data.
 3. Grail keeps the records. A DQL query asks for them, with a range and with the true names.
 4. Two things use the answer: a report tells it to a person, and a release check can say no.

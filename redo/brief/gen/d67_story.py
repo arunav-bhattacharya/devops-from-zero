@@ -325,7 +325,7 @@ STORY = {
                "The list counts only processors. A real cost tool also counts memory, storage and the real use. The page says it.",
                "Backstage did not run for this lesson. The page of the catalog is a drawing, and not a real screen. The switch for tags on AWS comes from the documentation. The machine of step 25 is an example with no run."],
     "poster": "1.96", "fine": ["nothing", "tracking"],
-    "say": {"kubectl": "cube control", "Kubectl": "cube control", "jq": "J Q", "gh": "G H", "Kyverno": "kai-verno", "AWS": "A W S", "check.sh": "check dot S H", "start.sh": "start dot S H"},
+    "say": {"start.sh": "start dot S H"},
     "view": {"open": [1], "analogy": [5, 6], "back": [6], "job": [3, 21], "where": [9, 15, 24, 26], "when": [26], "dos": [27],
              "hard": {"a computer that waits costs money": [2], "a template is a thing that needs repairs": [9, 10, 11, 12, 13], "the label must be on the Pod": [15, 16], "a policy can report and refuse nothing": [17, 18, 19], "a Pod costs what it reserves": [20, 21], "idle cost": [23]}},
     "steps": STEPS}

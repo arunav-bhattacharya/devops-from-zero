@@ -37,7 +37,7 @@
     s = Z.g('u16', s);      // the upper half stands lower until RBAC comes
     ['Role', 'Based', 'Access', 'Control'].forEach(function (q, i) { var x = 340 + i * 214; s += Z.sheet(x, 470, 202, 150, tx(x + 101, 556, q[0], 78, 'middle', 750, C.NAVY) + tx(x + 101, 602, ['role', '-based', 'access', 'control'][i], 26, 'middle', 650), O(6, ['@role', '@based', '@access', '@control'][i], { off: 7 })); });
     s += Z.p(tx(96, 560, 'RBAC', 58, 0, 750, C.NAVY), O(6, '@rbac', { off: 7 }));
-    var T = Z.term(96, 460, 760, 172, 'Terminal of Daniel', O(7, 0)); s += T.s + T.l(0, '$ kubectl auth can-i get secrets -n shop', O(7, '@daniel', { h: 1 })) + T.l(1, Z.gd('yes'), O(7, '@yes', { h: 1 }));
+    var T = Z.term(96, 460, 760, 172, 'Daniel’s terminal', O(7, 0)); s += T.s + T.l(0, '$ kubectl auth can-i get secrets -n shop', O(7, '@daniel', { h: 1 })) + T.l(1, Z.gd('yes'), O(7, '@yes', { h: 1 }));
     s += Z.sheet(886, 460, 298, 172, k.known('person', 936, 546, 72, { c: '#4F8088' }) + tx(986, 536, 'Daniel', 28, 0, 700) + tx(986, 572, 'administrator', 24, 0, 600), O(7, '@administrator', { h: 1 }));
     return { s: s, dy: 0, go: Z.each(7, function (n, mv) { var a = L(6, '@roles', 0) - 100; if (mv && n === 6) Z.go('u16', mv, [[0, [0, 90]], [a, [0, 90]], [a + 600, [0, 0]]]); else k.fly('u16', false, [[0, [0, n < 6 ? 90 : 0], 1]]); }) };
   };
@@ -63,7 +63,7 @@
   var HY = function (i) { return [[6, 'rules:'], [7, '  - ' + Z.y('apiGroups', '[' + Z.a('""') + ']')], [8, '    ' + Z.y('resources', Z.a('[pods, pods/log]'))], [9, '    ' + Z.y('verbs', Z.a('[get, list, watch, create, delete]'))]][i]; };
 
   S[18] = function () {
-    k.dir = 'access'; var s = '', I = Z.ide(96, 112, 646, 218, 'helper.yaml', O(2, 0)), T = Z.term(96, 352, 1088, 290, 'Terminal of Daniel', O(2, 0)), i;
+    k.dir = 'access'; var s = '', I = Z.ide(96, 112, 646, 218, 'helper.yaml', O(2, 0)), T = Z.term(96, 352, 1088, 290, 'Daniel’s terminal', O(2, 0)), i;
     s += Z.face('helper', 300, 520, 4, O(1, 0, { off: 2 })) + k.duoI('pod', 480, 300, 420, 'The job of the helper', 'Start Pods for some tests', O(1, '@start', { h: 1, off: 2 }), {}, O(1, '@tests', { off: 2 }));
     s += I.s + I.l(0, 6, Z.y('rules'), O(2, '@role')); for (i = 1; i < 4; i++) s += I.l(i, HY(i)[0], HY(i)[1], O(2, i === 1 ? '@role' : i === 2 ? '@pods' : '@make', { n: i === 2 ? ['2@logs', '2@names'] : i === 3 ? ['2@make'] : [] }));
     s += Z.word(610, 144, 'No Secrets', 'ok', O(2, '@secrets'), 22);
@@ -93,7 +93,7 @@
     [[11, '      ' + Z.y('command', Z.a('[printenv, DB_PASSWORD]')), ['3@command']], [12, '      ' + Z.y('envFrom'), []], [13, '        - ' + Z.y('secretRef'), ['2@secret']], [14, '            ' + Z.y('name', Z.a('shop-db')), ['2@file']]].forEach(function (q, n) { s += I.l(n, q[0], q[1], O(2, 0, { off: 4, n: q[2] })); });
     s += k.duoI('key', 744, 420, 440, 'Lines 12 to 14', 'Bring the values of shop-db', O(2, '@secret', { h: 1, off: 4 }), {}, O(2, '@ask', { off: 4 })) + k.duoI('shell', 744, 536, 440, 'Line 11', 'Print the password', O(3, '@command', { h: 1, off: 4 }), {}, O(3, '@print', { off: 4 }));
     // the terminal
-    var T = Z.term(96, 388, 690, 252, 'Terminal of Daniel, as the helper', O(4, 0)); s += T.s + T.l(0, '$ kubectl create -f look.yaml --as=helper', O(4, '@asks', { h: 1 })) + T.l(1, 'pod/look created', O(4, '@starts', { h: 1 })) + T.l(3, '$ kubectl logs look -n shop --as=helper', O(6, '@reads', { h: 1 })) + T.l(4, Z.rd('ae38d2' + '•'.repeat(18)), O(6, '@password', { h: 1 }));
+    var T = Z.term(96, 388, 690, 252, 'Daniel’s terminal, as the helper', O(4, 0)); s += T.s + T.l(0, '$ kubectl create -f look.yaml --as=helper', O(4, '@asks', { h: 1 })) + T.l(1, 'pod/look created', O(4, '@starts', { h: 1 })) + T.l(3, '$ kubectl logs look -n shop --as=helper', O(6, '@reads', { h: 1 })) + T.l(4, Z.rd('ae38d2' + '•'.repeat(18)), O(6, '@password', { h: 1 }));
     s += Z.sheet(816, 388, 368, 104, k.known('role', 862, 440, 52) + tx(900, 432, 'Can start Pods?', 24, 0, 650) + tx(900, 466, 'yes', 25, 0, 700, C.OKT), O(4, '@can')) + Z.p(k.tick(1154, 440), O(7, '@worked')) + Z.sheet(816, 512, 368, 128, tx(840, 552, 'Nobody asked:', 24, 0, 650) + tx(840, 588, 'What is in this Pod?', 26, 0, 700, C.BADT), O(7, '@wrong'), { c: '#FBEDE8', s: C.BAD });
     return { s: s, dy: 0, go: Z.each(7, function (n, mv) { Z.trip('g19', mv && n === 5, L(5, '@brings', 0) - 300, [[W[1] + 118, Y + 148], [W[1] + 118, my - 26], [W[2] + 90, my + 14]], 520, 60); }) };
   };

@@ -46,13 +46,13 @@
 | 18 | What is a reverse proxy? |  | 39 s |
 | 19 | One copy is not enough |  | 31 s |
 | 20 | What is a load balancer? |  | 39 s |
-| 21 | The full way in one picture |  | 34 s |
-| 22 | Emma stops one copy |  | 36 s |
+| 21 | The full path in one picture |  | 34 s |
+| 22 | Emma stops one copy |  | 37 s |
 | 23 | Do you need your own nginx? |  | 35 s |
 | 24 | Dos and don’ts |  | 45 s |
 | 25 | Edith pays, and your turn |  | 42 s |
 
-Total: about 15:48.
+Total: about 15:49.
 
 ### 1. The red page
 
@@ -230,7 +230,7 @@ Total: about 15:48.
 2. A reload is softer. It tells nginx to read its files again.
 3. nginx does its work with helpers, called workers. New workers start with the new certificate.
 4. They take each new connection. The old workers finish their open requests, and then they stop.
-5. So no customer is thrown out. Emma gives the command: nginx, s, reload.
+5. So no customer is thrown out. Emma gives the command: nginx -s reload.
 6. She asks at the door again, and now the date is the twenty-ninth of January.
 7. Then she sends a request with curl, and the status is two hundred.
 
@@ -288,16 +288,16 @@ Total: about 15:48.
 1. Emma starts the app again, and then a second copy of it, on port eight thousand and two.
 2. In the settings of nginx, she writes a list with the two copies. The list is called upstream.
 3. The line zone gives all workers one common count. Without it, each worker counts alone.
-4. First she tests the settings with nginx, t. Then she does a reload, as before.
+4. First she tests the settings with nginx -t. Then she does a reload, as before.
 5. She sends four requests: copy one, copy two, copy one, copy two.
 6. A server that shares the requests between copies like this is called a load balancer.
 7. So nginx has two jobs now. It is one program with two names.
 
-### 21. The full way in one picture
+### 21. The full path in one picture
 
 **Picture:** One map in three fields: Ask, Receive, Answer. Left: the phone of Edith with the browser and its list of trusted authorities. Middle: the server in front with nginx, the certificate (green, 29 January) and the private key. Right: copy 1 (8001) and copy 2 (8002). One request goes from the left to the right and back: in an envelope between the phone and nginx, plain between nginx and a copy. Each field lights up at its sentence.
 
-1. This is the full way of one request, in three parts: ask, receive, answer.
+1. This is the full path of one request, in three parts: ask, receive, answer.
 2. Edith asks, at the left. Her browser has its list of authorities.
 3. nginx receives, in the middle. It shows the certificate, and proves it with the private key.
 4. Then it opens the envelope, and picks a copy of the app.
@@ -313,7 +313,7 @@ Total: about 15:48.
 2. She asks three times, and three times the bill comes from copy two.
 3. nginx tried copy one, got no connection, and gave the request to copy two.
 4. Each answer needs less than one tenth of a second, so Edith sees nothing of it.
-5. When copy one starts again, it gets requests again after some seconds.
+5. When copy one starts again, it gets requests again after a few seconds.
 6. But one case is different: a copy dies in the middle of a payment.
 7. Then nginx does not send the payment again, because a second try can take the money two times.
 
@@ -326,7 +326,7 @@ Total: about 15:48.
 3. Then the service also renews the certificate, and you need no nginx of your own.
 4. Or do you have a server with your own apps on it?
 5. Then put one server in front, and let a program renew the certificate.
-6. And is it fine when your app stops for some minutes? Then one copy is enough.
+6. And is it fine when your app stops for a few minutes? Then one copy is enough.
 7. If each stop costs you customers, run two copies.
 
 ### 24. Dos and don’ts

@@ -69,10 +69,10 @@ STEPS = [
         beat("For each day, she makes a normal user with the name kate.", None, ["kate"], [("sign", "req")], [("kate", "user: kate", "mint")], iam=OPEN),
     ], ("tip", "Do this", "Register two second proofs. If you lose one, you still have the other.")),
 
-    step("The terminal gets short keys", ["iam", "kate", "root", "budget"], ["sign"], [
+    step("The terminal gets temporary keys", ["iam", "kate", "root", "budget"], ["sign"], [
         beat("Kate types aws login, and the browser opens.", "Kate types A W S login, and the browser opens.", ["kate"], [("sign", "req")], [("kate", "aws login", "sand")], ("root", "budget")),
         beat("AWS checks her password and her second proof.", "A W S checks her password and her second proof.", ["iam"], [], [("low", "password and second proof", "sand")], ("root", "budget"), iam=OPEN),
-        beat("Short keys come back, and each one ends after fifteen minutes.", None, ["kate"], [("sign", "back", 0, "back")], [("kate", "keys for 15 minutes", "mint")], ("root", "budget"), iam=OPEN),
+        beat("Temporary keys come back, and each one ends after fifteen minutes.", None, ["kate"], [("sign", "back", 0, "back")], [("kate", "keys for 15 minutes", "mint")], ("root", "budget"), iam=OPEN),
         beat("New ones come alone, and after twelve hours at most she signs in again.", None, ["kate"], [], [("low", "12 hours at most", "sand")], ("root", "budget"), iam=SHUT),
     ], ("insight", "Key idea", "An old key in the settings wins over your sign-in. Look at it with aws configure list.")),
 
@@ -86,7 +86,7 @@ STEPS = [
     step("The role reads, and it cannot delete", ["iam", "kate", "bucket", "script"], ["ask", "store"], [
         beat("The policy has two lines: see the list of files, and read a file.", None, ["iam"], [], [("low", "policy: list and read", "sand")], ("kate",)),
         beat("The script asks for the role, and the trust policy says yes.", None, ["script"], [("ask", "req")], [("right", "take report-reader", "sand")], ("kate",), iam=OPEN),
-        beat("It gets short keys back, and they end after one hour.", None, ["script"], [("ask", "back", 0, "back")], [("right", "keys for 1 hour", "mint")], ("kate",), iam=OPEN),
+        beat("It gets temporary keys back, and they end after one hour.", None, ["script"], [("ask", "back", 0, "back")], [("right", "keys for 1 hour", "mint")], ("kate",), iam=OPEN),
         beat("With these keys it can read the report, but a delete is refused.", None, ["iam"], [("ask", "req"), ("store", "req", 800)], [("bucket", "read: yes", "mint"), ("low", "delete: access denied", "danger")], ("kate",), iam=SHUT),
     ], ("insight", "Key idea", "What no line of the policy allows, AWS refuses.")),
 

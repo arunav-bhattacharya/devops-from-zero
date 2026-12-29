@@ -14,9 +14,9 @@
 
 ## Where the comparison stops
 
-1. A stolen card is dangerous until it ends, and so is a short key. Step 5 and step 12 say it. A hotel also sees your face, but AWS sees only the signature.
+1. A stolen card is dangerous until it ends, and so is a temporary key. Step 5 and step 12 say it. A hotel also sees your face, but AWS sees only the signature.
 2. Kate, the forty servers and the 4,300 dollars are an example: 40 servers for 8.568 dollars an hour (a c7i.48xlarge, US East, list price, December 2026), for about 12.5 hours. A new account has small limits for servers, so this can only occur in an older account with higher limits.
-3. No AWS account was used. The sign-in, the short keys, the end of the signed link, the second proof and the late budget come from the documentation of AWS and from the code of its command line 2.39.6.
+3. No AWS account was used. The sign-in, the temporary keys, the end of the signed link, the second proof and the late budget come from the documentation of AWS and from the code of its command line 2.39.6.
 4. The other terminal lines are real runs of labs/practice-desk-access against moto, a program that answers like AWS and checks the policies (redo/brief/runs/d13). The real AWS gives a longer text for the refusal.
 5. AWS puts a limit on a leaked key that it finds. This often helps, and the film says only that it was too late here.
 
@@ -35,12 +35,12 @@
 | 9 | A normal user for each day |  | 32 s |
 | 10 | She signs in from the terminal |  | 43 s |
 | 11 | Who am I? |  | 40 s |
-| 12 | What is on the disk now? |  | 34 s |
+| 12 | What is on the disk now? |  | 35 s |
 | 13 | What is a bucket? |  | 40 s |
 | 14 | The report and its old version |  | 32 s |
 | 15 | Share one file for five minutes |  | 37 s |
 | 16 | What is a policy? |  | 38 s |
-| 17 | What is a role? |  | 39 s |
+| 17 | What is a role? |  | 40 s |
 | 18 | Read yes, delete no |  | 39 s |
 | 19 | The script with no key |  | 35 s |
 | 20 | Clean up |  | 35 s |
@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 35 s |
 | 23 | Your turn |  | 35 s |
 
-Total: about 14:22.
+Total: about 14:23.
 
 ### 1. The key on the public page
 
@@ -165,7 +165,7 @@ Total: about 14:22.
 4. A profile is a set of settings with a name: which user, and which region.
 5. The command asks for the region one time, and she writes the code of Frankfurt.
 6. Then the browser opens, and she signs in as kate, with her second proof.
-7. The terminal gets a card back: short keys, with an end.
+7. The terminal gets a card back: temporary keys, with an end.
 8. The last line says that the profile learn now uses the user kate.
 
 ### 11. Who am I?
@@ -175,7 +175,7 @@ Total: about 14:22.
 1. Which account does this terminal use now? Kate asks before she changes something.
 2. First she chooses the profile for this terminal: export AWS_PROFILE=learn.
 3. Then she types: aws sts get-caller-identity. In simple words: who am I?
-4. STS means security token service. It gives out short keys, and it knows who has them.
+4. STS means security token service. It gives out temporary keys, and it knows who has them.
 5. The line Account shows the number of the account. It is the one for tests.
 6. ARN means Amazon resource name. Each thing in AWS has such a full name.
 7. This Arn is the name of the user, and it ends with kate.
@@ -187,10 +187,10 @@ Total: about 14:22.
 
 1. What can a stranger copy from this laptop now? Kate types: aws configure list.
 2. It shows the last letters of the keys, and where they come from: login.
-3. So there are keys on the disk, but they are short keys. Each one ends after fifteen minutes.
+3. So there are keys on the disk, but they are temporary keys. Each one ends after fifteen minutes.
 4. The command line gets new ones by itself, for twelve hours at most. Then Kate must sign in again.
-5. If somebody copies the full folder, the damage ends after some hours. The old key had no end.
-6. And with aws logout, she deletes the short keys earlier.
+5. If somebody copies the full folder, the damage ends after a few hours. The old key had no end.
+6. And with aws logout, she deletes the temporary keys earlier.
 
 ### 13. What is a bucket?
 
@@ -248,8 +248,8 @@ Total: about 14:22.
 3. The name of this role is report-reader, and it needs two files.
 4. The first file is the trust policy. It says who may take the role: the user kate.
 5. The second file is the list of doors. She adds it to the role.
-6. When a program takes the role, AWS gives it short keys. They end after one hour.
-7. It is the card of the worker: for one job, and only for some hours.
+6. When a program takes the role, AWS gives it temporary keys. They end after one hour.
+7. It is the card of the worker: for one job, and only for a few hours.
 
 ### 18. Read yes, delete no
 

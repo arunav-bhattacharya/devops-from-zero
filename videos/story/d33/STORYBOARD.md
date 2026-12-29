@@ -2,14 +2,14 @@
 
 **Claim:** Terraform knows only what is in its state, so a team needs one state, in one place, with a lock.
 
-**The idea:** Zoe makes a small change with Terraform, but the state is only on the laptop of Tom. So her Terraform builds a second, empty database, and she puts its address into the shop. A library shows the reason one time, in steps 4 and 5: a second clerk with an empty catalogue buys each book again. After that, the story is only the work of Zoe: she reads the state, saves the orders, removes the second database, puts the state in order, and moves it to one place with a lock.
+**The idea:** Zoe makes a small change with Terraform, but the state is only on the laptop of Tom. So her Terraform builds a second, empty database, and she puts its address into the shop. A library shows the reason one time, in steps 4 and 5: a second clerk with an empty catalog buys each book again. After that, the story is only the work of Zoe: she reads the state, saves the orders, removes the second database, puts the state in order, and moves it to one place with a lock.
 
 | Real thing | In the story |
 |---|---|
 | The Terraform files | The list of the books that the library must have |
-| The state | The catalogue: which book stands on which shelf |
+| The state | The catalog: which book stands on which shelf |
 | The real containers | The books on the shelves |
-| A second, empty state | A new clerk with an empty catalogue, who buys all books again |
+| A second, empty state | A new clerk with an empty catalog, who buys all books again |
 
 ## Where the comparison stops
 
@@ -27,9 +27,9 @@
 | 1 | Where are the orders of the afternoon? |  | 41 s |
 | 2 | Four to add, and she said yes |  | 29 s |
 | 3 | The new address goes into the shop |  | 43 s |
-| 4 | A library and its catalogue |  | 29 s |
-| 5 | A second clerk with an empty catalogue |  | 22 s |
-| 6 | The catalogue is the state |  | 29 s |
+| 4 | A library and its catalog |  | 29 s |
+| 5 | A second clerk with an empty catalog |  | 22 s |
+| 6 | The catalog is the state |  | 29 s |
 | 7 | What is the state? |  | 33 s |
 | 8 | An address and a real id |  | 29 s |
 | 9 | Why did no error come? |  | 29 s |
@@ -43,13 +43,13 @@
 | 17 | What is drift? |  | 38 s |
 | 18 | What is a backend? |  | 40 s |
 | 19 | What is a state lock? |  | 35 s |
-| 20 | Files, state, real world |  | 35 s |
-| 21 | The small change, one more time |  | 33 s |
+| 20 | Files, state, real world |  | 36 s |
+| 21 | The small change, one more time |  | 34 s |
 | 22 | Do you need a shared state? |  | 29 s |
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | One book for the team, and your turn |  | 30 s |
 
-Total: about 13:02.
+Total: about 13:04.
 
 ### 1. Where are the orders of the afternoon?
 
@@ -87,31 +87,31 @@ Total: about 13:02.
 6. Calm owl has the four orders of the morning, and the store looks there.
 7. Brave fox has the three orders of the afternoon, and nobody looks there.
 
-### 4. A library and its catalogue
+### 4. A library and its catalog
 
 **Picture:** Soft 3D: a small library. At the left a paper “books that we must have” with three lines, on the desk an open catalogue, at the right the shelves. At “list of wishes” a mark on the paper, at “catalogue” on the book: each line has a title and a shelf. At “does not walk” the clerk stays at his desk. At “not in the catalogue” the third line of the paper has no partner, red outline. At “buys” the clerk puts a new book on the shelf, and the third line comes into the catalogue. At “equal” green ticks between the paper, the catalogue and the shelves.
 
 1. Think of a library. A list of wishes says which books the library must have.
-2. The clerk also has a catalogue. It says which book stands on which shelf.
-3. He does not walk to the shelves. He compares the list of wishes with the catalogue.
-4. One book is on the list, but not in the catalogue. So he buys it, and writes it down.
-5. Now the list and the catalogue are equal, and he has nothing to do.
+2. The clerk also has a catalog. It says which book stands on which shelf.
+3. He does not walk to the shelves. He compares the list of wishes with the catalog.
+4. One book is on the list, but not in the catalog. So he buys it, and writes it down.
+5. Now the list and the catalog are equal, and he has nothing to do.
 
-### 5. A second clerk with an empty catalogue
+### 5. A second clerk with an empty catalog
 
 **Picture:** The same library, the same three books on the shelves. A second clerk comes to a second desk with the same paper. At “empty” her catalogue is open with no lines. At “only” her eyes go from the paper to the catalogue, not to the shelves. At “buys” three new books come, one after the other, and stand beside the first three; each one also writes a line into her catalogue. At “two times” each pair of equal books gets a red mark.
 
-1. Then a second clerk comes. She has the same list of wishes, but her catalogue is empty.
-2. All the books stand on the shelves. But she looks only into her catalogue.
-3. So she buys each book again, and writes it into her own catalogue.
+1. Then a second clerk comes. She has the same list of wishes, but her catalog is empty.
+2. All the books stand on the shelves. But she looks only into her catalog.
+3. So she buys each book again, and writes it into her own catalog.
 4. She followed the rules, and now the library has each book two times.
 
-### 6. The catalogue is the state
+### 6. The catalog is the state
 
 **Picture:** Flat again. Pairs come one after the other, each at its word: the list of wishes = the file main.tf; the books on the shelves = the containers in Docker; the catalogue = the state (an open notebook); the second clerk = the laptop of Zoe with an empty notebook. At “walk” the clerk goes to the shelf, looks, green tick. At “does not search” Terraform stands before Docker with two databases and does not look at them; its line goes only to the notebook.
 
 1. The list of wishes is the Terraform files. The books on the shelves are the real containers.
-2. The catalogue is the state. It says which real thing belongs to which line of the files.
+2. The catalog is the state. It says which real thing belongs to which line of the files.
 3. And the second clerk is the Terraform on the laptop of Zoe, with an empty state.
 4. The picture stops at one point. A clerk can walk to the shelves and look.
 5. Terraform does not search for things that are not in its state.
@@ -121,7 +121,7 @@ Total: about 13:02.
 **Picture:** The laptop of Tom, with his name on it, folder orders-db. At “file” the folder shows its files: main.tf, shop.env, shop.sh and terraform.tfstate, a mark on the last one. The terminal. typed: terraform state list. Output: docker_container.main, docker_image.postgres, docker_volume.data, random_pet.name. At “address” a line joins docker_container.main in the terminal with the block resource "docker_container" "main" in main.tf. At “Git” the folder on the laptop of Zoe comes beside it: the same files, and at the place of terraform.tfstate a dashed empty place, red; between them Git with the line *.tfstate of .gitignore.
 
 1. Where is the state? Terraform writes it into a file in the folder: terraform.tfstate.
-2. Zoe goes to Tom. He built the database some months ago, so the file is on his laptop.
+2. Zoe goes to Tom. He built the database a few months ago, so the file is on his laptop.
 3. On this laptop, she types terraform state list. Four lines come.
 4. Each line is an address: the kind of the thing, and its name in the Terraform files.
 5. The container main is the database, and the volume data is its disk.
@@ -262,7 +262,7 @@ Total: about 13:02.
 
 1. Look at the full picture. It has three fields: the files, the state, and the real world.
 2. The files say what you want. The real world is what runs in Docker.
-3. The state is between them. It joins each address with a real id.
+3. The state is between them. It joins each address with the id of a real thing.
 4. The refresh looks at the real world, and the plan compares it with the files.
 5. A moved block changes an address. An import adds a real thing. Drift is a change by hand.
 6. The backend is the place of the state, and the lock lets in one run at a time.
@@ -274,7 +274,7 @@ Total: about 13:02.
 1. Now Zoe makes her small change again: more memory for the database.
 2. She types terraform apply on her own laptop. This time, she reads the last line of the plan.
 3. Zero to add, one to change, zero to destroy. This is the change that she wants.
-4. She types yes. The database is still calm owl, with the same id.
+4. She types yes. The database is still calm owl, and its id is the same.
 5. She lists the orders one more time, and all seven are there.
 6. It is the same change and the same command as in the morning. Only the state is different.
 

@@ -36,7 +36,7 @@
 | 9 | What is a rollout? |  | 32 s |
 | 10 | maxSurge and maxUnavailable |  | 29 s |
 | 11 | What does ready mean? |  | 30 s |
-| 12 | First, go back |  | 32 s |
+| 12 | First, go back |  | 33 s |
 | 13 | Each version has a number |  | 32 s |
 | 14 | What is a readiness check? |  | 34 s |
 | 15 | The bad version again |  | 33 s |
@@ -180,7 +180,7 @@ Total: about 11:45.
 2. The command is kubectl rollout undo.
 3. The Deployment takes the template of the version before, and starts a rollout with it.
 4. The image and the setting come back together, because both stand in the template.
-5. This rollout is complete after some seconds.
+5. This rollout is complete after a few seconds.
 6. Sam starts the test payment again: travel guide paid. The shop works.
 7. But his file still has the bad version. The undo changed only the cluster.
 

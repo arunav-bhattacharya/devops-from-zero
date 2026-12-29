@@ -57,11 +57,11 @@ https://api.github.com/orgs/fjord-shop/repos?sort=created&page=4
 | Part | Meaning |
 |---|---|
 | `https://api.github.com` | The server of the API |
-| `/orgs/fjord-shop/repos` | The path: the repositories of this organisation |
+| `/orgs/fjord-shop/repos` | The path: the repositories of this organization |
 | `sort=created` | The newest repository first |
 | `page=4` | The fourth page. Without it, you get the first page |
 
-Do not trust a normal order. The documentation of GitHub names "created" and "descending" as the normal order of this list. In our test with three public organisations, the answer with no wish began with the oldest repository. With `sort=created`, it began with the newest one.
+Do not trust a normal order. The documentation of GitHub names "created" and "descending" as the normal order of this list. In our test with three public organizations, the answer with no wish began with the oldest repository. With `sort=created`, it began with the newest one.
 
 The status code has three digits, and the first one names the group:
 
@@ -107,7 +107,7 @@ A **token** is a secret text that says who you are. The script reads it from the
 Where does the token live?
 
 - On your laptop: `export GITHUB_TOKEN="$(gh auth token)"`. The tool `gh` keeps the token, and the history of your terminal has only this line.
-- In a pipeline: as a secret, and the step gives it to the script with `env`. The ready token of GitHub Actions sees only its own repository, so it is not enough for a full organisation.
+- In a pipeline: as a secret, and the step gives it to the script with `env`. The ready token of GitHub Actions sees only its own repository, so it is not enough for a full organization.
 - Never in the code, and never in a message on the screen.
 
 Give the token only the rights that the script needs, and an end date."""
@@ -213,7 +213,7 @@ For the list one time, this line is enough. It needs `gh` with your login:
 $ gh api --paginate "/orgs/YOUR-ORG/repos?per_page=100" --jq '.[].name'
 ```
 
-We ran it on 28 December 2026 with the public organisation `open-telemetry`. It gave 113 names, from two pages. Without `--paginate`, the same line gave only 100."""
+We ran it on 28 December 2026 with the public organization `open-telemetry`. It gave 113 names, from two pages. Without `--paginate`, the same line gave only 100."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -236,7 +236,7 @@ T1 = step("Ask the API with curl", 4,
 T2 = step("Read the header of the first and the last page", 4,
     ["Run the first two lines of the box. Find the word `next` and the page number before it.",
      "Run the third line. It shows the same header for page 4.",
-     "Run the last line. It asks the real GitHub for a public organisation, and it needs the network but no account."],
+     "Run the last line. It asks the real GitHub for a public organization, and it needs the network but no account."],
     "Page 1 has `next` with `page=2` and `last` with `page=4`. Page 4 has only `prev` and `first`. The real GitHub answers in the same form. In our run, `last` had `page=20`, and your number can be different.",
     "LIST=\"$GITHUB_API_URL/orgs/fjord-shop/repos?sort=created\"\ncurl -sI \"$LIST\" | grep -i '^link'\ncurl -sI \"$LIST&page=4\" | grep -i '^link'\ncurl -sI \"https://api.github.com/orgs/github/repos\" | grep -i '^link'")
 T3 = step("Get the full list", 4,

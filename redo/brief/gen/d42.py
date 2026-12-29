@@ -414,7 +414,7 @@ L = {
               "A variable is set one time, when the container starts.",
               "`configured` means stored. No copy starts again.",
               "`kubectl rollout restart` brings a change into all copies, with no pause.",
-              "A mounted file changes alone, but the app must open it again.",
+              "A mounted file changes by itself, but the app must open it again.",
               "Base64 hides nothing. Few readers, encryption at rest and no Secret in Git protect a password."],
     "quiz": [
         {"q": "You change a ConfigMap that an app gets with `envFrom`, and you send only this file. An hour later, one of its four Pods gets lost and comes again. What do the customers see?",

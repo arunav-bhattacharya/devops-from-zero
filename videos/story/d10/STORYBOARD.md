@@ -44,7 +44,7 @@
 | 15 | What is a connection? |  | 42 s |
 | 16 | Is the port open? |  | 31 s |
 | 17 | Refused, or no answer |  | 35 s |
-| 18 | The full way in one picture |  | 30 s |
+| 18 | The full path in one picture |  | 30 s |
 | 19 | The error names the part |  | 45 s |
 | 20 | The old server sends all on |  | 37 s |
 | 21 | Two orders move by hand |  | 39 s |
@@ -53,7 +53,7 @@
 | 24 | Dos and don’ts |  | 39 s |
 | 25 | The order arrives, and your turn |  | 39 s |
 
-Total: about 15:28.
+Total: about 15:29.
 
 ### 1. An order that nobody sees
 
@@ -179,7 +179,7 @@ Total: about 15:28.
 4. In the office, the new address comes, because he emptied the cache of the office after the move.
 5. Then he connects his laptop to the mobile network, and asks the same question.
 6. Now the old address comes. Twenty-eight thousand eight hundred seconds are left: eight hours.
-7. Some seconds later, the number is smaller. The cache counts down.
+7. A few seconds later, the number is smaller. The cache counts down.
 
 ### 12. The life of one old answer
 
@@ -251,11 +251,11 @@ Total: about 15:28.
 6. This is good, because nobody outside needs the database.
 7. So refused is a fast no, and a timeout is silence.
 
-### 18. The full way in one picture
+### 18. The full path in one picture
 
 **Picture:** One map in three fields: Look up, Connect, Answer. Left: the phone of Laura, the resolver with its cache, the name server with the record. Middle: the line with “203.0.113.20” and the port “443”. Right: the program of the shop, in the old rack. The new rack stands under it, not reached. Each field lights up at its word, and one order goes the full way from the left to the right. At “worked” each field gets a green tick. At “old” the note in the cache gets red. At “no error” the place for an error message stays empty.
 
-1. This is the full way of the order of Laura, in three parts: look up, connect, answer.
+1. This is the full path of the order of Laura, in three parts: look up, connect, answer.
 2. Look up: the phone asks the resolver. If its cache is empty, the resolver asks the name server.
 3. Connect: the phone takes this address and the port, and opens a connection.
 4. Answer: the program behind the port takes the order.
