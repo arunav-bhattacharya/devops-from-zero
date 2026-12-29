@@ -88,6 +88,7 @@
     var s = '', x = 96, y = 218, H = 110, bl = [['Write', '1 h', 120], ['Review', '30 min', 112], ['Test by hand', '30 min', 160]], bx = x, X = [], N7 = '4@saturday';
     bl.forEach(function (q) { X.push(bx); bx += q[2] + 5; }); var qx = bx + 6, dw = 130, dx = 1184 - dw, NX = bx;
     s += t.who('Olivia', 134, 152, .76, { on: 2, wait: '@olivia', now: ['2@olivia'] }, {}, 0) + t.txt(180, 132, 'The way of the price fix', { on: 2, wait: '@went' }, { s: 'font-size:26px;font-weight:650' });
+    s += t.txt(640, 360, 'How did the Bookshop get here?', { on: 1, wait: 0, off: '1@buy' }, { a: 'middle', s: 'font-size:44px;font-weight:700;fill:#1D4FA3' });
     s += [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return part(k.known('tool', 236 + (i % 5) * 200, 270 + Math.floor(i / 5) * 150, 100), KP({ on: 1, off: 2, wait: '@buy', now: [] })); }).join('') + D.pill(640, 520, 'Not ten tools in one day', D.BAD, { on: 1, off: 2, wait: '@ten', now: ['1@ten'] }, { mid: 1, z: 30 });
     s += D.block(X[0], y, 120, H, D.WORK, 'Write', '1 h', { on: 2, wait: '@went', now: [] }) + D.block(X[1], y, 112, H, D.WORK, 'Review', '30 min', { on: 2, wait: '@went', now: [] }) + D.block(X[2], y, 160, H, D.WORK, 'Test by hand', '30 min', { on: 2, off: '3@faster', wait: '@went', now: [] });
     s += D.block(X[2], y, 80, H, D.WORK, 'Test', '15 min', { on: 3, off: '4@so', wait: '@faster', now: ['3@faster'] }) + D.block(X[2], y, 160, H, D.WORK, 'Test by hand', '30 min', { on: 4, off: '5@machine', wait: '@so', now: ['5@hand'] }) + D.block(X[2], y, 160, H, D.GOOD, 'Test', 'a machine', { on: 5, wait: '@machine', now: ['5@machine'] });
@@ -108,7 +109,7 @@
   // step 23: three questions, each with its answer
   S[23] = function () {
     var s = '', Q = [['person', 'One person, one small app?', 'Nobody waits for it', 2, '@alone', 3, 'A test and one script', '@test', D.WORK, 'source'], ['person', 'More people, or customers?', 'They need it each day', 4, '@people', 5, 'One team, one pipeline', '@one', D.GOOD, 'pipeline'], ['pipeline', 'Many teams?', 'Each makes the same pipeline', 6, '@teams', 7, 'A platform: shared tools', '@shared', '#7A5FB4', 'd1build']];
-    Q.forEach(function (q, i) { var y = 112 + i * 180; s += part('<rect class="own" x="96" y="' + y + '" width="1088" height="152" rx="16" fill="#F6F9FE" stroke="#C9D4E6" stroke-width="1.800"/>' + D.big(128, y + 88, String(i + 1), 42, '#9AA8C2'), KP({ on: 1, wait: L(1, '@three', 0) + i * 200, now: [] })) + k.duoI(q[0], 176, y + 29, 472, q[1], q[2], { on: q[3], wait: q[4], now: [q[3] + q[4]] }, { c: 'k' });
+    Q.forEach(function (q, i) { var y = 112 + i * 180; s += part('<rect class="own" x="96" y="' + y + '" width="1088" height="152" rx="16" fill="#F6F9FE" stroke="#C9D4E6" stroke-width="1.800"/>' + D.big(128, y + 88, String(i + 1), 42, '#9AA8C2'), KP({ on: 1, wait: i * 150, now: [] })) + k.duoI(q[0], 176, y + 29, 472, q[1], q[2], { on: q[3], wait: q[4], now: [q[3] + q[4]] }, { c: 'k' });
       s += t.ar('M664,' + (y + 76) + ' H706', [722, y + 76], { on: q[5], wait: q[7], now: [] }, D.GREY, { w: 4, k: 1.500 }) + D.pill(738, y + 49, q[6], q[8], { on: q[5], wait: q[7], now: [q[5] + q[7]] }, { z: 28, icon: q[9] }); });
     return { s: s };
   };
