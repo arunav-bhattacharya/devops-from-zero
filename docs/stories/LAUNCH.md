@@ -12,7 +12,7 @@ A list of small things that are only right at the end. Each one has the lesson t
 - Signs for Loki, Alloy (d54) and k6 (d77): drawn signs stand there now, not the logos. The same small files from Simple Icons would do.
 - Signs for Datadog and CloudWatch (d71 step 29 has one general sign for them). They need two small files from Simple Icons, or the general sign stays.
 - Idea for the boxes: a click on one line copies only this line. The steps often say "Run the third line", and the Copy button takes the full box.
-- d38 (the approved sample): the first box says "Count to three"; the wait belongs into the box as `sleep 3`. Change the page together with the next build of the site.
+- d38 (the approved sample; change the page together with the next build of the site): the first box says "Count to three", and pasted at once, `once` still shows `Up` (3 of 3): `sleep 3` belongs into the box. In part 3, `curl` comes too early in 1 of 3 runs: `sleep 2;` before it. Parts 1 and 3 delete the containers `once`, `again` and `shop`: a reader with an own container of this name loses it. The check of the cluster comes by itself with the new build (safePaste and context() in the site).
 
 ## Quiet runs
 Timed or loaded labs, one after the other on the second Mac, when no other lab and no browser check runs. Compare with the page; a difference changes the page, not only the log.
@@ -25,6 +25,9 @@ Timed or loaded labs, one after the other on the second Mac, when no other lab a
 
 ## When the second Mac is back
 It left the network at about 12:20 on 28 December, in the middle of labs. Remove only what our labs left there: clusters and containers with `dfz-` (d44x, d46, d48, d56, d59, d60, d64, d73-evening, d78), the images `bookshop:2.3`, `2.4`, `2.5`, and old folders in `~/dfz-mirror/tmp`. Nothing of the other project.
+
+## The boxes
+After each change of a box: `redo/tools/copybox.cjs` takes the text of the copy button, and `redo/tools/rightplace.py` plays a reader in the right folder with false tools. Last run on 28 December: 626 boxes; no valid box refuses to run. d21, d38, d52 and d54 have endless loops with false tools, so only their first boxes were in this test.
 
 ## Directly before the voice
 `redo/tools/cuecheck.sh` builds and opens all films: "0 faults". Last good run: 28 December 2026, 84 films.
