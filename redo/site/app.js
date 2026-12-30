@@ -256,8 +256,8 @@
   const mmss = (t) => { t = Math.floor(t + 0.05); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };   // the same rule as the clock of the player
   /* ---------------- videos ----------------
      One film for each lesson, with one chapter for each part of the page. The player is site/player/player.js: the controls are in the picture.
-     The short videos of the old site (Manim) are the backup: they show with the choice "Video style" of the Style menu. */
-  const manim = () => S.vstyle === "manim";
+     A site can also have short videos of an older version (Manim, content/videos/*.json): they show with the choice "Video style" of the Style menu. This course has none since 30 December 2026. */
+  const manim = () => MANIM.length > 0 && S.vstyle === "manim";   // a reader can still have the old choice in the browser
   const films = new Set();   // the players of this page
   const stopFilms = () => { films.forEach((p) => p.stop()); films.clear(); film = null; };
   // the video of a frame: items as the player takes them. One sound at a time: the listener on "play" below stops the others
@@ -1395,10 +1395,10 @@
   const avBlock = (h) => {
     const inp = h("input", { type: "range", min: SDB[0], max: SDB[1], step: 1, "aria-label": "Background score level" });
     inp.addEventListener("input", () => VideoPlayer.score.set(true, fromDb(+inp.value)));
-    return [h("h3", { text: "Audio and video" }), avRow(h, "vstyle", "Video style", [["iso", "Concept"], ["manim", "Manim"]], (k) => avSet("vstyle", k)),
+    return [h("h3", { text: "Audio and video" }), ...(MANIM.length ? [avRow(h, "vstyle", "Video style", [["iso", "Concept"], ["manim", "Manim"]], (k) => avSet("vstyle", k))] : []),
       avRow(h, "score", "Score", [["on", "On"], ["off", "Off"]], (k) => VideoPlayer.score.set(k === "on")),
       h("label", { class: "o-style__row av-level" }, [h("span", { class: "o-style__lbl", text: "Score level" }), h("output"), inp]),
-      h("p", { class: "o-style__note", text: "The score plays under the lesson videos. The note button of the player has more scores. Manim shows the first short videos of each lesson." })];
+      h("p", { class: "o-style__note", text: "The score plays under the lesson videos. The note button of the player has more scores." + (MANIM.length ? " Manim shows the first short videos of each lesson." : "") })];
   };
   function avSet(key, v) {
     if (S[key] === v) return;
