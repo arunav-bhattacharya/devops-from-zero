@@ -100,7 +100,7 @@
     ['git', 'python', 'docker', 'gh', 'kind'].forEach(function (q, j) { s += k.toolC(96 + j * 140, 530, 130, q, { on: 7, now: j > 2 ? ['7@answers'] : [], wait: 0 }, { fs: 21 }); }); s += part('<circle class="own" cx="640" cy="536" r="16" fill="#fff"/>' + k.tick(640, 536), KP({ on: 7, now: [], wait: '@answers' }));
     return { s: s, dy: 6 };
   };
-  var T9 = S[9]; S[9] = function () { return k.typed(T9(), 6); };
+  var T9 = S[9]; S[9] = function () { return k.typed(T9(), 7); };
 
   // step 10: two tools with the name git; the first folder wins
   S[10] = function () {

@@ -27,7 +27,7 @@
     s += k.folder(844, Y, 340, 220, 'modules/mailer', { on: 0, now: ['2@module', '4@folder'] }) + part('<rect class="sheet" x="868" y="' + (Y + 58) + '" width="292" height="148" rx="11"/>' + ['mailer.pl', 'main.tf', 'outputs.tf', 'variables.tf'].map(function (q, i) { return k.known('source', 892, Y + 78 + i * 36, 27) + mono(916, Y + 85 + i * 36, q, 20); }).join(''), KP(N0));
     s += part('<g class="own"><path d="M456,' + (Y + 130) + ' H824" stroke="#B4553F" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 13"/></g>', KP(o(2, '@installed', [], '4@finds'))) + t.no(640, Y + 130, o(2, '@installed', [], '4@finds')) + t.txt(640, Y + 96, 'no way yet', o(2, '@installed', [], '4@finds'), { a: 'middle', s: 'font-size:25px;font-weight:650;fill:#8E3A26' });
     s += t.ar('M456,' + (Y + 130) + ' H812', [828, Y + 130], o(4, '@finds'), '#3F8F5F', { w: 6 }) + part('<rect class="hl" x="504" y="' + (Y + 48) + '" width="272" height="58" rx="17"/><rect class="own" x="510" y="' + (Y + 54) + '" width="260" height="46" rx="12" fill="#E6F4EA" stroke="#3F8F5F" stroke-width="2"/>' + mono(640, Y + 84, '../../modules/mailer', 20, { a: 'middle', c: '#1F5B3E' }), KP(o(4, '@writes', ['4@path'])));
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 4);
   };
 
   S[13] = function () {
@@ -52,7 +52,7 @@
   S[14] = function () {
     k.dir = 'test'; var s = '', Y = 416, Z = 334, c = '5@moved';
     s += H.term(96, 92, 1088, 304, { on: 0, now: [], off: '5@moved' }) + H.type('ty14', 0, '$ terraform plan', o(1, 0, ['1@types'], c), L(1, '@types', 0) + 100, 46);
-    [['  # docker_container.mail will be destroyed', '@destroy', '1@destroy'], ['  # (because docker_container.mail is not in configuration)', '@destroy'], ['  # docker_image.mail will be destroyed', '@destroy+150', '1@image'], ['  # module.mailer.docker_container.mail will be created', '@add', '1@add'], ['  # module.mailer.docker_image.mail will be created', '@add', '1@add'], ['Plan: 2 to add, 0 to change, ' + H.RED('2 to destroy') + '.', '@add', '2@go']].forEach(function (q, i) { s += out(1 + i, q[0], o(1, q[1], q[2] ? [q[2]] : [], c)); });
+    [['  # docker_container.mail will be destroyed', '@destroy', '1@destroy'], ['  # (because docker_container.mail is not in configuration)', '@destroy'], ['  # docker_image.mail will be destroyed', '@destroy+150', '1@image'], ['  # module.mailer.docker_container.mail will be created', '@add', '1@add'], ['  # module.mailer.docker_image.mail will be created', '@add', '1@add'], ['Plan: 2 to add, 0 to change, ' + H.RED('2 to destroy') + '.', '@add', '2@go']].forEach(function (q, i) { s += out(1 + i, q[0], o(1, L(1, '@add', 0) + i * 70, q[2] ? [q[2]] : [], c)); });
     s += H.term(96, 92, 1088, 226, o(5, '@moved')) + out(0, '$ terraform plan', o(5, '@moved', [], '6@plans')) + out(1, 'Plan: 2 to add, 0 to change, ' + H.RED('2 to destroy') + '.', o(5, '@moved', [], '6@plans'));
     s += out(0, '$ terraform plan', o(6, '@plans', ['6@plans'])) + out(1, '  # docker_container.mail has moved to module.mailer.docker_container.mail', o(6, '@plans+500')) + out(2, '  # docker_image.mail has moved to module.mailer.docker_image.mail', o(6, '@plans+500')) + out(4, H.OK('Plan: 0 to add, 0 to change, 0 to destroy.'), o(6, '@three', ['6@zeros']));
     // the container runs, so why?
@@ -67,6 +67,6 @@
     s += M(0, 1, D.k('moved') + ' {', o(6, '@image', ['6@image'])) + M(1, 2, '  from = docker_image.mail', o(6, '@image', ['6@image'])) + M(2, 3, '  to   = module.mailer.docker_image.mail', o(6, '@image', ['6@image'])) + M(3, 4, '}', o(6, '@image', ['6@image']));
     s += M(4.1, 6, D.k('moved') + ' {', o(5, '@block', [])) + M(5.1, 7, '  from = docker_container.mail', o(5, '@old', ['5@old', '6@container'])) + M(6.1, 8, '  to   = module.mailer.docker_container.mail', o(5, '@new', ['5@new', '6@container'])) + M(7.1, 9, '}', o(5, '@block', []));
     s += H.box(760, Z, 424, 312, H.mid(972, Z + 136, 'Old address = new address', 28, 700) + H.mid(972, Z + 188, 'It is the same thing', 26, 500), o(5, '@same', ['5@same'], '6@three')) + H.three(760, Z, 424, [0, 0, 0], o(6, '@three'), [['6@zeros'], ['6@zeros'], ['6@zeros']]) + H.box(760, Z + 132, 424, 180, H.mid(972, Z + 216, 'Only the address moves', 27, 700, H.GOOD) + H.mid(972, Z + 260, 'nothing is built, nothing goes', 22, 500), o(6, '@three'));
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 })();

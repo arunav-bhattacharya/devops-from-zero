@@ -23,10 +23,12 @@
   H.RED = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; }; H.OK = function (s) { return '<tspan fill="#6FD38F">' + s + '</tspan>'; }; H.YES = '  Enter a value: <tspan font-weight="700" fill="#6FD38F">yes</tspan>';
 
   // the terminal of a person: H.term('Zoe', x, y, w, h, op); its lines: H.out(i, text, op, bad, gap) go into the last one that was drawn
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
+  var PEND = null; H.idle = function (op, c, s) { if (PEND && /^\$ /.test(s) && typeof op.wait === 'string' && op.on >= PEND.on) { var p = PEND; PEND = null; return c(k.idle(), Object.assign({}, p, { now: [], off: op.on + op.wait })); } PEND = null; return ''; };      // the prompt waits until the first command
   var TM = [96, 92, 800];
-  H.term = function (who, x, y, w, h, op) { TM = [x, y, w]; return t.term(x, y, w, h, who ? 'Terminal of ' + who : 'Terminal', op); };
+  H.term = function (who, x, y, w, h, op) { TM = [x, y, w]; PEND = op; return t.term(x, y, w, h, who ? 'Terminal of ' + who : 'Terminal', op); };
   H.at = function (x, y, w) { TM = [x, y, w]; };
-  H.out = function (i, s, op, bad, gap) { return t.cmd(TM[0] + 10, TM[1] + 64 + i * (gap || 30), TM[2] - 20, s, op, bad); };
+  H.out = function (i, s, op, bad, gap) { return (i === 0 ? H.idle(op, function (q, u) { return t.cmd(TM[0] + 10, TM[1] + 64, TM[2] - 20, q, u); }, s) : '') + t.cmd(TM[0] + 10, TM[1] + 64 + i * (gap || 30), TM[2] - 20, s, op, bad); };
   H.type = function (id, i, s, op, at, ms) { return t.typ(id, TM[0] + 10, TM[1] + 64 + i * 30, TM[2] - 20, s, op, at, ms || 44); };
 
   // the three numbers of a plan in one row, w x 112: H.three(x, y, w, [1, 0, 1], op, [now, now, now], f). f.imp: a fourth number before them, "to import"

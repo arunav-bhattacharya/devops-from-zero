@@ -24,3 +24,5 @@ This Mac makes voice, checks and films at the same time: one picture command of 
 - A tick or a cross at the left of its line, on the edge of the window: repaired in the engine on 29 December (`redo/tools/engine-signs.py`), so no way around is needed. `redo/tools/signplace.cjs <id>` names what is left; some of them are right, because a text stands at the right.
 - A pale `rect` needs `class="own"`, or its line does not show. `check` does not find a command that is wider than its window in the middle of a sentence: look for it in the slides.
 - A result that shows before its command; a thing that vanishes while the voice still speaks about it.
+- **A typed command that does not move:** `t.typ` needs `k.typed(drawing, number of its sentences)` in the same step, and the number must reach its sentence. Without it, the full command stands there at once, with no error. `redo/tools/typedcheck.cjs <id>` names it, and signs that cross the edge of a card (such a sign looks like a badge and is good; look only if it covers something).
+- A cross or a tick on a question, or a green tick on a blocked call.

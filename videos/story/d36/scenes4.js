@@ -18,7 +18,7 @@
     var card = function (x, a, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="536" width="342" height="106" rx="17"/><rect class="sheet" x="' + x + '" y="542" width="330" height="94" rx="13"/>' + text(x + 312, 597, a, { a: 'end', s: 'font-size:23px;font-weight:650' }), KP(o)); };
     s += card(96, 'Lost connection', { on: 5, off: 6, now: ['5@connection'], wait: '@lost' }) + part(k.known('laptop', 124, 589, 32) + k.known('node', 220, 589, 32), KP({ on: 5, off: 6, now: [], wait: '@lost' })) + part('<path class="own" d="M142,589 h18 M202,589 h-14" fill="none" stroke="#B4553F" stroke-width="6" stroke-linecap="round"/><path class="own" d="M171,577 l6,8 -8,6 7,9" fill="none" stroke="#B4553F" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 5, off: '5@connection+500', now: [], wait: '@lost' })) + part('<path class="own" d="M142,589 h60" fill="none" stroke="#3F8F5F" stroke-width="6" stroke-linecap="round"/>', KP({ on: 5, off: 6, now: [], wait: '@connection+500' }));
     s += card(446, 'New server', { on: 5, off: 6, now: ['5@server'], wait: '@new' }) + part('<g transform="translate(460 558)">' + k.rack(150, 62, '') + '</g>', KP({ on: 5, off: 6, now: [], wait: '@new' }));
-    s += D1(542, 'Twelve steps by hand', 'Where did she stop?', { on: 6, now: ['6@twelve'], wait: '@twelve' }, BAD, { on: 6, wait: '@where' });
+    s += D1(542, 'Twelve steps by hand', 'First find where she stopped', { on: 6, now: ['6@twelve'], wait: '@twelve' }, BAD, { on: 6, wait: '@where' });
     return { s: s, dy: 0 };
   };
 

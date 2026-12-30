@@ -20,4 +20,4 @@ KIT.cues = {"2": [[4, "hand", "bad", "Made by hand", 0]],
  "20": [[3, "zero", "good", "No changes", 0], [4, "different", "bad", "Something is different", 0], [5, "closes", "good", "The pipeline closes the door", 0], [6, "not", "bad", "In no file: the plan does not see it", 0], [7, "day", "good", "about one day", 0]],
  "21": [[1, "good", "good", "The test is good", 0], [3, "nothing", "bad", "It stops nothing", 0], [5, "gone", "bad", "The block is gone", 0], [6, "refuses", "good", "still private", 0]],
  "22": [[2, "enough", "good", "Your laptop is enough", 0], [5, "import", "good", "import", 0]],
- "24": [[1, "down", "good", "written in the code", 0], [2, "open", "bad", "Open for three months", 0], [4, "lock", "good", "Write the lock into the code, and let the pipeline", 0]]};
+ "24": [[2, "open", "bad", "Open for three months", 0], [4, "lock", "good", "Write the lock into the code, and let the pipeline", 0]]};

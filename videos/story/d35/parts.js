@@ -50,10 +50,12 @@
   H.YES = '  Enter a value: <tspan font-weight="700" fill="#6FD38F">yes</tspan>';
 
   // the terminal: H.term(x, y, w, h, op), then its lines: H.out(i, text, op, bad)
-  var TM = [96, 92, 800, 30]; H.term = function (x, y, w, h, op, gap, title) { TM = [x, y, w, gap || 30]; return t.term(x, y, w, h, title || 'Terminal', op); };
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
+  var PEND = null; H.idle = function (op, c, s) { if (PEND && /^\$ /.test(s) && typeof op.wait === 'string' && op.on >= PEND.on && !(op.on === PEND.on && op.wait === PEND.wait)) { var p = PEND; PEND = null; return c(k.idle(), Object.assign({}, p, { now: [], off: op.on + op.wait })); } PEND = null; return ''; };      // the prompt waits until the first command
+  var TM = [96, 92, 800, 30]; H.term = function (x, y, w, h, op, gap, title) { TM = [x, y, w, gap || 30]; PEND = op; return t.term(x, y, w, h, title || 'Terminal', op); };
   H.at = function (x, y, w, gap) { TM = [x, y, w, gap || 30]; };
-  H.out = function (i, s, op, bad) { return t.cmd(TM[0] + 10, TM[1] + 64 + i * TM[3], TM[2] - 20, s, op, bad); };
-  H.type = function (id, i, s, op, at, ms) { return t.typ(id, TM[0] + 10, TM[1] + 64 + i * TM[3], TM[2] - 20, s, op, at, ms || 44); };
+  H.out = function (i, s, op, bad) { return (i === 0 ? H.idle(op, function (q, u) { return t.cmd(TM[0] + 10, TM[1] + 64, TM[2] - 20, q, u); }, s) : '') + t.cmd(TM[0] + 10, TM[1] + 64 + i * TM[3], TM[2] - 20, s, op, bad); };
+  H.type = function (id, i, s, op, at, ms) { PEND = null; return t.typ(id, TM[0] + 10, TM[1] + 64 + i * TM[3], TM[2] - 20, s, op, at, ms || 44); };
   // the lines of an editor: H.code(x, y, w, [[html, op, kind], ...], first number, gap)
   H.code = function (x, y, w, rows, first, gap) { return rows.map(function (r, i) { return t.src(x + 8, y + 72 + i * (gap || 36), w - 16, (first || 1) + i, r[0], r[1], r[2]); }).join(''); };
 

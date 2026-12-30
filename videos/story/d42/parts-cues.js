@@ -2,7 +2,7 @@
 KIT.cues = {"2": [[1, "two", "bad", "Two prices for one delivery: 4 and 6 euros", 0]],
  "3": [[4, "nobody", "look", "All customers: 4 euros", 0]],
  "4": [[4, "morning", "bad", "The menu is old", 0], [5, "again", "good", "Printed again", 0]],
- "6": [[4, "nobody", "bad", "Nobody tested it", 0], [5, "same", "good", "bookshop:1.4", 0]],
+ "6": [[4, "nobody", "bad", "Not tested", 0], [5, "same", "good", "bookshop:1.4", 0]],
  "7": [[1, "list", "look", "A small list of names and values", 0], [4, "text", "look", "Each value is a text, not a number", 0]],
  "8": [[2, "name", "look", "A value with a name", 0], [5, "value", "good", "It gets a new value: 6", 0]],
  "9": [[4, "change", "good", "This file does not change", 0], [5, "name", "look", "name: shop-config", 0]],

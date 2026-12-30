@@ -54,7 +54,7 @@
   S[14] = function () {
     k.dir = 'bookshop-shop';
     var s = '', W = 770, y = function (i) { return 180 + i * 33; }, ln = function (i, q, o) { return t.cmd(108, y(i), W - 24, q, Object.assign({ now: [] }, o)); }, TX = 890, X = 416, PW = 183, px = function (i) { return X + i * (PW + 12); }, PY = 360, PH = 172;
-    s += t.term(96, 112, W, 228, 'Sam’s terminal', { on: 0, now: [] }) + t.typ('t14', 108, y(0), W - 24, '$ kubectl rollout restart deployment/bookshop', { on: 1, now: ['1@command'], wait: '@sam' }, L(1, '@uses', 0), 44) + ln(1, 'deployment.apps/bookshop restarted', { on: 2, now: [], wait: 0 });
+    s += t.term(96, 112, W, 228, 'Sam’s terminal', { on: 0, now: [] }) + t.typ('t14', 108, y(0), W - 24, '$ kubectl rollout restart deployment/bookshop', { on: 1, now: ['1@command'], wait: 0 }, L(1, '@uses', 0), 44) + ln(1, 'deployment.apps/bookshop restarted', { on: 2, now: [], wait: 0 });
     s += ln(2, '$ kubectl exec deployment/bookshop \\', { on: 5, now: ['5@asks'], wait: '@asks' }) + ln(3, '    -- python delivery.py 20', { on: 5, now: ['5@asks'], wait: '@asks' }) + ln(4, ' 20 times  Delivery: ' + k.GRN('6 euros'), { on: 5, now: ['5@answers'], wait: '@answers' });
     s += k.tpl(TX, 112, 294, 228, 'Pod template', [['bookshop:1.4', '', { on: 0 }], ['shop-config', '', { on: 0 }], ['+ restartedAt', '', { on: 2, wait: '@time', now: ['2@time', '3@different'] }, '#2F7D55']], { on: 0, now: ['2@pod', '3@template'] }) + t.txt(TX + 44, 322, 'the current time', { on: 2, wait: '@current' }, { s: 'font-size:21px;font-weight:600;fill:#2F7D55' });
     s += k.cfg('c14', 96, PY + 30, 296, { vals: [6] }, { on: 0, now: ['4@settings', '6@list'] }) + [0, 1, 2, 3].map(function (i) { return k.hole42(px(i), PY, PW, PH, { on: 0, now: [] }); }).join('');

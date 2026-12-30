@@ -15,4 +15,4 @@ KIT.cues = {"2": [[2, "no", "bad", "No price", 0]],
  "18": [[1, "wrong", "look", "app: prices##2", 0], [4, "no", "bad", "Cookbook: no price", 0], [5, "empty", "bad", "Empty", 0], [7, "corrects", "good", "Both Pods have this label", 0]],
  "19": [[4, "no", "bad", "With no rule", 0], [5, "is#2", "bad", "A stranger gets in", 0]],
  "20": [[5, "timed", "good", "No answer", 0], [6, "price", "good", "It gets its price", 0], [7, "must", "bad", "Not read", 0], [7, "test", "good", "Test the closed door", 0]],
- "23": [[2, "twenty", "good", "22 euros", 0], [4, "stays", "good", "The name stays", 0]]};
+ "23": [[2, "twenty", "look", "22 euros", 0], [4, "stays", "good", "The name stays", 0]]};

@@ -5,7 +5,7 @@
 
   S[22] = function () {
     var s = '', Y = [104, 288, 472], HH = 168, W = [624, 470, 470], Q = [['You work alone,', 'on one laptop?', '2@alone'], ['Two people', 'run it?', '3@people'], ['A pipeline', 'runs it?', '4@pipeline']], A = [['A file in your folder', 'and a safe copy of it', '2@file'], ['One state', 'in one place, with a lock', '3@one'], ['One state, too', 'Its folder begins empty', '4@this']];
-    Q.forEach(function (q, i) { var y = Y[i], a = A[i], w = L(1, '@ask', 0) + i * 200;
+    Q.forEach(function (q, i) { var y = Y[i], a = A[i], w = i * 200;
       s += H.box(96, y, 370, HH, text(170, y + 78, q[0], { s: 'font-size:27px;font-weight:650' }) + text(170, y + 113, q[1], { s: 'font-size:27px;font-weight:650' }), { on: 1, wait: w, now: [q[2]] }) + k.num(134, y + 69, i + 1, { on: 1, wait: w, now: [] });
       s += t.ar('M474,' + (y + 84) + ' H532', [546, y + 84], o(+a[2][0], a[2].slice(1)), NAVY, { w: 4 }) + H.box(560, y, W[i], HH, text(584, y + 52, a[0], { s: 'font-size:29px;font-weight:700' }) + text(584, y + 86, a[1], { c: 'k' }), o(+a[2][0], a[2].slice(1), [a[2]])); });
     s += part(k.known('laptop', 920, Y[0] + 84, 92) + note(1016, Y[0] + 82, 1.25), KP(o(2, '@file'))) + part(note(1122, Y[0] + 82, 1.25) + text(1122, Y[0] + 150, 'copy', { a: 'middle', c: 'k', s: 'font-size:21px' }), KP(o(2, '@copy', ['2@copy']))) + t.ok(1066, Y[0] + 84, o(2, '@enough'));

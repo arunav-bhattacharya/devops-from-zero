@@ -22,9 +22,11 @@
   H.IV = D.k('${') + 'var.env' + D.k('}');      // the word env in a text of Terraform
 
   // the terminal; its lines go into the last one that was drawn
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
+  var PEND = null; H.idle = function (op, c, s) { if (PEND && /^\$ /.test(s) && typeof op.wait === 'string' && op.on >= PEND.on && !(op.on === PEND.on && op.wait === PEND.wait)) { var p = PEND; PEND = null; return c(k.idle(), Object.assign({}, p, { now: [], off: op.on + op.wait })); } PEND = null; return ''; };      // the prompt waits until the first command
   var TM = [96, 92, 800];
-  H.term = function (x, y, w, h, op) { TM = [x, y, w]; return t.term(x, y, w, h, 'Terminal', op); };
-  H.out = function (i, s, op, bad) { return t.cmd(TM[0] + 10, TM[1] + 64 + i * 30, TM[2] - 20, s, op, bad); };
+  H.term = function (x, y, w, h, op) { TM = [x, y, w]; PEND = op; return t.term(x, y, w, h, 'Terminal', op); };
+  H.out = function (i, s, op, bad) { return (i === 0 ? H.idle(op, function (q, u) { return t.cmd(TM[0] + 10, TM[1] + 64, TM[2] - 20, q, u); }, s) : '') + t.cmd(TM[0] + 10, TM[1] + 64 + i * 30, TM[2] - 20, s, op, bad); };
   H.type = function (id, i, s, op, at, ms) { return t.typ(id, TM[0] + 10, TM[1] + 64 + i * 30, TM[2] - 20, s, op, at, ms || 46); };
   H.narrow = function (w) { TM = [TM[0], TM[1], w]; };      // shorter lines, when a card stands in the terminal
   // the editor; its lines go into the last one that was drawn. i = the line on the screen, n = its number in the file

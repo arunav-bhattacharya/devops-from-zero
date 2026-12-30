@@ -10,7 +10,7 @@
       s += part('<rect class="hl" x="' + (x + 18) + '" y="170" width="' + (W - 36) + '" height="96" rx="16"/>' + crate(x + 24, 176, W - 48, 84, 'bookshop:1.4'), KP({ on: 2, now: ['5@image'], wait: q[1] })) + k.cfg(q[4], x + 24, 274, W - 48, { vals: [q[2]], rows: [['DELIVERY_PRICE', 'P'], ['BASKET_HOST', q[3]]], name: 'shop-config', ro: [{ on: 3, wait: '@price', now: ['3@price'] }, { on: 3, wait: '@address', now: ['3@address'] }] }, { on: 3, now: ['5@settings'], wait: '@settings' }); });
     // the wrong way
     s += k.field(96, 456, 1088, 184, { on: 4, now: [], wait: '@if' }, { c: '#FBF3EE', s: '#C98F80', dash: 1 });
-    [[120, 4, '@price', 'It ran in the test', 1, '@needs'], [664, 6, '@new', 'Nobody tested it', 0, '@nobody']].forEach(function (q) { s += part('<g>' + k.crate(q[0], 478, 280, 140, '', { c: '#A7A2A0' }) + k.price(q[0] + 140, 548, q[1], 60) + '</g>', KP({ on: 4, now: [], wait: q[2] })) + part(tx(q[0] + 300, 536, q[4] ? 'Image 1' : 'Image 2', 24, 0, 650), KP({ on: 4, wait: q[2] })) + part(tx(q[0] + 300, 572, q[3], 23, 0, 600, q[4] ? 0 : '#8E3A26'), KP({ on: 4, wait: q[5] })); });
+    [[120, 4, '@price', 'It ran in the test', 1, '@needs'], [664, 6, '@new', 'Not tested', 0, '@nobody']].forEach(function (q) { s += part('<g>' + k.crate(q[0], 478, 280, 140, '', { c: '#A7A2A0' }) + k.price(q[0] + 140, 548, q[1], 60) + '</g>', KP({ on: 4, now: [], wait: q[2] })) + part(tx(q[0] + 300, 536, q[4] ? 'Image 1' : 'Image 2', 24, 0, 650), KP({ on: 4, wait: q[2] })) + part(tx(q[0] + 300, 572, q[3], 23, 0, 600, q[4] ? 0 : '#8E3A26'), KP({ on: 4, wait: q[5] })); });
     return { s: s, dy: 0 };
   };
 

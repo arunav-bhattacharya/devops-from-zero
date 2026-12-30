@@ -33,7 +33,7 @@
     // three rows: who gives, who uses
     var row = function (yy, file, a, c, o) { return part('<rect class="hl" x="90" y="' + (yy - 6) + '" width="712" height="100" rx="17"/><rect class="sheet" x="96" y="' + yy + '" width="700" height="88" rx="13"/>' + k.known('source', 134, yy + 44, 42) + mo(170, yy + 51, file, 21) + '<text x="772" y="' + (yy + 52) + '" text-anchor="end" style="font-size:23px;font-weight:650;fill:' + c + '">' + a + '</text>', KP(o)); };
     s += row(346, 'group_vars/web.yml', '', '', { on: 3, now: ['4@file'], wait: '@three' }) + row(448, 'roles/mail/vars/main.yml', '', '', { on: 3, now: ['5@file'], wait: P }) + row(550, 'templates/mail.env.j2', '', '', { on: 3, now: ['3@template'], wait: P + 150 });
-    [['gives: mail-new', '#1D4A9C', 4, '@gives'], ['gives: mail-old', '#8E3A26', 5, '@gives'], ['only uses the name', '#4A5670', 3, '@uses']].forEach(function (q, j) { s += t.txt(772, 398 + j * 102, q[0], { on: q[2], wait: q[3] }, { a: 'end', s: 'font-size:23px;font-weight:650;fill:' + q[1] }); });
+    [['gives: mail-new', '#1D4A9C', 4, '@gives'], ['gives: mail-old', '#8E3A26', 5, '@gives'], ['only uses the name', '#4A5670', 3, '@uses']].forEach(function (q, j) { s += t.txt(744, 398 + j * 102, q[0], { on: q[2], wait: q[3] }, { a: 'end', s: 'font-size:23px;font-weight:650;fill:' + q[1] }); });
     // before the output: a magnifying glass goes over the files
     ['group_vars/', 'host_vars/', 'roles/mail/', 'site.yml'].forEach(function (q, j) { var x = X + j * 276; s += part('<rect class="sheet" x="' + x + '" y="474" width="260" height="150" rx="14"/>' + (j < 3 ? k.folderSign : k.fileSign)(x + 130, 534, 76) + mo(x + 130, 602, q, 22, 0, 'middle'), KP({ on: 1, off: 3, now: [], wait: L(1, '@search', 0) + j * 120 })); });
     s += part('<g id="ln11">' + k.lens(0, 0, 1.25) + '</g>', { on: 1, off: 3, cls: 'keep', wait: '@looks' }) + t.txt(X, 446, 'A value that you cannot see', { on: 1, off: 2, wait: '@value' }, { s: 'font-size:27px;font-weight:650' });
@@ -79,7 +79,7 @@
     s += t.txt(RX, 306, 'The values of the role itself', { on: 4, wait: '@belong' }, { s: 'font-size:23px;font-weight:650' }) + t.txt(RX, 338, 'Nobody replaces them here', { on: 5, wait: '@nobody' }, { c: 'k', s: 'font-size:21px' });
     s += t.ar('M832,' + (A.mid(4) + 32) + ' V' + (A.mid(1) - 12), [832, A.mid(1)], { on: 5, off: 6, wait: '@beat' }, NAVY, { a: 90, w: 5, k: 1.5 }) + t.txt(852, A.mid(2) + 8, 'stronger than both', { on: 5, off: 6, wait: '@single' }, { s: 'font-size:22px;font-weight:650' });
     s += A.note(4, 'mail-old', 'bad', { on: 6, off: '7@both', wait: '@wrote' }) + A.note(4, 'mail-old', '', { on: 7, off: '7@problem+300', wait: '@both' }) + A.note(1, 'mail-old', '', { on: 7, off: '7@problem', wait: '@both' }) + A.note(1, 'mail-new', 'blue', { on: 7, wait: '@problem' }) + A.note(4, 'mail-old', 'bad', { on: 7, wait: '@problem+300' });
-    s += k.duo(RX, 412, RW, 'An address changes', 'So vars is a bad place for it', { on: 6, now: ['6@address'], wait: '@address' }, BAD, {}, { on: 6, wait: '@strongest' }) + k.duo(RX, 530, RW, 'Both said: mail-old', 'So nobody saw a problem', { on: 7, now: ['7@nobody'], wait: '@both' }, '#9AA7BE', {}, { on: 7, wait: '@nobody' });
+    s += k.duo(RX, 412, RW, 'An address changes', 'So vars is a bad place', { on: 6, now: ['6@address'], wait: '@address' }, BAD, {}, { on: 6, wait: '@strongest' }) + k.duo(RX, 530, RW, 'Both said: mail-old', 'So nobody saw a problem', { on: 7, now: ['7@nobody'], wait: '@both' }, '#9AA7BE', {}, { on: 7, wait: '@nobody' });
     return { s: s, dy: 0 };
   };
 

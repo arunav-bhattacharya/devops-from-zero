@@ -37,7 +37,7 @@
     s += t.who('Grace', 146, 184, 1, { on: 0, off: '1@playbook', now: ['1@grace'] }) + t.txt(222, 192, 'Where does she write her states?', { on: 1, off: '1@playbook', wait: '@write' }, B);
     s += k.duo(X, 504, 604, 'Playbook', 'A file with instructions for a group of servers', { on: 1, off: 2, now: [], wait: '@instructions' }) + k.duo(X, 504, 604, 'YAML', 'A text form with names and values', { on: 2, off: 3, now: ['2@yaml'], wait: '@yaml' }) + k.duo(X, 504, 604, 'hosts: for whom?', 'The group web: three servers', { on: 3, off: 4, now: ['3@group'], wait: '@says' }, '#2F6FD8', {}, { on: 3, off: 4, wait: '@group' }) + k.duoI('key', X, 504, 604, 'become: the rights of root', 'Only root can write these files', { on: 4, off: 5, now: ['4@rights'], wait: '@rights' }, {}, { on: 4, off: 5, wait: '@only' });
     s += k.duo(X, 504, 604, 'The four lines of Monday', 'Each one is a state now', { on: 5, off: 7, now: ['5@four'], wait: '@four' }, C.BLUE[1], {}, { on: 5, off: 7, wait: '@state' });
-    s += k.duoI('document', X, 504, 284, 'In a file', 'Not in one head', { on: 7, now: ['7@list'], wait: '@file' }, {}, { on: 7, wait: '@head' }) + k.duoI('git', X + 296, 504, 304, 'In Git', 'The team sees it', { on: 7, now: ['7@git'], wait: '@team' });
+    s += k.duoI('document', X, 504, 284, 'In a file', 'Not in one head', { on: 7, now: ['7@list'], wait: '@file' }, {}, { on: 7, wait: '@head' }) + k.duoI('git', X + 296, 504, 304, 'In Git', 'All can see it', { on: 7, now: ['7@git'], wait: '@team' });
     return { s: s, dy: 0 };
   };
 

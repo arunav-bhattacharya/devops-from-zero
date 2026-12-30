@@ -85,7 +85,7 @@
   S[9] = function () {
     var A = k.ladder(150, 142, 560, { rh: 70, gap: 10, fs: 25, nw: 236 }), s = '', i, LV = [2, 6, 10, 12, 15, 22], EX = 432;
     // twenty-two levels, and the six of this film
-    for (i = 1; i <= 22; i++) { var y = 112 + (22 - i) * 24; s += part('<rect class="own" x="150" y="' + y + '" width="560" height="18" rx="5" fill="#E3E9F3"/>', KP({ on: 1, off: 2, now: [], wait: L(1, '@documentation', 0) + i * 40 })) + (LV.indexOf(i) > -1 ? part('<rect class="own" x="150" y="' + y + '" width="560" height="18" rx="5" fill="#2F6FD8"/>', KP({ on: 1, off: 2, now: [], wait: '@six' })) : ''); }
+    for (i = 1; i <= 22; i++) { var y = 112 + (22 - i) * 24; s += part('<rect class="own" x="150" y="' + y + '" width="560" height="18" rx="5" fill="#E3E9F3"/>', KP({ on: 1, off: 2, now: [], wait: i * 40 })) + (LV.indexOf(i) > -1 ? part('<rect class="own" x="150" y="' + y + '" width="560" height="18" rx="5" fill="#2F6FD8"/>', KP({ on: 1, off: 2, now: [], wait: '@six' })) : ''); }
     s += part('<text x="800" y="250" style="font-size:92px;font-weight:700;fill:#8E9BB3">22</text>' + text(920, 246, 'levels in the', { c: 'k' }) + text(920, 278, 'documentation', { c: 'k' }), KP({ on: 1, off: 2, now: [], wait: '@twenty' })) + part('<text x="800" y="400" style="font-size:92px;font-weight:700;fill:#2F6FD8">6</text>' + text(870, 396, 'are enough for you', B), KP({ on: 1, off: 2, now: [], wait: '@six' }));
     var on = [[2, '@defaults'], [3, '@group'], [3, '@server'], [5, '@variables'], [5, '@vars'], [6, '@option']];
     on.forEach(function (q, j) { s += A.step(j, { on: q[0], now: [q[0] + q[1]].concat(j === 2 ? ['4@own'] : []), wait: q[1] }); });
