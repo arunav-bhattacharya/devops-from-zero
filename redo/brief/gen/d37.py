@@ -1,7 +1,7 @@
 """Lesson d37, "Ansible roles: which value wins?", one part for each chapter of the film. Run: python3 redo/brief/gen/d37.py
 
 Each output comes from a run on the test Mac (ansible-core 2.22.1, ansible-lint 26.11.1, three containers of Ubuntu 24.04 with systemd). The
-scripts and the logs: redo/brief/runs/d37/ (film, extra, boxes). The film: videos/story/d37. The files of the reader: labs/parcelpost/emails.
+scripts and the logs: redo/brief/runs/d37/ (film, extra, boxes; github-*.log: the two runs on GitHub, 30 December 2026). The film: videos/story/d37. The files of the reader: labs/parcelpost/emails.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -249,7 +249,21 @@ jobs:
 
 This file is for a repository that has `ansible.cfg` and `site.yml` at its top. Add it after the two lines above, because without `mode` the job is red.
 
-We ran the last two commands on the test Mac, and not on GitHub. On the Mac, the linter read 13 files with this workflow file, and 12 without it."""
+We ran this file on GitHub, in one pull request. First the task had no `mode`, and the job was red:
+
+```text
+risky-file-permissions: File permissions unset or incorrect.
+roles/mail/tasks/main.yml:1 Task/Handler: The mail settings are correct
+Error: Process completed with exit code 2.
+```
+
+Then we pushed the two lines of the repair, and the job was green after about 13 seconds:
+
+```text
+Passed: 0 failure(s), 0 warning(s) in 13 files processed of 22 encountered.
+```
+
+On your computer, the linter reads 12 files before you add this workflow. The workflow is the 13th file. We left out the warnings and the end of the last line."""
 
 S6 = """Begin with a playbook and three values. Add a place only when you have a reason for it.
 

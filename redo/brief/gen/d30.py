@@ -1,7 +1,7 @@
 """Lesson d30, "Java in a container: fast builds and a memory limit", one part for each chapter of the film. Run: python3 redo/brief/gen/d30.py
 
 Each output comes from a run on the test Mac (macOS 27, Docker 29.5.3, eclipse-temurin 21, Gradle 9.8.2). The scripts and the logs:
-redo/brief/runs/d30/ (film, server, memory, builds, extra, boxes). The film: videos/story/d30. The files of the reader: labs/cloudbird-container.
+redo/brief/runs/d30/ (github-*.log: the two runs on GitHub, 30 December 2026) (film, server, memory, builds, extra, boxes). The film: videos/story/d30. The files of the reader: labs/cloudbird-container.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -226,7 +226,27 @@ jobs:
       - run: ./gradlew build
 ```
 
-We did not run this file on GitHub. Its documentation says:
+We ran this workflow two times on `main`, with the project in a folder of its own. The first run found no store, so Gradle came from the internet and each task ran:
+
+```text
+BUILD SUCCESSFUL in 21s
+7 actionable tasks: 7 executed
+```
+
+Then we changed only a text file, and pushed again. The second run had a new machine, but the store came back before the build:
+
+```text
+> Task :app:compileJava FROM-CACHE
+> Task :app:jar
+> Task :app:compileTestJava FROM-CACHE
+> Task :app:test FROM-CACHE
+BUILD SUCCESSFUL in 6s
+7 actionable tasks: 4 executed, 3 from cache
+```
+
+We left out some lines. The app is small, so your times will be different. The line in `gradle.properties` is necessary here too. Without it, the action brings back the libraries and Gradle, but no finished tasks.
+
+The documentation of the action says:
 
 - It keeps the libraries, the Gradle of the wrapper and the local build cache.
 - Only runs on the default branch save the store. Other branches read it.

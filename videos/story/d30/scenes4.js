@@ -1,7 +1,7 @@
 /* Steps 11 to 15: Java reads the limit, a part of the limit, the old Dockerfile, the build cache, and the machine of the CI. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, label = k.label, L = k.when, KP = t.KP, B = t.B, C = k.COL, D = k.tokd, G = k.gradle, NAVY = k.NAVY, E = 'cubic-bezier(.45,0,.2,1)', BLUE = '#2F6FD8', SAND = '#C9A36A', GOOD = '#3F8F5F', BAD = '#B4553F', BIG = 'font-size:26px;font-weight:650';
-  // the texts of step 15 that wait for a real run on GitHub (docs/stories/notes/d30.md, "To run"). Change them here, and they change in the film
+  // the texts of the run on GitHub. Two real runs of 30 December 2026 agree with them (redo/brief/runs/d30/github-*.log). Change them here, and they change in the film
   var GH = { file: '.github/workflows/build.yml', lines: [['7', '- uses: actions/checkout@v7'], ['8', '- uses: actions/setup-java@v5'], ['12', '- uses: gradle/actions/setup-gradle@v6'], ['13', '- run: ./gradlew build']], first: 'Run 1', second: 'Run 2', store: 'The store on GitHub', keeps: [['package', 'Libraries'], ['gradle', 'Gradle itself'], ['cache', 'Build cache']] };
   var each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
   var mono = function (x, y, s, z, f) { return '<text class="mono" xml:space="preserve" x="' + x + '" y="' + y + '" style="font-size:' + (z || 20) + 'px;' + (f || '') + '">' + s + '</text>'; };

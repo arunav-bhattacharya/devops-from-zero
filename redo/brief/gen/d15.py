@@ -1,7 +1,7 @@
 """Lesson d15, "A script that tells the truth", one part for each chapter of the film. Run: python3 redo/brief/gen/d15.py
 
 Each output comes from a run on the test Mac (macOS 27, uv 0.13.15 with Python 3.13.15, jq 1.7.1). The scripts and the logs:
-redo/brief/runs/d15/ (film, step, tty, extra, boxes). The film: videos/story/d15. The files of the reader: labs/log-report.
+redo/brief/runs/d15/ (film, step, tty, extra, boxes; github-*.log: the two runs on GitHub, 30 December 2026). The film: videos/story/d15. The files of the reader: labs/log-report.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -167,6 +167,28 @@ This is a complete workflow. It starts at 10:00 UTC on each day, after the hour 
 You see this form for the first time, so read only the last lines. A dash begins one step. In a step, each line has a name, a colon and a value: `run` is the name, and the command is the value. The form is called YAML, and the lesson [One file for all containers](#d21) builds it up.
 
 Here the log is a file in the repository, because this is practice. For a real shop, a step before this one gets the log from the server. The lesson [Your first GitHub Actions workflow](#d24) explains each line.
+
+We ran this workflow on GitHub, and changed only its start: a push started it. First we wrote the old path, `logs/access.log`. The step was red:
+
+```text
+Run uv run logsum.py logs/access.log
+logsum: no such file: logs/access.log
+Error: Process completed with exit code 2.
+```
+
+Then we wrote the correct path. The step was red again, but for a different reason:
+
+```text
+Run uv run logsum.py shop/access.log
+logsum: 4.6% is above the limit of 1.0%
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+Error: Process completed with exit code 1.
+```
+
+The code 2 says: repair the path. The code 1 says: look at the shop. GitHub writes the last line, and the script writes the lines before it.
 
 Two details come from the documentation of GitHub. A step with no `shell` key runs with `bash -e`. A step with `shell: bash` runs with `bash --noprofile --norc -eo pipefail`. Only the second one sees a failure at the start of a pipe.
 

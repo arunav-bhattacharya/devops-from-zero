@@ -16,7 +16,7 @@
 
 1. A clerk asks when something is not clear. A script never asks, so the code must say what counts as a failure. Step 6 says this.
 2. The Fjord Shop, the two weeks, the customer and the teammate who moved the log are examples. The 238 requests and the 11 server errors come from one sample log of 49 minutes (labs/log-report/shop/access.log), not from two weeks of logs.
-3. Each terminal line comes from a real run (redo/brief/runs/d15). The step on GitHub in step 17 is not a real run yet: its two commands ran on a laptop in the way that GitHub starts them (bash -e), and the line “Process completed with exit code 2.” is from the source code of the GitHub runner.
+3. Each terminal line comes from a real run (redo/brief/runs/d15). The step on GitHub in step 17 agrees with two real runs of 30 December 2026: exit code 2 for the old path, then exit code 1 for the shop. The page of GitHub is a drawing.
 4. An unexpected exception also ends with exit code 1, the same number as “too many errors”. The text on standard error shows the difference. The page says this.
 
 ## Steps

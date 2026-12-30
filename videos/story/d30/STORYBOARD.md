@@ -16,7 +16,7 @@
 1. A driver sees a sign before the bridge. Java can read its limit too, but the fixed option -Xmx1g wins over it. Step 5 says this.
 2. Frank, Cloudbird, the ten minutes at the gate and the twenty minutes between two stops are examples. In our test, the app stopped after some seconds, because the load was much larger. The 14 restarts are from a real run under this load (redo/brief/runs/d30/server.log).
 3. All terminal lines come from real runs with Java 21 (eclipse-temurin), Docker on macOS and the lab labs/cloudbird-container. The number of passes before the stop is different in each run: between 52 and 274 of 300 in our runs, and in one run the app stayed up. With 100 percent, the app stopped in two of three runs.
-4. The run on GitHub in step 16 is not a real run. What setup-gradle keeps is from its documentation.
+4. The run on GitHub in step 16 agrees with two real runs of 30 December 2026: the second run got its store back. The page of GitHub is a drawing.
 5. 75 percent is a common start value, not a law. In a container of 512 megabytes it was enough for this app. A smaller container needs a smaller percentage: the page shows a run with 256 megabytes.
 6. One picture uses about eight megabytes of the heap: 1200 by 1800 points with four bytes each. The code on the pass is a pattern of the lab, not a real boarding code.
 

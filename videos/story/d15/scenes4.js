@@ -1,5 +1,5 @@
 /* Steps 17 to 22: the step on GitHub, the pipe that hides the code, one run in one picture, when one line is enough, dos and don'ts, the Monday again.
-   The lines under the step are from redo/brief/runs/d15/step.log; the page of GitHub is a drawing, no real run yet (notes, "To run"). With no terminal, the message stands before the report. */
+   The lines under the step are from redo/brief/runs/d15/step.log; the page of GitHub is a drawing. Two real runs of 30 December 2026 agree with it (redo/brief/runs/d15/github-*.log). With no terminal, the message stands before the report. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, E = 'cubic-bezier(.45,0,.2,1)', T20 = 'font-size:20px;font-weight:600';
   var each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
