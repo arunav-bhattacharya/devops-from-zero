@@ -74,7 +74,7 @@ tbody tr:nth-child(odd){{background:var(--sheet)}}
 {bar(C, "Films", "are rendered and in the store")}
 </div>
 </header>
-<section class="waits"><h2>This waits for you</h2><ul>{waits}</ul></section>
+<section class="waits"><h2>This waits for you</h2>{f"<ul>{waits}</ul>" if waits else "<p>Nothing at this moment.</p>"}</section>
 <section class="two"><div><h2>In work now: {len(run)}</h2>{work}</div>
 <div><h2>Diary</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in J["log"][:12])}</dl></div></section>
 <section><h2>All lessons</h2>
