@@ -50,6 +50,7 @@
   S[9] = function () {
     k.dir = 'wheelhouse-mesh';
     var g = X.row(414, 432, 752), s = t.term(96, 96, 1088, 290, 'Terminal', o(1, 0)), y = 96, q = { y: y };
+    s += t.cmd(108, X.Y(0, y), 1064, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', o(1, 0, [], 2));      // the prompt waits for the command
     s += t.typ('c9', 108, X.Y(0, y), 1064, '$ istioctl install --set profile=minimal -y', o(2, 0, ['2@command', '3@minimal']), 200, 46) + k.duoI('istio', 96, 434, 316, 'istioctl', 'The tool of Istio', o(1, '@tool', ['1@tool'], 4), {}, o(1, '@project', [], 4));
     s += ['Istio core installed', 'Istiod installed', 'Installation complete'].map(function (w, i) { return c(1 + i, X.K('✔') + ' ' + w, o(3, L(3, '@part', 0) + i * 420, i === 1 ? ['3@istiod'] : []), q); }).join('');
     s += c(4, '$ kubectl get pods -n istio-system', o(4, 0, ['4@seconds']), q) + c(5, 'NAME                      READY   STATUS    RESTARTS   AGE', o(4, '@runs'), q) + c(6, 'istiod-575c755c8d-8mvwm   1/1     Running   0          8s', o(4, '@runs+80', ['4@pod']), q);

@@ -31,7 +31,7 @@
     s += part('<g id="c6b"><g transform="scale(-1 1)">' + k.draw('Car', 0, 0, C.f, { c: 'blue' }) + '</g></g>', KP(o(1, '@roads', [], 3))) + part('<g id="c6c"><g transform="scale(-1 1)">' + k.draw('Car', 0, 0, C.f, {}) + '</g></g>', KP(o(1, '@roads', [], 3)));
     s += X.put(C, 'Car', 0, 0, o(1, '@roads', [], 3), {}, 'c6d') + X.put(C, 'SchoolBus', 0, 0, o(1, '@buses', ['1@buses'], 3), { kids: 4, z: .8 }, 'c6a');
     s += [['Tom', -96, -78], ['Grace', -70, -84], ['Jack', 92, -92], ['Emma', 118, -80]].map(function (p, i) { var z = X.at(C, p[1], p[2]); return part(k.draw('Figure', z[0], z[1], C.f * .72, { who: p[0], flip: i % 2 }), KP(o(1, L(1, '@people', 0) + i * 120, ['1@people'], 3))); }).join('');
-    s += X.lab(232, 566, 'With no light, nobody gets through', o(2, '@through', [], '2@power')) + X.sheet(900, 104, 284, 92, o(2, '@power', ['2@worth'], 3), k.tick(930, 150) + text(956, 144, 'Power and check:', B) + text(956, 176, 'worth the money', { c: 'k' }));
+    s += X.lab(290, 604, 'With no light, nobody gets through', o(2, '@through', [], '2@power')) + X.sheet(900, 104, 284, 92, o(2, '@power', ['2@worth'], 3), k.tick(930, 150) + text(956, 144, 'Power and check:', B) + text(956, 176, 'worth the money', { c: 'k' }));
     // the two places side by side, with the same light
     s += village(V2, o(3, 0)) + light(V2, 42, 40, [['green', o(3, 0, ['3@same', '4@light'], '5@power')], ['', o(5, '@power', ['5@light'])]], 1.5) + X.put(V2, 'Car', 0, 0, o(5, 0), { c: 'blue' }, 'c6v') + front(V2, o(3, 0));
     s += city(C2, o(3, 0, [], '5@mesh')) + light(C2, -36, 58, [['green', o(3, 0, ['3@same', '4@light'], '5@mesh')]], 1.5) + X.put(C2, 'Car', -80, 22, o(3, 0, [], '5@mesh'), {}) + X.put(C2, 'SchoolBus', 60, -24, o(3, 0, [], '5@mesh'), { kids: 4, z: .8 });

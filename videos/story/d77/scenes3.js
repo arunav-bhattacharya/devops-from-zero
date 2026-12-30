@@ -8,7 +8,7 @@
 
   S[9] = function () {
     k.dir = DIR; var s = '', i, w = 97, X = function (i) { return 96 + i * 110.2; }, ph = function (x, y) { return T.many(x, y, 3, 6, 26, 32, 31, C.G, { on: 2, off: 4, wait: '@guests' }); };
-    s += T.crate(400, 230, 480, 200, 'The live shop', 'live77', '#7E8596', { on: 1, off: 2, now: ['1@live'], wait: '@live' }, { fs: 32 }) + T.many(440, 470, 10, 20, 40, 52, 48, C.G, { on: 1, off: 2, wait: '@real' }) + T.tx(640, 612, 'Real guests buy here: no test', 27, { on: 1, off: 2, wait: '@guests' }, 'middle', C.BADT, 700);
+    s += T.crate(400, 230, 480, 200, 'The live shop', 'live77', '#7E8596', { on: 1, off: 2, now: ['1@live'], wait: '@shop' }, { fs: 32 }) + T.many(440, 470, 10, 20, 40, 52, 48, C.G, { on: 1, off: 2, wait: '@real' }) + T.tx(640, 612, 'Real guests buy here: no test', 27, { on: 1, off: 2, wait: '@guests' }, 'middle', C.BADT, 700);
     s += T.tx(640, 146, '333 guests in each second', 36, { on: 2, off: 4, wait: '@ten' }, 'middle', INK, 750);
     for (i = 0; i < 10; i++) { var o = { on: 2, off: 4, now: [], wait: L(2, '@ten', 0) + i * 70 }; s += t.ar('M640,164 L' + (X(i) + w / 2) + ',224', [X(i) + w / 2, 234], { on: 2, off: 4, now: [], wait: '@takes' }, '#A9B6CB', { a: 90 }) + part(k.crate(X(i), 240, w, 76, '', { c: i === 9 ? C.SHOP : '#7E8596' }) + k.known('tl-ticket', X(i) + w / 2, 278, 44), O(o)) + T.tx(X(i) + w / 2, 350, '33', 26, { on: 2, off: 4, wait: '@tenth' }, 'middle', INK, 700); }
     s += t.laptop(452, 398, 376, { on: 3, off: 4, now: [], wait: '@builds' }, '<g id="cp9">' + k.crate(502, 424, 276, 88, 'One copy', { c: C.SHOP, sign: 'tl-ticket', fs: 25 }) + '</g>' + '<g class="own">' + tx(640, 566, '33 in each second', 28, 'middle', 750, C.BLUE) + '</g>');

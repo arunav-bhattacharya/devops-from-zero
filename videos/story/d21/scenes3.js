@@ -25,6 +25,7 @@
     var gap = function (i, n, c, o) { return part('<rect class="own" x="' + (X + 39) + '" y="' + (ly(i) - 34) + '" width="' + n * u + '" height="44" rx="6" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="3"/>', KP(Object.assign({ now: [] }, o))); };
     s += t.ide(X, YY, WI, 340, 'tools.yaml', { on: 1, now: ['1@file'], wait: '@file' });
     s += t.who('Kate', 820, 250, 1.5, { on: 0, off: 2, now: ['1@kate'] }) + part(k.known('source', 1050, 220, 110) + text(1050, 318, 'A program', { a: 'middle', s: 'font-size:25px;font-weight:650' }), KP({ on: 1, off: 2, now: ['1@program'], wait: '@program' }));
+    s += part('<g class="own" opacity=".55">' + [[0, 300], [0, 210], [0, 330], [0, 180]].map(function (q, i) { return '<rect class="own" x="' + (X + 40 + q[0]) + '" y="' + (ly(i) - 20) + '" width="' + q[1] + '" height="14" rx="7" fill="#4A5560"/>'; }).join('') + '</g>', KP({ on: 1, off: '2@tool', now: [], wait: '@file' }));      // pale lines until the first real one
     // one tool
     s += ln(0, 'tool: hammer', { on: 2, off: 4, now: ['2@name', '3@hammer'], wait: '@tool' }) + ln(1, 'price: 12', { on: 3, off: 4, now: ['3@price'], wait: '@line' });
     s += k.anatomy(150, 500, [['tool', 'The name', { on: 2, off: 4, now: ['2@name'], wait: '@name' }, '#A8623F'], [':', 'A colon', { on: 2, off: 4, now: ['2@colon'], wait: '@colon' }, '#46536C'], ['hammer', 'The value', { on: 2, off: 4, now: ['2@value'], wait: '@value' }, '#3F7F5A']], { z: 48, gap: 46 }).s;
@@ -35,7 +36,7 @@
     s += k.duo(RX, 104, RW, 'Two spaces at the start', 'This line belongs to the name above', { on: 5, off: 6, now: ['5@spaces'], wait: '@spaces' }, '#5B9BF0', {}, { on: 5, off: 6, wait: '@belongs' });
     [['Hammer', '12 euros'], ['Saw', '20 euros']].forEach(function (q, i) { s += k.duo(X + i * 320, 470, 300, q[0], q[1], { on: 5, off: 6, now: i ? ['5@name'] : [], wait: '@belongs' }, '#7FA487'); });
     // a list: the dash
-    ['hammer:', '  colours:', '    - red', '    - blue'].forEach(function (q, i) { s += ln(i, q, { on: 6, off: 8, now: i === 2 ? ['6@red'] : i === 3 ? ['6@blue'] : [], wait: i < 2 ? '@list' : i === 2 ? '@red' : '@blue' }); });
+    ['hammer:', '  colors:', '    - red', '    - blue'].forEach(function (q, i) { s += ln(i, q, { on: 6, off: 8, now: i === 2 ? ['6@red'] : i === 3 ? ['6@blue'] : [], wait: i < 2 ? '@list' : i === 2 ? '@red' : '@blue' }); });
     [['A red hammer', '#B4553F', '@red'], ['A blue hammer', '#2F6FD8', '@blue']].forEach(function (q, i) { s += part('<rect class="sheet" x="' + (X + i * 320) + '" y="470" width="300" height="120" rx="14"/><circle class="own" cx="' + (X + 48 + i * 320) + '" cy="530" r="22" fill="' + q[1] + '"/>' + text(X + 86 + i * 320, 539, q[0], { s: 'font-size:26px;font-weight:650' }), KP({ on: 6, off: 7, now: [], wait: q[2] })); });
     s += k.duo(X, 470, WI, 'Which price belongs to the saw?', '12 euros, or 20 euros?', { on: 4, off: 5, now: ['4@which'], wait: '@which' }, '#8DA3C4');
     s += k.duo(RX, 104, RW, 'A dash', 'It begins one entry of a list', { on: 6, off: 7, now: ['6@dash'], wait: '@dash' }, '#8DA3C4', {}, { on: 6, off: 7, wait: '@entry' });
@@ -43,9 +44,9 @@
     s += t.txt(RX + RW / 2, 216, 'YAML', { on: 7, off: 8, wait: '@yaml' }, { a: 'middle', s: 'font-size:92px;font-weight:750' }) + t.txt(RX + RW / 2, 262, 'Text with a fixed form', { on: 7, off: 8, wait: '@yaml' }, { a: 'middle', s: 'font-size:25px;font-weight:600' });
     s += t.who('Kate', 210, 570, 1.1, { on: 7, off: 8, now: ['7@person'], wait: '@person' }) + t.txt(286, 566, 'A person reads it', { on: 7, off: 8, wait: '@read' }, { s: 'font-size:26px;font-weight:650' }) + part(k.known('source', 720, 556, 84) + text(780, 566, 'A program reads it', { s: 'font-size:26px;font-weight:650' }), KP({ on: 7, off: 8, now: ['7@program'], wait: '@program' }));
     // one wrong space
-    ['hammer:', '  price: 12', ' colour: red'].forEach(function (q, i) { s += ln(i, q, { on: 8, now: i === 2 ? ['8@wrong'] : [], wait: i === 2 ? '@one' : 0 }); });
+    ['hammer:', '  price: 12', ' color: red'].forEach(function (q, i) { s += ln(i, q, { on: 8, now: i === 2 ? ['8@wrong'] : [], wait: i === 2 ? '@one' : 0 }); });
     s += gap(1, 2, '#5B9BF0', { on: 8, wait: '@space' }) + gap(2, 1, '#E0705A', { on: 8, wait: '@one' });
-    s += k.duo(RX, 104, RW, 'Two spaces, then one', 'Where does colour belong?', { on: 8, now: ['8@space'], wait: '@one' }, '#8DA3C4', {}, { on: 8, wait: '@wrong' }) + k.duoI('alarm', X, 476, 1088, 'The program refuses the file', 'It names the line with the wrong space: line 3', { on: 8, now: ['8@refuses'], wait: '@refuses' });
+    s += k.duo(RX, 104, RW, 'Two spaces, then one', 'Where does color belong?', { on: 8, now: ['8@space'], wait: '@one' }, '#8DA3C4', {}, { on: 8, wait: '@wrong' }) + k.duoI('alarm', X, 476, 1088, 'The program refuses the file', 'It names the line with the wrong space: line 3', { on: 8, now: ['8@refuses'], wait: '@refuses' });
     return { s: s, dy: 0 };
   };
 

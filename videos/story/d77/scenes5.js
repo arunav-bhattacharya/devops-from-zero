@@ -23,7 +23,7 @@
   S[18] = function () {
     k.dir = DIR; var s = '', pl = {}, R = T.row('r18', X, 104, .7, 'shut', { on: 0 }); s += R.s + T.k6(590, '33', { on: 1, wait: '@thirty' });
     s += T.mob('m18', X, 330, 18, 11, 21.7, 198, { on: 1 }); T.mobTo(pl, 'm18', 11, 1, '@thirty', 900, 0, 4); T.mobTo(pl, 'm18', 11, 2, '@report', 3000, 4, 11);
-    s += T.term(RX, 104, RW, 4, { on: 1, now: [], wait: 0 }) + t.typ('ty18', RX + 12, T.ty(104, 0), RW - 24, '$ docker compose run --rm k6 run \\', { on: 1, now: [], wait: 0 }, 150, 42) + t.typ('tz18', RX + 12, T.ty(104, 1), RW - 24, '    -e RATE=33 /load/crowd.js', { on: 1, now: [], wait: 0 }, 1650, 42);
+    s += T.term(RX, 104, RW, 4, { on: 1, now: [], wait: 0 }) + t.typ('ty18', RX + 12, T.ty(104, 0), RW - 24, '$ docker compose run --rm k6 run \\', { on: 1, now: [], wait: 0 }, 150, 42) + t.typ('tz18', RX + 12, T.ty(104, 1), RW - 24, '    -e RATE=33 /load/crowd.js', { on: 1, now: [], wait: 1610 }, 1650, 42);
     s += T.res(104, 2, 0, "'p(95)&lt;3000' p(95)=" + T.R('19.97s'), { on: 2, now: ['2@cross'], wait: '@cross' }) + T.res(104, 3, 1, "'rate&lt;0.01' rate=0.00%", { on: 2, now: ['4@second'], wait: L(2, '@cross', 0) + 260 });
     s += T.tab(RX, 322, RW, [['1', '0.2 s', 'ok', { on: 0 }], ['10', '0.2 s', 'ok', { on: 0 }], ['33', '20.0 s', 'bad', { on: 2, now: ['2@twenty', '3@wait'], wait: '@twenty' }]], { on: 0 }, { n: 3, rh: 56 });
     s += T.one(RX, 566, 327, '3 times the crowd', { on: 3, off: 4, wait: '@three' }, 'look', { h: 74, z: 26 }) + T.one(RX + 343, 566, 327, '100 times the wait', { on: 3, off: 4, wait: '@hundred' }, 'bad', { h: 74, z: 26 });

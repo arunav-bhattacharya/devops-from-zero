@@ -34,6 +34,8 @@
   var A = [96, 176, 230, 92], V1 = [900, 116, 284, 86], V2 = [900, 242, 284, 86], W1 = 'M330,222 H560 C700,222 720,159 892,159', W2 = 'M330,222 H560 C700,222 720,285 892,285', C2 = '#C98A2E';
   S[19] = function () {
     var s = '';
+    // the two empty places wait from the start of the step
+    s += [[200, '@mesh'], [722, '@tomorrow']].map(function (q) { return part('<rect class="own" x="' + q[0] + '" y="210" width="350" height="200" rx="12" fill="#F5F7FB" stroke="#A9B9D6" stroke-width="2.200" stroke-dasharray="9 7"/>', KP(o(1, 0, [], '1' + q[1]))); }).join('');
     s += X.sheet(200, 210, 350, 200, o(1, '@mesh', ['1@takes'], 2), k.known('linkerd', 260, 290, 72) + text(310, 280, 'Today', { c: 'k' }) + text(310, 316, 'one mesh', { s: 'font-size:27px;font-weight:700' })) + X.arrow(560, 310, 710, 310, o(1, '@leave', ['1@leave'], 2)) + X.sheet(722, 210, 350, 200, o(1, '@tomorrow', ['1@tomorrow'], 2), tx(778, 322, '?', 64, X.C.BLUE, 750, 'middle') + text(832, 280, 'Tomorrow', { c: 'k' }) + text(832, 316, 'a different one', { s: 'font-size:27px;font-weight:700' }));
     s += X.app(A, 'app', o(2, 0), { fs: 25 }) + X.app(V1, 'boats', o(2, 0, []), { fs: 25 }) + X.app(V2, 'boats', o(2, '@new', ['2@version']), { t: 'boats-v2', c: C2, fs: 25 }) + X.wire(W1, o(2, 0)) + X.wire(W2, o(2, '@new'));
     s += X.lab(660, 138, '90', o(2, '@ten', [])) + X.lab(660, 306, '10 of 100', o(2, '@ten', ['2@ten'])) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return k.dot('d19' + i, i === 6 ? C2 : X.C.BLUE); }).join('');

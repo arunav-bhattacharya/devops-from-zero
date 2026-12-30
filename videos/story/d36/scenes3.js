@@ -30,6 +30,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 680, y = function (i) { return 190 + i * 37; }, i, NR = [1, 2, 3, 4, 5, 10, 17, 24], w = ['@names', '@hosts', '@become', '@tasks', '@package', '@setting', '@certificate', '@service'], n = [2, 3, 4, 5, 6, 6, 6, 6];
     s += t.ide(X, 112, W, 366, 'payments.yml', { on: 1, now: ['1@playbook', '2@file', '7@file'], wait: '@playbook' });
+    s += part('<g class="own" opacity=".55">' + [[0,210],[28,130],[28,170],[28,90],[56,360],[56,330],[56,400],[56,250]].map(function (q, i) { return '<rect class="own" x="' + (X + 64 + q[0]) + '" y="' + (y(0) - 4 + i * 37) + '" width="' + q[1] + '" height="9" rx="4.5" fill="#4A5560"/>'; }).join('') + '</g>', KP({ on: 1, off: '2@names', now: [], wait: '@playbook' }));      // pale lines until the first real one
     PB.forEach(function (q, j) { s += t.src(X + 12, y(j), W - 24, NR[j], q[0], { on: n[j], now: [n[j] + w[j]], wait: w[j] }); });
     s += F.racks({ on: 0, now: [] });
     [0, 1, 2].forEach(function (q) { [0, 1, 2, 3].forEach(function (j) { s += F.cell(q, j, q === 2 && j === 2 ? 'miss' : '', { on: 0, now: ['6' + w[4 + j]] }); }); });

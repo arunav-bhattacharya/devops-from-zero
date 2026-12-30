@@ -50,7 +50,7 @@ S2 = f"""The format of the file is YAML. Learn it with something small, two tool
 ```yaml tools.yaml:2
 hammer:
   price: 12
-  colours:
+  colors:
     - red
     - blue
 saw:

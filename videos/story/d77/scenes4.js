@@ -5,7 +5,8 @@
   S[15] = function () {
     var s = '', pl = {}, i, X = function (i) { return 128 + i * 53.9; }, Y = 430, U = 48, SLOW = [5, 12], n = 0, m = 18;
     s += part('<path class="own" d="M100,' + Y + ' H1180" stroke="#8794AE" stroke-width="2.600" stroke-linecap="round"/>', O({ on: 1, wait: '@twenty' }));
-    for (i = 0; i < 20; i++) { var sl = SLOW.indexOf(i) > -1, to = sl ? m++ : n++, h = (sl ? 6.2 : .2) * U, id = 'p15' + i, c = sl ? '#C06A54' : C.G, w1 = L(1, '@twenty', 0) + i * 50;
+    s += T.tx(640, 250, 'Which number says: all is well?', 34, { on: 1, off: 2, wait: '@which' }, 'middle', INK, 750);
+    for (i = 0; i < 20; i++) { var sl = SLOW.indexOf(i) > -1, to = sl ? m++ : n++, h = (sl ? 6.2 : .2) * U, id = 'p15' + i, c = sl ? '#C06A54' : C.G, w1 = L(1, '@crowd', 0) + i * 50;
       s += part('<g id="' + id + '"><g class="own">' + T.man(0, Y + 40, 58, C.G) + '</g></g>', { cls: 'keep', on: 1, now: [], wait: w1 }) + part('<g id="' + id + 'b"><g class="own">' + (sl ? T.man(0, Y + 40, 58, c) : '') + '<rect x="-17" y="' + (Y - h) + '" width="34" height="' + (h - 1) + '" rx="' + (sl ? 6 : 3) + '" fill="' + (sl ? C.BAD : C.OK) + '"/></g>' + tx(0, Y - h - (sl ? 9 : 6), sl ? '6.2' : '0.2', sl ? 25 : 20, 'middle', 700, sl ? C.BADT : C.OKT) + '</g>', { cls: 'keep', on: 2, now: [], wait: sl ? '@two#2' : '@eighteen' });
       [id, id + 'b'].forEach(function (q) { pl[q] = { start: [X(i), 0], 5: [['@row', [X(to), 0], 900]] }; }); }
     s += part('<path class="own" d="M100,' + (Y - .8 * U) + ' H1180" stroke="' + C.BLUE + '" stroke-width="3.400" stroke-dasharray="11 8"/>', O({ on: 3, off: '5@put', wait: '@average' }));
