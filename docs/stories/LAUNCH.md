@@ -39,3 +39,11 @@ After each change of a box: `redo/tools/copybox.cjs` takes the text of the copy 
 
 ## Before the launch: the full sound check
 Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/audio/hear.py, CV_HEAR 3), so that the voice has the computer. When the last voice is recorded: `CV_HEAR=1`, the full `listen` for each film that was rendered after that time (the log says "words heard" with fewer words than the film has), and the 1 back into hear.py.
+
+## The live step, in this order
+1. All 83 films rendered (`filmq.py status`), all diagrams have their voice (`stageq.py --status`), the full sound check (above).
+2. `redo/tools/filmstore.py list` (84 films, nothing WRONG), then `redo/tools/filmstore.py deploy` (only new pieces go up).
+3. `redo/tools/preview.sh`, some minutes later: `redo/tools/sitecheck.py <preview>` (0 wrong) and `redo/tools/pagecheck.cjs <preview> --play` (168 pages, wide and phone).
+4. `redo/web` into git (without films, see .gitignore), no path and no address of a person in it, no file over 25 MiB.
+5. The branch into `main` (fast-forward: main has nothing that the branch does not have) and the push. GitHub and Cloudflare both build the live site from it.
+6. Some minutes later the same two tests with the live address. The way back: `git revert`, or the version before in the Cloudflare dashboard.
