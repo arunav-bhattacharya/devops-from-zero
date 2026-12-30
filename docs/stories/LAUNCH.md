@@ -47,7 +47,7 @@ Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/
 2. `redo/tools/filmstore.py list` (84 films, nothing WRONG), then `redo/tools/filmstore.py deploy` (only new pieces go up).
 3. `redo/tools/preview.sh`, some minutes later: `redo/tools/sitecheck.py <preview>` (0 wrong) and `redo/tools/pagecheck.cjs <preview> --play` (168 pages, wide and phone).
 4. `redo/web` into git (without films, see .gitignore), no path and no address of a person in it, no file over 25 MiB.
-5. The branch into `main` (fast-forward: main has nothing that the branch does not have) and the push. GitHub and Cloudflare both build the live site from it.
+5. The branch into `main` (fast-forward: main has nothing that the branch does not have) and the push. The GitHub Action builds the live site from it (Cloudflare's own build is switched off since 30 December 2026).
 6. Some minutes later the same two tests with the live address. The way back: `git revert`, or the version before in the Cloudflare dashboard.
 
 ## Done: the live step of 30 December 2026
@@ -61,3 +61,4 @@ Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/
 - 08:59 push to `main` (071a232d; before it: 653f1dc0), live after 31 seconds. sitecheck.py: 1,708 files, 84 films, 0 wrong. pagecheck.cjs --play: 168 of 168 pages. An old video gives 404, and a reader with the old style "Manim" gets the film.
 - Practice runs in `bookshop-practice`: d15 and d30 on branches and `main`, d37 in pull request 8, d65 in pull request 7 (base `main-d65` with a ruleset), d66 with issue 9 and the environment `public-comments`. The two pull requests and the issue are closed.
 - The build of Cloudflare itself (Workers Builds) did not fail: Cloudflare skipped it, and GitHub shows this as a failure. The settings page says: all 3,000 included build minutes of the month are used, and they reset on 31 December 2026, 16:59 (MST). The minutes count for the full account. The GitHub build does not use them.
+- 30 December, on the word of the owner: the builds of Cloudflare itself are switched off for this Worker (Settings, Builds, "Disable builds"). The switch turns them on again.
