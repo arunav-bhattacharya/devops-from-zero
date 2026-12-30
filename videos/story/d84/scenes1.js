@@ -44,8 +44,8 @@
     // normal words, in three groups that stand over the fixed words
     var NW = ['Give me the name and the price', 'of each tool', 'of the kind hammer.'], wo = ['@name', '@each', '@hammer'], nx = [X, XX[1] + 40, XX[2] + 20], M = Q.map(function (q, j) { return XX[j] + W[j] / 2; });
     s += V.sheet(240, 230, 800, 250, '', { on: 1, off: 2, now: [], wait: 0 }) + V.ctx(640, 334, 'Give me the name and the price', { on: 1, off: 2, wait: '@give' }, 44) + V.ctx(640, 408, 'of each hammer.', { on: 1, off: 2, wait: '@each' }, 44) + V.ctx(640, 190, 'In normal words', { on: 1, off: 2, wait: '@normal' }, 28, '#4A5670');
-    s += V.sheet(X, HY - 12, 1088, 66, '', { on: 2, now: [], wait: 0 }) + NW.map(function (q, j) { var cx = [X + 176, 560, 800][j]; return V.ctx(cx, HY + 30, q, { on: 2, wait: 0 }, 24); }).join('') + V.ltx(966, HY + 30, 'Normal words', { on: 2, wait: 0 }, 22, '#4A5670', 500);
-    Q.forEach(function (q, j) { var sn = [3, 3, 4][j], w = ['@select', '@from', '@where'][j], cx = [X + 176, 560, 800][j];
+    s += V.sheet(X, HY - 12, 1088, 66, '', { on: 2, now: [], wait: 0 }) + NW.map(function (q, j) { var cx = [X + 194, 566, 804][j]; return V.ctx(cx, HY + 30, q, { on: 2, wait: 0 }, 24); }).join('') + V.ltx(966, HY + 30, 'Normal words', { on: 2, wait: 0 }, 22, '#4A5670', 500);
+    Q.forEach(function (q, j) { var sn = [3, 3, 4][j], w = ['@select', '@from', '@where'][j], cx = [X + 194, 566, 804][j];
       s += V.q(0, XX[j], QY, q, 'shop', { on: 2, now: [sn + w], wait: L(2, '@fixed', 0) + j * 200 }, { z: Z }) + t.ar('M' + cx + ',' + (HY + 60) + ' L' + ((cx + M[j]) / 2) + ',' + (HY + 84) + ' L' + M[j] + ',' + (QY - 15), [M[j], QY - 5], { on: 2, now: [], wait: L(2, '@fixed', 0) + j * 200 }, '#8DA3C4', { a: 90, k: .9, w: 2.4 });
       s += V.br(XX[j], QY + 62, W[j], ['Which columns?', 'Which table?', 'Which rows?'][j], 'cmd', { on: sn, wait: ['@columns', '@table', '@rows'][j] }, 23); });
     s += V.ltx(XX[2] + W[2] + 24, QY + 35, 'Fixed words', { on: 2, off: 6, wait: '@fixed' }, 22, '#4A5670', 500) + V.pill(XX[2] + W[2] + 76, QY + 27, 'SQL', 'shop', { on: 6, now: ['6@sql'], wait: '@sql' }, 30);
