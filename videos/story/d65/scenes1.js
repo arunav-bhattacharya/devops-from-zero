@@ -11,7 +11,7 @@
     a += N.wall(o(4, '@firewall', ['4@firewall'])) + N.door(0, 'closed', o(4, '@door', ['4@door'])) + N.door(1, 'closed', o(4, '@door+120', ['4@door'])) + N.door(2, 'closed', o(4, '@door+240', ['4@door'])) + N.door(3, 'closed', o(4, '@door+360', ['4@door', '5@fifty']));
     a += N.way('stop', o(5, '@door', ['5@closed']));
     s += '<g id="n2">' + a + '</g>';
-    s += A.win(96, 526, 1088, 128, o(6, 0, ['6@program']), { folder: 'bookshop-db' }) + A.says(108, 598, 1064, 'I read your files, and I write code for you.', o(6, '@reads', [], 7)) + A.type('q2', 108, 576, 1064, H.ASK, o(7, 0, []), L(7, '@types', 0) + 200, 42);
+    s += A.win(96, 526, 1088, 128, o(6, 0, ['6@program']), { folder: 'bookshop-db' }) + A.says(108, 598, 1064, 'I read your files, and I write code for you.', o(6, '@reads', [], 7)) + H.ask('q2', 108, 576, 1064, H.ASK, o(7, 0, []), L(7, '@types', 0) + 200, 42);
     return k.typed({ s: s, dy: 0, go: H.both(H.down('n2', 6, 66, 7), H.down('r2', 2, 180, 7)) }, 7);
   };
 
@@ -40,7 +40,7 @@
     var s = '', Q = 'On a sunny day, the sky is', A2 = 'The IP address of our report tool is', Z = 32, w = k.tw2(Q, Z, 600), w2 = k.tw2(A2, Z, 600), PX = 386, PW = 798, BAR = [['blue', 26, 26], ['clear', 7, 6.5], ['bright', 7, 6.5], ['all other words', 60, 61]], i;
     var word = function (x, y, q, op, bad) { var ww = Math.round(k.tw2(q, Z, 700)) + 28; return part('<rect class="own" x="' + x + '" y="' + (y - 38) + '" width="' + ww + '" height="54" rx="12" fill="' + (bad ? '#FBEBE6' : '#E3ECFB') + '" stroke="' + (bad ? '#B4553F' : '#5B8BE0') + '" stroke-width="2.200"/>' + H.mid(x + ww / 2, y, q, Z, 700, bad ? H.BAD : '#1D4FA3'), KP(op)); };
     // you, and the sentences that you know
-    s += '<g id="y4">' + H.box(96, 92, 1088, 132, k.known('person', 146, 158, 62) + text(196, 126, 'You', { c: 'k', s: 'font-size:23px' }) + big(196, 184, Q, Z, 600), o(1, '@test', ['1@yourself', '2@complete'], '8@but')) + H.ghost(210 + w, 146, 150, 54, '?', o(2, '@is', [], '3@blue')) + word(210 + w, 184, 'blue', o(3, '@blue', ['3@blue'], '8@but'));
+    s += '<g id="y4">' + H.box(96, 92, 1088, 132, k.known('person', 146, 158, 62) + text(196, 126, 'You', { c: 'k', s: 'font-size:23px' }), o(1, 0, ['1@yourself', '2@complete'], '8@but')) + part(big(196, 184, 'Try a small test', Z, 600, '#8A95AB'), KP(o(1, 0, [], '1@test'))) + part(big(196, 184, Q, Z, 600), KP(o(1, '@test', [], '8@but'))) + H.ghost(210 + w, 146, 150, 54, '?', o(2, '@is', [], '3@blue')) + word(210 + w, 184, 'blue', o(3, '@blue', ['3@blue'], '8@but'));
     ['a blue sky over the sea', 'The sky was blue again', 'blue sky, no clouds'].forEach(function (q, j) { s += H.box(96 + j * 368, 244, 352, 62, k.known('document', 130 + j * 368, 275, 36) + text(158 + j * 368, 283, q, { s: 'font-size:23px;font-weight:600' }), o(3, L(3, '@many', 0) + j * 160, ['3@many', '4@texts'], '8@but')); });
     s += '</g>';
     // the program: no name before the voice says it

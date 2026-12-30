@@ -7,7 +7,9 @@
   H.R = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; }; H.G = function (s) { return '<tspan fill="#6FD38F">' + s + '</tspan>'; };
   H.face = function (x, y, z, who) { return '<g class="obj">' + k.ink.portrait(x, y, z, who, 1, {}) + '</g>'; };
   // lines of a terminal: rows = [[text, options, bad], ...]
-  H.term = function (x, y, w, rows, op, f) { f = f || {}; var p = f.p || 32, h = f.h || 56 + rows.length * p, s = t.term(x, y, w, h, f.title || 'Terminal', op); rows.forEach(function (r, i) { if (!r) return; s += t.cmd(x + 12, y + 66 + i * p, w - 24, r[0], r[1], r[2]); }); return s; };
+  // the prompt that waits, until the first command comes
+  H.idle = function (x, y, w, op, a) { return t.cmd(x, y, w, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', { on: op.on || 0, wait: op.wait, off: typeof a.wait === 'string' ? a.on + a.wait : a.on, now: [] }); };
+  H.term = function (x, y, w, rows, op, f) { f = f || {}; var p = f.p || 32, h = f.h || 56 + rows.length * p, s = t.term(x, y, w, h, f.title || 'Terminal', op), a = rows[0][1], z = (op && op.on || 0) + '|' + (op && op.wait || 0); if (z !== a.on + '|' + (a.wait || 0)) s += H.idle(x + 12, y + 66, w - 24, op, a); rows.forEach(function (r, i) { if (!r) return; s += t.cmd(x + 12, y + 66 + i * p, w - 24, r[0], r[1], r[2]); }); return s; };
   // small cards with a number, in one row: the test cases. st(i) = '' | 'ok' | 'bad'
   // how many answers the numbers of a table come from: 20 (one run) or 60 (three runs)
   H.many = function (T, n, op) { return t.txt(T.x + 116, T.y + 29, n + ' answers', op, { s: 'font-size:21px;font-weight:650;fill:#1D4FA3' }); };

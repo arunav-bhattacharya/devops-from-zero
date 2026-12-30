@@ -49,7 +49,7 @@
   S[4] = function () {
     k.dir = 'shop-code';
     var s = '', T = Z.term(96, 112, 1088, 128, 'Daniel’s terminal', O(0, 0)), GX = 230, GG = 273;
-    s += T.s + T.l(0, '$ git grep -n DB_PASSWORD settings.py', O(1, '@searches', { h: 1 })) + T.l(1, 'settings.py:5:DB_PASSWORD = os.environ["DB_PASSWORD"]', O(1, '@there', { n: ['1@there'] }));
+    s += T.s + T.idle('1@searches') + T.l(0, '$ git grep -n DB_PASSWORD settings.py', O(1, '@searches', { h: 1 })) + T.l(1, 'settings.py:5:DB_PASSWORD = os.environ["DB_PASSWORD"]', O(1, '@there', { n: ['1@there'] }));
     s += k.ring(120 + 12 * 28 - 3, T.y(1) - 13, 12 * 25 + 6, 26, 5, O(2, '@program', { off: 3 }));
     s += Z.sheet(640, 330, 544, 120, k.known('settings', 700, 390, 66) + tx(752, 382, 'The value comes from outside', 26, 0, 650) + tx(752, 418, 'when the program starts', 24, 0, 600, C.MUT), O(2, '@value', { h: 1, off: 3 })) + t.ar('M620,390 H480 V268', [480, 256], O(2, '@outside', { off: 3 }), '#4F7DB8', { a: -90 }) + Z.word(330, 390, 'No password here', 'ok', O(2, '@no', { off: 3 }), 26);
     s += Z.face('daniel', 300, 560, 2.8, O(1, 0, { off: 2 })) + k.duoI('source', 420, 400, 500, 'settings.py, the code of today', 'The line with the password is there', O(1, '@code', { h: 1, off: 2 }), {}, O(1, '@there', { off: 2 }));

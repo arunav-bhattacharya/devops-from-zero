@@ -11,7 +11,7 @@
     s += H.box(96, 100, FW, 330, k.known('document', 260, 226, 110) + mid(260, 330, 'The draft', 28, 700) + part(k.known('browser', 730, 226, 110) + mid(730, 330, 'The public page', 28, 700), KP(o(0, 0, []))), o(1, 0, ['1@draft'], '2@old')) + t.ar('M350,226 H640', [654, 226], o(1, '@goes', [], '2@old'), NAVY, { w: 6 }) + part(k.known('find', 496, 226, 74), KP(o(1, '@looks', [], '2@old'))) + '</g>';
     // line 7
     s += part('<rect class="own" x="106" y="' + (100 + 66 + 6 * 33 - 17) + '" width="' + (FW - 20) + '" height="34" rx="7" fill="#B4553F" fill-opacity=".25" stroke="#F08A74" stroke-width="2.600"/>', KP(o(3, '@seven', [], 4))) + t.no(96 + FW - 34, 100 + 66 + 6 * 33, o(3, '@seven', [], 4));
-    s += T.s + T(0, '$ python3 check_draft.py public/61.md', o(2, '@first', ['2@gives'], 4)) + T(1, 'STOP line 7: a name such as KEY or TOKEN with a value', o(3, '@stops', ['3@name'], 4), 1) + T(2, 'STOP line 7: a long text with no space', o(3, '@value', ['3@value'], 4), 1);
+    s += T.s + T.idle('2@first', 2) + T(0, '$ python3 check_draft.py public/61.md', o(2, '@first', ['2@gives'], 4)) + T(1, 'STOP line 7: a name such as KEY or TOKEN with a value', o(3, '@stops', ['3@name'], 4), 1) + T(2, 'STOP line 7: a long text with no space', o(3, '@value', ['3@value'], 4), 1);
     // the draft
     s += file(96, 100, FW, 'draft/61.md', A61, o(4, 0, ['4@draft'], 5), 58) + T2.s + T2(0, '$ python3 check_draft.py draft/61.md', o(4, '@gives', ['4@gives'], 6)) + T2(1, H.OK('OK 4 lines read, no secret found'), o(4, '@four', ['4@found'], 6)) + t.ok(620, 452 + 68 + 40, o(4, '@secret', [], 6));
     // a key with spaces
@@ -23,7 +23,7 @@
 
   S[14] = function () {
     k.dir = 'issue-helper'; var s = '', T = H.tm(96, 96, 764, 440, o(0, 0, [], 5), 41), X = 884, W = 300, G = k.real.gh, Y = 96;
-    s += T.s + T.type('p14', 0, '$ python3 post.py 61', o(1, '@second', [], 5), L(1, '@second', 0), 44) + H.ANS.map(function (r, i) { return T(1 + i, r, o(1, L(1, '@draft', 0) + i * 110, i < 2 ? ['1@draft', '3@letter'] : ['1@draft'], 5)); }).join('');
+    s += T.s + T.type('p14', 0, '$ python3 post.py 61', o(1, 0, [], 5), L(1, '@second', 0), 44) + H.ANS.map(function (r, i) { return T(1 + i, r, o(1, L(1, '@draft', 0) + i * 110, i < 2 ? ['1@draft', '3@letter'] : ['1@draft'], 5)); }).join('');
     s += T(6, 'Post this comment? Type yes:', o(1, '@waits', ['1@waits', '2@stop'], '4@types')) + T(6, 'Post this comment? Type yes: ' + H.OK('yes'), o(4, '@types', ['4@yes'], 5)) + T(8, 'The comment is public now.', o(4, '@public', ['4@public'], 5));
     s += k.duoI('pipeline', X, 96, W, 'The second job', 'No model in it', o(1, 0, ['1@job'], 5)) + H.box(X, 212, W, 324, H.face(X + W / 2, 398, 1.95, 'Jack') + mid(X + W / 2, 446, 'Jack reads', 26, 700), o(3, 0, ['3@reads'], 5)) + part('<g class="own"><circle cx="' + (X + W / 2) + '" cy="320" r="62" fill="#fff" stroke="#D9A93A" stroke-width="9"/><path d="M' + (X + W / 2 - 15) + ',294 v52 M' + (X + W / 2 + 15) + ',294 v52" stroke="#A87B1E" stroke-width="13" stroke-linecap="round"/></g>' + mid(X + W / 2, 430, 'It waits', 28, 700), KP(o(1, '@waits', ['2@stop'], 3)));
     s += t.ok(X + 68, 492, o(3, '@true', [], 5)) + t.txt(X + 94, 501, 'This is true', o(3, '@true', [], 5), { s: 'font-size:25px;font-weight:700;fill:#2B6B49' });

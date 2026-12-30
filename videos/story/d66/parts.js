@@ -17,7 +17,7 @@
   H.face = function (x, y, z, who) { return '<g class="obj">' + k.ink.portrait(x, y, z, who, 1, {}) + '</g>'; };
   H.OK = function (s) { return '<tspan fill="#6FD38F">' + s + '</tspan>'; }; H.RED = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; }; H.DIM = function (s) { return '<tspan fill="#9FB0CC">' + s + '</tspan>'; };
   // a terminal and its lines: T = H.tm(x, y, w, h, op, pitch); T.s; T(i, text, op, bad)
-  H.tm = function (x, y, w, h, op, g, name) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 68 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, name || 'Terminal', op); f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 68 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
+  H.tm = function (x, y, w, h, op, g, name) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 68 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, name || 'Terminal', op); f.idle = function (off, on) { return t.cmd(x + 10, y + 68, w - 20, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', { on: on || 0, off: off, now: [] }); }; f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 68 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
 
   // ---- GitHub: the page of an issue and one comment. The lines of the answer are the real ones
   H.ANS = ['Thank you for the report. The search compares each letter,', 'so a plain letter does not match a letter with an accent.', 'We can remove the accents from the words and from the titles', 'before we compare them.'];

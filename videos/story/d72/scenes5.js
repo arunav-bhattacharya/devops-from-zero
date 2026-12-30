@@ -21,10 +21,10 @@
   S[20] = function () {
     k.dir = 'shoehouse';
     var s = '', T, X = 96, y = function (i) { return 158 + i * 29; }, C = function (i, q, op, bad) { return t.cmd(X + 12, y(i), 1064, q, op, bad); }, w0 = L(2, '@twenty', 0);
-    s += t.term(X, 92, 1088, 354, 'Terminal', o(0, 0, [])) + t.typ('c20', X + 12, y(0), 1064, '$ python3 measure.py old.txt', o(2, 0, []), L(2, '@starts', 0), 44);
+    s += t.term(X, 92, 1088, 354, 'Terminal', o(0, 0, [])) + H.idle(X + 12, y(0), 1064, o(0, 0), o(2, 0)) + t.typ('c20', X + 12, y(0), 1064, '$ python3 measure.py old.txt', o(2, 0, []), L(2, '@starts', 0), 44);
     [['old.txt, qwen3.5:2b-q4_K_M, 20 answers'], [ask(1, 1, .3, 16, 'How long do I have to send back my shoes?')], ['...'], [ask(4, 0, .4, 21, 'What does delivery cost for an order of 45 dollars?')], [ask(5, 0, 3.1, 229, 'What does delivery cost for an order of 80 dollars?')], ['...']].forEach(function (q, i) { s += C(i + 1, q[0], o(2, w0 + i * 260, [])); });
     s += C(7, 'time     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s', o(3, 0, ['3@time'])) + C(8, 'cost     251 tokens in, 30 out: 0.40 dollars for 1,000 answers', o(4, 0, ['4@cost'])) + C(9, 'quality  13 of 20 right: 65 percent', o(5, 0, ['5@quality']));
-    T = M.table(X, TY, 1088, o(1, '@number', [])); s += T.s + M.row(T, 0, { name: ['Old: old.txt', o(1, '@old', ['1@old'])], t: H.OLD.concat([o(3, '@middle', ['3@middle'])]), c: ['$0.40', o(4, '@forty', ['4@forty'])], q: [13, 20, o(5, '@thirteen', ['5@thirteen']), [4, 5, 12, 13, 14, 15, 17]], bad: { q: o(6, '@not', []) } });
+    T = M.table(X, TY, 1088, o(1, 0, [])); s += T.s + M.row(T, 0, { name: ['Old: old.txt', o(1, '@old', ['1@old'])], t: H.OLD.concat([o(3, '@middle', ['3@middle'])]), c: ['$0.40', o(4, '@forty', ['4@forty'])], q: [13, 20, o(5, '@thirteen', ['5@thirteen']), [4, 5, 12, 13, 14, 15, 17]], bad: { q: o(6, '@not', []) } });
     s += H.many(T, 20, o(2, '@twenty', [])) + t.txt(X + 20, TY + 120, 'Later versions', o(1, '@compare', []), { c: 'k', s: 'font-size:22px' });
     return k.typed({ s: s, dy: 0 }, 6);
   };

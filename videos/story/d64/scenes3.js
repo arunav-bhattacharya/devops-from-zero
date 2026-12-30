@@ -20,13 +20,13 @@
     s += Z.sheet(96, 292, 1088, 138, tx(124, 330, 'No word: characters with no order', 25, 0, 700, C.OKT) + mn(124, 394, 'ae38d2' + '•'.repeat(18), 38, 0, 700, C.OKT), O(4, '@fast', { off: 5 }));
     s = '<g transform="translate(0 62)">' + s + '</g>';      // these sentences have the page alone
     // the folders
-    s += Z.sheet(96, 112, 1088, 300, k.known('key', 176, 206, 88) + tx(246, 198, 'openssl', 32, 0, 700) + tx(246, 236, 'makes a random password', 25, 0, 600), O(5, '@openssl', { h: 1, off: 6 })) + Z.p(mn(136, 326, 'ae38d2' + '•'.repeat(18), 50, 0, 700, C.OKT), O(5, '@random', { off: 6 })) + Z.p(tx(136, 378, '24 characters', 25, 0, 650) + tx(330, 378, 'The film shows only the first six', 22, 0, 600, C.MUT), O(5, '@twenty', { off: 6 }));
+    s += Z.sheet(96, 112, 1088, 300, k.known('key', 176, 206, 88) + tx(246, 198, 'openssl', 32, 0, 700) + tx(246, 236, 'makes a random password', 25, 0, 600), O(5, '@openssl', { h: 1, off: 6 })) + Z.p(mn(136, 326, 'ae38d2' + '•'.repeat(18), 50, 0, 700, C.OKT), O(5, '@random', { off: 6 })) + Z.p(tx(136, 378, '24 characters', 25, 0, 650) + tx(366, 378, 'The film shows only the first six', 22, 0, 600, C.MUT), O(5, '@twenty', { off: 6 }));
     s += k.folder(96, 112, 420, 230, 'keys', O(7, 0, {})) + Z.p(Z.pillArt(306, 262, NEW6, 'new', 24) + tx(306, 208, 'shop-db.env', 23, 'middle', 650), O(7, 0));
     s += k.folder(664, 112, 520, 230, 'keys', O(6, '@file', { h: 1, off: 7 })) + Z.p(tx(924, 208, 'shop-db.env', 23, 'middle', 650) + Z.pillArt(924, 262, NEW6, 'new', 24), O(6, '@file', { off: 7 }));
     s += k.folder(96, 112, 520, 230, 'access', O(6, '@project', { off: 7 })) + Z.p(k.known('git', 180, 236, 64) + tx(230, 232, 'The project folder', 24, 0, 650) + tx(230, 264, 'Git keeps all of it', 23, 0, 600, C.MUT), O(6, '@project', { off: 7 }));
     s += Z.word(924, 380, 'Never in Git', 'ok', O(6, '@never', { off: 7 }), 25);
     s += t.ar('M534,240 H780', [794, 240], O(7, '@gives'), C.NAVY) + Z.word(664, 192, 'set-password.sh', '', O(7, '@script'), 25) + Z.db(812, 112, 372, 230, 'Database', O(7, '@database', { h: 1 }), { r: 28 });
-    var T = Z.term(96, 470, 1088, 164, 'Daniel’s terminal', O(5, 0)); s += T.s + T.l(0, '$ echo "DB_PASSWORD=$(openssl rand -hex 12)" &gt; ~/keys/shop-db.env', O(5, '@random', { h: 1, n: ['6@file'] })) + T.typ('c9', 1, '$ ./set-password.sh ~/keys/shop-db.env', O(7, 0), L(7, '@small', 0) - 200, 44);
+    var T = Z.term(96, 470, 1088, 164, 'Daniel’s terminal', O(5, 0)); s += T.s + T.idle('5@random', 5) + T.l(0, '$ echo "DB_PASSWORD=$(openssl rand -hex 12)" &gt; ~/keys/shop-db.env', O(5, '@random', { h: 1, n: ['6@file'] })) + T.typ('c9', 1, '$ ./set-password.sh ~/keys/shop-db.env', O(7, 0), L(7, '@small', 0) - 200, 44);
     return k.typed({ s: s, dy: 0, go: Z.each(7, function (n, mv) { Z.pick('l9-', ['o', 'n'], mv && n === 2, n < 2 || (mv && n === 2) ? 'o' : 'n', mv && n === 2 ? [[L(2, '@password', 0), 'n']] : []); }) }, 7);
   };
 
@@ -88,7 +88,7 @@
 
   S[13] = function () {
     k.dir = 'access'; var s = '', TW = 730, T = Z.term(96, 112, TW, 408, 'Daniel’s terminal', O(0, 0)), RX = 858, RW = 314, py = function (i) { return 262 + i * 126; };
-    s += T.s; ['$ kubectl create secret generic shop-db -n shop \\', '    --from-env-file="$HOME/keys/shop-db.env" \\', '    --dry-run=client -o yaml | kubectl apply -f -'].forEach(function (q, i) { s += T.l(i, q, O(1, '@puts', { h: 1 })); });
+    s += T.s + T.idle('1@puts'); ['$ kubectl create secret generic shop-db -n shop \\', '    --from-env-file="$HOME/keys/shop-db.env" \\', '    --dry-run=client -o yaml | kubectl apply -f -'].forEach(function (q, i) { s += T.l(i, q, O(1, '@puts', { h: 1 })); });
     s += T.l(3, 'secret/shop-db configured', O(1, '@secret', { h: 1 }));
     s += T.l(5, '$ kubectl rollout restart deployment/shop -n shop', O(4, '@tells', { h: 1 })) + T.l(6, 'deployment.apps/shop restarted', O(4, '@restart')) + T.l(8, '$ curl localhost:8000/price/olive-tree', O(5, '@reads')) + T.l(9, Z.gd('olive tree: 89 euros'), O(5, '@olive', { h: 1 }));
     s += Z.room(RX - 12, 112, RW + 24, 408, 0, '', O(0, 0)) + Z.box(RX + 8, 146, RW - 16, 96, O(0, 0, { n: ['1@secret'] }), { inner: '<g id="b13-o">' + Z.pillArt(RX + RW / 2, 218, OLD, 'old', 20) + '</g><g id="b13-n" opacity="0">' + Z.pillArt(RX + RW / 2, 218, NEW6, 'new', 20) + '</g>' });

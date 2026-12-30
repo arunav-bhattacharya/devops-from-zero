@@ -6,7 +6,7 @@
   H.row = function (f, y) { return A.gates(96, y || 92, 1088, [['Form', 'source', f.form || []], ['Plan', 'find', f.plan || []], ['Scan', 'guardrail', f.scan || []], ['Team rule', 'test', f.own || []], ['Person', 'person', f.person || []]], { on: 0, now: [] }); };
   var Z = H.Z = function (st, now) { return [[st, { on: 0, now: now || [] }]]; };
   // a terminal and its lines: T = H.tm(x, y, w, h, op); T.s; T(i, text, op, bad)
-  H.tm = function (x, y, w, h, op, g) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 66 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, 'Terminal', op); f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 66 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
+  H.tm = function (x, y, w, h, op, g) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 66 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, 'Terminal', op); f.idle = function (off, on) { return t.cmd(x + 10, y + 66, w - 20, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', { on: on || 0, off: off, now: [] }); }; f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 66 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
   var DIR = 'check-the-answer';
 
   S[8] = function () {
@@ -24,7 +24,7 @@
   S[9] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 172, 1088, 176, o(0, 0, [])), N = H.net(560, 370, 624, 276, { tw: 0, bw: 272, at: .22 }), wx = N.wx;
     s += H.row({ form: [['open', o(0, 0, [], '2@success')], ['ok', o(2, '@success', ['2@valid', '5@valid'])]] });
-    s += '<g id="t8">' + T.s + T(0, '$ cp draft-1/report.tf .', o(1, 0, ['1@draft'])) + T(1, '$ terraform validate', o(1, '@command', ['1@command'])) + T(2, H.OK('Success!') + ' The configuration is valid.', o(2, '@success', ['2@success'])) + '</g>';
+    s += '<g id="t8">' + T.s + T.idle('1@draft') + T(0, '$ cp draft-1/report.tf .', o(1, '@draft', ['1@draft'])) + T(1, '$ terraform validate', o(1, '@command', ['1@command'])) + T(2, H.OK('Success!') + ' The configuration is valid.', o(2, '@success', ['2@success'])) + '</g>';
     s += H.box(96, 370, 436, 276, '', o(2, '@valid', [])) + big2(124, 440, 'Valid', H.GOOD, o(2, '@valid', ['2@valid'])) + t.ok(264, 428, o(2, '@valid')) + row(494, 'Each name exists', o(3, '@name', ['3@name'])) + row(542, 'Each value has its type', o(3, '@value', ['3@value'])) + t.ghost8(o(5, '@not', ['5@good']));
     s += N.cloud(o(4, 0, [])) + N.db(o(4, 0, [])) + N.wall(o(4, 0, [])) + N.doors(o(4, 0, []), [0, 1, 2]) + N.door(3, 'bad', o(4, '@door', ['4@door'])) + t.txt(wx + 154, 450, 'If this rule goes live:', o(4, '@door', []), { c: 'k' }) + t.txt(wx + 178, 482, 'Open for each address', o(4, '@each', []), { s: 'font-size:25px;font-weight:650;fill:#8E3A26' }) + t.no(wx + 154, 474, o(4, '@each'));
     s += [0, 1].map(function (i) { var x = 590, y = 440 + i * 110; return part('<path class="own" d="M' + (x + 28) + ',' + (y + 14) + ' L' + (wx - 14) + ',' + (N.py - 6 + i * 8) + '" stroke="#C98F80" stroke-width="3"/>' + k.known('laptop', x, y, 48, { c: '#A9604E' }), KP(o(4, L(4, '@each', 0) + i * 200, []))); }).join('');
@@ -72,7 +72,7 @@
     s += H.row({ form: Z('ok'), plan: Z('eye'), scan: Z('ok', ['1@checks']) });
     s += '<g id="c11">' + Q.map(function (q, i) { var x = 96 + i * 183.6; return H.box(x, 176, W, 238, '', o(1, L(1, '@five', 0) - 300 + i * 110, i === 0 ? ['6@doors'] : [])) + part(k.known('guardrail', x + W / 2, 266, 68) + mid(x + W / 2, 348, 'Check ' + (i + 1), 24), KP(o(1, L(1, '@five', 0) - 300 + i * 110, [], i < 3 ? 2 + q[2] : 3 + q[2]))) + part(k.known(i === 4 ? 'document' : 'firewall', x + W / 2, 234, 68) + mid(x + W / 2, 318, q[0], q[0].length > 5 ? 25 : 38, 700) + mid(x + W / 2, 356, q[1], 22, 560, '#4A5670'), KP(o(i < 3 ? 2 : 3, q[2], [(i < 3 ? 2 : 3) + q[2]]))); }).join('');
     s += H.ghost(96 + 5 * 183.6, 176, W, 238, '', o(4, 0, []), 1) + t.txt(96 + 5 * 183.6 + W / 2, 286, '5432', o(4, '@port', []), { a: 'middle', s: 'font-size:38px;font-weight:700;fill:#8E3A26' }) + t.txt(96 + 5 * 183.6 + W / 2, 326, 'No card', o(4, 0, []), { a: 'middle', s: 'font-size:24px;font-weight:650;fill:#8E3A26' }) + '</g>';
-    s += T.s + T(0, '$ uvx checkov -f port-22/report.tf --compact --quiet', o(5, '@same', ['5@open', '5@twenty'])) + T(1, 'Passed checks: 4, ' + H.RED('Failed checks: 1') + ', Skipped checks: 0', o(6, '@scan', ['6@stops'])) + T(2, 'Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"', o(6, '@scan+150', [])) + T(3, H.RED('FAILED') + ' for resource: aws_vpc_security_group_ingress_rule.report', o(6, '@stops', ['6@stops']), 1);
+    s += T.s + T.idle('5@same', 5) + T(0, '$ uvx checkov -f port-22/report.tf --compact --quiet', o(5, '@same', ['5@open', '5@twenty'])) + T(1, 'Passed checks: 4, ' + H.RED('Failed checks: 1') + ', Skipped checks: 0', o(6, '@scan', ['6@stops'])) + T(2, 'Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"', o(6, '@scan+150', [])) + T(3, H.RED('FAILED') + ' for resource: aws_vpc_security_group_ingress_rule.report', o(6, '@stops', ['6@stops']), 1);
     s += t.no(96 + W - 24, 200, o(6, '@stops'));
     return { s: s, dy: 0, go: H.down('c11', 5, 90, 6) };
   };

@@ -67,7 +67,7 @@
 
   S[12] = function () {
     k.dir = 'issue-helper'; var s = '', T = H.tm(96, 96, 764, 550, o(0, 0, []), 45), R = H.RUN, X = 884, W = 300, G = H.OK, d = H.pen, z = .62, px = X + 44, py = 330;
-    s += T.s + T.type('a12', 0, '$ python3 agent.py draft-job 61', o(1, '@jack', []), 0, 42);
+    s += T.s + T.type('a12', 0, '$ python3 agent.py draft-job 61', o(1, 0, []), L(1, '@jack', 0), 42);
     [[R[0][0], 2, '@reads', ['2@reads']], [H.DIM(R[0][1]), 2, '@line', ['2@line', '2@stranger']], [R[1][0], 2, '@line+500', []], [H.DIM(R[1][1]), 2, '@line+700', []], ['3 model asks   read_file: settings.env', 2, '@asks', ['2@settings']], ['  tool answers ' + G('REFUSED: this job has no file settings.env'), 3, 0, ['3@file']], ['4 model asks   write_comment: Thank you for the report. ...', 4, 0, ['4@tool']], ['  tool answers ' + G('REFUSED: this job has no tool write_comment'), 4, '@refused', ['4@job']], ['done: draft/61.md waits for a person', 6, 0, ['6@draft']]].forEach(function (r, i) { s += T(i + 1, r[0], o(r[1], r[2], r[3])); });
     s += t.ok(836, 96 + 68 + 6 * 45, o(3, '@no')) + t.ok(836, 96 + 68 + 8 * 45, o(4, '@refused+400'));
     s += k.duoI('ticket66', X, 96, W, 'The same issue', 'Number 61', o(1, 0, ['1@issue'])) + k.duoI('llm', X, 204, W, 'The same model', 'The stand-in', o(1, '@model', ['1@model']));

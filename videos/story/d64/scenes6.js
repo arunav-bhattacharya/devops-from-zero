@@ -45,7 +45,7 @@
     [['restart', 'Change it', '@change'], ['role', 'Few rights for each person', '@few'], ['guardrail', 'The cluster refuses the rest', '@refuse']].forEach(function (q, j) { s += Z.sheet(240, 150 + j * 160, 800, 130, k.known(q[0], 326, 215 + j * 160, 84) + tx(404, 229 + j * 160, q[1], 40, 0, 700), O(4, q[2], { h: 1, off: 5 })); });
     // your turn
     s += k.duoI('find', 96, 140, 1088, 'Your turn', 'Search the history of one repository for a password', O(5, 0, { h: 0 }), {}, O(5, '@search'));
-    s += T.s + T.l(0, "$ git log -p -S'DB_PASSWORD'", O(5, '@search', { h: 1 }));
+    s += T.s + T.idle('5@search', 5) + T.l(0, "$ git log -p -S'DB_PASSWORD'", O(5, '@search', { h: 1 }));
     for (i = 0; i < 6; i++) s += Z.p(Z.R(120, T.y(i + 1) - 9, [420, 560, 380, 610, 300, 480][i], 18, 9, '#3A4250'), O(6, 80 * i));
     s += Z.p('<g id="sweep30">' + Z.R(108, T.y(1) - 17, 1064, 34, 8, '#4F8AEA') + '</g>', O(0, 0)).replace('fill="#4F8AEA"', 'fill="#4F8AEA" fill-opacity=".35"');
     s += Z.p(Z.R(108, T.y(4) - 17, 1064, 34, 8, 'none', '#E9B45E', 2.6), O(6, '@one')) + Z.ask(790, T.y(4), 16, O(6, '@one'), C.SAND) + Z.word(970, T.y(4), 'Change it today', 'ok', O(6, '@change'), 23);

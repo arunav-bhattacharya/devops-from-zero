@@ -76,7 +76,7 @@
     s += t.txt(150, 462, 'No check asked for it', o(4, '@no', ['4@question'], '5@two'), { c: 'k', s: 'font-size:22px' }) + t.txt(150, 462, '2 of our 10 answers did it', o(5, '@two', ['5@ten'], 7), { c: 'k', s: 'font-size:22px' });
     // the third draft
     var N = H.net(96, 268, 1088, 378), T = H.tm(96, 92, 560, 116, o(7, 0, []));
-    s += T.s + T(0, '$ cp draft-3/report.tf .', o(7, '@third', ['7@third'])) + H.box(680, 92, 504, 116, k.known('source', 736, 150, 62) + big(784, 142, 'The third draft', 28, 700) + text(784, 178, 'One rule, one address', { s: 'font-size:25px' }), o(7, '@third', ['7@draft'])) + t.ok(1152, 126, o(7, '@address'));
+    s += T.s + T.idle('7@third', 7) + T(0, '$ cp draft-3/report.tf .', o(7, '@third', ['7@third'])) + H.box(680, 92, 504, 116, k.known('source', 736, 150, 62) + big(784, 142, 'The third draft', 28, 700) + text(784, 178, 'One rule, one address', { s: 'font-size:25px' }), o(7, '@third', ['7@draft'])) + t.ok(1152, 126, o(7, '@address'));
     s += N.cloud(o(7, 0, [])) + N.tool(o(7, 0, [])) + N.db(o(7, 0, [])) + N.wall(o(7, 0, [])) + N.door(0, 'open', o(7, 0, [], '7@out')) + N.door(0, 'closed', o(7, '@out', ['7@out'])) + N.doors(o(7, 0, []), [1, 2]) + N.door(3, 'ok', o(7, 0, ['7@one'])) + N.way('ok', o(7, 0)) + t.txt(230, N.py - 84, '203.0.113.25/32', o(7, '@one', []), { s: 'font-size:24px;font-weight:650;fill:#2B6B49' });
     return { s: s, dy: 0 };
   };
