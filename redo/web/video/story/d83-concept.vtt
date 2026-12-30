@@ -1,0 +1,604 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.421
+Almost nobody can sign in to your shop this evening, and your test script says: all good.
+
+00:00:07.121 --> 00:00:11.206
+You started it in the afternoon, as you did one hundred times before.
+
+00:00:11.906 --> 00:00:17.216
+It makes a table with the name customers, and gives it the smallest size: it is only for tests.
+
+00:00:17.916 --> 00:00:22.837
+But this time, your terminal pointed to the live shop, and a table customers was already there.
+
+00:00:24.137 --> 00:00:29.609
+So the script made the table of your real customers small. It showed one error, and went on.
+
+00:00:30.909 --> 00:00:34.824
+Test and production stood in one account, so your rights were good for both.
+
+00:00:35.524 --> 00:00:40.413
+The cure is a second account, and a rule above production that nobody inside can remove.
+
+00:00:41.113 --> 00:00:46.530
+In this video, you split one account, write such a rule, and give the logs a safe place.
+
+00:00:48.730 --> 00:00:52.752
+This is Leo, a developer at Teashop, an online shop for tea.
+
+00:00:53.452 --> 00:00:57.845
+The shop keeps its customers in a table: a list with one row for each customer.
+
+00:00:58.945 --> 00:01:04.163
+This table stands in the cloud, in the database service DynamoDB. The shop reads it there.
+
+00:01:04.863 --> 00:01:10.667
+Leo must test the sign-in, but never with real customers. So his script makes a table of its own.
+
+00:01:11.967 --> 00:01:16.433
+It must have the same name, customers, because the program of the shop looks for this name.
+
+00:01:17.133 --> 00:01:21.753
+The script puts one test customer into it, signs in, and deletes this customer again.
+
+00:01:23.953 --> 00:01:29.267
+At each sign-in, the shop reads one row of this table. How many reads can the table do?
+
+00:01:29.967 --> 00:01:34.846
+You choose this number, and it is the size of the table. It is not the number of rows.
+
+00:01:35.546 --> 00:01:40.608
+The live table has the size five hundred: five hundred small reads in each second.
+
+00:01:41.308 --> 00:01:45.921
+Ten people sign in at the same second. Ten reads, and all ten get in.
+
+00:01:47.421 --> 00:01:52.589
+Now give the table the size one. One person gets in, and nine get an error.
+
+00:01:53.289 --> 00:01:58.118
+Why not always take a large size? Because you pay for it, also when nobody comes.
+
+00:01:59.318 --> 00:02:04.292
+On a quiet afternoon, size one is enough. The errors come in the evening, with many people.
+
+00:02:06.492 --> 00:02:11.842
+In the evening, Leo finds the small size, and sets it back. Now he wants to know why.
+
+00:02:12.542 --> 00:02:18.694
+He does not test with the real shop. He uses moto: this free program answers like AWS does.
+
+00:02:19.794 --> 00:02:24.093
+It is a stand-in on his own laptop, so no real customer can feel it.
+
+00:02:24.793 --> 00:02:29.821
+The first command starts it, and builds one account: the place of the shop, with the live table.
+
+00:02:30.521 --> 00:02:33.319
+The second command connects this terminal to moto.
+
+00:02:34.519 --> 00:02:39.133
+A small script asks for the size of the live table: five hundred reads in a second.
+
+00:02:41.333 --> 00:02:45.133
+Leo sets the terminal as it was that afternoon, and starts the script.
+
+00:02:46.333 --> 00:02:52.355
+First comes an error: table already exists. The script wanted to make a table, and one is there.
+
+00:02:53.055 --> 00:02:58.491
+The script goes on. Leo wrote it this way, because a test table often stays from the last run.
+
+00:02:59.991 --> 00:03:05.705
+Then it gives the table the size one, as always. The size was five hundred, now it is one.
+
+00:03:06.905 --> 00:03:12.376
+No test table ever had five hundred. But Leo read only the end: three times good.
+
+00:03:13.076 --> 00:03:16.917
+And the tests are right, because one test customer needs only one read.
+
+00:03:17.617 --> 00:03:20.923
+He asks for the live table again. Its size is one.
+
+00:03:23.123 --> 00:03:28.884
+Why did the script find the live table? Both tables stand in one account, but in two regions.
+
+00:03:29.584 --> 00:03:35.740
+A region is a place in the world where AWS has its computers. The live shop runs in Frankfurt.
+
+00:03:36.940 --> 00:03:42.309
+The tests run in Ireland. In one region, an account can have the name customers only one time.
+
+00:03:43.009 --> 00:03:49.127
+In the morning, Leo looked at the live shop. For that, he set a variable: AWS region, Frankfurt.
+
+00:03:49.827 --> 00:03:54.565
+A variable stays in this window until you close it. The script in the afternoon got it too.
+
+00:03:56.065 --> 00:04:00.469
+So one word in one window was all that stood between the test and the real customers.
+
+00:04:02.669 --> 00:04:07.504
+Leo gives the practice table its size back. Then he looks for a repair.
+
+00:04:08.204 --> 00:04:12.223
+He can write a check into the script: if the region is Frankfurt, stop.
+
+00:04:12.923 --> 00:04:17.373
+This is good, and it takes one minute. But it helps only this one script.
+
+00:04:18.073 --> 00:04:23.006
+The next script has no such check, and neither has a command that he types by hand.
+
+00:04:24.306 --> 00:04:28.775
+The deeper reason is a different one. His rights are good for both places.
+
+00:04:29.475 --> 00:04:33.165
+So each command with a wrong word can hit the live shop.
+
+00:04:34.465 --> 00:04:37.772
+He needs something between the two that does not depend on one word.
+
+00:04:39.972 --> 00:04:44.857
+Think of a school. Each class has a room of its own, with walls and a door.
+
+00:04:45.557 --> 00:04:49.339
+On each board hangs a list with the same title: pupils.
+
+00:04:50.039 --> 00:04:54.245
+In the first room, the teacher wipes the list away, because the lesson is over.
+
+00:04:55.745 --> 00:05:01.931
+In the next room, nothing changes. The list there has the same title, but it is a different list.
+
+00:05:02.631 --> 00:05:06.205
+Nobody had to look at the name twice, and nobody had to be careful.
+
+00:05:07.405 --> 00:05:09.707
+The wall does this work, each time.
+
+00:05:11.907 --> 00:05:17.193
+Above the rooms works the head of the school. In each room hangs the same rule, from the head.
+
+00:05:18.293 --> 00:05:20.448
+In a storm, all windows stay closed.
+
+00:05:21.148 --> 00:05:26.234
+In the room, the teacher decides all else: the work, the chairs, the board.
+
+00:05:27.534 --> 00:05:31.986
+But the teacher cannot take this rule off the wall. Only the head can change it.
+
+00:05:32.686 --> 00:05:36.896
+At one point, this picture ends. A teacher can ignore a rule on the wall.
+
+00:05:38.096 --> 00:05:41.803
+The cloud cannot ignore it. It checks the rule at each request.
+
+00:05:44.003 --> 00:05:49.403
+What is the wall in the cloud? When the shop signed up at AWS, it got four things.
+
+00:05:50.103 --> 00:05:54.072
+A number with twelve digits. One bill for all that runs there.
+
+00:05:55.272 --> 00:06:01.750
+One list of users and roles. And one place for all its things: tables, buckets for files, servers.
+
+00:06:02.950 --> 00:06:07.536
+These four together are an account. The word has two meanings, so be careful.
+
+00:06:08.236 --> 00:06:13.589
+On a website, an account is one person. In the cloud, it is a full room with many people.
+
+00:06:14.889 --> 00:06:19.764
+Rights end at its wall: a right in one account opens nothing in another one, by default.
+
+00:06:20.464 --> 00:06:23.776
+So a second account gives you a second room, and the wall comes with it.
+
+00:06:25.976 --> 00:06:31.175
+Now go through the afternoon again, with two accounts: red for production, and green for test.
+
+00:06:31.875 --> 00:06:34.774
+The live table stands in production, in Frankfurt.
+
+00:06:35.475 --> 00:06:39.856
+Leo works in the test account, and his terminal has the same wrong word again: Frankfurt.
+
+00:06:40.956 --> 00:06:46.540
+The script looks for customers in his account. In Frankfurt, his account has no such table.
+
+00:06:48.040 --> 00:06:53.159
+So it makes one, small and new. The live table with the same name stands behind the wall.
+
+00:06:54.359 --> 00:06:59.721
+Do not mix the two words. A region is a place. An account says whose things these are.
+
+00:07:00.421 --> 00:07:03.713
+One account can have things in each region, and each account has its own.
+
+00:07:05.913 --> 00:07:10.628
+With four accounts come new questions. Who pays the bills? And who writes a rule for all?
+
+00:07:11.328 --> 00:07:15.651
+For this, the accounts become one family, with one account above the others.
+
+00:07:16.951 --> 00:07:22.066
+This family is an organization. It gets one bill, and it can have rules for all its accounts.
+
+00:07:23.166 --> 00:07:27.815
+The account above has the name management account. Leo calls it the top account.
+
+00:07:28.515 --> 00:07:31.352
+From there, he makes new accounts, and invites old ones.
+
+00:07:32.052 --> 00:07:37.251
+The organization itself costs nothing. You pay for the things in the rooms, not for the rooms.
+
+00:07:39.451 --> 00:07:44.776
+Everything stands in one old account now. Which part moves out, test or production?
+
+00:07:45.476 --> 00:07:50.786
+To move a live table, the shop must stop, or two tables must agree for a few hours.
+
+00:07:52.086 --> 00:07:57.403
+The test data has no worth. The script makes it new in each run. So the test moves.
+
+00:07:58.103 --> 00:08:01.563
+The old account stays as it is, and from now on, it is only production.
+
+00:08:02.663 --> 00:08:07.998
+And the top account? It is brand new, and no shop runs in it. You will see why.
+
+00:08:08.698 --> 00:08:13.972
+It sends an invitation to the old account. The old account says yes, and joins the family.
+
+00:08:16.172 --> 00:08:21.408
+In the practice cloud, a script makes the top account, and lets the old account join.
+
+00:08:22.108 --> 00:08:26.273
+Moto has no invitations, so the script puts it in directly.
+
+00:08:26.973 --> 00:08:31.494
+Then Leo makes the test account. It needs a name, and an email address of its own.
+
+00:08:32.194 --> 00:08:35.786
+He makes one more, with the name logs. What it is for comes later.
+
+00:08:37.086 --> 00:08:41.353
+Now he asks for the list. Four accounts, and each one has a name and a number.
+
+00:08:42.053 --> 00:08:47.362
+The numbers are examples from the documentation. In the real AWS, you cannot choose yours.
+
+00:08:49.562 --> 00:08:54.274
+How does Leo get into a room? He does not make a new user in each account.
+
+00:08:54.974 --> 00:09:00.328
+He signs in one time, in one place. Then he takes a role in the account that he needs.
+
+00:09:01.028 --> 00:09:07.152
+A role is a name with rights. A paper, its trust policy, names who may take it, also from outside.
+
+00:09:07.852 --> 00:09:12.863
+In test, his role is developer, with all rights. There, a mistake hurts nobody.
+
+00:09:13.963 --> 00:09:18.128
+In production, his role is reader. It can look at the tables, and change nothing.
+
+00:09:18.828 --> 00:09:22.978
+For repairs, a third role waits: admin, with all rights in production.
+
+00:09:24.278 --> 00:09:29.304
+The script makes them. And it deletes his old user, because this one still had all rights there.
+
+00:09:31.504 --> 00:09:36.146
+Two rooms can look the same from inside. So before each change, Leo asks where he is.
+
+00:09:36.846 --> 00:09:42.482
+The question is: aws sts get-caller-identity. In simple words: who am I?
+
+00:09:43.582 --> 00:09:48.873
+A profile names a role and a region. Test answers with the number of its account, and developer.
+
+00:09:49.573 --> 00:09:53.240
+The profile production answers with a different number, and with the role reader.
+
+00:09:53.940 --> 00:09:59.026
+He also puts the name of the profile into his prompt: green for test, red for production.
+
+00:10:00.326 --> 00:10:06.189
+The name is only a word on his laptop. The number comes from AWS, so the number is the proof.
+
+00:10:08.389 --> 00:10:14.319
+Now the test of the wall. Leo takes the profile test, and sets the wrong word again: Frankfurt.
+
+00:10:15.019 --> 00:10:18.918
+He starts the old script. It has no new check, and nobody repaired it.
+
+00:10:19.618 --> 00:10:25.820
+No error comes. The table is new, small and in the wrong region, but it is in his own room.
+
+00:10:27.320 --> 00:10:29.157
+And the live table? Five hundred.
+
+00:10:29.857 --> 00:10:33.974
+It is the same script, with the same mistake. Before, it hurt all customers.
+
+00:10:35.074 --> 00:10:37.761
+Now it costs one small table that Leo must delete.
+
+00:10:39.961 --> 00:10:43.036
+What if he goes into production, and starts the script there?
+
+00:10:44.236 --> 00:10:49.276
+As reader, he gets access denied. He cannot make a table, and he cannot change one.
+
+00:10:49.976 --> 00:10:54.766
+But one evening, he repairs something as admin, and forgets to leave the role.
+
+00:10:56.266 --> 00:11:00.968
+He starts the script in this window. The size was five hundred, now it is one.
+
+00:11:01.668 --> 00:11:06.382
+The wall is good, but it has a door, and behind it, the admin can do everything.
+
+00:11:07.082 --> 00:11:12.112
+Can Leo delete this role? No. On a bad night, somebody must be able to repair production.
+
+00:11:14.312 --> 00:11:18.587
+Leo knows a cure for this: a written no. It wins against each yes.
+
+00:11:19.287 --> 00:11:25.516
+He gives the role admin a second policy, guard: a file that says, do not change or delete a table.
+
+00:11:26.616 --> 00:11:31.438
+He starts the script again. Access denied. The live table keeps its size.
+
+00:11:32.138 --> 00:11:37.171
+But the admin has all rights in this account. So he can also delete the guard.
+
+00:11:38.471 --> 00:11:42.385
+One command, no error, and the script makes the table small again.
+
+00:11:43.085 --> 00:11:48.278
+Nobody has to be bad for this. A person in a hurry sees access denied, and removes the reason.
+
+00:11:49.778 --> 00:11:54.562
+A rule that you can remove does not bind you. So it must hang where the admin has no hand.
+
+00:11:56.762 --> 00:12:01.157
+In the school, the rule came from the head. Here, the head is the top account.
+
+00:12:02.457 --> 00:12:08.681
+Leo takes the same file, guard. Not one letter in it is new. Only its place is new.
+
+00:12:09.381 --> 00:12:14.043
+With the first command, the top account stores the rule, and keeps its id in a variable.
+
+00:12:14.743 --> 00:12:18.899
+With the second one, it hangs the rule on an account: the number of production.
+
+00:12:20.099 --> 00:12:25.119
+A rule in this place is a service control policy, or SCP for short.
+
+00:12:26.419 --> 00:12:30.482
+The admin in production cannot delete it, because it does not lie in his account.
+
+00:12:32.682 --> 00:12:39.226
+How do rule and policy work together? Three requests: look at a table, change one, make a bucket.
+
+00:12:39.926 --> 00:12:46.277
+Above, AWS starts with a yes for everything. The guard turns only the second one into a no.
+
+00:12:47.577 --> 00:12:52.409
+The policy of the admin says yes to all three. The result is: yes, no, yes.
+
+00:12:53.709 --> 00:12:59.055
+The policy of the reader says yes only to the first one. The result is: yes, no, no.
+
+00:12:59.755 --> 00:13:03.171
+The rule above permits a bucket, and still the reader cannot make one.
+
+00:13:03.871 --> 00:13:08.244
+So a rule above gives no right to anybody. It only says what is possible at all.
+
+00:13:09.544 --> 00:13:14.730
+A request needs a yes from above, and a yes from inside. One no is the end.
+
+00:13:16.930 --> 00:13:22.503
+Here, the practice cloud has a limit. Moto stores a rule from above, but it does not obey it.
+
+00:13:23.203 --> 00:13:27.981
+So Leo calculates. A small script reads both papers, and asks each one.
+
+00:13:29.281 --> 00:13:34.956
+Above, the guard says no. Inside, the admin has a yes. The answer is no.
+
+00:13:35.656 --> 00:13:40.948
+This is our sum, with the rules from the documentation. AWS did not answer here.
+
+00:13:42.448 --> 00:13:47.917
+The real AWS refuses. The end of its text says: explicit deny in a service control policy.
+
+00:13:48.617 --> 00:13:52.671
+This is also true for the root user of the account, the one who can do everything else there.
+
+00:13:54.871 --> 00:13:59.537
+One day, the shop grows, and the live table must get larger. Who may do this?
+
+00:14:00.237 --> 00:14:06.414
+Leo wants only one way: a change in the code, a second person reads it, the pipeline does it.
+
+00:14:07.614 --> 00:14:13.300
+The pipeline is a machine with a role. The rule is a no for everybody, so it stops this role.
+
+00:14:14.000 --> 00:14:16.679
+He adds a condition: one more test in the sentence.
+
+00:14:17.979 --> 00:14:22.190
+It says: this no counts for each role whose name is not pipeline.
+
+00:14:23.490 --> 00:14:29.501
+He gives the new text to the rule, and calculates again. The pipeline gets a yes, the admin a no.
+
+00:14:31.701 --> 00:14:37.167
+Is the rule complete now? Leo looks for a way around it, as a person in a hurry does.
+
+00:14:37.867 --> 00:14:43.919
+The rule trusts one name, pipeline. Who may take this role? A paper in production says it.
+
+00:14:45.219 --> 00:14:50.438
+And the admin can change this paper. He writes his own role on it, and becomes the pipeline.
+
+00:14:51.638 --> 00:14:55.027
+The sum says yes to this change. So the rule has a hole.
+
+00:14:55.727 --> 00:15:00.011
+Leo adds a second sentence: nobody may change the role pipeline itself.
+
+00:15:01.311 --> 00:15:05.227
+Now the answer is no. Each exception in a rule needs a guard of its own.
+
+00:15:05.927 --> 00:15:11.214
+One way is left: the account leaves the family. A second rule from above forbids this too.
+
+00:15:13.414 --> 00:15:16.850
+Next year, the payments of the shop get a live account of their own.
+
+00:15:18.050 --> 00:15:23.695
+Now somebody must remember to hang the same rule there too. And one day, somebody forgets it.
+
+00:15:24.395 --> 00:15:29.624
+So Leo makes a group, moves the live accounts into it, and hangs the rule on the group.
+
+00:15:30.824 --> 00:15:34.842
+It counts for each account in it, and also for each one that comes later.
+
+00:15:36.042 --> 00:15:39.941
+Such a group is an organizational unit, or OU for short.
+
+00:15:40.641 --> 00:15:46.018
+The test account stays outside. There, Leo must be able to change and delete tables all day.
+
+00:15:48.218 --> 00:15:53.411
+Somebody can still remove the rule: a person in the top account. This must be possible.
+
+00:15:54.711 --> 00:15:59.611
+And the rules do not hold there. No service control policy binds the top account.
+
+00:16:00.811 --> 00:16:05.616
+This is why no shop runs in it. A live table there has no protection from above.
+
+00:16:06.316 --> 00:16:12.274
+So keep it almost empty. Two people can get in, with a second proof, and only for rare work.
+
+00:16:12.974 --> 00:16:17.417
+Why two? If one person is ill, the other one can still change the rule.
+
+00:16:18.517 --> 00:16:23.540
+And this is why Leo did not make the old account the top. The live shop stands in it.
+
+00:16:25.740 --> 00:16:30.898
+After such an afternoon, the first question is: who did what, and when? The log knows it.
+
+00:16:31.598 --> 00:16:38.154
+CloudTrail, the log service of AWS, writes a line for each change. But where does the log lie?
+
+00:16:39.454 --> 00:16:44.474
+If it lies in production, the admin there can delete it. Then nobody knows what occurred.
+
+00:16:45.774 --> 00:16:50.499
+It is the same reason as with the rule: the admin must not hold what watches the admin.
+
+00:16:51.199 --> 00:16:55.606
+So the top account gives one order for all accounts: an organization trail.
+
+00:16:56.306 --> 00:16:59.681
+The lines of all accounts go into one bucket, in the account logs.
+
+00:17:00.381 --> 00:17:05.180
+In production, nobody can stop this trail. And in the account logs, only few people can get in.
+
+00:17:07.380 --> 00:17:12.477
+Look at the full picture. It has three fields: decide, work, and keep.
+
+00:17:13.177 --> 00:17:18.336
+The top account decides. It makes accounts and hangs the rule, and no shop runs in it.
+
+00:17:19.036 --> 00:17:23.939
+In the middle, people work: in test with all rights, and in production with few.
+
+00:17:25.239 --> 00:17:28.788
+The account logs keeps what occurred, away from all who work.
+
+00:17:29.488 --> 00:17:32.104
+In other companies, you hear two more names for this.
+
+00:17:33.304 --> 00:17:38.940
+Such a prepared set of accounts is a landing zone: a new team lands there, and the walls stand.
+
+00:17:40.040 --> 00:17:44.630
+And a rule from above is a guardrail. It does not drive for you. It keeps you on the road.
+
+00:17:46.830 --> 00:17:49.312
+Do you need all this on the first day? No.
+
+00:17:50.012 --> 00:17:54.866
+You learn alone, with no real data. Then one account with a budget is enough.
+
+00:17:56.066 --> 00:18:01.868
+The first real customer comes. Now take three: an empty top, production, and test.
+
+00:18:02.968 --> 00:18:06.845
+Hang one rule above production. This is the work of one day.
+
+00:18:07.545 --> 00:18:10.748
+Add the account logs when more than one person can be admin.
+
+00:18:11.848 --> 00:18:16.105
+Ten groups, twenty accounts and a tool that makes them are too much for a team of three.
+
+00:18:16.805 --> 00:18:21.162
+Each account needs somebody who looks at its people, its bill and its old things.
+
+00:18:23.362 --> 00:18:25.751
+Some rules help you with each account.
+
+00:18:26.451 --> 00:18:32.240
+Test a new rule on an empty account first, because it can also stop a thing that you need.
+
+00:18:32.940 --> 00:18:38.212
+Let each script ask for the account number, because a name can lie, and this number cannot.
+
+00:18:38.912 --> 00:18:44.220
+Let a script stop at an error that it does not know, because the next line makes it worse.
+
+00:18:44.920 --> 00:18:49.414
+Do not run a shop in the top account, because no rule from above holds there.
+
+00:18:50.114 --> 00:18:54.602
+Do not work as admin all day, because then each small mistake has all rights.
+
+00:18:55.302 --> 00:19:00.881
+Do not write a rule above for each small thing, because soon nobody knows why a request fails.
+
+00:19:03.081 --> 00:19:09.341
+Think of this afternoon one last time. The script runs, and one word in the terminal is wrong.
+
+00:19:10.641 --> 00:19:16.658
+Like a ship, the cloud now has walls. The small table is in test, and no customer feels it.
+
+00:19:17.358 --> 00:19:21.499
+And if it runs as admin in production, the rule above says no.
+
+00:19:22.799 --> 00:19:26.599
+Leo did not get more careful. The walls do this work for him.
+
+00:19:27.299 --> 00:19:31.713
+Now it is your turn. Before your next command in the cloud, ask for the number of the account.
+
+00:19:32.413 --> 00:19:37.819
+Is it test, or production? If one number is the answer for both, you found your next job.

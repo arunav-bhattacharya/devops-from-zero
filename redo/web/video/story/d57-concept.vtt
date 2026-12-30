@@ -1,0 +1,454 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.855
+Ivo stands beside his train. The doors are open, and he buys his ticket on the phone.
+
+00:00:06.555 --> 00:00:12.162
+A ring turns on the page for eight seconds. The doors close, and the train leaves without him.
+
+00:00:13.362 --> 00:00:17.195
+Five programs work on this ticket, and each team measures its own part.
+
+00:00:17.895 --> 00:00:22.914
+The first team sees eight seconds. The four other teams say: my part is fast.
+
+00:00:23.614 --> 00:00:27.305
+All of them are right, because nobody measures the wait between two parts.
+
+00:00:28.605 --> 00:00:32.913
+So nobody looks for it, and the next customer also stays on the platform.
+
+00:00:33.612 --> 00:00:38.958
+The cure is a trace: one number and one line of time for the full way of a request.
+
+00:00:39.658 --> 00:00:44.322
+In this video, you use OpenTelemetry to follow one request, and you find the slow part.
+
+00:00:46.522 --> 00:00:52.235
+Max works on this shop. Its name is Train Tickets, and it is not one large program any more.
+
+00:00:52.935 --> 00:00:58.843
+It is four small programs. Each one runs alone, has one job, and answers over the network.
+
+00:01:00.043 --> 00:01:05.546
+Such a program is a service. On Kubernetes, the same word means a fixed name for some Pods.
+
+00:01:06.746 --> 00:01:10.324
+The ticket service takes the order. The price service knows the price.
+
+00:01:11.024 --> 00:01:14.607
+The seat service finds a seat, and the payment service takes the money.
+
+00:01:15.307 --> 00:01:18.052
+The store at the end is a database. It keeps each order.
+
+00:01:18.752 --> 00:01:24.738
+One click of Ivo is one request. The ticket service asks the others, then it writes to the store.
+
+00:01:26.938 --> 00:01:32.983
+Each service writes its own time into the log. Max looks for the order of Ivo: forty-nine oh two.
+
+00:01:33.683 --> 00:01:35.863
+The ticket service needed almost eight seconds.
+
+00:01:36.963 --> 00:01:40.517
+The price service and the seat service: less than one millisecond each.
+
+00:01:41.217 --> 00:01:43.425
+The payment service: forty-six milliseconds.
+
+00:01:44.125 --> 00:01:48.840
+The store counts too. On average, a write takes less than a microsecond, a millionth of a second.
+
+00:01:50.140 --> 00:01:54.471
+So the four parts need forty-six milliseconds together. But Ivo waited eight seconds.
+
+00:01:55.771 --> 00:01:58.617
+Almost the full time is missing, and it is in no log.
+
+00:02:00.817 --> 00:02:05.371
+How can time go away? Look at one service with a line in front of its door.
+
+00:02:06.071 --> 00:02:11.018
+A request arrives, but the service is busy. So the request waits for five seconds.
+
+00:02:12.318 --> 00:02:18.451
+Then the service starts to work, and its clock starts only now. One second later, it is ready.
+
+00:02:19.651 --> 00:02:24.097
+The service says: I needed one second. For the customer, it was six.
+
+00:02:25.297 --> 00:02:28.505
+Nobody lies here. The wait in the line belongs to no service.
+
+00:02:29.205 --> 00:02:34.443
+Max has five programs, so he has many places for such a line. He needs to see all of them.
+
+00:02:36.643 --> 00:02:40.538
+Think of a parcel. At the start, it gets a label with one number.
+
+00:02:41.738 --> 00:02:46.695
+On its way it goes through some depots, and each depot reads the number two times.
+
+00:02:47.395 --> 00:02:51.210
+One scan when the parcel comes in, and one scan when it goes out.
+
+00:02:52.310 --> 00:02:56.351
+All scans with this number come on one page, in their order.
+
+00:02:57.051 --> 00:03:02.531
+So you see at once where the parcel waited: eight hours on a shelf in the second depot.
+
+00:03:05.231 --> 00:03:09.119
+Our parcel is the request of Ivo. Each service is a depot.
+
+00:03:09.819 --> 00:03:15.003
+The number on the label is the trace ID, and it goes with the request to each service.
+
+00:03:16.103 --> 00:03:19.919
+One stay in one depot, with its two scans, is a span.
+
+00:03:20.619 --> 00:03:25.112
+And the page with all the scans is a program with the name Jaeger.
+
+00:03:26.412 --> 00:03:31.120
+In one thing, the picture is wrong. A parcel is at one place at a time.
+
+00:03:31.820 --> 00:03:36.738
+A request can be in two services at one time, and one span can be inside another one.
+
+00:03:38.938 --> 00:03:44.479
+We begin with a good order: number forty-nine oh one. It is ready after thirty-seven milliseconds.
+
+00:03:45.179 --> 00:03:51.084
+Four things happened: ask for the price, ask for the seat, take the payment, write to the store.
+
+00:03:52.284 --> 00:03:56.104
+Put them on one line of time, each one with its start and its end.
+
+00:03:56.804 --> 00:04:02.145
+This is a trace: the story of one request, with all its steps and all its times.
+
+00:04:03.445 --> 00:04:07.796
+A log tells you what one service did. A trace tells you what happened to one request.
+
+00:04:09.996 --> 00:04:14.845
+Each step in the trace is a span. Look at one of them: the work of the payment service.
+
+00:04:15.945 --> 00:04:22.446
+A span has a name, a start, and an end. So you know how long it was: thirty milliseconds.
+
+00:04:23.146 --> 00:04:28.973
+It also knows its parent: the step that called it. Here, this is the call of the ticket service.
+
+00:04:30.273 --> 00:04:35.996
+With the parents, the spans make a tree. The first span has no parent. It is the full order.
+
+00:04:37.196 --> 00:04:42.230
+Without the parent, you have eight loose times, and you do not know who waited for whom.
+
+00:04:44.430 --> 00:04:49.209
+The shop sells many tickets at the same time. Which span belongs to which order?
+
+00:04:49.909 --> 00:04:55.103
+For this, each request gets one number at its start. The trace ID is this number.
+
+00:04:56.303 --> 00:05:01.591
+It is random and has thirty-two signs, so two requests do not get the same one.
+
+00:05:02.291 --> 00:05:05.688
+Each span of this request has the same trace ID in it.
+
+00:05:06.988 --> 00:05:11.491
+So a search for one number gives you all eight spans of one order, and no other span.
+
+00:05:13.691 --> 00:05:17.424
+The ticket service has the number. How does the price service learn it?
+
+00:05:18.124 --> 00:05:22.813
+Each web request has some lines before its content. Such a line is a header.
+
+00:05:23.513 --> 00:05:27.512
+The ticket service adds one more header. Its name is traceparent.
+
+00:05:28.812 --> 00:05:34.246
+The long part in the middle is the trace ID. After it comes the span that made this call.
+
+00:05:35.546 --> 00:05:40.205
+The price service reads the header, and uses the same trace ID for its own span.
+
+00:05:41.405 --> 00:05:45.034
+So two programs write into one trace, and they never talk about it.
+
+00:05:47.234 --> 00:05:51.595
+Does Max have to write all this himself? No. He uses OpenTelemetry.
+
+00:05:52.295 --> 00:05:57.396
+It is an open standard for traces, metrics and logs, with free tools for many languages.
+
+00:05:58.596 --> 00:06:03.732
+The ticket service uses three libraries: to take a request, to send one, to write to the store.
+
+00:06:04.432 --> 00:06:08.626
+OpenTelemetry knows these libraries, and it measures each call from the outside.
+
+00:06:09.926 --> 00:06:15.255
+So the spans and the header come from OpenTelemetry, and the code of the shop stays the same.
+
+00:06:15.955 --> 00:06:19.576
+And because it is a standard, Max can change the tool that shows the traces later.
+
+00:06:21.776 --> 00:06:26.680
+Look at the start of the ticket service. The command is: python, and the name of the file.
+
+00:06:27.380 --> 00:06:31.364
+Max puts one word in front of it: opentelemetry-instrument.
+
+00:06:32.764 --> 00:06:37.057
+This small program adds the measurement to the libraries, and then it starts the shop.
+
+00:06:37.757 --> 00:06:42.182
+A name says which service this is, and an address says where the spans go.
+
+00:06:43.382 --> 00:06:48.624
+The image also needs the packages of OpenTelemetry: five lines in the list of the packages.
+
+00:06:49.324 --> 00:06:53.807
+Max does the same for the three other services. He did not touch one line of their code.
+
+00:06:56.007 --> 00:07:00.286
+The spans do not go directly to the page. First, they go to the Collector.
+
+00:07:00.986 --> 00:07:06.154
+The Collector is one program that takes the spans of all services, and sends them on.
+
+00:07:07.254 --> 00:07:11.258
+Why one more part? Because a span can have personal data in it.
+
+00:07:11.958 --> 00:07:16.173
+Here, it has the network address of the customer, and the name of the browser.
+
+00:07:16.873 --> 00:07:20.940
+Two lines in the Collector take them out, for all services at one time.
+
+00:07:22.340 --> 00:07:26.444
+Without it, each team must do this alone, and one team forgets it.
+
+00:07:28.644 --> 00:07:33.752
+The place that shows the traces is Jaeger. It keeps the spans, and it has a web page.
+
+00:07:34.452 --> 00:07:39.187
+Now all parts are in one file for Docker Compose, and Max starts them with one command.
+
+00:07:40.487 --> 00:07:44.651
+Look at the full picture. It has three fields: make, collect, show.
+
+00:07:45.751 --> 00:07:51.209
+At the left, four services make spans. In the middle, the Collector takes personal data out.
+
+00:07:51.909 --> 00:07:55.026
+At the right, Jaeger shows the traces on its page.
+
+00:07:55.726 --> 00:07:59.940
+The store makes no spans here. The ticket service measures the call to it. Remember this.
+
+00:08:02.640 --> 00:08:06.680
+First, Max buys a normal ticket: order forty-nine oh one.
+
+00:08:07.380 --> 00:08:13.091
+Then he opens the page of Jaeger. One order gives eight spans, and each span is one row.
+
+00:08:14.391 --> 00:08:18.624
+The bar shows when the span started and how long it was. The bars go down like stairs.
+
+00:08:19.824 --> 00:08:22.044
+So this picture has the name waterfall.
+
+00:08:22.744 --> 00:08:25.798
+The bar at the top is the full order: thirty-seven milliseconds.
+
+00:08:26.898 --> 00:08:32.155
+Most of this time is the payment, with thirty milliseconds. This is how a good order looks.
+
+00:08:34.355 --> 00:08:39.130
+Now the slow one. Max plays the evening of Ivo again on this test system.
+
+00:08:39.830 --> 00:08:45.734
+At that time, a job ran beside the shop: the clean-up. It deletes old carts that nobody paid.
+
+00:08:46.834 --> 00:08:51.702
+Max does not know if this is important. But a good test has everything that ran at that time.
+
+00:08:52.402 --> 00:08:56.123
+He puts forty thousand old carts into the store, and starts the clean-up.
+
+00:08:56.823 --> 00:09:00.664
+One second later, he buys the ticket of Ivo, order forty-nine oh two.
+
+00:09:01.864 --> 00:09:05.593
+And the terminal waits, almost eight seconds. Then the answer comes.
+
+00:09:08.393 --> 00:09:12.778
+Eight spans again, but look at the bars. Two of them are long now.
+
+00:09:13.478 --> 00:09:19.232
+The first one is the full order. It is long because all other spans are inside it.
+
+00:09:19.932 --> 00:09:26.310
+So look for a long bar with nothing inside it. It is the last one: SET, seven point eight seconds.
+
+00:09:27.710 --> 00:09:32.263
+SET is the command that writes the order to the store. So is the store slow?
+
+00:09:32.963 --> 00:09:37.687
+No. Look at the name in front of the bar: ticket. The ticket service measured it.
+
+00:09:38.987 --> 00:09:43.559
+The bar starts when the ticket service wants to write, and it ends when it has the answer.
+
+00:09:44.259 --> 00:09:50.219
+On average, a write takes the store less than one microsecond. The rest is a wait in front of it.
+
+00:09:53.019 --> 00:09:57.768
+The ticket service has four connections to the store. Each write needs one of them.
+
+00:09:58.868 --> 00:10:05.191
+To open a new one for each order takes time. So all orders share these four, again and again.
+
+00:10:06.291 --> 00:10:11.261
+In the log, Max sees that the clean-up started before the order, and ended after it.
+
+00:10:11.961 --> 00:10:14.847
+Then he reads the code of this job. It has four workers.
+
+00:10:15.547 --> 00:10:19.890
+Each worker takes one connection, and keeps it until its ten thousand carts are done.
+
+00:10:21.190 --> 00:10:26.058
+So all four connections are taken, and the order of Ivo waits until one is free.
+
+00:10:27.358 --> 00:10:31.905
+The trace did not know this reason. But it showed the place: one service, one call.
+
+00:10:32.605 --> 00:10:35.122
+Without it, Max has five programs to search.
+
+00:10:37.322 --> 00:10:41.810
+The repair is small. The clean-up gets only one worker, so it takes only one connection.
+
+00:10:42.510 --> 00:10:44.879
+The three other connections stay free for the tickets.
+
+00:10:46.079 --> 00:10:51.078
+Max starts the ticket service again with this setting, and plays the same evening one more time.
+
+00:10:51.778 --> 00:10:55.090
+Order forty-nine oh two is ready after eighty-three milliseconds.
+
+00:10:56.490 --> 00:11:00.389
+In the new trace, the write to the store needs less than three milliseconds.
+
+00:11:01.089 --> 00:11:06.069
+The clean-up now needs fourteen seconds and not ten. But no customer waits for it.
+
+00:11:08.669 --> 00:11:14.086
+All of this needs one thing: each program must send the number on. Max tests it.
+
+00:11:14.786 --> 00:11:20.286
+First, he writes a header himself and sends it with curl. The number begins with four, B, F.
+
+00:11:20.986 --> 00:11:27.368
+In Jaeger, all eight spans have this number. So the shop takes the number and sends it on.
+
+00:11:28.568 --> 00:11:32.980
+Then he switches off the part that adds the header to the calls of the ticket service.
+
+00:11:33.680 --> 00:11:38.172
+The next order works as before, but now it has four short traces and not one.
+
+00:11:39.572 --> 00:11:43.839
+Price, seat and payment got no number, so each one made a new one.
+
+00:11:44.939 --> 00:11:49.933
+So when a trace ends too early, look at its last program. It did not send the number on.
+
+00:11:52.133 --> 00:11:58.266
+A real shop has very many orders, and each one makes eight spans. All of them cost space.
+
+00:11:58.966 --> 00:12:03.673
+Most of these traces are good and look the same. So you do not need all of them.
+
+00:12:04.373 --> 00:12:08.285
+Sampling means: keep only a part of the traces. But which part?
+
+00:12:09.485 --> 00:12:12.932
+The Collector can wait until a trace is complete, and then decide.
+
+00:12:13.632 --> 00:12:19.819
+Max gives it three rules. Keep each trace with an error. Keep each slow one. Keep a few others.
+
+00:12:21.119 --> 00:12:24.541
+In his test with one hundred and two orders, ten traces stay.
+
+00:12:25.741 --> 00:12:28.844
+The slow order and the order with the error are both there.
+
+00:12:31.044 --> 00:12:33.324
+Do you always need traces? No.
+
+00:12:34.024 --> 00:12:39.333
+With one program and one database, a log line with the time of each call is enough.
+
+00:12:40.533 --> 00:12:44.907
+You need a trace when one request goes through some services, and different teams own them.
+
+00:12:45.607 --> 00:12:51.299
+Then the first question is always: where is the time? A trace answers it with one picture.
+
+00:12:51.999 --> 00:12:56.299
+It does not replace the log. The trace shows the place, and the log tells the reason.
+
+00:12:57.499 --> 00:13:02.080
+Many teams write the trace ID into each log line. Then one number finds both.
+
+00:13:04.280 --> 00:13:06.328
+Some rules help you with each trace.
+
+00:13:07.028 --> 00:13:12.086
+Give each service its own name, because a bar with no name helps nobody.
+
+00:13:12.786 --> 00:13:18.630
+Look for the long bar with nothing inside it, because the bars above it only wait for it.
+
+00:13:19.330 --> 00:13:23.575
+Take personal data out in the Collector, because one place is easy to check.
+
+00:13:24.775 --> 00:13:29.583
+Do not blame the service at the other end, because the bar belongs to the service that waits.
+
+00:13:30.283 --> 00:13:34.826
+Do not trust an average, because one slow order is not visible in a thousand fast ones.
+
+00:13:35.526 --> 00:13:41.105
+Do not keep only a random part of the traces, because the slow one is probably not in it.
+
+00:13:43.305 --> 00:13:47.729
+Look at Ivo one more time. The doors are open, and he buys his ticket.
+
+00:13:48.429 --> 00:13:52.999
+The clean-up runs again, but three connections are free. The ticket comes at once.
+
+00:13:53.699 --> 00:13:56.302
+He sits on his train, on seat three C.
+
+00:13:57.502 --> 00:14:03.160
+A trace follows one request through all programs, and shows the wait that no team measures.
+
+00:14:04.460 --> 00:14:10.229
+Now it is your turn. Take one slow page of your app, and add the times of all its parts.
+
+00:14:10.929 --> 00:14:13.620
+Compare the sum with the time that your customer waits.
+
+00:14:14.320 --> 00:14:18.608
+When you find a gap, no team measures it. A trace shows you where it is.

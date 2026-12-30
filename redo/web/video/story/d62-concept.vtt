@@ -1,0 +1,433 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.419
+On Thursday at noon, Paula reads the weekly report of your ticket shop: three failed payments.
+
+00:00:07.119 --> 00:00:10.706
+This looks very good, so she says yes to the big sale on Friday.
+
+00:00:11.406 --> 00:00:15.042
+But in these seven days, four hundred and twelve payments failed.
+
+00:00:15.742 --> 00:00:19.532
+On Friday the same fault comes back, with ten times more customers.
+
+00:00:20.232 --> 00:00:25.196
+The query behind the report had no time range, so it looked only at the last two hours.
+
+00:00:25.896 --> 00:00:30.581
+DQL is the language for such queries. It answers what you ask, and nothing more.
+
+00:00:31.281 --> 00:00:36.552
+In this video, you see how data come in, how a query grows, and how it stops a release.
+
+00:00:38.752 --> 00:00:44.923
+Nina writes the reports of Ticketline. After the bad Friday, she opens the query of that report.
+
+00:00:45.623 --> 00:00:48.755
+It has four short lines, and it runs with no fault.
+
+00:00:49.455 --> 00:00:53.616
+It takes the log lines: the lines that each program writes about its work.
+
+00:00:54.816 --> 00:00:58.840
+It keeps the payments, it keeps the errors, and then it counts them.
+
+00:01:00.240 --> 00:01:03.746
+In her notebook, the answer for these seven days is four hundred and twelve.
+
+00:01:04.846 --> 00:01:06.999
+In the report, the answer was three.
+
+00:01:08.099 --> 00:01:11.659
+The words are the same in the two places. So what is different?
+
+00:01:13.859 --> 00:01:19.563
+On Saturday evening, the owner of a small shop comes in and asks: what did we sell this week?
+
+00:01:20.263 --> 00:01:23.249
+The assistant looks at his own list and says: three umbrellas.
+
+00:01:24.349 --> 00:01:29.742
+For a full week, this is very little. So the owner thinks: nobody buys umbrellas here.
+
+00:01:30.442 --> 00:01:33.126
+Next week, hats can stand in their place.
+
+00:01:33.826 --> 00:01:37.781
+But his shift started today at two o’clock, and his list begins there.
+
+00:01:38.881 --> 00:01:42.172
+The number is correct. But he does not say which hours it covers.
+
+00:01:44.372 --> 00:01:47.796
+So the owner asks again, with the days: from Monday to Saturday.
+
+00:01:48.496 --> 00:01:52.736
+Now the assistant opens the book of the shop, and the answer is sixty-four.
+
+00:01:53.936 --> 00:01:57.764
+A query is this question, and the time range is the days in it.
+
+00:01:58.964 --> 00:02:05.313
+With no days in the question, you get only the last shift. In Dynatrace, this is two hours.
+
+00:02:06.513 --> 00:02:11.564
+One thing is different. You can ask the assistant again. A number in a report stands there alone.
+
+00:02:13.764 --> 00:02:17.002
+Nina wants to see this fault again, in a small test.
+
+00:02:17.702 --> 00:02:22.880
+She copies the log lines of this week into a file, and she writes a Python script.
+
+00:02:23.580 --> 00:02:29.129
+The script knows a small part of DQL. It is a model, and not Dynatrace.
+
+00:02:29.829 --> 00:02:34.971
+Its clock stands at Thursday noon. She gives it the log lines and the query of the report.
+
+00:02:36.171 --> 00:02:37.295
+The answer is three.
+
+00:02:38.595 --> 00:02:44.400
+The query says what to count, but not when. So the last two hours count, as in Dynatrace.
+
+00:02:45.900 --> 00:02:49.902
+This piece of time, from a start to an end, is the time range of a query.
+
+00:02:52.502 --> 00:02:54.785
+And why did her notebook give the correct number?
+
+00:02:55.485 --> 00:03:00.311
+A notebook is a page for queries. Above each query, it has a time picker.
+
+00:03:01.411 --> 00:03:05.973
+Before, Nina set the picker to seven days, and this range went into the query.
+
+00:03:07.173 --> 00:03:11.958
+Her script can do the same. With the picker at seven days, it says four hundred and twelve.
+
+00:03:13.458 --> 00:03:19.208
+But the report runs alone, in a workflow: a list of steps that Dynatrace starts by itself.
+
+00:03:20.408 --> 00:03:25.556
+A workflow has no picker. So the rule of two hours is back, and nobody sees it.
+
+00:03:27.756 --> 00:03:32.198
+Nina wants a better report. First she asks: do all log lines come in?
+
+00:03:32.898 --> 00:03:39.122
+The shop now runs in Kubernetes. Each program runs in a Pod, and a new version gets new Pods.
+
+00:03:40.322 --> 00:03:45.274
+When an old Pod goes, its log lines go too. So something must send them out before.
+
+00:03:46.574 --> 00:03:49.684
+For this job, Nina installs the Dynatrace Operator.
+
+00:03:50.784 --> 00:03:55.422
+An operator is a program in the cluster. It installs a different tool and looks after it.
+
+00:03:56.722 --> 00:04:00.979
+One command of Helm brings it into the cluster. But it does not watch the shop yet.
+
+00:04:03.679 --> 00:04:07.358
+The operator now waits for an order: what do you want to see?
+
+00:04:08.058 --> 00:04:10.829
+This order is a file with the name DynaKube.
+
+00:04:11.929 --> 00:04:15.734
+It has the address of your Dynatrace, and the name of the secret with the key.
+
+00:04:16.934 --> 00:04:22.569
+Below that stands one entry for each thing to collect: the requests, and the log lines.
+
+00:04:23.869 --> 00:04:28.073
+Nina applies the file, and the operator starts the programs that are missing.
+
+00:04:29.373 --> 00:04:32.405
+Then she asks for the state. It must say: running.
+
+00:04:35.005 --> 00:04:39.228
+For the log lines, one small program on each server is enough.
+
+00:04:39.928 --> 00:04:44.107
+It reads what all containers there write, and it sends each line to Dynatrace.
+
+00:04:45.407 --> 00:04:50.441
+On the way, each line gets labels: the cluster, the Pod, and the part of the shop.
+
+00:04:51.741 --> 00:04:55.852
+The requests need more. For them, OneAgent must sit inside the program.
+
+00:04:56.952 --> 00:04:59.992
+The operator can put it in only when a new Pod starts.
+
+00:05:01.192 --> 00:05:06.418
+So Nina gives the shop a label, and she starts the payments again. The new Pods have the agent.
+
+00:05:09.218 --> 00:05:12.584
+All these lines come into Grail, the store of Dynatrace.
+
+00:05:13.284 --> 00:05:18.964
+There, each line is a record: one row with named fields, such as the time and the text.
+
+00:05:20.264 --> 00:05:26.800
+DQL is the language to ask this store. A query only reads, and it never changes a record.
+
+00:05:27.900 --> 00:05:32.889
+It is a chain of commands. Between two commands stands a pipe: an upright line.
+
+00:05:34.089 --> 00:05:36.776
+A table goes into a command, and a new table comes out.
+
+00:05:38.276 --> 00:05:41.729
+So you can build a query line by line, and look at the result each time.
+
+00:05:43.929 --> 00:05:49.429
+Nina starts from zero. The first command is fetch: take the log lines from the store.
+
+00:05:50.629 --> 00:05:56.321
+The second command is limit, with the number ten. For a first look, ten lines are enough.
+
+00:05:57.821 --> 00:06:01.507
+She does not read the text of the lines now. She reads the names at the top.
+
+00:06:02.207 --> 00:06:05.968
+The level has the name loglevel, in one word.
+
+00:06:07.068 --> 00:06:11.702
+The part of the shop is the workload name, with a short form of Kubernetes in front.
+
+00:06:12.802 --> 00:06:16.847
+These names are fixed in the store, so she copies them. She does not guess.
+
+00:06:19.047 --> 00:06:23.677
+Now comes filter, in the place of the limit. It keeps only the records that fit.
+
+00:06:24.377 --> 00:06:29.126
+She writes loglevel, two equals signs, and the word ERROR in quotes.
+
+00:06:30.226 --> 00:06:32.984
+Ninety-one lines go in, and four come out.
+
+00:06:34.384 --> 00:06:38.964
+With the command fields, she picks three columns: the time, the part and the text.
+
+00:06:40.164 --> 00:06:43.692
+One line comes from the mail program, and three come from the payments.
+
+00:06:44.392 --> 00:06:48.293
+All three say the same: the bank gave no answer in ten seconds.
+
+00:06:49.493 --> 00:06:53.060
+This is the fault of the bad Friday, and it was there on Thursday already.
+
+00:06:55.260 --> 00:07:00.973
+In the code of the shop, this field has the name level. So one time, Nina writes level.
+
+00:07:01.673 --> 00:07:05.973
+She lets the query count the lines. It runs, and the answer is zero.
+
+00:07:07.373 --> 00:07:09.215
+A zero looks like perfect work.
+
+00:07:09.915 --> 00:07:15.577
+But no record in the store has a field with this name. The value is null: it is not there.
+
+00:07:16.877 --> 00:07:20.893
+A comparison with null is never true, so the filter keeps no line.
+
+00:07:22.093 --> 00:07:24.196
+And the count of no lines is zero.
+
+00:07:24.896 --> 00:07:28.856
+So a zero can mean two things: no errors, or a wrong question.
+
+00:07:31.656 --> 00:07:36.725
+You can read four lines. You cannot read four hundred, so you must count them.
+
+00:07:37.425 --> 00:07:41.980
+The command for this is summarize. It makes one number from many records.
+
+00:07:43.180 --> 00:07:46.328
+With the word by, it makes one row for each part of the shop.
+
+00:07:47.628 --> 00:07:50.922
+The last command is sort, with the largest number at the top.
+
+00:07:52.022 --> 00:07:55.279
+The payments have three errors, and the mail program has one.
+
+00:07:56.579 --> 00:08:00.026
+The query looks complete. But it still shows only two hours.
+
+00:08:02.226 --> 00:08:07.112
+Now she adds the words that the report did not have, in the first line.
+
+00:08:07.812 --> 00:08:09.851
+From: now, minus seven days.
+
+00:08:11.151 --> 00:08:15.851
+Nothing else changes. She runs it again, and three becomes four hundred and twelve.
+
+00:08:17.451 --> 00:08:21.780
+The web page has twenty-one errors. Before, it was not in the list at all.
+
+00:08:22.480 --> 00:08:27.009
+On one day, Saturday, a sale started at ten, and most of the payments failed there.
+
+00:08:28.309 --> 00:08:30.663
+And the range in the query wins over the picker.
+
+00:08:31.763 --> 00:08:35.038
+So the notebook and the report give the same answer, each time.
+
+00:08:37.238 --> 00:08:41.944
+One thing is still missing. Paula sees a number, but she does not see its range.
+
+00:08:42.644 --> 00:08:46.062
+So the new report has three values, and not one.
+
+00:08:46.762 --> 00:08:51.810
+It counts all payments: two thousand. It counts the errors: four hundred and twelve.
+
+00:08:53.110 --> 00:08:56.606
+And it shows the time of the oldest line: Thursday of last week.
+
+00:08:57.806 --> 00:09:00.273
+So Paula can see that the full week is in there.
+
+00:09:00.973 --> 00:09:05.923
+And if the number of payments is zero, the question is wrong, or the data did not come in.
+
+00:09:07.123 --> 00:09:10.822
+The title now says: failed payments, last seven days.
+
+00:09:13.422 --> 00:09:19.296
+Is a wide range always better? No. Dynatrace counts the data that a query reads.
+
+00:09:19.996 --> 00:09:25.504
+In this file, two hours are ninety-one lines. Seven days are about two thousand six hundred.
+
+00:09:26.904 --> 00:09:30.244
+In some contracts, you pay for each gigabyte that a query reads.
+
+00:09:30.944 --> 00:09:34.601
+A dashboard that asks each minute reads the same week again and again.
+
+00:09:35.901 --> 00:09:41.087
+The command fetch also has a stop: five hundred gigabytes, if you do not set another limit.
+
+00:09:42.387 --> 00:09:47.063
+So Nina tests a new query with one hour. Only the report takes the full week.
+
+00:09:49.263 --> 00:09:55.604
+This is the full path in one picture. It has three fields: bring in, ask, act.
+
+00:09:56.704 --> 00:10:00.791
+The operator reads the DynaKube, and it starts the programs that bring in the data.
+
+00:10:02.091 --> 00:10:07.739
+Grail keeps the records. A DQL query asks for them, with a range and with the true names.
+
+00:10:09.039 --> 00:10:13.654
+Two things use the answer: a report tells it to a person, and a release check can say no.
+
+00:10:14.854 --> 00:10:16.989
+The report is ready. Now comes the check.
+
+00:10:19.189 --> 00:10:24.458
+A report comes after the damage. A release check asks before, while only a test runs.
+
+00:10:25.158 --> 00:10:29.460
+The question is almost the same: what part of the payments failed, in percent?
+
+00:10:30.560 --> 00:10:34.218
+Only the limit is new. More than one percent stops the release.
+
+00:10:35.518 --> 00:10:39.609
+In Dynatrace, the name of this tool is Site Reliability Guardian.
+
+00:10:40.809 --> 00:10:46.048
+Look at the line with fetch: this query has no range, and here this is correct.
+
+00:10:47.148 --> 00:10:51.332
+The check itself gives the range: the time of the test, from the start to the end.
+
+00:10:52.632 --> 00:10:55.699
+So somebody must give the range, and you must know who it is.
+
+00:10:58.299 --> 00:11:03.266
+Nina tries the idea with a second script. A test of the new version ran at two o’clock.
+
+00:11:03.966 --> 00:11:08.471
+She gives it the question, and the start and the end of the test: fifteen minutes.
+
+00:11:09.971 --> 00:11:14.811
+In this test, nine of four hundred payments failed. This is more than two percent.
+
+00:11:16.111 --> 00:11:21.351
+The result is: fail. The script ends with exit code one, so the pipeline stops.
+
+00:11:22.851 --> 00:11:27.129
+The developers repair the wait for the bank. At half past three, they test again.
+
+00:11:28.229 --> 00:11:33.233
+Now one payment of four hundred fails. The result is: pass, and the release can go out.
+
+00:11:36.133 --> 00:11:38.494
+Do you need all this? Ask three questions.
+
+00:11:39.194 --> 00:11:45.284
+Do you have one app? Then a saved log search with a fixed range and one alarm are enough.
+
+00:11:46.484 --> 00:11:51.493
+Do you have a different log store? Keep it. Its queries also need a range and true names.
+
+00:11:52.693 --> 00:11:57.208
+Do many teams ask about the same data? Then one store with one language helps.
+
+00:11:58.408 --> 00:12:03.857
+And a release check needs a test with many requests. With ten payments, one fault is ten percent.
+
+00:12:06.057 --> 00:12:09.013
+Some rules help with each query, in each tool.
+
+00:12:09.713 --> 00:12:14.302
+Write the range into the query and into the title, because a report has no picker.
+
+00:12:15.002 --> 00:12:19.644
+Read ten records first, because the names in the store are not the names in your code.
+
+00:12:20.344 --> 00:12:26.031
+Show how many records you counted, because zero errors of zero payments is not good news.
+
+00:12:26.731 --> 00:12:31.330
+Do not put a limit before a count, because then you count only these few lines.
+
+00:12:32.030 --> 00:12:34.760
+Do not trust a small number before you know its hours.
+
+00:12:35.460 --> 00:12:40.878
+And do not run a wide query each minute, because each run reads all the data again.
+
+00:12:43.078 --> 00:12:47.265
+Look at the Thursday of Paula one more time, now with the new report.
+
+00:12:47.965 --> 00:12:53.080
+It says: four hundred and twelve of two thousand payments failed in the last seven days.
+
+00:12:54.280 --> 00:12:59.771
+So she does not say yes. She calls Nina, and the sale waits until the fault is gone.
+
+00:13:00.471 --> 00:13:04.435
+The three errors were true. They were only the answer to a much smaller question.
+
+00:13:05.535 --> 00:13:11.187
+Now it is your turn. Open one report or one graph that you trust, and find its time range.
+
+00:13:12.287 --> 00:13:16.414
+Then find out who gives this range: the query, the picker, or nobody.

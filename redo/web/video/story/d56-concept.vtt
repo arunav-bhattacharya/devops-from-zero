@@ -1,0 +1,568 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.855
+Ines sits on the train, and another passenger has a ticket for the same seat: twelve A.
+
+00:00:07.555 --> 00:00:09.954
+Both bought it yesterday, on the fourteenth of May.
+
+00:00:10.654 --> 00:00:16.099
+Your team opens the log, the lines in which the shop writes what it does, and looks for this day.
+
+00:00:16.799 --> 00:00:22.422
+But the last line is from the ninth. That day, the disk of the log store was nearly full.
+
+00:00:23.622 --> 00:00:29.279
+So the store refused each new line. The shop sold tickets as always, and nobody saw it.
+
+00:00:29.979 --> 00:00:32.397
+Five full days of logs do not exist.
+
+00:00:33.697 --> 00:00:39.353
+The cure is an end date: old lines go away in time, and new lines always find a place.
+
+00:00:40.053 --> 00:00:44.649
+In this video, you collect the logs of many computers, and let old lines go in time.
+
+00:00:46.849 --> 00:00:51.925
+Max works on this shop, Train Tickets. Its programs write one line for each event.
+
+00:00:52.625 --> 00:00:55.922
+All these lines go to one place, so that one search finds them.
+
+00:00:56.622 --> 00:01:01.764
+This place is Elasticsearch: a program that keeps lines on its disk and searches in them.
+
+00:01:02.964 --> 00:01:07.206
+With curl, Max sends it a question from his terminal: how full is your disk?
+
+00:01:07.906 --> 00:01:11.766
+The answer is ninety-five percent. Of one hundred places, only five are free.
+
+00:01:14.566 --> 00:01:19.249
+Does the store still take a new line? Max sends one, only as a test.
+
+00:01:19.949 --> 00:01:26.046
+Each answer of such a store begins with a number, the status code. Two hundred is good.
+
+00:01:26.746 --> 00:01:31.730
+He gets four twenty-nine: I do not take it. The text behind it gives the reason: the disk.
+
+00:01:33.030 --> 00:01:35.737
+But when he asks for an old line, it comes at once.
+
+00:01:36.437 --> 00:01:39.296
+So the team searched as always, and saw no fault.
+
+00:01:40.496 --> 00:01:45.569
+Two questions are open. How do the lines come here, and why did nobody make space?
+
+00:01:47.769 --> 00:01:53.144
+Think of a town. A letter box stands in each street, and people put their letters in it.
+
+00:01:53.844 --> 00:01:59.621
+Each street has its own post worker. This worker empties the box, and does it again and again.
+
+00:02:00.821 --> 00:02:04.904
+All letters go to one sorting center, and there you find each of them.
+
+00:02:05.604 --> 00:02:09.879
+Before a letter leaves, it gets a stamp. The stamp says where it comes from.
+
+00:02:12.580 --> 00:02:17.506
+In the shop, a street is one computer, because the programs run on more than one.
+
+00:02:18.206 --> 00:02:22.419
+The letter box is a folder on this computer, and the letters are the log lines.
+
+00:02:23.119 --> 00:02:28.112
+The post worker is Fluent Bit, a small program that collects lines and sends them on.
+
+00:02:28.812 --> 00:02:31.034
+The sorting center is Elasticsearch.
+
+00:02:32.234 --> 00:02:37.368
+In one thing, the picture is wrong. A post worker comes a few times each day.
+
+00:02:38.068 --> 00:02:41.795
+Fluent Bit reads all the time, and it remembers the last line that it read.
+
+00:02:43.995 --> 00:02:48.181
+Why more than one computer? When one stops, the shop must run on.
+
+00:02:48.881 --> 00:02:54.281
+So Kubernetes manages a group of computers: a cluster. Each computer in it is a node.
+
+00:02:55.481 --> 00:02:58.461
+The shop runs in a Pod, the small house around a container.
+
+00:02:59.161 --> 00:03:04.238
+Two Pods have the same program. Kubernetes puts one on this node, and one on that node.
+
+00:03:05.438 --> 00:03:11.018
+To see each part, Max makes a small cluster on his laptop, only for practice. It has three nodes.
+
+00:03:13.218 --> 00:03:18.679
+The program writes the line “app started”. It does not know Elasticsearch, and it sends nothing.
+
+00:03:19.379 --> 00:03:24.995
+Somebody must keep the line. The node does it: it writes the line into a file on its disk.
+
+00:03:26.295 --> 00:03:31.900
+Max looks at these files. In his practice cluster, each node is a container on the laptop.
+
+00:03:32.600 --> 00:03:37.292
+So he uses docker exec, which runs a command in a container, and lists the folder.
+
+00:03:37.992 --> 00:03:42.514
+Each container on this node has one file here. The last one is the file of the shop.
+
+00:03:45.214 --> 00:03:49.537
+Look at the long name of this file. It has three parts, with a line between them.
+
+00:03:50.237 --> 00:03:52.176
+First comes the name of the Pod.
+
+00:03:52.876 --> 00:03:58.641
+Then comes the namespace. This is a folder for names in the cluster, and this one is default.
+
+00:03:59.841 --> 00:04:06.386
+The third part is the container: shop. Behind it comes only its ID, a long number.
+
+00:04:07.086 --> 00:04:11.028
+So the name of the file says who wrote the lines in it. We need this later.
+
+00:04:13.728 --> 00:04:19.554
+A disk has an end, so a file cannot grow for ever. What does the node do?
+
+00:04:20.254 --> 00:04:25.110
+Take a small example: a file has a place for three lines, and the node keeps two files.
+
+00:04:25.810 --> 00:04:31.181
+Lines one, two and three go into the first file. Then the node begins a new file.
+
+00:04:31.881 --> 00:04:37.091
+With line seven, it begins again. Now it has too many files, and the first one is deleted.
+
+00:04:38.391 --> 00:04:42.651
+Lines one, two and three are gone. This change of files is called log rotation.
+
+00:04:43.951 --> 00:04:48.471
+A real node normally keeps five files for each container, with ten megabytes in each.
+
+00:04:49.171 --> 00:04:54.235
+Why not more? Many containers share this disk, and each one takes these fifty megabytes.
+
+00:04:55.435 --> 00:05:00.630
+So a line can stay here only for some time. It must leave the node before its file goes.
+
+00:05:03.230 --> 00:05:08.543
+Fluent Bit must read these files. It can read only the disk of its own node.
+
+00:05:09.243 --> 00:05:14.032
+What if Max starts three copies with a Deployment, the rule for a number of Pods?
+
+00:05:14.732 --> 00:05:19.869
+Then two copies can stand on one node, and another node has none. Nobody reads its folder.
+
+00:05:21.169 --> 00:05:24.940
+So he needs another rule: not three, but one on each node.
+
+00:05:25.640 --> 00:05:29.141
+Kubernetes has this rule. Its name is DaemonSet.
+
+00:05:30.441 --> 00:05:35.154
+A daemon is a helper that works in the background, and the set is all of them together.
+
+00:05:35.854 --> 00:05:39.018
+When a new node comes to the cluster, it gets its helper by itself.
+
+00:05:41.218 --> 00:05:45.669
+The collector needs some files: the rule for each node, its rights, and its settings.
+
+00:05:46.369 --> 00:05:50.687
+Other people wrote them already. Helm installs such a parcel of files, a chart.
+
+00:05:51.387 --> 00:05:56.056
+Max writes only his own settings: read this folder, change the lines, and send them to the store.
+
+00:05:57.356 --> 00:06:02.449
+The command is helm upgrade with the option install: the first time it installs, later it updates.
+
+00:06:03.149 --> 00:06:08.817
+The option n gives the namespace, here with the name logging. The option f gives his file.
+
+00:06:09.517 --> 00:06:11.837
+After a few seconds, Helm says: deployed.
+
+00:06:14.037 --> 00:06:16.805
+Max does not believe the word deployed. He looks.
+
+00:06:17.505 --> 00:06:22.965
+He asks for the Pods in this namespace. The option wide also shows the node of each one.
+
+00:06:23.665 --> 00:06:28.062
+Three rows have the name Fluent Bit, and behind each one stands another node.
+
+00:06:29.362 --> 00:06:31.185
+So each folder has its reader now.
+
+00:06:33.385 --> 00:06:38.353
+One of the three nodes is special: the control plane. It decides which Pod runs where.
+
+00:06:39.053 --> 00:06:44.615
+If other programs make it busy, all nodes wait for it. So it refuses normal Pods.
+
+00:06:45.315 --> 00:06:48.852
+It has a sign at its door, and this sign is called a taint.
+
+00:06:50.052 --> 00:06:55.073
+But it writes logs too. So the collector needs a permit for this door: a toleration.
+
+00:06:56.273 --> 00:06:58.030
+It stands in the settings of Max.
+
+00:06:58.730 --> 00:07:03.404
+He takes it away as a test. Then only two collectors run, and no error comes.
+
+00:07:06.204 --> 00:07:12.350
+Now all lines come to the store. Max buys a ticket: order forty-eight twenty, for seat twelve A.
+
+00:07:13.050 --> 00:07:18.948
+The shop writes one line. It has three values, and each value has a name: this is a field.
+
+00:07:19.648 --> 00:07:23.203
+The event is seat sold, and then come the order and the seat.
+
+00:07:23.903 --> 00:07:27.770
+But two Pods run the same program. Which one sold the seat?
+
+00:07:29.070 --> 00:07:33.631
+The line does not say it. The Pod does not think of it, because it knows only itself.
+
+00:07:35.831 --> 00:07:40.368
+Who knows the answer? The name of the file knows it, and Fluent Bit reads this file.
+
+00:07:41.068 --> 00:07:47.049
+So before it sends the line, Fluent Bit adds fields: the Pod, the namespace, and also the node.
+
+00:07:48.349 --> 00:07:50.391
+This is the stamp of the post worker.
+
+00:07:51.091 --> 00:07:56.606
+A part that changes lines on their way is a filter. This one is the Kubernetes filter.
+
+00:07:57.806 --> 00:08:00.807
+Now each line in the store says where it comes from.
+
+00:08:01.507 --> 00:08:05.097
+Later, this stamp shows why two people have the same seat.
+
+00:08:07.297 --> 00:08:12.425
+Max buys seat ninety-nine Z. This row does not exist, so the program has an error.
+
+00:08:13.125 --> 00:08:18.461
+Python writes a traceback for it: the lines of code that led to the error, and then its name.
+
+00:08:19.161 --> 00:08:22.047
+These are eight lines. A person sees one error.
+
+00:08:23.147 --> 00:08:27.579
+But Fluent Bit takes each line as one event. So the store gets eight pieces.
+
+00:08:28.879 --> 00:08:34.513
+Max searches for the error, and finds only the last piece. The line of code is in another one.
+
+00:08:36.713 --> 00:08:41.102
+How can a program know which lines belong together? Look at the first letters.
+
+00:08:41.802 --> 00:08:47.168
+A normal line of the shop begins with a brace. An error begins with the word traceback.
+
+00:08:47.868 --> 00:08:52.490
+The other seven lines begin with neither. So they belong to the line above them.
+
+00:08:53.690 --> 00:08:58.468
+Max writes this down as a rule for Fluent Bit. The name of this is multiline.
+
+00:08:59.168 --> 00:09:04.396
+He buys the wrong seat one more time. Now the store has one event, with all eight lines.
+
+00:09:05.696 --> 00:09:11.132
+Each program writes its errors in its own form. So test the rule with a real error of yours.
+
+00:09:13.332 --> 00:09:18.643
+Now the second question: why was the disk full? Look at how the store keeps the lines.
+
+00:09:19.343 --> 00:09:25.018
+It has a drawer for each day, and the day stands in its name. Such a drawer is an index.
+
+00:09:26.218 --> 00:09:32.443
+The line of today goes into the last index. K8s means Kubernetes: K, eight letters, and s.
+
+00:09:33.143 --> 00:09:37.708
+Why not one large box for all days? Because one day the old lines must go.
+
+00:09:38.408 --> 00:09:42.876
+Out of one box, the store must take line after line, and this is slow.
+
+00:09:43.576 --> 00:09:47.681
+But a drawer goes away as one piece, and its space on the disk is free.
+
+00:09:50.381 --> 00:09:56.275
+The practice store has a very small disk, so that Max can fill it: three hundred twenty megabytes.
+
+00:09:56.975 --> 00:10:01.795
+One day of lines needs twenty-seven. Two days need fifty-four, and so on.
+
+00:10:02.495 --> 00:10:07.942
+After eleven days, nearly all of it is used. On day twelve, the lines have no place.
+
+00:10:09.242 --> 00:10:13.180
+Nobody made a mistake on day twelve. It is only the day when the sum is too large.
+
+00:10:13.880 --> 00:10:19.026
+The store does not delete old lines by itself, because it does not know which ones you need.
+
+00:10:21.726 --> 00:10:24.687
+What if the store uses the disk up to the last place?
+
+00:10:25.387 --> 00:10:30.731
+Max tried it in practice. The store writes its own notes here too. With no place, it cannot work.
+
+00:10:32.031 --> 00:10:35.189
+So it must close before the end, while some space is free.
+
+00:10:35.889 --> 00:10:42.783
+So it has a mark, like a line on a glass: a watermark. This one is at ninety-five percent.
+
+00:10:43.983 --> 00:10:48.863
+Over this mark, it takes no new line. This is the four twenty-nine from the start.
+
+00:10:50.063 --> 00:10:55.806
+A search still works, and you can still delete a day. The name of this last mark is flood stage.
+
+00:10:56.506 --> 00:11:02.224
+Why not ninety-nine? The store looks at its disk every thirty seconds, and lines come in between.
+
+00:11:03.524 --> 00:11:07.283
+Why not eighty? Then one fifth of the disk stays empty for ever.
+
+00:11:09.483 --> 00:11:14.614
+Max wants to see this fault in his practice store, and not in the store of the shop.
+
+00:11:15.314 --> 00:11:20.896
+A small script writes ten old days and the day of today, up to ninety-five percent.
+
+00:11:22.096 --> 00:11:27.718
+Then he sends one line, and gets four twenty-nine, the same answer as from the store of the shop.
+
+00:11:28.918 --> 00:11:31.829
+Now he can try the cure, and nobody loses a log.
+
+00:11:34.029 --> 00:11:39.020
+The shop still sells tickets, and it still writes lines. Where do they go?
+
+00:11:39.720 --> 00:11:45.497
+Fluent Bit sends a line, and the store says no. So it waits a few seconds, and tries again.
+
+00:11:46.697 --> 00:11:50.499
+New lines wait in its memory. But this memory has an end too.
+
+00:11:51.199 --> 00:11:56.054
+Say it has a place for three lines. When it is full, Fluent Bit reads no more.
+
+00:11:57.254 --> 00:12:00.516
+Line four stays in the file on the node, and waits there.
+
+00:12:01.216 --> 00:12:04.355
+When the store opens again soon, all lines come, only later.
+
+00:12:07.055 --> 00:12:10.664
+But the node changes its files, and the oldest one goes away.
+
+00:12:11.364 --> 00:12:17.295
+The node does not ask if Fluent Bit read it. So a line that waits too long is deleted.
+
+00:12:18.595 --> 00:12:23.649
+Max tests it. He closes the store for a little more than a minute, and two Pods write.
+
+00:12:24.349 --> 00:12:28.154
+A quiet Pod writes three hundred lines, and all of them come later.
+
+00:12:28.854 --> 00:12:32.637
+A loud Pod writes sixty thousand. Most of them never come.
+
+00:12:33.937 --> 00:12:38.782
+The store of the shop was closed for days. So the lines of these days are lost.
+
+00:12:40.982 --> 00:12:46.367
+How does he open the store? He makes space, and deletes the oldest day, the fifth of May.
+
+00:12:47.067 --> 00:12:51.732
+This is final. So he reads the name two times before he sends the command.
+
+00:12:52.432 --> 00:12:54.433
+The disk falls to eighty-six percent.
+
+00:12:55.533 --> 00:13:01.303
+The store has a second mark, at ninety. Under it, the store opens by itself after a few seconds.
+
+00:13:02.603 --> 00:13:06.752
+Why not at ninety-four? Because the next lines close it again at once.
+
+00:13:07.452 --> 00:13:11.899
+Now the orders that waited come in. But in a few days, the disk is full again.
+
+00:13:14.599 --> 00:13:19.291
+Must a person delete a day each morning? A person is ill, or forgets it.
+
+00:13:19.991 --> 00:13:24.890
+The store knows the age of each drawer. So it can do the job, when it has a rule.
+
+00:13:25.590 --> 00:13:30.860
+The rule needs one age and one action. After seven days: delete the index.
+
+00:13:32.160 --> 00:13:37.594
+From its first line to its end, an index has a life. So this rule is called a lifecycle.
+
+00:13:38.794 --> 00:13:43.196
+Max writes it into a file, and sends it to the store under the name seven-days.
+
+00:13:43.896 --> 00:13:48.724
+Why seven? His team says: people report a wrong ticket in the first days after the sale.
+
+00:13:49.824 --> 00:13:55.139
+Why not ten? Ten days and today are eleven, and eleven days nearly fill this disk.
+
+00:13:57.839 --> 00:14:02.997
+The rule is there, but nothing happens. No drawer knows that the rule is for it.
+
+00:14:03.697 --> 00:14:07.644
+And tomorrow, the store makes a new drawer, while Max sleeps.
+
+00:14:08.344 --> 00:14:12.519
+So he gives the store a stencil. It prints the same things on each new drawer.
+
+00:14:13.819 --> 00:14:18.795
+One is the rule. The other is the kind of a field: the order is a keyword, in one piece.
+
+00:14:19.495 --> 00:14:24.590
+On the stencil stands a name with a star: k8s-logs, and then any day.
+
+00:14:25.290 --> 00:14:30.486
+This is an index template. The store uses it when it makes an index with such a name.
+
+00:14:33.186 --> 00:14:39.020
+Max looks again. The drawers from last week are there, and the disk is at eighty-six percent.
+
+00:14:39.720 --> 00:14:44.415
+Why? A stencil works only at the moment when a drawer is made. These are older.
+
+00:14:45.715 --> 00:14:50.201
+So he gives them the rule one time by hand, with one command for all of them.
+
+00:14:51.401 --> 00:14:55.543
+A few seconds later, the sixth, the seventh and the eighth of May go away.
+
+00:14:56.243 --> 00:14:59.880
+He deleted nothing himself, and the disk is at sixty-one percent.
+
+00:15:02.680 --> 00:15:07.494
+The store takes lines again. So Max can look for the double seat, here in his test.
+
+00:15:08.194 --> 00:15:13.996
+Order forty-eight twenty has seat twelve A. He tries to buy the same seat three more times.
+
+00:15:14.696 --> 00:15:19.003
+The first time, the shop sells the seat again. The next two times, it says no.
+
+00:15:20.303 --> 00:15:26.156
+He asks the store for all sales of this seat. Two lines come, and the stamps show two Pods.
+
+00:15:27.556 --> 00:15:32.621
+Each Pod keeps its own list of sold seats. So one does not know what the other one sold.
+
+00:15:33.821 --> 00:15:39.218
+The repair is one list for both, in a database. Without the stamp, nobody sees this.
+
+00:15:41.418 --> 00:15:46.358
+This is the full way of a line, in three parts: write, collect, keep.
+
+00:15:47.058 --> 00:15:50.564
+A Pod writes it, and it stands in a file on the node.
+
+00:15:51.264 --> 00:15:56.013
+Fluent Bit takes it, puts the pieces of an error together, and adds the stamp.
+
+00:15:56.713 --> 00:16:01.890
+The store puts it into the drawer of its day, and after seven days this drawer goes away.
+
+00:16:02.990 --> 00:16:08.454
+One thing more. In a busy week, each day needs more space, and seven days can be too many.
+
+00:16:09.554 --> 00:16:13.817
+So an alarm calls a person at eighty percent, before the store closes.
+
+00:16:14.917 --> 00:16:19.329
+Why eighty? A normal week stays under it, so the alarm does not ring for nothing.
+
+00:16:20.029 --> 00:16:24.195
+And from eighty to ninety-five, one more day of lines still has a place.
+
+00:16:26.795 --> 00:16:28.880
+Do you always need all of this? No.
+
+00:16:29.580 --> 00:16:35.164
+With one server, its own log is enough: the journal. All lines are in one place already.
+
+00:16:35.864 --> 00:16:41.708
+For a small cluster, use the log service of your cloud, or Loki, a store that needs less memory.
+
+00:16:42.408 --> 00:16:46.666
+Take Elasticsearch when many people search for words and numbers in all lines.
+
+00:16:47.766 --> 00:16:51.337
+Then plan its disk, its memory, and a person who looks after it.
+
+00:16:52.037 --> 00:16:56.513
+But each store needs an end date for old lines, because each disk has an end.
+
+00:16:58.713 --> 00:17:01.079
+Some rules help with each log store.
+
+00:17:01.779 --> 00:17:06.725
+Set the end date on the first day, because you do not choose the day when the disk is full.
+
+00:17:07.425 --> 00:17:12.272
+Make an alarm for no new line, because the shop does not feel this fault.
+
+00:17:12.972 --> 00:17:16.950
+Test with a real error, because half of an error helps nobody.
+
+00:17:17.650 --> 00:17:22.585
+Do not raise the last mark of the disk. You get a few hours, and no more space.
+
+00:17:23.285 --> 00:17:29.198
+Do not delete files of the store by hand, because this breaks its data. Delete a full day.
+
+00:17:29.898 --> 00:17:34.720
+Do not keep all lines for ever, because old lines take the place of new ones.
+
+00:17:36.920 --> 00:17:40.192
+Now look at the ninth of May again, with an end date.
+
+00:17:40.892 --> 00:17:46.689
+The oldest day goes away in time, the disk has space, and the store takes each new line.
+
+00:17:47.389 --> 00:17:53.500
+So the lines of the fourteenth are there. The team sees the reason, and Ines gets a new seat.
+
+00:17:54.800 --> 00:18:00.406
+A log store without an end date fills its disk, and then it refuses the new lines.
+
+00:18:01.606 --> 00:18:06.710
+Now it is your turn. Ask your log store for its oldest line and for its newest line.
+
+00:18:07.410 --> 00:18:12.436
+The oldest one shows if you have an end date. The newest one shows if the store still works.

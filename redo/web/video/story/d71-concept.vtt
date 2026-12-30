@@ -1,0 +1,604 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:07.309
+On a normal Monday, Adam gets about one hundred online orders before noon. Today he has fourteen.
+
+00:00:08.009 --> 00:00:13.554
+His shelves are full. But since seven, his online shop says of most tools: sold out.
+
+00:00:14.254 --> 00:00:18.455
+The shop has an alarm. It rings only when no order comes for one hour.
+
+00:00:19.555 --> 00:00:23.792
+A few tools still sold, two or three in each hour, so the alarm said nothing.
+
+00:00:24.492 --> 00:00:29.106
+In the quiet night, three orders are good. On a Monday morning, three orders are a fault.
+
+00:00:30.406 --> 00:00:34.168
+The cure: compare each hour with the same hour of the last weeks.
+
+00:00:34.868 --> 00:00:39.876
+In this video, you calculate what is normal for each hour, first by hand, and then with Python.
+
+00:00:40.576 --> 00:00:42.439
+And you see where this method fails.
+
+00:00:44.639 --> 00:00:50.689
+Nina is the developer of Nailbox, the online shop of Adam. At noon, he calls her.
+
+00:00:51.389 --> 00:00:55.920
+The shop runs on a server, a computer that answers its customers at each hour.
+
+00:00:56.620 --> 00:01:01.478
+Each morning at seven, it loads the stock list: how many pieces of each tool are there?
+
+00:01:02.578 --> 00:01:07.548
+Today it got only half of the list, because the copy in the night stopped too early.
+
+00:01:08.248 --> 00:01:13.827
+If a tool is not in the list, the shop says: sold out. For the server, this page is normal.
+
+00:01:14.927 --> 00:01:18.716
+So the server looked healthy. Only the number of orders showed the fault.
+
+00:01:19.416 --> 00:01:22.082
+Nina loads the full list, and the orders come back.
+
+00:01:24.282 --> 00:01:28.409
+Why did the alarm not help? An alarm is a rule about one number.
+
+00:01:29.109 --> 00:01:32.264
+This rule says: ring when an hour has fewer than one order.
+
+00:01:33.564 --> 00:01:38.275
+From seven to noon, the hours had three, three, two, three and three orders.
+
+00:01:38.975 --> 00:01:43.394
+Each of these numbers is more than zero. So the alarm did not ring.
+
+00:01:44.694 --> 00:01:49.339
+Such a rule has a fixed limit: one number that is the same for all hours.
+
+00:01:51.539 --> 00:01:57.046
+So take a higher limit: ring below five orders. Now each hour of this morning rings.
+
+00:01:57.846 --> 00:02:03.306
+But look at the night. At three, one order or no order is normal, because people sleep.
+
+00:02:04.506 --> 00:02:08.692
+With this limit, the phone of Nina rings each night, and nothing is broken.
+
+00:02:09.392 --> 00:02:14.611
+Three orders at ten in the morning are a fault. Three orders in the middle of the night are good.
+
+00:02:15.911 --> 00:02:20.431
+The same number has two meanings. So one limit cannot be right for all hours.
+
+00:02:21.131 --> 00:02:23.593
+Nina must know what is usual for each hour.
+
+00:02:25.793 --> 00:02:30.702
+Think of a baker. On a normal Saturday, eighty rolls are gone by ten in the morning.
+
+00:02:31.402 --> 00:02:34.414
+On a normal Tuesday, only forty are gone by ten.
+
+00:02:35.714 --> 00:02:39.596
+Today, forty rolls are gone by ten. Is this good or bad?
+
+00:02:40.296 --> 00:02:44.396
+On a Tuesday, it is as usual. On a Saturday, something is wrong.
+
+00:02:45.096 --> 00:02:49.919
+So the baker compares a Saturday only with other Saturdays, at the same time of the day.
+
+00:02:52.119 --> 00:02:58.890
+On one Saturday, seventy-seven rolls are gone. This means nothing, because no two days are equal.
+
+00:02:59.990 --> 00:03:05.150
+But forty is far away from eighty. So the baker goes to the door and looks outside.
+
+00:03:05.850 --> 00:03:10.082
+The street is empty, because today is a public holiday. The calendar said it.
+
+00:03:11.182 --> 00:03:15.979
+Here the picture ends. A script has no window and no calendar. It knows only old numbers.
+
+00:03:16.679 --> 00:03:18.931
+From these numbers, Nina needs two things.
+
+00:03:19.631 --> 00:03:22.332
+What is usual? And how far away from it is still normal?
+
+00:03:24.532 --> 00:03:29.696
+Nina begins small, with one hour of the week: Monday, from ten to eleven.
+
+00:03:30.396 --> 00:03:35.711
+She takes five old Mondays: twenty-four, twenty-six, twenty, twenty-seven, and three orders.
+
+00:03:37.611 --> 00:03:41.388
+What is usual here? Look at them. Most people say: about twenty-four.
+
+00:03:42.088 --> 00:03:47.554
+The three does not fit. It was a public holiday, and most customers of Adam did not work.
+
+00:03:48.854 --> 00:03:54.583
+The first idea is the average: add the five, and divide by five. One hundred by five is twenty.
+
+00:03:55.283 --> 00:03:59.656
+But twenty is the worst of the four normal Mondays. One holiday pulled the average down.
+
+00:04:01.856 --> 00:04:06.653
+Now put the five numbers in order: three, twenty, twenty-four, twenty-six, twenty-seven.
+
+00:04:07.353 --> 00:04:11.127
+Take the one in the middle. Two numbers are smaller, and two are larger.
+
+00:04:12.427 --> 00:04:13.995
+It is twenty-four, as you said.
+
+00:04:14.695 --> 00:04:20.078
+Now change the three to a zero. The average falls again, but the middle is still twenty-four.
+
+00:04:21.178 --> 00:04:26.021
+Because it only counts how many stand left and right. It does not ask how far away they are.
+
+00:04:26.721 --> 00:04:29.154
+This middle value has a name: the median.
+
+00:04:31.354 --> 00:04:35.924
+Nina wants more than five Mondays. All orders of the shop stand in its database.
+
+00:04:36.624 --> 00:04:40.939
+She counts them for each hour, and the file orders.csv gets the result.
+
+00:04:41.639 --> 00:04:47.372
+The tool wc counts its lines: two thousand and sixteen. These are all hours of twelve weeks.
+
+00:04:48.672 --> 00:04:54.439
+The tool tail prints the last three. Each line is one hour, with its orders after the comma.
+
+00:04:55.139 --> 00:04:59.658
+The last one says: on Sunday, from eleven in the evening to midnight, two orders came.
+
+00:05:00.358 --> 00:05:04.943
+The numbers are not from a real shop. A script made them, so we know which hours were bad.
+
+00:05:07.143 --> 00:05:12.775
+The tool grep prints each line with the text Mon ten o'clock, and tail keeps the last nine.
+
+00:05:13.475 --> 00:05:18.610
+In the first eight weeks, the shop worked. The last line is the Monday of the fault: three orders.
+
+00:05:19.910 --> 00:05:24.671
+Put the eight in order: three, twenty, twenty-one, twenty-four, twenty-four, and so on.
+
+00:05:25.971 --> 00:05:31.381
+Eight is an even number, so two cards stand in the middle. Take the value halfway between them.
+
+00:05:32.081 --> 00:05:36.807
+Here, both are twenty-four. So on a Monday at ten, twenty-four orders are usual.
+
+00:05:37.507 --> 00:05:41.774
+Why eight? With so many, one or two strange Mondays move the middle only a little.
+
+00:05:42.474 --> 00:05:45.689
+But much older Mondays help less, because the shop was different then.
+
+00:05:47.889 --> 00:05:52.473
+Twenty-four is usual. But are twenty-one orders still normal? And fifteen?
+
+00:05:53.173 --> 00:05:56.612
+Ask the old Mondays: how far away from twenty-four was each one?
+
+00:05:57.912 --> 00:06:03.897
+Twenty-six is two away. Twenty is four away. Above or below, only the distance counts.
+
+00:06:04.597 --> 00:06:07.621
+Do this for all eight, and put the distances in order.
+
+00:06:08.921 --> 00:06:11.640
+Zero, zero, two, three, three, four, four, twenty-one.
+
+00:06:12.340 --> 00:06:14.059
+The twenty-one is the holiday again.
+
+00:06:16.259 --> 00:06:19.046
+Nina wants one number for all these distances.
+
+00:06:19.746 --> 00:06:24.186
+The average listens to the holiday again. So she takes the middle one more time.
+
+00:06:24.886 --> 00:06:29.304
+The two in the middle are three and three. So the middle distance is three orders.
+
+00:06:30.604 --> 00:06:36.025
+In this lesson, its name is the spread. It says how much this hour usually moves.
+
+00:06:36.725 --> 00:06:40.040
+A small spread means that all Mondays are almost the same.
+
+00:06:40.740 --> 00:06:42.358
+A large spread means that they jump.
+
+00:06:44.558 --> 00:06:49.772
+Is an hour unusual when it is more than one spread away? Look at our eight Mondays.
+
+00:06:50.872 --> 00:06:55.976
+Twenty is four away, and twenty-eight too. But on these two days, the shop was healthy.
+
+00:06:56.676 --> 00:07:01.626
+A rule with one spread rings again and again on good days, so it needs more room.
+
+00:07:02.926 --> 00:07:06.865
+Nina takes three times the spread. Three times three is nine.
+
+00:07:07.565 --> 00:07:12.505
+Why three, and not two or four? It is a first choice. Later, she counts how good it is.
+
+00:07:14.705 --> 00:07:19.295
+Twenty-four minus nine is fifteen. Twenty-four plus nine is thirty-three.
+
+00:07:20.595 --> 00:07:25.332
+Between these two numbers, a Monday at ten is normal. This field is called the band.
+
+00:07:26.432 --> 00:07:30.173
+On the Monday of the fault, three orders came. This is far below the band.
+
+00:07:30.873 --> 00:07:34.988
+Too many orders can be a fault too, for example when a drill costs one cent.
+
+00:07:35.688 --> 00:07:40.432
+But this time, Nina looks for lost orders. So she uses only the lower edge: fifteen.
+
+00:07:42.632 --> 00:07:47.490
+A value outside the band is an anomaly. It does not fit the usual values of its hour.
+
+00:07:48.190 --> 00:07:53.827
+This word does not say that something is broken. It says: this is unusual, so look here.
+
+00:07:54.927 --> 00:07:58.377
+On the holiday, three orders came too, and the shop was healthy.
+
+00:07:59.077 --> 00:08:04.480
+To find anomalies is one task of AIOps: programs that help people to run a live system.
+
+00:08:05.180 --> 00:08:08.973
+It sounds difficult. But you did it now, with eight numbers on paper.
+
+00:08:11.173 --> 00:08:15.308
+One trap is left. Think of an hour with five orders in each of the eight weeks.
+
+00:08:16.608 --> 00:08:21.747
+All distances are zero. So the spread is zero, and three times zero is zero.
+
+00:08:22.447 --> 00:08:26.710
+Now only the five is normal. With one order less, the alarm rings.
+
+00:08:27.410 --> 00:08:32.894
+But one order less is chance. One customer had no time today, and buys tomorrow.
+
+00:08:33.994 --> 00:08:39.134
+So Nina sets a smallest spread: two orders. When the spread is smaller, she takes two.
+
+00:08:39.834 --> 00:08:44.435
+Why two? In most hours of the day, the orders usually move by two or more.
+
+00:08:45.135 --> 00:08:47.634
+This has a price in the night, and you see it later.
+
+00:08:49.834 --> 00:08:55.217
+Monday at ten has its band now. But Tuesday at ten is different, and Monday at eleven too.
+
+00:08:56.517 --> 00:09:00.443
+Seven days with twenty-four hours: this makes one hundred and sixty-eight hours.
+
+00:09:01.143 --> 00:09:04.944
+Each one needs its own eight numbers, its own middle and its own spread.
+
+00:09:05.644 --> 00:09:10.746
+This is work for a small Python script, normal.py. It does the same steps as you.
+
+00:09:11.446 --> 00:09:16.035
+With the option show, it prints the calculation for one hour: the Monday of the fault, at ten.
+
+00:09:17.335 --> 00:09:21.952
+Usual twenty-four, spread three, limit fifteen. These are the numbers that you know.
+
+00:09:24.152 --> 00:09:29.084
+Is this rule better than the old one? Nina must count the mistakes, and there are two kinds.
+
+00:09:29.784 --> 00:09:34.095
+At three in the morning, no order comes, because people sleep. The old alarm rings.
+
+00:09:35.295 --> 00:09:38.317
+Nothing is broken, so this is a false alarm.
+
+00:09:39.017 --> 00:09:44.774
+On the Monday at ten, the shop is broken, and three orders come. The old alarm is silent.
+
+00:09:45.974 --> 00:09:47.360
+This is a missed fault.
+
+00:09:48.060 --> 00:09:52.058
+False alarms cost sleep, and after a few nights nobody looks at the phone.
+
+00:09:52.758 --> 00:09:54.553
+A missed fault costs orders.
+
+00:09:56.753 --> 00:10:01.167
+To count mistakes, Nina needs the truth. She looks at the last four weeks.
+
+00:10:01.867 --> 00:10:04.981
+She writes down each hour in which the shop was broken.
+
+00:10:05.681 --> 00:10:08.207
+Five are on the Monday, from seven to noon.
+
+00:10:09.307 --> 00:10:14.148
+Three more are in a Wednesday night. From two to five, the payment service gave no answer.
+
+00:10:14.848 --> 00:10:20.052
+These eight bad hours stand in a second file. The rule must not see it.
+
+00:10:20.752 --> 00:10:22.903
+A rule that knows the answers proves nothing.
+
+00:10:24.003 --> 00:10:29.951
+For each hour, the rule sees only the eight weeks before it. So four of twelve are left to test.
+
+00:10:32.151 --> 00:10:37.525
+First the old rule. The option limit gives one fixed number: ring below one order.
+
+00:10:38.225 --> 00:10:43.989
+In four weeks, it rings fifty-six times. Fifty-three alarms are false, almost all in the night.
+
+00:10:45.289 --> 00:10:49.137
+It finds three bad hours, the ones of the Wednesday. It misses the full Monday.
+
+00:10:49.837 --> 00:10:54.063
+Now a higher limit: ring below five orders. It finds all eight bad hours.
+
+00:10:55.363 --> 00:10:59.797
+But two hundred and twenty-eight alarms are false. This is about eight for each day.
+
+00:11:00.497 --> 00:11:02.518
+Nobody looks at a phone that rings so often.
+
+00:11:04.718 --> 00:11:11.075
+Now the band, with no fixed number. The script prints its last six alarms, and then the count.
+
+00:11:12.375 --> 00:11:18.226
+Look at the limits: seven, thirteen, fourteen, fifteen, ten. Each hour has its own.
+
+00:11:18.926 --> 00:11:21.785
+The five bad hours of the Monday are all found.
+
+00:11:22.885 --> 00:11:28.348
+And twenty-five alarms are false. This is better than two hundred, but still almost one each day.
+
+00:11:29.048 --> 00:11:33.558
+Why do they come? Nina looks at the last one, on a Friday at one.
+
+00:11:35.758 --> 00:11:39.898
+Usually, sixteen orders come in this hour. The spread is two, so the limit is ten.
+
+00:11:40.998 --> 00:11:46.370
+On this Friday, nine orders came. This is one below the limit, and the shop was healthy.
+
+00:11:47.070 --> 00:11:50.729
+Nothing happened. Some customers ate their lunch, and they bought later.
+
+00:11:52.029 --> 00:11:56.766
+The script looks at hundreds of hours. So a few of them are very low, only by chance.
+
+00:11:57.466 --> 00:12:01.648
+A wider band has fewer such alarms, but then it also misses more faults.
+
+00:12:02.748 --> 00:12:08.642
+Now Nina counts. With two spreads, forty-eight alarms are false. With four, only twelve.
+
+00:12:09.942 --> 00:12:15.510
+With four, the limit of Monday at ten is twelve. Half of the orders can go, and no alarm rings.
+
+00:12:16.210 --> 00:12:20.595
+Nina keeps three. Each width is a choice between false alarms and missed faults.
+
+00:12:22.795 --> 00:12:28.909
+Chance does not often come two times in a row. But a broken shop stays broken.
+
+00:12:29.609 --> 00:12:34.892
+So the script waits for two low hours, one after the other. This is the option twice.
+
+00:12:35.992 --> 00:12:40.656
+Now it rings sixteen times, not thirty. The Friday is gone.
+
+00:12:41.356 --> 00:12:45.967
+The price is time. An hour must be over before the script can count its orders.
+
+00:12:47.467 --> 00:12:52.550
+The fault begins at seven. The first bad hour is over at eight, and the second one at nine.
+
+00:12:53.250 --> 00:12:57.958
+So the phone rings at nine. The first hour has no alarm of its own, so it finds only four.
+
+00:12:58.658 --> 00:13:03.377
+Why not wait for a third hour? Then the phone rings at ten, and Adam loses more orders.
+
+00:13:05.577 --> 00:13:09.591
+Twelve alarms are still false, and all twelve came on one Thursday.
+
+00:13:10.691 --> 00:13:14.586
+It was a public holiday. Few orders came all day, and the shop was healthy.
+
+00:13:15.286 --> 00:13:19.637
+The baker knew it from the calendar. So Nina gives the script a calendar too.
+
+00:13:20.337 --> 00:13:23.771
+The file holidays.txt has one date in each line.
+
+00:13:24.471 --> 00:13:29.008
+The script leaves these days out. It does not check them, and it does not learn from them.
+
+00:13:30.308 --> 00:13:34.910
+Now it rings four times, all on the Monday of the fault. No alarm is false.
+
+00:13:35.610 --> 00:13:40.697
+But this zero is also luck. We made two hundred other files, with other chance numbers.
+
+00:13:41.397 --> 00:13:46.913
+Some gave one or two false alarms. And in one file, the script missed the full Monday.
+
+00:13:49.113 --> 00:13:54.814
+Is the script perfect now? No. It never rang for the three bad hours of the Wednesday night.
+
+00:13:55.514 --> 00:14:00.504
+At three in the morning, one order comes, or none. So the usual number is one half.
+
+00:14:01.204 --> 00:14:07.588
+The smallest spread is two. So the limit is one half minus six, and this is below zero.
+
+00:14:08.888 --> 00:14:13.255
+But no hour has fewer than zero orders. So this alarm can never ring.
+
+00:14:14.355 --> 00:14:18.592
+This is true for almost all hours from ten in the evening to seven in the morning.
+
+00:14:19.292 --> 00:14:23.941
+The night needs a different check: a program that tries to buy a hammer every five minutes.
+
+00:14:26.141 --> 00:14:32.946
+Now think of a new shop. It has only two old Mondays: one with twenty-four orders, one with three.
+
+00:14:34.246 --> 00:14:37.944
+Which of them is normal? With two numbers, nobody can say it.
+
+00:14:38.644 --> 00:14:44.148
+Nina tries it. The tool head takes only the first three weeks and puts them into a new file.
+
+00:14:44.848 --> 00:14:50.449
+The script wants five old values for each hour. Then two strange ones are never in the middle.
+
+00:14:51.149 --> 00:14:54.444
+Here it has two at most, so it checks zero hours.
+
+00:14:55.744 --> 00:15:01.179
+It prints zero alarms. This does not mean that all is good. It means: I do not know.
+
+00:15:01.879 --> 00:15:06.080
+So in the first weeks, use a fixed limit for the day, and look at the numbers yourself.
+
+00:15:08.280 --> 00:15:13.406
+The last case is the most dangerous one. Think of a shop that loses one order each Monday.
+
+00:15:14.106 --> 00:15:18.028
+Thirty-one, thirty, twenty-nine, and so on, down to twenty-four.
+
+00:15:18.728 --> 00:15:22.671
+The middle of these eight is twenty-seven and a half, and the spread is two.
+
+00:15:23.771 --> 00:15:26.720
+So the limit is six lower: twenty-one and a half.
+
+00:15:27.420 --> 00:15:31.347
+The next Monday has twenty-three orders. For the script, this is normal.
+
+00:15:32.647 --> 00:15:36.731
+The week after, it is normal again, because the band goes down with the orders.
+
+00:15:38.931 --> 00:15:44.843
+Nina tries this with a second file, slow.csv. Each week has about four percent fewer orders.
+
+00:15:45.543 --> 00:15:49.585
+In the last four weeks, the script rings only two times, on two different days.
+
+00:15:50.285 --> 00:15:54.708
+But at the start, the shop had one thousand six hundred and ninety-eight orders in a week.
+
+00:15:55.408 --> 00:15:58.563
+At the end, it has one thousand one hundred and twenty-six.
+
+00:16:00.063 --> 00:16:02.658
+One third is gone, and no alarm says it.
+
+00:16:03.358 --> 00:16:08.760
+So once a month, compare full weeks, and look far back: three months, or one year.
+
+00:16:09.460 --> 00:16:13.458
+A band finds a sudden change. For a slow one, a person must look.
+
+00:16:15.658 --> 00:16:21.905
+You can also buy this. Datadog, Dynatrace and Amazon CloudWatch draw such a band around a number.
+
+00:16:23.005 --> 00:16:26.687
+They learn the hours of the day and the days of the week by themselves.
+
+00:16:27.387 --> 00:16:31.792
+CloudWatch also learns a trend: a number that slowly goes up or down.
+
+00:16:32.492 --> 00:16:37.064
+Holidays are more difficult. Grafana Cloud takes them from a calendar that you give it.
+
+00:16:37.764 --> 00:16:42.897
+And history is still necessary. To learn a week, Datadog wants at least three weeks.
+
+00:16:44.197 --> 00:16:49.362
+So ask each product about the same three things: no history, a holiday, and a slow change.
+
+00:16:51.562 --> 00:16:57.236
+Some numbers are the same at each hour. For a disk that gets full, a fixed limit is good.
+
+00:16:57.936 --> 00:17:02.735
+For the fault of Adam, a direct question is faster: can a customer buy a hammer?
+
+00:17:03.835 --> 00:17:10.209
+A program asks this every five minutes. So it finds the fault at most five minutes after seven.
+
+00:17:10.909 --> 00:17:16.013
+Or compare the stock list with the one of yesterday. If it is half as long, do not load it.
+
+00:17:17.113 --> 00:17:20.914
+Do these things first, because they also tell you what is broken.
+
+00:17:21.614 --> 00:17:24.354
+The band is for the faults that nobody thought of.
+
+00:17:26.554 --> 00:17:29.276
+Some rules help you with each alarm of this kind.
+
+00:17:29.976 --> 00:17:35.876
+Compare an hour only with the same hour of other weeks, because day and night are different.
+
+00:17:36.576 --> 00:17:41.695
+Take the middle value and not the average, because one strange day moves it only a little.
+
+00:17:42.395 --> 00:17:47.835
+Show the usual number beside the current number. Then a person sees at once how bad it is.
+
+00:17:48.535 --> 00:17:53.537
+Do not use a rule before you count its false alarms and its missed faults on old weeks.
+
+00:17:54.237 --> 00:17:59.158
+Do not learn from bad hours. When most of the old Mondays are bad, bad looks normal.
+
+00:17:59.858 --> 00:18:04.954
+Do not read silence as good news. Know the hours in which your alarm can never ring.
+
+00:18:07.154 --> 00:18:13.335
+Look at the Monday of Adam one more time. At seven, the shop loads half of the stock list.
+
+00:18:14.035 --> 00:18:19.451
+At nine, the phone of Nina rings: three orders in the last hour, and twenty-one are usual.
+
+00:18:20.751 --> 00:18:25.837
+She loads the full list. So the shop is wrong for about two hours, and not for five.
+
+00:18:26.937 --> 00:18:32.369
+Now it is your turn. Take one important number of your app, and write down its current value.
+
+00:18:33.069 --> 00:18:36.841
+Then write the values of the same hour in the last four weeks.
+
+00:18:37.541 --> 00:18:41.387
+Put them in order, and look at the middle. How far away is today?

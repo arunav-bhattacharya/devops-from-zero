@@ -1,0 +1,457 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.781
+Simon opens a letter from the plant shop Greenleaf, and it is bad news.
+
+00:00:06.481 --> 00:00:09.794
+A stranger copied his name and his address from the shop.
+
+00:00:10.494 --> 00:00:15.187
+The team of the shop wrote its own code with care, and no line of it was bad.
+
+00:00:15.887 --> 00:00:18.782
+But the app also uses small parts from other people.
+
+00:00:19.482 --> 00:00:24.161
+One of these parts got a poisoned new version, and the next build took it by itself.
+
+00:00:24.861 --> 00:00:28.629
+The part still did its normal job, so all tests passed.
+
+00:00:29.329 --> 00:00:35.138
+All that goes into your app is its supply chain. Know each part, and check each new version.
+
+00:00:35.838 --> 00:00:40.804
+In this video, you list the parts of an image, sign it, and learn what a signature proves.
+
+00:00:43.004 --> 00:00:47.627
+Helen builds the web shop of Greenleaf. Yesterday, she read a public warning.
+
+00:00:48.327 --> 00:00:53.603
+It names a small library that her shop uses: textfix, version three dot two.
+
+00:00:54.303 --> 00:01:00.174
+Its job is simple. A customer types an address with too many spaces, and textfix makes it tidy.
+
+00:01:01.374 --> 00:01:06.389
+In a closed test, Helen asks her shop for a parcel label. The label is correct.
+
+00:01:07.089 --> 00:01:11.426
+Then she looks into the container. A second file has a copy of the name and the address.
+
+00:01:12.826 --> 00:01:16.449
+In the live shop, this copy went out to a stranger, for three days.
+
+00:01:17.149 --> 00:01:21.116
+The test of the shop looks only at the label. So it said: all is well.
+
+00:01:23.316 --> 00:01:26.393
+How much of this shop did Helen write? She counts.
+
+00:01:27.093 --> 00:01:30.870
+Only one file, app.py, is her own code.
+
+00:01:31.570 --> 00:01:34.783
+All other parts come from other people, and there are ninety-nine of them.
+
+00:01:35.983 --> 00:01:40.857
+Eighty-seven belong to Linux, eleven are Python packages, and one is Python itself.
+
+00:01:41.557 --> 00:01:46.097
+All parts, and all tools on the way to the customer, are the software supply chain.
+
+00:01:47.497 --> 00:01:51.246
+An attacker needs only one weak place in it. He never touches the code of Helen.
+
+00:01:53.446 --> 00:01:56.387
+A part of other people that your app needs is a dependency.
+
+00:01:57.587 --> 00:02:03.353
+Helen chose three: Flask for the web page, gunicorn as the server, and textfix.
+
+00:02:04.053 --> 00:02:09.326
+But Flask needs more parts, for example Jinja and Werkzeug. And these need one more.
+
+00:02:10.026 --> 00:02:14.655
+So her three names became ten packages. With pip, the install tool, there are eleven.
+
+00:02:15.855 --> 00:02:19.632
+Helen never chose the other seven, but their code runs with the same rights as her own.
+
+00:02:21.832 --> 00:02:25.766
+How did the poison come in? Nobody at Greenleaf chose the new version.
+
+00:02:26.466 --> 00:02:31.924
+The file requirements.in has the names. For textfix, it says: any version three.
+
+00:02:33.124 --> 00:02:39.472
+The shop one dot three got textfix three dot one. That was the newest one on that day.
+
+00:02:40.172 --> 00:02:44.878
+Then an attacker stole the account of the author, and put version three dot two into the store.
+
+00:02:45.578 --> 00:02:49.443
+Three days ago, the pipeline built the shop one dot four, from the same file.
+
+00:02:50.143 --> 00:02:54.253
+But now three dot two was the newest one, so the build took it by itself.
+
+00:02:57.153 --> 00:03:02.975
+The first cure is a fixed version: one exact number in place of any version three.
+
+00:03:04.175 --> 00:03:08.311
+Helen goes back to the good version. She writes three dot one dot zero into her file.
+
+00:03:09.011 --> 00:03:12.956
+But seven other packages do not stand in this file, so they can still change.
+
+00:03:13.656 --> 00:03:17.218
+So a tool writes the complete list for her: uv pip compile.
+
+00:03:17.918 --> 00:03:22.979
+The new file, requirements.txt, has all ten packages, each with its exact version.
+
+00:03:24.179 --> 00:03:27.931
+Now two builds of this file get the same versions, today and next month.
+
+00:03:30.131 --> 00:03:35.551
+Is a number enough? In some stores, a different file can stand behind the same number.
+
+00:03:36.251 --> 00:03:41.515
+So the list also has a fingerprint for each package: a hash, made from its content.
+
+00:03:42.915 --> 00:03:46.790
+If one letter in the package changes, its fingerprint is a different one.
+
+00:03:47.490 --> 00:03:51.601
+Helen tests it. She changes the good textfix a little, and keeps the number.
+
+00:03:52.301 --> 00:03:55.597
+The build stops, because the package does not match its fingerprint.
+
+00:03:56.797 --> 00:04:01.849
+From now on, a new version changes this file. So it comes with a pull request, and a person looks.
+
+00:04:04.049 --> 00:04:06.754
+Think of a jar of jam from a small farm.
+
+00:04:07.454 --> 00:04:12.805
+The farm cooks the jam, but the sugar comes from a mill, and the glass from a factory.
+
+00:04:13.505 --> 00:04:17.440
+One day, the radio warns people about bad sugar from this mill.
+
+00:04:18.140 --> 00:04:23.480
+Which jars have it? The label tells you, because it lists the fruit, the sugar and the mill.
+
+00:04:24.680 --> 00:04:29.872
+Over the lid goes a seal. It shows who closed the jar, and that nobody opened it.
+
+00:04:30.572 --> 00:04:33.275
+A careful shop refuses a jar with no seal.
+
+00:04:35.475 --> 00:04:39.126
+The jar is the image, and the sugar is a part from other people.
+
+00:04:39.826 --> 00:04:45.557
+The label is the list of parts. In software, this list has the name SBOM.
+
+00:04:46.257 --> 00:04:48.491
+The seal is the signature of the image.
+
+00:04:49.191 --> 00:04:54.166
+And the careful shop is the cluster: it looks for the seal before it takes the jar.
+
+00:04:54.866 --> 00:04:59.912
+But a seal does not say that the sugar is good. A farm can also close a bad jar.
+
+00:05:01.312 --> 00:05:04.588
+Now Helen makes the label first, and then the seal.
+
+00:05:06.788 --> 00:05:10.079
+An SBOM is a file with the name and the version of each part.
+
+00:05:11.279 --> 00:05:14.087
+The letters mean: software bill of materials.
+
+00:05:14.787 --> 00:05:19.708
+The tool syft reads an image and writes this file. Helen starts with the shop one dot four.
+
+00:05:20.408 --> 00:05:24.110
+The list has ninety-nine parts from other people. This is how she counted them.
+
+00:05:24.810 --> 00:05:29.753
+And one line of the list says: textfix, three dot two dot zero.
+
+00:05:31.153 --> 00:05:36.391
+Syft reads the note that each package brings. It can miss a loose file with no note.
+
+00:05:38.591 --> 00:05:42.600
+The warning brings one more question. Who else at Greenleaf uses this part?
+
+00:05:43.300 --> 00:05:48.503
+The company has two more apps. One prints the parcel labels, and one counts the plants.
+
+00:05:49.204 --> 00:05:52.347
+Helen makes a list for each image, four lists in total.
+
+00:05:53.047 --> 00:05:56.922
+Then one command looks for textfix three dot two in all four.
+
+00:05:57.622 --> 00:06:01.669
+Two names come back: the shop one dot four, and the app for the labels.
+
+00:06:03.069 --> 00:06:07.309
+The old shop has the good version, and the stock app never used textfix.
+
+00:06:08.009 --> 00:06:12.405
+The search took less than one second. With no lists, she must open each image.
+
+00:06:14.605 --> 00:06:19.610
+This warning came to Helen by luck. Nobody can read all warnings for ninety-nine parts.
+
+00:06:20.310 --> 00:06:24.614
+A scanner does it. It compares your list with a public list of known faults.
+
+00:06:26.014 --> 00:06:30.800
+Helen gives her list to trivy. It needs only this file, and not the image.
+
+00:06:31.500 --> 00:06:36.469
+One line comes back: Flask has a small fault, and three dot one dot three repairs it.
+
+00:06:37.169 --> 00:06:39.214
+So she writes this new version into her file.
+
+00:06:39.914 --> 00:06:42.321
+But about textfix, the scanner says nothing.
+
+00:06:45.221 --> 00:06:50.547
+Why nothing? A scanner knows only what somebody reported, and what stands in its list.
+
+00:06:51.247 --> 00:06:53.485
+New poison is not in this list.
+
+00:06:54.185 --> 00:06:58.758
+On the day of the build, nobody knew about it. So a scan on that day was clean too.
+
+00:06:59.458 --> 00:07:04.098
+A clean scan means: no known fault. It does not mean: no fault.
+
+00:07:05.498 --> 00:07:10.365
+Against new poison, time helps. Helen now waits seven days before she takes a new version.
+
+00:07:11.065 --> 00:07:15.347
+Other people can find the poison in this time. Only an urgent repair does not wait.
+
+00:07:17.547 --> 00:07:21.557
+Now Helen builds the shop again, as one dot four dot one.
+
+00:07:22.257 --> 00:07:28.016
+The build takes the fixed list, with the good textfix and the new Flask.
+
+00:07:28.716 --> 00:07:34.315
+She makes a new list of parts and scans it. Textfix is the good one, and no fault comes back.
+
+00:07:35.515 --> 00:07:38.202
+The app for the labels gets the good version too.
+
+00:07:38.902 --> 00:07:43.026
+Then she gives it the name of a registry, the store for images, and pushes it there.
+
+00:07:43.726 --> 00:07:46.154
+For this test, the registry is on her laptop.
+
+00:07:48.354 --> 00:07:52.528
+The push gives back a digest. It is the fingerprint of the complete image.
+
+00:07:53.728 --> 00:07:59.500
+Why does Helen need it? The image already has a name: greenleaf, one dot four dot one.
+
+00:08:00.200 --> 00:08:04.303
+But this name is only a label. Tomorrow, somebody can put it on a different image.
+
+00:08:05.003 --> 00:08:09.940
+A digest belongs to one content. A different image always has a different digest.
+
+00:08:11.340 --> 00:08:15.471
+So Helen asks for the name with the digest, and keeps it in the variable IMAGE.
+
+00:08:17.671 --> 00:08:21.861
+The digest says which image it is. But who says that it is ours?
+
+00:08:22.561 --> 00:08:26.136
+A signature gives the answer. It needs two keys that belong together.
+
+00:08:26.836 --> 00:08:29.544
+The private key signs. Only Helen has it.
+
+00:08:30.244 --> 00:08:33.732
+The public key checks a signature. All people can have it.
+
+00:08:35.132 --> 00:08:39.005
+The tool cosign makes both, and a password protects the private one.
+
+00:08:39.705 --> 00:08:43.538
+Helen keeps the keys outside of the project folder, so they never go into Git.
+
+00:08:44.238 --> 00:08:48.157
+A pipeline on GitHub can also sign with no stored key at all.
+
+00:08:50.357 --> 00:08:53.710
+Now Helen signs the image with the command cosign sign.
+
+00:08:54.410 --> 00:08:58.395
+It takes the private key and the digest, and makes the signature from both.
+
+00:08:59.595 --> 00:09:05.224
+Cosign can also write into a public log. This is a private test, so the option turns it off.
+
+00:09:05.924 --> 00:09:08.939
+The signature goes into the registry, beside the image.
+
+00:09:09.639 --> 00:09:13.316
+Then she checks it with the public key: cosign verify.
+
+00:09:14.016 --> 00:09:16.387
+The answer: the signature belongs to this key.
+
+00:09:17.587 --> 00:09:21.187
+So the owner of the key signed this image, and nobody changed it after that.
+
+00:09:23.887 --> 00:09:29.589
+Does a signature stop poison? For a test, Helen takes the old image, one dot four.
+
+00:09:30.289 --> 00:09:34.287
+She knows that the bad textfix is in it, and she signs it with the same key.
+
+00:09:34.987 --> 00:09:39.447
+Then she checks it. The answer is the same: the signature belongs to this key.
+
+00:09:40.847 --> 00:09:45.945
+And this is true. Helen signed the image. But the poison is still in it.
+
+00:09:46.645 --> 00:09:48.868
+A signature does not look into the image.
+
+00:09:49.568 --> 00:09:53.925
+So the signature says who, and the list of parts says what. You need both.
+
+00:09:56.825 --> 00:10:01.560
+A signature helps only if somebody looks at it, each time. The cluster can do this.
+
+00:10:02.260 --> 00:10:07.211
+Each new Pod goes through the entrance of Kubernetes. There, an admission check says yes or no.
+
+00:10:08.611 --> 00:10:12.088
+For signatures, Helen installs a tool with the name Kyverno.
+
+00:10:12.788 --> 00:10:17.373
+Kyverno needs a rule from her: a policy. It is one file with three parts.
+
+00:10:18.073 --> 00:10:22.356
+Part one says where: each Pod with an image from the registry of Greenleaf.
+
+00:10:23.056 --> 00:10:25.047
+Part two is the public key of Helen.
+
+00:10:25.747 --> 00:10:31.023
+Part three says: each image needs a signature for this key. If not, deny the Pod.
+
+00:10:32.223 --> 00:10:34.860
+She sends the policy to the cluster with kubectl apply.
+
+00:10:37.060 --> 00:10:42.224
+Now a test. Helen plays a stranger who pushes his own image, one dot four dot two.
+
+00:10:42.924 --> 00:10:47.241
+It has a good name, so nobody sees a difference. Then the order to start it comes in.
+
+00:10:47.941 --> 00:10:51.819
+Kyverno looks for a signature, finds none, and refuses the Pod.
+
+00:10:53.219 --> 00:10:58.138
+Nothing starts, and the error says why: this image has no signature of Greenleaf.
+
+00:10:58.838 --> 00:11:04.339
+Then Helen starts her own shop, one dot four dot one. The signature is there, and the shop runs.
+
+00:11:05.539 --> 00:11:10.398
+Kyverno also wrote the digest into the Pod. So a moved label cannot change this Pod.
+
+00:11:12.598 --> 00:11:15.680
+Look at the complete way of the shop. It has three fields.
+
+00:11:16.780 --> 00:11:21.044
+Choose: your code, the parts from other people, and a fixed version for each part.
+
+00:11:21.744 --> 00:11:26.058
+Build: the image, its list of parts, the scan, and the signature.
+
+00:11:26.758 --> 00:11:30.456
+Run: the registry, the admission check, and the cluster.
+
+00:11:31.656 --> 00:11:36.196
+The fixed versions stop a surprise. No new part comes in by itself.
+
+00:11:36.896 --> 00:11:41.459
+The list and the scan find a bad part, as soon as somebody reports it.
+
+00:11:42.159 --> 00:11:45.800
+And the signature with its check stops an image that is not yours.
+
+00:11:48.000 --> 00:11:53.038
+Do you need all of this? Ask who uses your app, and who can start images.
+
+00:11:53.738 --> 00:11:59.239
+A small tool that only you use? Fixed versions and one scan in the pipeline are enough.
+
+00:11:59.939 --> 00:12:05.396
+An app with data of customers? Then also keep a list of parts for each version that you ship.
+
+00:12:06.096 --> 00:12:10.924
+A cluster where many people start images? Then sign, and let the cluster check it.
+
+00:12:11.624 --> 00:12:16.013
+You meet these things in the file with your libraries, in a pipeline, and in a cluster.
+
+00:12:18.213 --> 00:12:20.366
+Some rules help you with each image.
+
+00:12:21.066 --> 00:12:26.194
+Fix each version with its fingerprint, because then no new part comes in by itself.
+
+00:12:26.894 --> 00:12:31.129
+Keep the list of each image that runs, because a warning can come months later.
+
+00:12:31.829 --> 00:12:35.895
+Scan your old lists again, because people report new faults each day.
+
+00:12:36.595 --> 00:12:40.689
+Do not sign a name, because a name can move. Sign the digest.
+
+00:12:41.389 --> 00:12:45.096
+Do not read a signature as clean. It says only who signed.
+
+00:12:45.796 --> 00:12:50.348
+And do not put the private key into Git, because each person with the key can sign as you.
+
+00:12:52.548 --> 00:12:58.230
+Simon gets a second letter. The bad part is out, and the shop tells him how it came in.
+
+00:12:58.930 --> 00:13:03.568
+In the chain of Greenleaf, a good link now stands in the place of the poisoned one.
+
+00:13:04.268 --> 00:13:07.726
+And each link has a name and an exact version.
+
+00:13:08.426 --> 00:13:12.408
+Know each part in your image, and check a new version before you take it.
+
+00:13:13.608 --> 00:13:16.524
+A signature proves only who signed the image.
+
+00:13:17.924 --> 00:13:22.078
+Now it is your turn. Run syft for one image that you use.
+
+00:13:22.778 --> 00:13:27.068
+Count the names that you do not know. These people are in your supply chain.

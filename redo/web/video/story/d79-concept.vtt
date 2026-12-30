@@ -1,0 +1,643 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.138
+It is the best Sunday of the year for the Teashop, and no customer can order.
+
+00:00:05.838 --> 00:00:11.022
+You are on call, in a park, and your phone says: the disk of the database is dead.
+
+00:00:11.722 --> 00:00:15.597
+Your team has a second copy of the database, and it is ready.
+
+00:00:16.297 --> 00:00:21.422
+But nobody ever changed to this copy. The guide has one line: ask Peter.
+
+00:00:22.422 --> 00:00:26.539
+And Peter sits in a plane. So the shop sells nothing for five hours.
+
+00:00:27.239 --> 00:00:32.392
+For three years, the server had no fault. So nobody asked who does this work on a Sunday.
+
+00:00:33.492 --> 00:00:39.677
+The cure is a managed database: the cloud does this work, and a card says who does the rest.
+
+00:00:40.377 --> 00:00:45.130
+In this video, you build a managed database from code, and write down what stays your work.
+
+00:00:47.330 --> 00:00:52.754
+This was the Sunday of Kate. She is an engineer of the Teashop, an online shop for tea.
+
+00:00:53.454 --> 00:00:59.089
+When you tap on order, the shop gives your order to a database: a program that keeps data.
+
+00:00:59.789 --> 00:01:05.992
+Here it is Postgres. It keeps each order as one row in a table, on the disk of its server.
+
+00:01:07.092 --> 00:01:10.790
+The team rents two servers. The first one takes the orders.
+
+00:01:11.490 --> 00:01:14.853
+The second one gets a copy of each order, and it waits.
+
+00:01:15.553 --> 00:01:20.714
+The disk of the first one died, but the shop still asked this server. No answer came.
+
+00:01:21.814 --> 00:01:26.888
+So the orders were safe in the second copy. But the shop did not know the way to it.
+
+00:01:29.088 --> 00:01:33.058
+Why does Kate not tell the second copy: take the orders now?
+
+00:01:33.758 --> 00:01:38.742
+Because the first one can come back. Some disks work again after a restart of the server.
+
+00:01:39.742 --> 00:01:44.645
+Then both copies take orders. Look at two customers, after order five thousand and three.
+
+00:01:45.345 --> 00:01:51.413
+Each copy gets an order with the number five thousand and four: here Sencha, there Rooibos.
+
+00:01:52.613 --> 00:01:57.045
+Now the two tables are different, and each one has an order that the other one does not have.
+
+00:01:57.745 --> 00:02:01.953
+This is called a split brain. A person must repair it, order by order.
+
+00:02:03.053 --> 00:02:07.291
+So first, somebody must be sure that the old one stays off. Only Peter knew how.
+
+00:02:09.491 --> 00:02:13.982
+On Monday, Kate writes a list. Which work does this database make for people?
+
+00:02:14.682 --> 00:02:18.798
+The machine: one day a part breaks, and somebody must bring a new one.
+
+00:02:19.498 --> 00:02:25.250
+The disk: each order needs some space. When the disk is full, the shop cannot save an order.
+
+00:02:25.950 --> 00:02:31.022
+The updates: Postgres has faults too, and the repair comes as a small new version.
+
+00:02:31.722 --> 00:02:35.526
+A copy each night, for the day when somebody deletes a row by mistake.
+
+00:02:36.226 --> 00:02:40.517
+The second copy, and the change to it, for the day when the first server dies.
+
+00:02:41.517 --> 00:02:46.413
+Not one line of this list is about tea. A shop for books has the same list.
+
+00:02:49.013 --> 00:02:53.437
+Think of a restaurant. The cooks and the waiters need clean uniforms each day.
+
+00:02:54.137 --> 00:02:59.487
+It can buy a machine that washes them. Then it needs soap, a repair, and somebody who knows it.
+
+00:03:00.187 --> 00:03:04.604
+And when the machine stops on a Saturday evening, nobody has a clean uniform.
+
+00:03:05.604 --> 00:03:10.921
+So the restaurant pays a laundry. It washes and repairs, and a second set is always ready.
+
+00:03:12.021 --> 00:03:15.040
+The laundry does this work for one hundred restaurants, each day.
+
+00:03:17.240 --> 00:03:21.036
+But the laundry does not know who is a cook and who is a waiter.
+
+00:03:21.736 --> 00:03:26.162
+The restaurant says who gets which uniform, and how many it needs.
+
+00:03:26.862 --> 00:03:30.629
+It also pays for both sets, and one of them only waits.
+
+00:03:31.629 --> 00:03:37.236
+A database is the same: one part of the work is equal for all, and one part is yours.
+
+00:03:38.336 --> 00:03:43.142
+One thing is different. A mistake with one uniform does not touch the second set.
+
+00:03:43.842 --> 00:03:46.649
+A mistake in a database does, and Kate will see it.
+
+00:03:48.849 --> 00:03:54.913
+In a cloud, Kate can rent a server and put Postgres on it. Then the list is still her work.
+
+00:03:55.613 --> 00:04:01.436
+Or she rents the database itself. Then the cloud looks after the machine, the disk and Postgres.
+
+00:04:02.436 --> 00:04:08.773
+This is called a managed database. At AWS, its name is RDS, the Relational Database Service.
+
+00:04:09.873 --> 00:04:14.749
+Relational means here: the data stands in tables. Inside is a real Postgres.
+
+00:04:15.449 --> 00:04:19.893
+So the shop sends the same commands as before. Kate gets an address and a user for it.
+
+00:04:20.993 --> 00:04:25.171
+But she gets no way into the machine. She cannot repair it, and she does not have to.
+
+00:04:27.371 --> 00:04:32.938
+Kate must still say how large it is, because AWS does not know how many people buy tea.
+
+00:04:33.638 --> 00:04:39.215
+A processor does the work, memory holds the rows that it uses often, and the disk keeps all rows.
+
+00:04:39.915 --> 00:04:46.142
+AWS sells the processor and the memory together, in fixed sizes. Such a size is an instance class.
+
+00:04:47.242 --> 00:04:52.467
+Kate begins with the class small, because she can change it later: two processors, two gigabytes.
+
+00:04:53.167 --> 00:04:58.596
+And the disk? One order needs about one kilobyte. So one thousand orders a day are one megabyte.
+
+00:04:59.796 --> 00:05:03.162
+Twenty gigabytes, the smallest disk of this kind, are enough for years.
+
+00:05:03.862 --> 00:05:08.185
+She begins small for a reason: she can make the disk larger later, but never smaller.
+
+00:05:10.385 --> 00:05:14.691
+Kate does not click on a website. She writes the database with Terraform, as a text.
+
+00:05:15.391 --> 00:05:19.300
+One block says what must exist: one database, with the name teashop.
+
+00:05:20.000 --> 00:05:25.525
+The next lines say how: Postgres, version eighteen, the small class, and twenty gigabytes.
+
+00:05:26.525 --> 00:05:30.960
+One line says where: in the private subnets. Nobody can reach them from the internet.
+
+00:05:31.660 --> 00:05:35.511
+The password does not stand here, because many people can read a text in Git.
+
+00:05:36.611 --> 00:05:42.933
+The line, manage master user password, tells AWS: make one, and keep it in your store for secrets.
+
+00:05:45.133 --> 00:05:52.234
+She tries it with no account. A small program on her laptop, moto, answers as AWS does.
+
+00:05:52.934 --> 00:05:57.891
+It starts no database. It only keeps the settings, so Kate can see what her text asks for.
+
+00:05:58.991 --> 00:06:02.926
+Terraform plan says: one to add. No other thing changes.
+
+00:06:04.026 --> 00:06:08.378
+Terraform apply builds it. For a real one, AWS needs a few minutes.
+
+00:06:09.078 --> 00:06:13.707
+The result is an address: the name teashop, some letters, the region, and the service.
+
+00:06:14.907 --> 00:06:20.294
+The shop gets this address. It does not know which machine stands behind it. Remember this.
+
+00:06:22.494 --> 00:06:27.838
+One managed database is still one machine, and it can break too. So it needs a second copy.
+
+00:06:28.538 --> 00:06:35.097
+How does a second copy work? Kate looks at it on her laptop, with two containers: db1 and db2.
+
+00:06:35.797 --> 00:06:39.111
+In each one runs a Postgres, and db1 takes the orders.
+
+00:06:40.211 --> 00:06:44.355
+Postgres writes each change into its journal first: one new line at the end.
+
+00:06:45.055 --> 00:06:50.422
+Db1 sends each new line to db2, and db2 makes the same change in its own table.
+
+00:06:51.622 --> 00:06:55.111
+Kate saves an order in db1: five thousand and four, Earl Grey.
+
+00:06:55.811 --> 00:06:58.915
+Then she asks db2 for all orders, and the new one is there.
+
+00:07:01.515 --> 00:07:05.785
+The line needs some time for its way. Is this a problem? Look at three orders.
+
+00:07:06.485 --> 00:07:10.599
+Db1 saves one, two and three, and tells each customer: saved.
+
+00:07:11.299 --> 00:07:15.888
+The lines one and two are in db2 already. Line three is still on its way.
+
+00:07:17.088 --> 00:07:22.104
+Now db1 dies. Customer three read the word saved, but this order is lost.
+
+00:07:23.304 --> 00:07:29.075
+So db1 must wait. It says saved only when db2 also has the line on its disk.
+
+00:07:30.275 --> 00:07:33.922
+This is called synchronous: a change counts only when both copies have it.
+
+00:07:34.622 --> 00:07:38.156
+It has a price. Each order now waits for the way to db2 and back.
+
+00:07:40.356 --> 00:07:46.839
+Db2 has all the orders. Can it also take some of them? Kate sends a new order to db2.
+
+00:07:47.539 --> 00:07:53.587
+Db2 refuses: cannot execute insert in a read-only transaction. You can read, but not write.
+
+00:07:54.787 --> 00:07:59.482
+This is a protection. If only one copy takes orders, a split brain cannot happen.
+
+00:08:00.182 --> 00:08:05.284
+So db2 has one job: it follows, and it waits for the day when db1 fails.
+
+00:08:05.984 --> 00:08:07.605
+Such a copy is called a standby.
+
+00:08:08.705 --> 00:08:13.919
+The standby of AWS is even more quiet. It does not answer any question before that day.
+
+00:08:16.119 --> 00:08:21.918
+Where must the standby stand? Not beside the first one, because one loss of power stops both.
+
+00:08:22.618 --> 00:08:28.082
+A zone is one or more data centers with their own power. So the standby needs a second zone.
+
+00:08:29.182 --> 00:08:35.304
+In the text of Kate, this is one line: multi_az equals true. AZ means availability zone.
+
+00:08:36.004 --> 00:08:39.690
+Terraform plan says: one to change. This setting goes from false to true.
+
+00:08:40.790 --> 00:08:45.388
+She rents no second server, and she copies nothing. AWS does both.
+
+00:08:46.088 --> 00:08:51.324
+AWS also makes the first copy wait for the second one, as db1 waits for db2.
+
+00:08:53.524 --> 00:08:57.069
+The standby only waits, but Kate pays for it. How much is this?
+
+00:08:57.769 --> 00:09:01.762
+In Frankfurt, one hour of the small class costs three point seven cents.
+
+00:09:02.462 --> 00:09:07.730
+A month has seven hundred and twenty hours. This makes twenty-six dollars and sixty-four cents.
+
+00:09:08.830 --> 00:09:13.434
+With the disk, one zone costs about twenty-nine dollars a month. Two zones cost double.
+
+00:09:14.534 --> 00:09:18.595
+So the second copy costs about twenty-nine dollars a month. Is it worth this?
+
+00:09:19.295 --> 00:09:24.521
+Say the shop sells tea for two hundred dollars in an hour. Then the five hours cost one thousand.
+
+00:09:25.721 --> 00:09:29.755
+This money pays for the second copy for thirty-four months, almost three years.
+
+00:09:31.955 --> 00:09:37.576
+Now Kate plays the Sunday on her laptop. With docker kill, she stops db1 at once.
+
+00:09:38.276 --> 00:09:43.840
+Db2 has all orders, but it still only waits. Nobody told it that its day is here.
+
+00:09:44.940 --> 00:09:49.302
+The command for this is pg_promote. It says: you are the main copy now.
+
+00:09:50.002 --> 00:09:54.577
+Postgres answers with a t, for true. Now Kate sends the new order again.
+
+00:09:55.777 --> 00:09:57.547
+This time, db2 saves it.
+
+00:09:58.747 --> 00:10:02.880
+Such a change is called a failover: the first one fails, and the second one takes over.
+
+00:10:03.580 --> 00:10:06.761
+This is the change that nobody was able to make on that Sunday.
+
+00:10:08.961 --> 00:10:15.010
+Db2 works. But does the shop ask it? It knows only the name teashop-db, and no address.
+
+00:10:15.710 --> 00:10:20.811
+Behind a name stands an address. Until now, it ended with eleven, and this was db1.
+
+00:10:21.911 --> 00:10:27.194
+Kate gives the name to db2. Now the same name leads to the address with twelve at its end.
+
+00:10:27.894 --> 00:10:31.992
+Nobody changed a line in the shop. The name stays, and the place behind it is new.
+
+00:10:33.092 --> 00:10:38.271
+AWS does it in the same way. The long address of the database stays the same.
+
+00:10:38.971 --> 00:10:44.228
+Only its entry in the DNS changes. The DNS is the address book of the internet.
+
+00:10:46.428 --> 00:10:51.587
+By hand, this needs a person at a desk. On a Sunday, a program must do it.
+
+00:10:52.287 --> 00:10:59.252
+Kate has a small watcher for this, takeover.sh. It asks db1 each second: are you there?
+
+00:10:59.952 --> 00:11:04.453
+One missing answer can be chance, and with ten, customers wait too long. So it waits for three.
+
+00:11:05.553 --> 00:11:12.478
+Then it turns db1 off, also when db1 already looks dead. So db1 can never take an order again.
+
+00:11:13.578 --> 00:11:17.719
+Only after this, it tells db2 to take over, and gives it the name.
+
+00:11:18.419 --> 00:11:23.354
+First off, then on. This order prevents the split brain, and Peter had it only in his head.
+
+00:11:24.454 --> 00:11:30.352
+With two zones, AWS watches the database for you, day and night. It does not say how.
+
+00:11:32.552 --> 00:11:37.255
+What does the shop feel? Kate starts a small one that sends orders for twenty seconds.
+
+00:11:37.955 --> 00:11:42.185
+The watcher runs too, and after about five seconds, she stops db1.
+
+00:11:42.885 --> 00:11:46.484
+The shop says: twenty-three orders saved, seventy-six orders lost.
+
+00:11:47.584 --> 00:11:52.438
+But db2 was ready after a few seconds. Why did the shop lose the other orders too?
+
+00:11:53.538 --> 00:11:58.196
+At its start, it opened one connection: an agreement between two programs that they talk.
+
+00:11:58.896 --> 00:12:02.736
+The program at the other end is dead, so this agreement is dead too.
+
+00:12:03.836 --> 00:12:07.480
+The name leads to db2 now, but the shop never looks up the name again.
+
+00:12:09.680 --> 00:12:14.380
+So after an error, the shop must open a new connection, and send the same order again.
+
+00:12:15.080 --> 00:12:19.523
+For the new connection, it must look up the name again. So it finds db2.
+
+00:12:20.223 --> 00:12:23.958
+Kate starts the shop one more time, and stops db1 again.
+
+00:12:25.058 --> 00:12:27.927
+It sends eighty-four orders, and none is lost.
+
+00:12:29.027 --> 00:12:33.313
+One order waited for about three seconds. This is the gap that a customer feels.
+
+00:12:34.413 --> 00:12:38.750
+No cloud can do this part for you, because the connection belongs to your program.
+
+00:12:40.950 --> 00:12:47.225
+In this test, the shop got an error at once, because the laptop told it that db1 is gone.
+
+00:12:47.925 --> 00:12:52.722
+A machine with no power tells nobody. The shop gets no error, only silence.
+
+00:12:53.422 --> 00:12:58.764
+So Kate cuts the network of db1. After forty seconds, the shop still waits for an answer.
+
+00:12:59.964 --> 00:13:05.583
+The shop needs a limit. Too short, and a slow answer counts as dead. Too long, and customers wait.
+
+00:13:06.283 --> 00:13:10.266
+A good answer comes in less than one second. So Kate sets the limit to five seconds.
+
+00:13:11.366 --> 00:13:16.610
+Then the shop gives up, and opens a new connection. The longest wait is now about six seconds.
+
+00:13:18.810 --> 00:13:25.672
+Now the worst moment. An order is in both copies, and then db1 dies before it can say saved.
+
+00:13:26.372 --> 00:13:31.517
+The shop gets no answer. It cannot know that the order is safe, so it sends it again.
+
+00:13:32.617 --> 00:13:36.618
+Is the order in the table two times now? This depends on its number.
+
+00:13:37.318 --> 00:13:42.083
+If each try gets a new number, there are two orders, and the customer gets two parcels.
+
+00:13:43.283 --> 00:13:48.669
+So the shop chooses the number before the first try. In the table, a number comes only one time.
+
+00:13:49.769 --> 00:13:54.734
+Kate tests this moment, and the shop says: order five thousand and twenty-eight was there already.
+
+00:13:55.434 --> 00:13:58.555
+No order is lost, and no order is there two times.
+
+00:14:00.755 --> 00:14:06.874
+The laptop needed a few seconds. But AWS has real machines in two zones, so see its own number.
+
+00:14:07.574 --> 00:14:12.839
+The documentation of AWS says: typically sixty to one hundred and twenty seconds.
+
+00:14:13.939 --> 00:14:17.261
+A very large change that is not complete can make it longer.
+
+00:14:17.961 --> 00:14:23.068
+Five seconds is the limit for one try. So the shop waits, and tries again for a few minutes.
+
+00:14:24.168 --> 00:14:29.096
+Does it really do this? Kate can force a failover of the real one, with one command.
+
+00:14:29.796 --> 00:14:32.633
+She does this in a quiet hour, and looks at her shop.
+
+00:14:33.733 --> 00:14:38.965
+AWS changes to the second copy. Only you can test if your program can live with it.
+
+00:14:41.165 --> 00:14:46.999
+Is the data safe now? Kate makes a mistake on purpose. In db1, she types: delete from orders.
+
+00:14:47.699 --> 00:14:53.247
+She forgets the part with WHERE, so this means all rows. Postgres deletes three orders.
+
+00:14:53.947 --> 00:14:58.245
+The standby is still good, she hopes. She counts the orders in db2: zero.
+
+00:14:59.345 --> 00:15:03.545
+Why? The delete is a line in the journal too, and db2 follows each line.
+
+00:15:04.645 --> 00:15:06.677
+It does not know which line is a mistake.
+
+00:15:07.377 --> 00:15:11.276
+So a standby helps against a dead machine, and not against a wrong command.
+
+00:15:12.376 --> 00:15:15.156
+For this, you need something that keeps yesterday: a backup.
+
+00:15:17.356 --> 00:15:22.439
+RDS can make this backup for you: a copy each day, and the journal after it.
+
+00:15:23.139 --> 00:15:27.884
+With a copy and the journal, you can go back to each moment, as after a wrong command.
+
+00:15:28.984 --> 00:15:34.587
+For how many days? Kate wrote nothing about it, so she asks the practice cloud. It says: zero.
+
+00:15:35.287 --> 00:15:39.008
+Zero days means no backup at all, and Terraform gave no warning.
+
+00:15:40.208 --> 00:15:45.859
+With the command of AWS, the same gap means one day. On the website, it means seven.
+
+00:15:46.959 --> 00:15:52.108
+So never leave this line out. Kate writes seven days, because some mistakes show only days later.
+
+00:15:52.808 --> 00:15:57.626
+The largest value is thirty-five. But more days need more space, and this can cost money.
+
+00:15:58.326 --> 00:16:00.212
+Now the plan says: from zero to seven.
+
+00:16:02.412 --> 00:16:06.986
+Say the wrong command came at half past two. Kate wants the second before it.
+
+00:16:07.686 --> 00:16:13.334
+She asks for a restore to a point in time, with the old name, a new name, and the time.
+
+00:16:14.534 --> 00:16:20.799
+AWS does not change the old database. It builds a new one beside it, with a new address.
+
+00:16:21.899 --> 00:16:25.417
+So Kate can look at both, and nothing is lost while she looks.
+
+00:16:26.117 --> 00:16:30.721
+But the shop still asks the old address. This time, Kate must change it by hand.
+
+00:16:31.821 --> 00:16:36.581
+And the last minutes can be missing, because AWS saves the journal every five minutes.
+
+00:16:37.281 --> 00:16:42.764
+Moto brings no rows back. Only a test of your own can say how long a real one needs.
+
+00:16:44.964 --> 00:16:49.024
+One command is still dangerous: the one that deletes the database itself.
+
+00:16:49.724 --> 00:16:54.662
+So Kate adds one more line, deletion protection equals true, and applies it.
+
+00:16:55.362 --> 00:16:58.195
+Then she tries to delete the database, in the practice cloud.
+
+00:16:59.395 --> 00:17:02.800
+The answer is no: cannot delete protected DB instance.
+
+00:17:03.500 --> 00:17:07.755
+Who really wants it must first take this line out of the text, and a colleague reads this change.
+
+00:17:08.855 --> 00:17:12.473
+So one wrong command in the wrong terminal is not enough any more.
+
+00:17:14.673 --> 00:17:20.256
+The cloud also installs the updates, and some of them need a short stop of the database. When?
+
+00:17:20.956 --> 00:17:24.602
+You give it half an hour in each week. This is called the maintenance window.
+
+00:17:25.302 --> 00:17:30.427
+Kate chose none, so the practice cloud took one: Wednesday, at six thirty-eight.
+
+00:17:31.527 --> 00:17:37.397
+The real AWS picks one at random. It can be nine in the evening, when customers still order tea.
+
+00:17:38.497 --> 00:17:42.208
+She looks at her orders. The quietest time is Monday, at three in the morning.
+
+00:17:43.308 --> 00:17:47.921
+She writes this into the text. The clock is UTC, the world time.
+
+00:17:48.621 --> 00:17:51.960
+The window says when an update begins. A large one can take longer.
+
+00:17:54.160 --> 00:17:58.236
+Now Kate takes her list again, and writes a name beside each line.
+
+00:17:58.936 --> 00:18:04.179
+The machine, the updates, the copy each day, and the change to the second copy: the cloud.
+
+00:18:05.279 --> 00:18:11.795
+The tables, the users, and each slow question to the database: Kate. The cloud does not know tea.
+
+00:18:12.495 --> 00:18:16.667
+The size, the days and the window: Kate chooses, and the cloud does it.
+
+00:18:17.767 --> 00:18:22.885
+The full disk is here too. The cloud makes it larger, but only up to a limit that you write.
+
+00:18:23.585 --> 00:18:26.640
+Two tests get a date: the failover, and the way back.
+
+00:18:27.740 --> 00:18:30.495
+A line with no name is the next long Sunday.
+
+00:18:32.695 --> 00:18:37.195
+Is a managed database always better? Look at the price of the other way.
+
+00:18:37.895 --> 00:18:42.642
+Two rented servers of this size, with two disks, cost about thirty-one dollars a month.
+
+00:18:43.342 --> 00:18:48.305
+The managed one costs less than thirty dollars more. For this money, the cloud does the list.
+
+00:18:49.405 --> 00:18:54.779
+In most teams, the work costs more than that. But some teams have good reasons to run their own.
+
+00:18:55.779 --> 00:19:01.190
+You need an extension, an extra part for Postgres, or a right that the cloud does not give.
+
+00:19:01.890 --> 00:19:05.624
+Or you have many databases, and people who do this work each day.
+
+00:19:06.324 --> 00:19:12.155
+And for a test or a small tool, one Postgres in a container and a tested backup are enough.
+
+00:19:14.355 --> 00:19:16.522
+Some rules for your own database.
+
+00:19:17.222 --> 00:19:21.927
+Take two zones for a live shop, because one machine and one building can fail.
+
+00:19:22.627 --> 00:19:26.399
+Write the days of the backup down, because the number depends on the tool.
+
+00:19:27.099 --> 00:19:32.135
+Force a failover in a quiet hour, because only then you see what your program does.
+
+00:19:32.835 --> 00:19:37.542
+Do not give the database a public address, because only your shop must reach it.
+
+00:19:38.242 --> 00:19:43.160
+Do not write a password into the text, because Git keeps it for all who read it.
+
+00:19:43.860 --> 00:19:47.647
+And do not take a standby for a backup, because it follows each mistake.
+
+00:19:49.847 --> 00:19:52.065
+Look at the Sunday of Kate one more time.
+
+00:19:52.765 --> 00:19:57.403
+The disk dies. The cloud gives the work and the name to the second copy.
+
+00:19:58.103 --> 00:20:03.251
+After about two minutes, the shop has a new connection, and the customers order tea again.
+
+00:20:04.351 --> 00:20:06.044
+Kate reads about it on Monday.
+
+00:20:06.744 --> 00:20:10.476
+Now it is your turn. Write a card for one database that you use.
+
+00:20:11.176 --> 00:20:15.192
+Who updates it? Who brings it back? And who comes on Sunday?
+
+00:20:16.292 --> 00:20:21.540
+The cloud takes care of the machine. Your data, your questions and your settings stay your work.

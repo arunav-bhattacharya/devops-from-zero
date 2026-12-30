@@ -1,0 +1,619 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.912
+A cook on the radio says: the recipe for tonight is in the app of Bookshop.
+
+00:00:06.612 --> 00:00:12.511
+Sarah opens the app between two shelves, like thousands of others. But the recipe does not load.
+
+00:00:13.511 --> 00:00:17.067
+The shop saw the crowd, and it ordered twenty more copies of its app.
+
+00:00:17.767 --> 00:00:22.387
+But all its machines are full. The twenty copies wait four minutes for new machines.
+
+00:00:23.587 --> 00:00:29.035
+Then the app works again. But Sarah has a different dinner in her basket, and most people left.
+
+00:00:29.735 --> 00:00:34.559
+The cure: let machines come and go with the need, and always keep some places free.
+
+00:00:35.259 --> 00:00:40.042
+In this video, you do both on a laptop, and you learn why an unused machine stays on.
+
+00:00:42.242 --> 00:00:46.962
+The next morning, Sam wants to know why. He looks after the cluster of the shop.
+
+00:00:47.662 --> 00:00:51.191
+A cluster is a group of machines that Kubernetes manages as one.
+
+00:00:51.891 --> 00:00:56.101
+Each copy of the app lives in a Pod, the small house around its program.
+
+00:00:56.801 --> 00:01:00.180
+On a normal evening, twenty copies run on five machines.
+
+00:01:00.880 --> 00:01:06.406
+At eight, the autoscaler, which sets the number of copies, saw the crowd and asked for forty.
+
+00:01:07.106 --> 00:01:12.230
+The twenty new ones got the state Pending. This means: they wait. They did so for four minutes.
+
+00:01:13.330 --> 00:01:17.769
+And no alarm came, because for Kubernetes, a copy that waits is not an error.
+
+00:01:19.969 --> 00:01:24.526
+Think of a bus company. In its buses, each passenger must have a seat.
+
+00:01:25.226 --> 00:01:28.541
+One evening, a bus is full, and many people stay at the stop.
+
+00:01:29.241 --> 00:01:34.997
+The office sees the queue and sends one more bus. But its way from the depot takes twenty minutes.
+
+00:01:36.097 --> 00:01:41.826
+So a good office does one more thing: one empty bus always waits near the stop.
+
+00:01:42.526 --> 00:01:47.401
+When a crowd comes, it gets in at once, and the office sends the next bus from the depot.
+
+00:01:48.601 --> 00:01:51.397
+At night, nobody waits, and the buses go back.
+
+00:01:53.597 --> 00:01:58.023
+A passenger is a copy of the app, and a bus is a machine.
+
+00:01:58.723 --> 00:02:04.392
+The office is a program that orders machines, and the depot is the cloud, where you rent them.
+
+00:02:05.092 --> 00:02:09.571
+The empty bus near the stop is the reserve. The shop did not have one.
+
+00:02:10.671 --> 00:02:15.031
+One thing is different. In a real bus, a person can stand for a short way.
+
+00:02:15.731 --> 00:02:21.413
+A copy never gets into a full machine. But what is a seat on a computer? This comes first.
+
+00:02:23.613 --> 00:02:27.361
+A copy needs the processor of a machine, the part that calculates.
+
+00:02:28.061 --> 00:02:33.196
+Kubernetes cuts one processor into one thousand parts, so that many copies can share it.
+
+00:02:33.896 --> 00:02:39.630
+Before a copy starts, it asks for its share. This is the request, a line in the app's file.
+
+00:02:40.330 --> 00:02:46.563
+Here it says two hundred fifty m, and m means one thousandth. So one quarter of a processor.
+
+00:02:47.663 --> 00:02:52.039
+The machine that takes the copy keeps this share for it, as long as the copy lives.
+
+00:02:52.739 --> 00:02:56.978
+In this video, we call such a share one place. It is the seat in the bus.
+
+00:02:59.178 --> 00:03:03.757
+Take a small machine with one processor for the copies. How many of them fit?
+
+00:03:04.457 --> 00:03:09.002
+The first copy takes one place. The second, the third and the fourth do the same.
+
+00:03:09.702 --> 00:03:14.681
+Four times two hundred fifty is one thousand. Now each part has an owner.
+
+00:03:15.781 --> 00:03:21.656
+A fifth copy comes. It asks for two hundred fifty, and nothing is free. So it cannot start here.
+
+00:03:22.756 --> 00:03:23.972
+This machine is full.
+
+00:03:24.672 --> 00:03:29.907
+Linux and the helpers of the machine need a little too. This part is extra, and we leave it out.
+
+00:03:32.107 --> 00:03:37.831
+Now it is a quiet moment, and nobody asks for a recipe. What does this machine do?
+
+00:03:38.531 --> 00:03:44.342
+With docker stats, Sam measures a test machine on his laptop: about three percent of a processor.
+
+00:03:45.042 --> 00:03:49.450
+So it is full, and it has almost nothing to do. How can both be true?
+
+00:03:50.750 --> 00:03:55.463
+A request is a promise, not a measurement. The place is kept, even when the copy sleeps.
+
+00:03:56.163 --> 00:04:01.054
+Why not give the free time to a fifth copy? Because the crowd can come in the next minute.
+
+00:04:01.754 --> 00:04:06.969
+Then five copies share one thousand parts. Each one gets two hundred, less than its promise.
+
+00:04:08.069 --> 00:04:12.740
+So the scheduler, the part that chooses a machine for each copy, counts only the requests.
+
+00:04:14.940 --> 00:04:18.428
+The autoscaler of the shop did its work: it asked for more copies.
+
+00:04:19.128 --> 00:04:25.654
+But a copy is only a wish until it has a place. Two full machines, four new copies: four wait.
+
+00:04:26.354 --> 00:04:30.544
+Ask for even more copies, and nothing gets better. Only the queue gets longer.
+
+00:04:31.644 --> 00:04:34.777
+The shop needed a different kind of growth: more machines.
+
+00:04:35.477 --> 00:04:39.690
+So two things can grow: the number of copies, and the number of machines.
+
+00:04:40.790 --> 00:04:45.353
+A new copy starts in seconds. A new machine needs minutes, because a computer must start.
+
+00:04:47.553 --> 00:04:52.634
+Sam cannot sit there and order machines by hand. So a program must do it.
+
+00:04:53.334 --> 00:04:57.951
+In a cloud, you rent machines, and a program can order one, as you order a book.
+
+00:04:58.651 --> 00:05:02.678
+The program looks: does a copy wait because no machine has a place?
+
+00:05:03.378 --> 00:05:09.154
+Then it calculates: does this copy fit on a new, empty machine? If yes, it orders one.
+
+00:05:10.054 --> 00:05:14.698
+This program is a node autoscaler. Node is the name of a machine in a cluster.
+
+00:05:15.798 --> 00:05:20.684
+The well-known Cluster Autoscaler looks every ten seconds. Next to minutes, this is little.
+
+00:05:21.384 --> 00:05:25.463
+It is the office of the bus company: it does not count the crowd, it sees who waits.
+
+00:05:27.663 --> 00:05:32.174
+How many machines does it order? On the evening of the cook, twenty copies waited.
+
+00:05:32.874 --> 00:05:37.880
+Four fit on each machine. Twenty divided by four is five new machines.
+
+00:05:38.980 --> 00:05:42.654
+But think of a mistake in a file that asks for ten thousand copies.
+
+00:05:43.354 --> 00:05:47.057
+The program orders machine after machine, and the shop pays for each one.
+
+00:05:48.157 --> 00:05:53.584
+So Sam sets a highest number: twelve. Five for a normal evening, and five for the cook.
+
+00:05:54.284 --> 00:05:57.786
+The last two are for a reserve. Later, you see why it needs two.
+
+00:05:59.986 --> 00:06:05.596
+Sam does not try this in the live shop. The tool kind builds a small cluster on his laptop.
+
+00:06:06.296 --> 00:06:12.161
+In kind, each machine is only a container, a packed program that runs apart. So no cloud is here.
+
+00:06:12.861 --> 00:06:17.841
+Two machines are on, each with four places. Two more are switched off, like buses in the depot.
+
+00:06:18.541 --> 00:06:23.471
+The control plane, the part that decides, runs on a machine of its own and takes no copies.
+
+00:06:24.171 --> 00:06:29.673
+A small script plays the node autoscaler and the cloud. It is a stand-in, not a real one.
+
+00:06:30.873 --> 00:06:35.890
+It switches a machine on when copies wait. Before that, it waits one minute on purpose.
+
+00:06:36.590 --> 00:06:42.234
+Why? A real computer needs minutes to start, a container only seconds. One minute is enough here.
+
+00:06:44.434 --> 00:06:49.128
+First, Sam looks at the problem with no help. The stand-in is still off.
+
+00:06:49.828 --> 00:06:54.793
+Eight copies run, so both machines are full. Now he plays a crowd and asks for twelve.
+
+00:06:55.493 --> 00:07:01.195
+He asks for the Pods that wait. The option --field-selector shows only the state Pending.
+
+00:07:01.895 --> 00:07:08.015
+Four lines, and they stay. The command kubectl describe pod shows the reason, as an event.
+
+00:07:08.715 --> 00:07:13.642
+Zero of three machines are available. One is the control plane, which takes no copies.
+
+00:07:14.742 --> 00:07:20.134
+The other two say: insufficient CPU. This means that too few parts of the processor are free.
+
+00:07:21.234 --> 00:07:25.605
+This one word, insufficient, tells you that you need a machine and not more copies.
+
+00:07:27.805 --> 00:07:31.483
+He takes the four copies back, and starts the stand-in in one window.
+
+00:07:32.183 --> 00:07:37.106
+In the other window, a small script plays the crowd. It orders twelve copies and shows the time.
+
+00:07:37.806 --> 00:07:43.304
+Eight are ready, and four have no place. The stand-in sees them, and orders one machine.
+
+00:07:44.004 --> 00:07:49.347
+Then nothing happens for one minute. This is the time that a real computer needs, only shorter.
+
+00:07:50.647 --> 00:07:54.502
+Worker three is switched on, and it reports to the control plane: I am ready.
+
+00:07:55.202 --> 00:07:58.813
+The scheduler sees four free places, and the four copies start there.
+
+00:07:59.513 --> 00:08:04.163
+It works, and nobody did it by hand. But the crowd waited seventy-six seconds.
+
+00:08:06.763 --> 00:08:10.525
+In a real cloud, where do the minutes go? Cut the time into pieces.
+
+00:08:11.225 --> 00:08:16.361
+The autoscaler sees after ten seconds at most that a copy waits. This is not the problem.
+
+00:08:17.061 --> 00:08:22.107
+Then the cloud finds a free computer. Linux starts there, and the machine joins the cluster.
+
+00:08:22.807 --> 00:08:27.141
+For Google's cloud, the documentation of the autoscaler says: three to four minutes.
+
+00:08:28.341 --> 00:08:32.746
+Then the new machine loads the app, because it has nothing yet, and the app starts.
+
+00:08:33.446 --> 00:08:38.455
+So the longest piece is the machine. Other clouds have other times, so measure your own.
+
+00:08:40.655 --> 00:08:46.159
+Can Sam make a piece shorter? The app goes to the machine as an image, its packed files.
+
+00:08:46.859 --> 00:08:52.182
+Say the image has two thousand megabytes, and the network brings one hundred in each second.
+
+00:08:52.882 --> 00:08:57.549
+Then the load takes twenty seconds. With one hundred fifty megabytes, it takes less than two.
+
+00:08:58.649 --> 00:09:02.900
+So a small image saves about eighteen seconds every time, and this is good.
+
+00:09:03.600 --> 00:09:08.593
+But the machine itself still needs its minutes, and Sam cannot make a computer start faster.
+
+00:09:09.693 --> 00:09:13.187
+What else can he do? The machine must be there before the crowd comes.
+
+00:09:15.387 --> 00:09:22.572
+The first idea is easy. Let one empty machine run all the time, like the bus near the stop.
+
+00:09:23.271 --> 00:09:27.415
+Then four new copies find four free places, and they start at once.
+
+00:09:28.115 --> 00:09:33.081
+But look at the node autoscaler. It sees a machine that nobody needs, and it takes it away.
+
+00:09:34.381 --> 00:09:39.218
+It does its work too well. It knows only Pods: the ones that wait, and the ones that run.
+
+00:09:39.918 --> 00:09:44.005
+So a free place must look like work. Something must sit there and keep it.
+
+00:09:46.205 --> 00:09:50.609
+Sam starts a Pod with a program that does nothing. Its name is pause.
+
+00:09:51.309 --> 00:09:56.129
+It sleeps, so it uses almost no processor and almost no memory.
+
+00:09:56.829 --> 00:10:01.909
+But it asks for two hundred fifty parts, as a copy of the shop does. So it takes one place.
+
+00:10:03.009 --> 00:10:07.326
+Why the same? When it leaves, one copy of the shop must fit into the hole.
+
+00:10:08.026 --> 00:10:12.710
+Such a Pod is a placeholder. Four of them keep one machine for the next crowd.
+
+00:10:13.410 --> 00:10:17.218
+Now the machine is full on paper, so the autoscaler leaves it alone.
+
+00:10:17.918 --> 00:10:23.235
+But a placeholder that stays is no help. When the shop needs the place, it must go.
+
+00:10:25.835 --> 00:10:31.622
+Take one place, and two Pods that want it: a copy of the shop, and a placeholder. Who gets it?
+
+00:10:32.322 --> 00:10:36.426
+Kubernetes cannot know what is important to you. So you give each Pod a number.
+
+00:10:37.126 --> 00:10:42.796
+This number is the priority, and the larger one wins. The shop names none, so it has zero.
+
+00:10:43.496 --> 00:10:48.497
+The placeholder gets minus ten, so it is weaker. Later, you see why it is ten.
+
+00:10:49.497 --> 00:10:53.624
+Now the placeholder sits there, and the shop comes and finds no free place.
+
+00:10:54.324 --> 00:10:59.491
+The scheduler stops the weaker Pod, and the shop gets its place. This is called preemption.
+
+00:11:00.691 --> 00:11:04.642
+Between equal numbers, nobody must leave. A second copy of the shop waits.
+
+00:11:06.842 --> 00:11:10.644
+Sam writes this into two files. The first one gives the number a name.
+
+00:11:11.344 --> 00:11:16.239
+Its kind is PriorityClass, the name is placeholder, and the value is minus ten.
+
+00:11:17.239 --> 00:11:21.174
+globalDefault: false means that only Pods with this name get the number.
+
+00:11:21.874 --> 00:11:27.264
+The second file is a Deployment, the plan of an app. It wants four copies of pause.
+
+00:11:27.964 --> 00:11:32.140
+The line priorityClassName says which number they have. Each one asks for one place.
+
+00:11:33.140 --> 00:11:38.370
+The grace period is the time to finish the work. Pause has no work, so one second is enough.
+
+00:11:39.070 --> 00:11:41.122
+So a place is free almost at once.
+
+00:11:43.322 --> 00:11:47.845
+The crowd is gone, the shop has eight copies again, and worker three is switched off.
+
+00:11:48.545 --> 00:11:52.993
+Sam sends both files. Four placeholders start, and they find no place.
+
+00:11:53.693 --> 00:11:58.965
+So they wait as Pending, like the copies before. The stand-in sees them, and orders a machine.
+
+00:11:59.965 --> 00:12:03.907
+One minute later, worker three is there, and the four placeholders sit in it.
+
+00:12:04.607 --> 00:12:08.040
+This minute hurt no customer, because no crowd was there.
+
+00:12:09.140 --> 00:12:14.359
+Now the shop pays for three machines, and it uses two. The third one is the bus near the stop.
+
+00:12:16.559 --> 00:12:20.951
+Now the test counts. Sam plays the same crowd: twelve copies.
+
+00:12:21.951 --> 00:12:27.015
+The scheduler finds no free place, but it finds four weaker Pods on worker three.
+
+00:12:27.715 --> 00:12:31.213
+It stops them, and four copies of the shop start in their places.
+
+00:12:31.913 --> 00:12:36.525
+After eleven seconds, all twelve copies are ready. Without the reserve, it was seventy-six.
+
+00:12:37.825 --> 00:12:41.265
+The new copies wait only for their own start, and not for a computer.
+
+00:12:41.965 --> 00:12:45.583
+On a real cloud, the difference is larger: seconds in place of minutes.
+
+00:12:47.783 --> 00:12:52.623
+And the four placeholders? Their Deployment still wants four, so it makes four new ones.
+
+00:12:53.323 --> 00:12:59.039
+These find no place, and they wait as Pending. This is good: it is the signal for a new machine.
+
+00:13:00.139 --> 00:13:03.108
+The stand-in sees them, and orders one more machine.
+
+00:13:03.808 --> 00:13:07.865
+While worker four starts, the customers read their recipes on the twelve copies.
+
+00:13:09.065 --> 00:13:12.546
+One minute later, the reserve is full again, ready for the next crowd.
+
+00:13:13.246 --> 00:13:17.709
+So the wait is still there. But the placeholders wait now, and no person does.
+
+00:13:20.409 --> 00:13:26.439
+Why minus ten, and not less? An example in the Kubernetes documentation has minus one thousand.
+
+00:13:27.139 --> 00:13:32.785
+Sam tries it. The placeholders wait, and no machine comes. No error tells him the reason.
+
+00:13:33.885 --> 00:13:39.459
+The Cluster Autoscaler has a border at minus ten. It orders nothing for a Pod below this border.
+
+00:13:40.159 --> 00:13:44.067
+This helps with work that is not urgent, for example a report for next month.
+
+00:13:44.767 --> 00:13:48.231
+Such work can wait for a free place, and nobody pays for a new machine.
+
+00:13:48.931 --> 00:13:52.922
+But a reserve needs its machine. So it gets minus ten, exactly at the border.
+
+00:13:54.022 --> 00:13:58.264
+The stand-in follows this rule too. For a different autoscaler, look into its documentation.
+
+00:14:00.464 --> 00:14:05.770
+How many placeholders does the live shop need? Four were only for the small test.
+
+00:14:06.470 --> 00:14:10.918
+The reserve must last until the new machines are there. So Sam needs two numbers.
+
+00:14:11.618 --> 00:14:16.661
+The graphs show it: on a very busy evening, the shop needs two more copies each minute.
+
+00:14:17.361 --> 00:14:22.157
+A new machine needs four minutes. Two times four is eight copies, so eight places.
+
+00:14:23.357 --> 00:14:27.855
+Four fit on a machine. This makes two machines, the two in his highest number of twelve.
+
+00:14:28.555 --> 00:14:33.698
+With a smaller reserve, copies wait again. With a larger one, he pays for places that nobody uses.
+
+00:14:35.898 --> 00:14:41.408
+Do eight places help when the cook speaks? No. His crowd needs twenty copies at one moment.
+
+00:14:42.508 --> 00:14:46.110
+But he speaks every Friday at eight, and the shop knows this now.
+
+00:14:46.810 --> 00:14:52.429
+So Sam does not wait. At half past seven, he sets the lowest number of copies to forty.
+
+00:14:53.129 --> 00:14:58.922
+The new copies wait for a few minutes, and nobody sees it. At eight, all forty are ready.
+
+00:14:59.922 --> 00:15:04.226
+Why so early? If a machine does not come, Sam still has time to repair it.
+
+00:15:04.926 --> 00:15:09.843
+So the reserve is for the crowd that nobody knows. For a known hour, order before it.
+
+00:15:12.043 --> 00:15:15.479
+More machines are good at eight in the evening. But what about the night?
+
+00:15:16.179 --> 00:15:19.842
+A rented machine costs money for every hour, even when it does nothing. Calculate it.
+
+00:15:20.542 --> 00:15:25.040
+In one large cloud, a small machine costs about twelve cents an hour.
+
+00:15:25.740 --> 00:15:29.912
+Times twenty-four hours and thirty days, this is about eighty-six dollars a month.
+
+00:15:31.012 --> 00:15:36.352
+The evening needs seven machines, with the reserve. The night needs three, so four are too many.
+
+00:15:37.052 --> 00:15:42.734
+Four machines, eight hours, twelve cents: almost four dollars a night, and 115 dollars a month.
+
+00:15:43.834 --> 00:15:47.433
+For ten such apps, this is real money. So machines must also go.
+
+00:15:49.633 --> 00:15:55.106
+The crowd goes, and the autoscaler takes copies away. But the rest stands on all machines.
+
+00:15:55.806 --> 00:16:02.042
+So a machine is often half empty, and not empty. The node autoscaler must calculate again.
+
+00:16:02.742 --> 00:16:07.043
+This machine has only one copy. And one of the other machines has one free place.
+
+00:16:07.743 --> 00:16:11.360
+One copy, one place: it fits. So the first machine is not needed.
+
+00:16:12.460 --> 00:16:16.927
+The Cluster Autoscaler does not act at once. It waits until this is true for ten minutes.
+
+00:16:17.927 --> 00:16:22.146
+Why wait? If the crowd comes back after five minutes, the shop needs the machine again.
+
+00:16:22.846 --> 00:16:26.728
+And why not one hour? Because every minute with no need costs money.
+
+00:16:28.928 --> 00:16:33.427
+Back to the test cluster. The crowd goes home, and the shop goes from twelve copies to eight.
+
+00:16:34.127 --> 00:16:39.759
+Kubernetes takes the newest copies away first. They all stand on worker three, so it is empty now.
+
+00:16:40.459 --> 00:16:44.778
+The stand-in waits for one minute. Nobody needs the machine, so it switches it off.
+
+00:16:45.878 --> 00:16:50.550
+Eight copies and four placeholders are left: twelve places, exactly three machines.
+
+00:16:51.550 --> 00:16:56.589
+Then it is night. No crowd comes at this time, so Sam also sets the reserve to zero.
+
+00:16:57.289 --> 00:17:02.088
+One minute later, worker four goes too. Now two machines are left, for eight copies.
+
+00:17:04.688 --> 00:17:09.146
+Deep in the night, four copies are enough: three on worker, and one on worker two.
+
+00:17:09.846 --> 00:17:15.064
+One machine has room for all four. But both stay on, and the stand-in says why.
+
+00:17:15.764 --> 00:17:19.580
+It wants to empty worker two, but a budget lets nobody leave.
+
+00:17:20.580 --> 00:17:24.413
+The disruption budget is the rule that says how many copies must stay ready.
+
+00:17:25.113 --> 00:17:29.882
+Somebody wrote eight, because eight copies run in the evening. At night, only four run.
+
+00:17:30.582 --> 00:17:35.324
+Four are ready, and eight must stay. So no copy may leave, and the machine stays on.
+
+00:17:36.524 --> 00:17:42.213
+Sam writes the rule differently: at most one copy may be away. This fits every number of copies.
+
+00:17:42.913 --> 00:17:47.927
+Now the stand-in closes worker two, and asks its copy to leave, as before an update.
+
+00:17:48.627 --> 00:17:53.480
+It stops, and a new one starts on worker. Then worker two is empty, and it goes.
+
+00:17:56.080 --> 00:18:01.547
+Do you always need machines that come and go? No. Look at the load of one week first.
+
+00:18:02.247 --> 00:18:08.376
+Is it almost the same every day? Then a fixed number of machines is simpler, and nothing can wait.
+
+00:18:09.476 --> 00:18:14.873
+Take two more than you need: one for a machine that breaks, and one for slow growth.
+
+00:18:15.573 --> 00:18:21.711
+Are the computers your own, in a cellar? They cost about the same, on or off, so let them run.
+
+00:18:22.411 --> 00:18:26.477
+Does the load jump, and do you rent? Then let the machines come and go.
+
+00:18:27.577 --> 00:18:31.915
+And calculate: if you save thirty dollars a month, the work with the rules costs more.
+
+00:18:34.115 --> 00:18:39.830
+Do give each app a true request. The scheduler and the autoscaler see nothing else.
+
+00:18:40.530 --> 00:18:45.170
+Do set a highest number of machines, because a mistake in one file can order hundreds.
+
+00:18:45.870 --> 00:18:51.378
+Do set an alarm for a copy that is Pending for five minutes. A new machine needs only four.
+
+00:18:52.378 --> 00:18:58.400
+Do not run an app with no request. It counts as zero, so it even goes onto a full machine.
+
+00:18:59.100 --> 00:19:02.911
+Do not write a fixed number into a budget when the number of copies changes.
+
+00:19:03.611 --> 00:19:07.048
+Do not trust a reserve before you play a crowd one time.
+
+00:19:09.548 --> 00:19:13.972
+It is Friday, eight o'clock, and the cook speaks again. Sarah opens the app.
+
+00:19:14.672 --> 00:19:19.524
+Forty copies are ready, because Sam ordered them at half past seven. The recipe is there at once.
+
+00:19:20.624 --> 00:19:24.716
+If a crowd comes that nobody knows, the placeholders give it their places in seconds.
+
+00:19:25.416 --> 00:19:29.514
+And after midnight, the empty machines go, because no rule holds them.
+
+00:19:30.614 --> 00:19:36.405
+Your turn: run kubectl get pods -A, where -A means all parts of your cluster.
+
+00:19:37.105 --> 00:19:41.267
+Look for the word Pending. Then ask: does this copy wait for a machine that never comes?

@@ -1,0 +1,454 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.562
+At eight in the evening, you have five teams of your ticket shop in one phone call.
+
+00:00:05.262 --> 00:00:10.290
+Four tools show thirty-four alarms: slow pages, failed payments, missing emails.
+
+00:00:10.990 --> 00:00:14.986
+Each team says: my part is fine, the fault comes from somebody else.
+
+00:00:15.686 --> 00:00:20.113
+After two hours, one of them finds it: the database takes no new connections.
+
+00:00:20.813 --> 00:00:25.379
+One alarm said this from the start, in line nineteen, and it looked like all the others.
+
+00:00:26.079 --> 00:00:31.597
+Dynatrace is a tool that knows which part needs which, so it joins many alarms into one problem.
+
+00:00:32.297 --> 00:00:37.152
+In this video, you see how it gets the signals, draws the map, and finds the cause.
+
+00:00:39.352 --> 00:00:45.056
+This was the evening of Ingrid, head of operations at Ticketline, a shop for concert tickets.
+
+00:00:45.756 --> 00:00:50.332
+The next morning, Emma looks at it again. She looks after the systems of the shop.
+
+00:00:51.032 --> 00:00:54.547
+The shop has four tools, and each one looks at a different thing.
+
+00:00:55.247 --> 00:00:59.040
+The first tool draws graphs: the pages get slow at five to eight.
+
+00:01:00.140 --> 00:01:04.012
+The second tool keeps logs: the lines that each program writes about its work.
+
+00:01:05.112 --> 00:01:09.988
+The third tool follows single requests, and the fourth one opens the page from outside.
+
+00:01:11.088 --> 00:01:15.659
+All four tell the truth. But no tool says how its alarms link to the others.
+
+00:01:18.159 --> 00:01:23.921
+So Emma draws the shop. The web page calls the checkout, and the checkout calls the payments.
+
+00:01:25.121 --> 00:01:30.540
+The payments save each order in the database. The mail program reads the orders from there.
+
+00:01:31.740 --> 00:01:36.510
+A database has a fixed number of places for connections, because each open one takes memory.
+
+00:01:37.810 --> 00:01:42.048
+This one has one hundred places. On this evening, no place was free.
+
+00:01:42.748 --> 00:01:47.170
+So the payments cannot save an order, the checkout waits, and the pages get slow.
+
+00:01:48.570 --> 00:01:52.464
+The mail program cannot read the orders, so no email goes out.
+
+00:01:53.164 --> 00:01:56.008
+One fault at the bottom, and four sick parts above it.
+
+00:01:57.208 --> 00:02:02.424
+But no tool had this map. The web page had twelve alarms, and the database only one.
+
+00:02:04.624 --> 00:02:07.994
+A detective has the same trouble with a wall full of photos.
+
+00:02:08.894 --> 00:02:12.405
+Each photo is from the same evening, and each one is real.
+
+00:02:13.105 --> 00:02:16.294
+But one photo alone does not say who began it.
+
+00:02:16.994 --> 00:02:21.723
+The same evening is no proof. Two strangers can walk past the same shop.
+
+00:02:22.423 --> 00:02:26.806
+So the wall is full, and the detective still does not know who to ask first.
+
+00:02:29.006 --> 00:02:33.315
+So the detective joins the photos with threads: this person met that person.
+
+00:02:34.015 --> 00:02:38.806
+Then the detective follows the threads, from photo to photo, until they end at one person.
+
+00:02:40.106 --> 00:02:42.142
+This is the person to ask first.
+
+00:02:42.842 --> 00:02:47.569
+Dynatrace does this with software: the photos are the signals, and the threads are its map.
+
+00:02:48.269 --> 00:02:52.274
+One limit is the same: where no camera was, the thread ends too early.
+
+00:02:54.474 --> 00:02:57.274
+With such a map, the search becomes a simple rule.
+
+00:02:57.974 --> 00:03:03.422
+Start at a sick part, for example the web page. Does it call another sick part? Then go down.
+
+00:03:04.722 --> 00:03:10.390
+The checkout is sick too, so go down again. The payments are sick, so go down again.
+
+00:03:11.790 --> 00:03:17.122
+The database is sick, and it calls no other part. So stop: this is the probable cause.
+
+00:03:18.522 --> 00:03:21.670
+Now start at the mail program. You come to the same place.
+
+00:03:22.770 --> 00:03:26.806
+The time must fit too: all five parts became sick in six minutes.
+
+00:03:29.006 --> 00:03:34.664
+Emma wants to see this rule work. She writes the map into a small file: who calls whom.
+
+00:03:35.564 --> 00:03:41.618
+A second file has the thirty-four alarms: the time, the tool, the part and the text.
+
+00:03:42.718 --> 00:03:45.715
+Then she starts a small Python script that follows the map.
+
+00:03:46.415 --> 00:03:51.572
+The answer has one problem with all thirty-four alarms, and one probable cause: the database.
+
+00:03:53.172 --> 00:03:56.905
+This script is only a model of the idea. It is not Dynatrace.
+
+00:03:57.605 --> 00:04:02.257
+She wrote the four lines of the map by hand. In a real system, they are old after a week.
+
+00:04:03.358 --> 00:04:06.621
+So who draws the map each minute, and who collects the signals?
+
+00:04:08.821 --> 00:04:13.660
+Emma reads the documentation of Dynatrace, and she draws each part for her own shop.
+
+00:04:14.360 --> 00:04:19.654
+Dynatrace is a paid service. It runs in the cloud of its maker, and it needs signals from you.
+
+00:04:20.354 --> 00:04:23.830
+The first part is OneAgent: one program on each server.
+
+00:04:25.130 --> 00:04:28.890
+It finds the programs that run there, and it sees which kind each one is.
+
+00:04:30.090 --> 00:04:34.803
+Then it sends three things: numbers, log lines, and the way of each request.
+
+00:04:36.303 --> 00:04:39.781
+For the usual languages, nobody changes a line of code for this.
+
+00:04:40.481 --> 00:04:43.433
+In the story of the detective, OneAgent takes the photos.
+
+00:04:45.633 --> 00:04:50.422
+One thing surprises many teams: the agent comes, and no request is visible.
+
+00:04:51.122 --> 00:04:55.232
+On Linux, OneAgent goes into a program at the moment when the program starts.
+
+00:04:56.532 --> 00:05:00.557
+The payments started last Monday, before the agent was there. So they run without it.
+
+00:05:01.757 --> 00:05:06.250
+Emma tests this way with a small script and a normal library, in a container.
+
+00:05:06.950 --> 00:05:12.164
+The old program has zero parts of the library in its memory, and the new one has four.
+
+00:05:13.564 --> 00:05:17.966
+So she starts each old program again, one after the other, in a quiet hour.
+
+00:05:20.166 --> 00:05:24.268
+Many servers have no open way to the internet, and this makes them safer.
+
+00:05:24.968 --> 00:05:30.150
+So Dynatrace has a second part: the ActiveGate, one door for the full network.
+
+00:05:31.450 --> 00:05:35.533
+All agents send their signals to it, and only the door talks to the cloud.
+
+00:05:36.733 --> 00:05:41.282
+The ActiveGate has another job. It asks the things that have no agent inside.
+
+00:05:42.382 --> 00:05:47.236
+For the database of the shop, it signs in with a user for this job, and reads the state.
+
+00:05:48.536 --> 00:05:53.103
+Without this step, the database is a wall with no camera. Remember this for later.
+
+00:05:55.303 --> 00:05:58.454
+All signals go into one store. Its name is Grail.
+
+00:05:59.554 --> 00:06:04.824
+Before, the shop had four tools with four stores, and Emma had to compare them by hand.
+
+00:06:05.524 --> 00:06:10.221
+In Grail, the numbers, the log lines and the requests are in one place.
+
+00:06:11.421 --> 00:06:14.848
+And each record has a label: which part of the system sent me?
+
+00:06:16.248 --> 00:06:19.882
+So a slow request and an error line of the payments find each other.
+
+00:06:20.582 --> 00:06:25.027
+One language asks questions about all of it. You see one small question later.
+
+00:06:27.227 --> 00:06:32.517
+Now the map. Dynatrace calls it Smartscape, and nobody draws it by hand.
+
+00:06:33.217 --> 00:06:38.114
+When the web page calls the checkout, the agents see this request at the two ends.
+
+00:06:39.514 --> 00:06:42.706
+So a line stays on the map: the web page calls the checkout.
+
+00:06:43.806 --> 00:06:48.241
+The map has a second kind of line: this program runs on this server.
+
+00:06:49.541 --> 00:06:53.042
+When a new copy starts, it comes onto the map by itself.
+
+00:06:54.142 --> 00:06:58.439
+This is the file with four lines that Emma wrote, but it is always up to date.
+
+00:06:59.139 --> 00:07:01.140
+For the detective, these are the threads.
+
+00:07:03.340 --> 00:07:08.560
+The map shows all ways. Sometimes you need only one: the way of a single request.
+
+00:07:09.260 --> 00:07:13.489
+Such a record is called a trace. The name in Dynatrace is PurePath.
+
+00:07:14.789 --> 00:07:18.472
+One customer pays, and this takes eight seconds. Where do they go?
+
+00:07:19.172 --> 00:07:22.780
+The checkout waits for the payments, and the payments wait for the database.
+
+00:07:23.980 --> 00:07:27.095
+Almost the full time is one bar: wait for a connection.
+
+00:07:28.495 --> 00:07:32.951
+So the map says where to look, and the PurePath shows what the request did there.
+
+00:07:35.151 --> 00:07:40.532
+Signals and a map are not enough. Something must say: this value is not normal.
+
+00:07:41.232 --> 00:07:46.024
+Dynatrace learns the usual values of each service, for example from the last seven days.
+
+00:07:47.424 --> 00:07:52.395
+The web page answers in less than one second on a usual evening. Now it needs eight.
+
+00:07:53.095 --> 00:07:58.077
+The value leaves the usual band, so Dynatrace writes an event: one thing that is not normal.
+
+00:07:59.477 --> 00:08:01.563
+For other things, you set a firm limit yourself.
+
+00:08:02.263 --> 00:08:07.473
+On this evening, the shop has many events at the same time. This is still only a list.
+
+00:08:09.673 --> 00:08:14.912
+Now all parts work together. The engine has the name Dynatrace Intelligence.
+
+00:08:15.612 --> 00:08:19.631
+Its older name is Davis, and you still find this name in the data.
+
+00:08:20.731 --> 00:08:25.443
+It takes the events and follows the lines of the map, as in the script of Emma.
+
+00:08:26.643 --> 00:08:30.497
+From the web page it goes down to the last sick part: the database.
+
+00:08:31.997 --> 00:08:36.481
+The same time alone is not enough. The backup server also has an event at this minute.
+
+00:08:37.181 --> 00:08:42.482
+But no line goes from the shop to the backup server. So this event is a different problem.
+
+00:08:45.182 --> 00:08:48.343
+The result is one card. Dynatrace calls it a problem.
+
+00:08:49.543 --> 00:08:53.286
+It has a number and a title, so all teams talk about the same thing.
+
+00:08:53.986 --> 00:08:59.132
+It names the affected parts: the web page, the checkout, the payments and the mail.
+
+00:09:00.432 --> 00:09:03.044
+And it names the probable cause: the database.
+
+00:09:04.444 --> 00:09:08.970
+So one message goes out, not thirty-four, and the first call goes to one team.
+
+00:09:10.070 --> 00:09:12.891
+When all its events end, the problem closes by itself.
+
+00:09:15.091 --> 00:09:20.091
+This is the full path in one picture. It has three fields: collect, keep, explain.
+
+00:09:21.191 --> 00:09:26.054
+OneAgent collects on each server, and the ActiveGate is the door and asks the database.
+
+00:09:27.254 --> 00:09:32.232
+Grail keeps all signals. Smartscape is the map, and a PurePath is one way through it.
+
+00:09:33.432 --> 00:09:36.864
+Dynatrace Intelligence follows the map, and it writes one problem.
+
+00:09:38.064 --> 00:09:43.383
+One signal goes this way: the database is full, a record in Grail, a problem with a cause.
+
+00:09:45.583 --> 00:09:50.401
+Emma does not install anything today. Dynatrace has a free Playground with example shops.
+
+00:09:51.101 --> 00:09:56.391
+It needs an email address and a password. On the page of Dynatrace, she selects: try it free.
+
+00:09:57.591 --> 00:10:02.574
+Her evening is not in there. But other shops are, and they have faults all the time.
+
+00:10:03.274 --> 00:10:07.670
+She opens the app Problems. It lists the problems of the last two hours.
+
+00:10:08.870 --> 00:10:12.024
+Your list has other rows, because the faults change each day.
+
+00:10:12.724 --> 00:10:15.351
+She chooses one with a cause, and selects its number.
+
+00:10:17.551 --> 00:10:21.648
+The page of a problem has an overview, and Emma reads it in this order.
+
+00:10:22.348 --> 00:10:25.479
+First, the part Impact: which services are sick?
+
+00:10:26.579 --> 00:10:31.521
+Then the part Root cause: which service began it, in which program, on which server?
+
+00:10:32.821 --> 00:10:37.114
+A small graph shows the path between them. This is the map, only for this problem.
+
+00:10:38.214 --> 00:10:41.682
+Then she selects View traces, and opens one failed request.
+
+00:10:42.782 --> 00:10:46.943
+She looks for the longest bar. In the same service? Then the card is probably right.
+
+00:10:49.143 --> 00:10:54.129
+The list shows two hours. Emma wants to see the full week, so she writes a question.
+
+00:10:54.829 --> 00:10:58.878
+The language is DQL, and a notebook is the place for it.
+
+00:10:59.578 --> 00:11:05.092
+The first line takes the problems of the last seven days. Here you see the old name Davis again.
+
+00:11:06.392 --> 00:11:10.414
+The second line removes duplicates: the same problem, found two times.
+
+00:11:11.614 --> 00:11:15.169
+The third line picks the columns: start, number, title and root cause.
+
+00:11:16.369 --> 00:11:18.904
+The last line puts the newest problem first.
+
+00:11:20.004 --> 00:11:23.938
+This is the start of a good weekly meeting: what broke, and which part began it?
+
+00:11:26.138 --> 00:11:31.190
+Now the limits. Emma goes back to her script, and takes the database off the map.
+
+00:11:31.890 --> 00:11:35.569
+This is a shop where nobody told the ActiveGate about the database.
+
+00:11:36.769 --> 00:11:41.653
+The same thirty-four alarms give three problems, and the two large ones name a wrong part.
+
+00:11:43.253 --> 00:11:46.424
+So the map is only as good as the things that somebody watches.
+
+00:11:47.124 --> 00:11:51.546
+And the cause is a place, not a reason. Why was the database full?
+
+00:11:52.646 --> 00:11:57.699
+Emma finds it herself: a sales report opened ninety-seven connections, and closed none.
+
+00:11:58.999 --> 00:12:01.859
+So read the card as a strong hint, and not as a proof.
+
+00:12:04.059 --> 00:12:06.791
+Do you need this for your shop? Ask three questions.
+
+00:12:07.491 --> 00:12:12.681
+Can one person draw your system from memory? Then free tools and good alarm groups are enough.
+
+00:12:13.881 --> 00:12:19.335
+Do many teams have many services, and nobody knows all the lines? Then the map is worth its price.
+
+00:12:20.535 --> 00:12:25.270
+The price is money: for each server, for the data that you keep, and for many questions.
+
+00:12:26.470 --> 00:12:30.900
+It is also a strong tie. Contracts usually run for one to three years.
+
+00:12:31.600 --> 00:12:36.751
+Last question: are your logs permitted to leave your network? Ask this before you begin.
+
+00:12:38.951 --> 00:12:41.924
+Some rules help you with each tool of this kind.
+
+00:12:42.624 --> 00:12:46.507
+Watch the databases too, because without them the card names a wrong part.
+
+00:12:47.207 --> 00:12:51.829
+Start your programs again after the agent is there, because it sees them only from their start.
+
+00:12:52.529 --> 00:12:56.771
+Open one request before you repair, because the cause is only probable.
+
+00:12:57.471 --> 00:13:02.098
+Do not join alarms only by their time, because two things can break in the same minute.
+
+00:13:02.798 --> 00:13:08.013
+Do not keep all your old alarms on, because thirty-four messages hide the one that counts.
+
+00:13:08.713 --> 00:13:14.080
+And do not start the free trial too early. It ends after fifteen days, and the Playground stays.
+
+00:13:16.280 --> 00:13:19.053
+Look at the evening one more time, now with a map.
+
+00:13:19.753 --> 00:13:24.458
+At eight o’clock, the phone of Ingrid shows one problem, and it names the database.
+
+00:13:25.158 --> 00:13:29.432
+She calls one team. They stop the report, and the shop sells tickets again.
+
+00:13:30.532 --> 00:13:36.220
+The thirty-four alarms were all true. But only the map shows which part made the others sick.
+
+00:13:37.320 --> 00:13:42.713
+Now take your last incident. Write down the first alarm, the cause, and the parts between them.
+
+00:13:43.413 --> 00:13:47.312
+If you cannot draw the lines, you know what is missing. Begin with this map.

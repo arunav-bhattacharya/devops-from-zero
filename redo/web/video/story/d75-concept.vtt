@@ -1,0 +1,610 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.575
+Frank just landed, and the last bus to the rental cars leaves in three minutes.
+
+00:00:06.275 --> 00:00:11.644
+The driver wants to see the code of his booking. But the app shows only one word: error.
+
+00:00:12.844 --> 00:00:18.464
+At this moment, Wheelaway gets a new version, and in its database, the codes get a new name.
+
+00:00:19.164 --> 00:00:23.378
+But most copies of the app are still the old ones, and they ask for the old name.
+
+00:00:24.078 --> 00:00:29.983
+All tests were green, because each test had only one version. Nobody tested the two together.
+
+00:00:30.683 --> 00:00:33.235
+So the bus leaves, and Frank stands in the hall.
+
+00:00:34.535 --> 00:00:40.303
+The cure: for some time, the database has both names, so the old and the new app both work.
+
+00:00:41.003 --> 00:00:46.178
+In this video, you change a database in small steps, and the app works at each moment.
+
+00:00:48.378 --> 00:00:53.677
+Grace is the developer of Wheelaway. Her app must remember each booking, also after a restart.
+
+00:00:54.377 --> 00:01:00.906
+So it uses a database: a program that keeps data, and gives answers about it. Here it is Postgres.
+
+00:01:01.606 --> 00:01:06.850
+Postgres keeps the bookings in a table. It is like a list on paper, with rows and columns.
+
+00:01:07.950 --> 00:01:13.550
+Each row is one booking. This small table has three rows, so it has three bookings.
+
+00:01:14.250 --> 00:01:19.768
+Each column has a name, and it holds one kind of value. Here we have two: number and code.
+
+00:01:20.968 --> 00:01:24.666
+The booking of Frank has the number two. His code is forty-four seventeen.
+
+00:01:25.866 --> 00:01:29.332
+It opens a small box, and the key of his car is in this box.
+
+00:01:30.032 --> 00:01:34.448
+Each number comes only one time in the table. So a number always means one booking.
+
+00:01:36.648 --> 00:01:42.593
+How does Grace get one value out of the table? She asks in SQL, the language of databases.
+
+00:01:43.293 --> 00:01:48.351
+She types into psql, a small program that sends her text to Postgres.
+
+00:01:49.051 --> 00:01:54.787
+Select code is the column. From booking is the table. Where number is two: this is the row.
+
+00:01:56.087 --> 00:02:00.166
+Postgres goes to this row and this column, and answers: forty-four seventeen.
+
+00:02:01.266 --> 00:02:04.951
+Now she changes one word. She asks for key_code, and not for code.
+
+00:02:05.651 --> 00:02:09.823
+Postgres gives an error: this column does not exist. It never guesses.
+
+00:02:11.023 --> 00:02:13.702
+So the name in the question must be exactly the name in the table.
+
+00:02:15.902 --> 00:02:21.500
+Frank does not type SQL. His phone sends the number two to the app on a server.
+
+00:02:22.200 --> 00:02:27.076
+The app has the question in its code, and it only puts the number in: two for Frank.
+
+00:02:27.776 --> 00:02:33.433
+So the name of the column stands in two places: in the table, and in the code of the app.
+
+00:02:34.733 --> 00:02:39.480
+The app and the database are two programs, and each one changes at its own moment.
+
+00:02:40.180 --> 00:02:43.432
+Change the name in only one place, and the question fails.
+
+00:02:44.632 --> 00:02:47.222
+Keep this picture: one name, two places.
+
+00:02:49.422 --> 00:02:54.256
+Why a new name? Soon each booking gets a second code, for the gate of the car park.
+
+00:02:54.956 --> 00:02:59.603
+Then the name code is not clear any more. So the old one gets the name key_code.
+
+00:03:00.703 --> 00:03:05.704
+She tries it on her laptop first. Docker Compose starts one database and two copies of the app.
+
+00:03:06.404 --> 00:03:11.282
+Real apps also run in some copies. When one copy stops, the others do the work.
+
+00:03:11.982 --> 00:03:17.526
+Both copies are version one now, and both ask for code. The new copy gets new versions first.
+
+00:03:18.226 --> 00:03:24.942
+Grace also has a small program, look.py. It asks each copy for the code of Frank, five times.
+
+00:03:26.042 --> 00:03:29.027
+All answers are good: five of five, from each copy.
+
+00:03:31.627 --> 00:03:36.994
+Grace opens psql and tries the short way. ALTER TABLE changes the form of a table.
+
+00:03:37.694 --> 00:03:40.489
+This one says: rename the column code to key_code.
+
+00:03:41.689 --> 00:03:46.303
+It works at once. All three values are still there, and only the name is new.
+
+00:03:47.003 --> 00:03:52.604
+But look.py shows zero of five for both copies: column code does not exist.
+
+00:03:53.904 --> 00:03:58.978
+Now she starts the new version in one copy. It asks for key_code, and its answers are good.
+
+00:03:59.678 --> 00:04:03.573
+The old copy still fails, and each customer who gets this copy sees an error.
+
+00:04:04.773 --> 00:04:06.605
+This is the minute of Frank at the airport.
+
+00:04:08.805 --> 00:04:13.425
+Is the other order better? First the new app, and then the new name?
+
+00:04:14.125 --> 00:04:19.739
+Grace gives the column its old name back. Now the old copy works, and the new one fails.
+
+00:04:20.939 --> 00:04:25.004
+So with both orders, some customers see an error. But for how long?
+
+00:04:25.704 --> 00:04:31.105
+In a rollout, the copies change one after the other. So for a few minutes, both versions run.
+
+00:04:32.405 --> 00:04:37.439
+She can also stop all copies, rename the column, and start them again. But this is a pause.
+
+00:04:38.539 --> 00:04:43.646
+Her tests did not show this, because each test had one version, and a table that fits it.
+
+00:04:44.346 --> 00:04:47.958
+So for these minutes, she needs a table that fits both versions.
+
+00:04:50.558 --> 00:04:56.393
+Think of a street that gets a new name. The city does not take the old sign down at once.
+
+00:04:57.093 --> 00:05:02.649
+It puts the new sign beside the old one, and for one year, both signs hang there.
+
+00:05:03.849 --> 00:05:08.476
+A letter with the old name arrives, and a letter with the new name arrives too.
+
+00:05:09.576 --> 00:05:14.725
+In this year, the post office writes the new name into its lists, line by line.
+
+00:05:15.425 --> 00:05:19.786
+When no letter has the old name any more, the city takes the old sign away.
+
+00:05:22.486 --> 00:05:27.196
+The two signs are two columns: code and key_code, side by side in one table.
+
+00:05:27.896 --> 00:05:33.297
+The lists of the post office are the old values. Somebody must copy them into the new column.
+
+00:05:34.397 --> 00:05:37.759
+The person who still writes the old name is the old version of the app.
+
+00:05:38.459 --> 00:05:43.060
+And the old column goes last, when no copy of the old version runs any more.
+
+00:05:44.160 --> 00:05:50.061
+In one thing, the picture is wrong. A sign only shows a name, but a column holds values.
+
+00:05:50.761 --> 00:05:55.637
+Two columns can hold two different values for one booking. Grace must watch this.
+
+00:05:58.437 --> 00:06:03.681
+Grace makes a plan with four steps. Each one is small, and the app works after each one.
+
+00:06:04.381 --> 00:06:07.379
+Add: a new, empty column stands beside the old one.
+
+00:06:08.379 --> 00:06:12.132
+Copy: each value of the old column also comes into the new one.
+
+00:06:13.132 --> 00:06:18.347
+Change: the app reads the new column. And remove: the old column goes away.
+
+00:06:19.547 --> 00:06:25.028
+She can wait after each step, for an hour or for a week, because the app always works.
+
+00:06:25.728 --> 00:06:28.535
+Such a planned change of a table is called a migration.
+
+00:06:29.735 --> 00:06:35.448
+But one question is open. The table is in use all day. Do the customers wait while she changes it?
+
+00:06:37.648 --> 00:06:43.255
+To see such a wait, Grace needs one more idea. Bookings two and three exchange their cars.
+
+00:06:43.955 --> 00:06:48.686
+So two codes must change. UPDATE is the command that writes a new value into a row.
+
+00:06:49.386 --> 00:06:54.530
+After the first UPDATE, both rows have the same code. Now Frank gets the car of a stranger.
+
+00:06:55.730 --> 00:07:00.925
+So the two commands belong together. She writes BEGIN before them, and COMMIT after them.
+
+00:07:01.625 --> 00:07:06.500
+Then Postgres saves both of them, or none. Such a group is a transaction.
+
+00:07:07.800 --> 00:07:12.926
+ROLLBACK in place of COMMIT takes all of it back. This is only a test, so she does that.
+
+00:07:14.026 --> 00:07:17.069
+A command with no BEGIN is a small transaction of its own.
+
+00:07:19.269 --> 00:07:26.289
+Now she opens psql in two windows. At the left, she begins a transaction and adds a column.
+
+00:07:26.989 --> 00:07:30.581
+She does not end it. The change is made, but it is not saved yet.
+
+00:07:31.281 --> 00:07:36.158
+At the right, she asks the question of Frank. No answer comes. The question waits.
+
+00:07:37.658 --> 00:07:43.078
+Why? The table changes its form now, and Postgres lets nobody read a table with half a change.
+
+00:07:43.778 --> 00:07:48.144
+So it puts a mark on the table: this transaction works here, and the others wait.
+
+00:07:48.844 --> 00:07:52.409
+This mark is a lock. It stays until its transaction ends.
+
+00:07:53.709 --> 00:07:57.717
+She types ROLLBACK at the left. In the same moment, the answer comes at the right.
+
+00:08:00.417 --> 00:08:05.230
+Does each command stop all others? No. Two readers do not hurt each other.
+
+00:08:05.930 --> 00:08:11.198
+So a SELECT takes only a weak lock. Many weak locks fit on one table at the same time.
+
+00:08:12.298 --> 00:08:16.567
+Why does a reader need a lock? While she reads a column, nobody may remove it.
+
+00:08:17.767 --> 00:08:22.738
+An UPDATE also lets the readers go on. Until its COMMIT, they see the old value.
+
+00:08:23.838 --> 00:08:28.367
+But most forms of ALTER TABLE take the strongest lock. It fits with no other lock.
+
+00:08:29.067 --> 00:08:34.010
+So not even a reader can go in. Its name in Postgres is access exclusive.
+
+00:08:35.210 --> 00:08:39.759
+Grace needs this lock for her new column. The question is only: for how long?
+
+00:08:41.959 --> 00:08:47.589
+With three rows, each command is fast. So Grace puts two million example bookings into the table.
+
+00:08:48.289 --> 00:08:52.711
+In psql, the word timing shows her the time of each command.
+
+00:08:53.411 --> 00:08:57.726
+She adds a column with the name test. Postgres needs about seven milliseconds.
+
+00:08:58.926 --> 00:09:03.243
+How can it be so fast? For each table, Postgres keeps a short list of its columns.
+
+00:09:03.943 --> 00:09:07.406
+It writes one new line into this list, and it touches no row.
+
+00:09:08.606 --> 00:09:14.099
+In each old row, the new column is empty. SQL has a word for an empty place: null.
+
+00:09:15.199 --> 00:09:18.197
+The lock was there, but so short that no customer felt it.
+
+00:09:20.397 --> 00:09:24.857
+She removes the test column, and tries a different one: a random number for each booking.
+
+00:09:25.557 --> 00:09:30.771
+Such a value has a name: a default. Postgres writes it when nobody gives a value.
+
+00:09:31.471 --> 00:09:36.531
+Here, the default is different in each row. So Postgres must write the full table again.
+
+00:09:38.131 --> 00:09:42.720
+Two million rows need almost seven seconds, and the strong lock stays all the time.
+
+00:09:44.020 --> 00:09:50.123
+look.py asked for the code of Frank all the time. Its slowest answer needs more than six seconds.
+
+00:09:51.423 --> 00:09:55.100
+It is the same command and the same lock. Only the time is different.
+
+00:09:55.800 --> 00:09:59.774
+So ask this about each change: does it touch only the list, or each row?
+
+00:10:01.974 --> 00:10:07.485
+Even a fast change can stop the app. At this moment, a long report reads all bookings.
+
+00:10:08.185 --> 00:10:12.013
+It needs twenty seconds. It holds only a weak lock, and nobody feels it.
+
+00:10:12.713 --> 00:10:18.437
+Now Grace adds her column. The strong lock does not fit beside the report, so ALTER TABLE waits.
+
+00:10:19.537 --> 00:10:23.158
+Then Frank asks for his code. His question fits beside the report.
+
+00:10:23.858 --> 00:10:28.409
+But the locks have one line, and ALTER TABLE stands in front of him. So Frank waits too.
+
+00:10:29.809 --> 00:10:33.991
+The slowest answer needs more than sixteen seconds, for a change of a few milliseconds.
+
+00:10:35.191 --> 00:10:40.541
+Without this line, new readers always go first, and ALTER TABLE never gets its turn.
+
+00:10:42.741 --> 00:10:46.771
+Grace does not know when a report runs. But she can say how long she waits.
+
+00:10:47.471 --> 00:10:52.952
+She sets the lock timeout to two seconds. It means: no lock after two seconds, so give up.
+
+00:10:54.152 --> 00:10:59.834
+Why two? Frank waits as long as she waits. Two seconds are slow, but he does not go away.
+
+00:11:01.034 --> 00:11:06.552
+She removes the column and tries again beside a report. After two seconds, Postgres stops her.
+
+00:11:07.252 --> 00:11:11.758
+The error says: canceling statement due to lock timeout. This is good news.
+
+00:11:12.958 --> 00:11:17.494
+Her place in the line is free, so Frank goes on. In the table, nothing changed.
+
+00:11:18.694 --> 00:11:21.928
+The slowest customer waited two seconds, and not sixteen.
+
+00:11:22.628 --> 00:11:27.789
+One limit stays: this setting stops only the wait for the lock, not a long piece of work after it.
+
+00:11:29.989 --> 00:11:35.942
+After the report, Grace tries again, and the lock timeout is still on. Now the real work begins.
+
+00:11:36.642 --> 00:11:42.794
+Step one is add. Grace adds the column key_code, for text, and it takes only a few milliseconds.
+
+00:11:43.994 --> 00:11:48.351
+The table has the two columns side by side, and the new one is empty in each row.
+
+00:11:49.051 --> 00:11:54.881
+Both copies of the app are still version one. She runs look.py: five of five, two times.
+
+00:11:55.981 --> 00:11:59.781
+The old version never asks for the new column, so it does not see a difference.
+
+00:12:00.481 --> 00:12:04.027
+One thing is important: the new column must accept an empty place.
+
+00:12:04.727 --> 00:12:10.259
+The old version saves bookings and does not know this column. With a strict rule, each save fails.
+
+00:12:12.859 --> 00:12:17.640
+The new column is empty. Who fills it? For each new booking, the app must do it.
+
+00:12:18.340 --> 00:12:24.313
+INSERT is the command for a new row. Version one saves two values: the number and the code.
+
+00:12:25.013 --> 00:12:29.838
+Version two writes the code two times: into the old column and into the new one.
+
+00:12:31.138 --> 00:12:35.591
+It still reads the old column, because the booking of Frank has no new value yet.
+
+00:12:36.291 --> 00:12:41.519
+Grace starts version two in one copy. Now two versions run together, and both work.
+
+00:12:42.219 --> 00:12:47.467
+She saves booking four in version two. Its code is seventy-two thirty, and both columns have it.
+
+00:12:48.767 --> 00:12:53.119
+So each booking from version two is complete. But the old rows still have an empty place.
+
+00:12:55.319 --> 00:13:00.735
+Can she copy the old values now? Not yet. One old copy still runs.
+
+00:13:01.435 --> 00:13:06.510
+The customer of booking four gets a different car, so the code changes to ninety fifty-two.
+
+00:13:07.210 --> 00:13:11.939
+This time, the old copy writes it, and version one does not know the new column.
+
+00:13:12.639 --> 00:13:17.021
+Look at the row. The old column has the new code, and the new column has the old code.
+
+00:13:18.421 --> 00:13:22.986
+The two columns are different, and nobody gets an error. This is the danger of two columns.
+
+00:13:24.186 --> 00:13:28.026
+So the order is important: first, the last old copy must go.
+
+00:13:28.726 --> 00:13:33.777
+Grace changes this copy to version two. From now on, each write goes to both columns.
+
+00:13:36.377 --> 00:13:42.232
+Now the old values can come over. One UPDATE can copy all of them: two million rows.
+
+00:13:42.932 --> 00:13:46.362
+It takes no strong lock on the table, so the readers go on.
+
+00:13:47.062 --> 00:13:52.426
+But it puts a small lock on each row that it changes, so that no second writer comes in between.
+
+00:13:53.626 --> 00:13:57.238
+And you know the rule: a lock stays until its transaction ends.
+
+00:13:57.938 --> 00:14:03.241
+The UPDATE needs about thirteen seconds. All its rows are locked until the last one is done.
+
+00:14:04.541 --> 00:14:10.028
+In this time, Frank gets a different car. The app wants to write his new code, and it waits.
+
+00:14:10.728 --> 00:14:14.106
+The slowest write in her test needs about thirteen seconds.
+
+00:14:16.806 --> 00:14:20.946
+Grace takes this try back. Now her program works in small groups.
+
+00:14:21.646 --> 00:14:26.687
+Ten thousand numbers, save, a short rest for other work, and then the next group.
+
+00:14:27.387 --> 00:14:32.847
+Such a group is a batch. Each batch is a transaction of its own, so its locks go away soon.
+
+00:14:34.047 --> 00:14:39.039
+Why ten thousand? One group needs about a tenth of a second, so a writer hardly waits.
+
+00:14:39.739 --> 00:14:44.711
+With larger groups, the writers wait longer. With smaller ones, the full copy needs more time.
+
+00:14:45.811 --> 00:14:50.448
+Her program copies a value where the two columns are different, or where the new one is empty.
+
+00:14:51.148 --> 00:14:52.977
+So it also repairs booking four.
+
+00:14:53.677 --> 00:14:58.269
+It needs two hundred and one batches. The slowest write needs less than half a second.
+
+00:14:59.469 --> 00:15:05.001
+In how many rows are the two columns different now? Postgres counts: zero. So she goes on.
+
+00:15:08.001 --> 00:15:11.841
+Now both columns are complete, so the app can read the new one.
+
+00:15:12.541 --> 00:15:17.279
+In version three, one word of the question is new: key_code in place of code.
+
+00:15:18.479 --> 00:15:24.433
+Grace starts it in one copy. Version two reads the old column, and version three the new one.
+
+00:15:25.133 --> 00:15:28.096
+Both give the same answer: forty-four seventeen.
+
+00:15:29.196 --> 00:15:33.602
+Version three still writes both columns. Why, when it does not read the old one?
+
+00:15:34.302 --> 00:15:37.920
+Perhaps version three has a fault, and she must go back to version two.
+
+00:15:38.620 --> 00:15:42.509
+Version two reads the old column. So the old column must have each new booking too.
+
+00:15:45.209 --> 00:15:50.831
+Version four is the goal. It is the new version of the first try, and it knows only key_code.
+
+00:15:51.531 --> 00:15:56.987
+Both copies are version three now. She changes one to version four, and saves booking five.
+
+00:15:57.687 --> 00:16:01.289
+Error: the column code has no value, and this breaks a rule.
+
+00:16:02.489 --> 00:16:08.280
+The rule is from the first day: a booking must have a code. Its name in SQL is not null.
+
+00:16:08.980 --> 00:16:14.232
+Version four never fills the old column. So Grace takes this rule away, and saves again.
+
+00:16:15.532 --> 00:16:20.343
+Now it works. Version three can read booking five too, because it reads the new column.
+
+00:16:21.043 --> 00:16:25.711
+But version two finds no code there. So from now on, the way back ends at version three.
+
+00:16:28.311 --> 00:16:32.685
+Now both copies are version four, and no copy uses the old column.
+
+00:16:33.385 --> 00:16:38.434
+Grace waits for a week, because a weekly report can still use the old name. So she looks.
+
+00:16:39.634 --> 00:16:44.027
+Then comes step four: drop column code. It needs only a few milliseconds.
+
+00:16:45.127 --> 00:16:49.919
+Postgres touches no row here. It takes the column out of its list, and nobody sees it any more.
+
+00:16:50.619 --> 00:16:55.108
+This step has no simple way back, because the old column is gone. So it comes last.
+
+00:16:56.408 --> 00:17:01.631
+The table has two columns again: number and key_code. And look.py shows five of five.
+
+00:17:02.331 --> 00:17:07.419
+On her laptop, Grace found each error. So in the real release, no customer sees one.
+
+00:17:09.619 --> 00:17:14.800
+Look at the full path one time. At the left, the table has only the old column.
+
+00:17:15.500 --> 00:17:19.872
+Add: the new column comes. Version two starts, and it writes to both columns.
+
+00:17:20.972 --> 00:17:24.740
+Copy: the old values come over, in batches, and the count is zero.
+
+00:17:25.440 --> 00:17:30.287
+Change: version three reads the new column. After it, version four forgets the old one.
+
+00:17:31.387 --> 00:17:33.455
+Remove: the old column goes away.
+
+00:17:34.155 --> 00:17:37.756
+At each moment, two versions run at most, and the table fits both of them.
+
+00:17:38.956 --> 00:17:42.449
+Versions one and four never meet. At the airport, they met.
+
+00:17:44.649 --> 00:17:50.279
+Four versions for one new name are a lot of work. Do you always need this? No.
+
+00:17:50.979 --> 00:17:56.716
+Nobody uses your app at night? Then stop it for two minutes, rename the column, and start.
+
+00:17:57.816 --> 00:18:03.333
+Is the old name only hard to understand? Keep it in the table, and use a better one in code.
+
+00:18:04.433 --> 00:18:09.558
+Do you only need one more column? Add it, and then start the version that uses it.
+
+00:18:10.258 --> 00:18:15.202
+Use all four steps when the app is always open, and the old version loses something.
+
+00:18:16.402 --> 00:18:20.359
+This can be a new name, a new type of value, or a column that goes.
+
+00:18:22.559 --> 00:18:25.172
+Some rules help you with each change of a table.
+
+00:18:25.872 --> 00:18:32.358
+Set a lock timeout before each ALTER TABLE, because a long report can run at each moment.
+
+00:18:33.058 --> 00:18:38.270
+Try the change with a table of the real size, because with three rows each command is fast.
+
+00:18:38.970 --> 00:18:44.588
+Count the different rows before you change the app, because a missing value gives no error.
+
+00:18:45.788 --> 00:18:50.616
+Do not rename a column that a version in use asks for, because it fails at once.
+
+00:18:51.316 --> 00:18:56.073
+Do not copy all rows with one command, because its row locks stay until the end.
+
+00:18:56.773 --> 00:19:01.180
+Do not remove a column on the day of the new version, because then you have no way back.
+
+00:19:03.380 --> 00:19:07.578
+Look at Frank one more time. He lands, and the bus leaves in three minutes.
+
+00:19:08.278 --> 00:19:13.922
+Wheelaway gets a new version now. His question goes to an old copy: forty-four seventeen.
+
+00:19:14.622 --> 00:19:20.687
+He asks again, and a new copy answers: forty-four seventeen. So he gets his car.
+
+00:19:21.887 --> 00:19:26.576
+For a few minutes, the old and the new version run together. So the table must fit both.
+
+00:19:27.876 --> 00:19:32.552
+Now it is your turn. Open the next change of your database, and ask one question.
+
+00:19:33.252 --> 00:19:36.287
+Does the version that runs now still work after this change?
+
+00:19:37.487 --> 00:19:39.570
+If the answer is no, make two changes out of it.

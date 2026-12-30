@@ -1,0 +1,418 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.790
+Ben, a bicycle mechanic, orders a chain in your online shop, and the page loads and loads.
+
+00:00:07.490 --> 00:00:12.496
+No error comes. After a few minutes, Ben buys the chain in a different shop.
+
+00:00:13.196 --> 00:00:16.639
+One small service is slow. It only tells the delivery day.
+
+00:00:17.339 --> 00:00:22.020
+Your shop waits for this answer with no time limit, so the order holds one worker.
+
+00:00:22.720 --> 00:00:26.323
+Soon all four workers wait, and each page of the shop stands still.
+
+00:00:27.023 --> 00:00:31.172
+Each light stays green, because a service that only waits reports no error.
+
+00:00:31.872 --> 00:00:35.960
+A service mesh puts a helper beside each service, and the helper makes the calls.
+
+00:00:36.660 --> 00:00:41.467
+In this video, you see how it sets a time limit, tries again, and takes a sick copy out.
+
+00:00:43.667 --> 00:00:48.505
+Tom looks after this shop. Its name is Wheelhouse, and it sells bicycle parts.
+
+00:00:49.205 --> 00:00:53.435
+The shop asks a second program for the delivery day: the delivery service.
+
+00:00:54.135 --> 00:01:00.142
+This service runs two times, as copy A and copy B. Each copy reads the day from a timetable.
+
+00:01:01.342 --> 00:01:06.326
+Tom starts all of this on his laptop. Then he stops the timetable of copy B, with pause.
+
+00:01:07.026 --> 00:01:11.686
+Now he asks copy B for a day, and he gives curl a limit of ten seconds.
+
+00:01:12.786 --> 00:01:17.688
+Ten seconds later, not one byte is there, and copy B did not say that it has a problem.
+
+00:01:18.888 --> 00:01:23.467
+Then Tom asks for its health page. Copy B answers at once: ok.
+
+00:01:24.167 --> 00:01:28.733
+The health page does not read the timetable, so the light of copy B stays green.
+
+00:01:30.933 --> 00:01:36.987
+But why does one slow copy stop the full shop? It has four workers, for four pages at a time.
+
+00:01:37.687 --> 00:01:41.933
+Each page needs one worker, from the first moment to the last one.
+
+00:01:43.033 --> 00:01:48.765
+An order goes to copy A or to copy B. From copy A, the answer comes at once.
+
+00:01:49.465 --> 00:01:54.535
+With copy B, the worker waits. The next order can take the next worker, and so on.
+
+00:01:55.935 --> 00:02:01.218
+Tom sends twenty orders at the same moment. Five are sent, and then all four workers wait.
+
+00:02:02.518 --> 00:02:06.456
+Even the front page gives no answer now, and it does not need a delivery day.
+
+00:02:08.656 --> 00:02:14.391
+Look at the line in the shop that asks for the day. It says what to ask, and no more.
+
+00:02:15.091 --> 00:02:19.719
+It does not say how long to wait. So a worker can wait for hours.
+
+00:02:20.919 --> 00:02:26.310
+A time limit is this missing part: the longest time that a caller waits for an answer.
+
+00:02:27.710 --> 00:02:32.308
+With a limit of one second, the worker stops the call after one second.
+
+00:02:33.508 --> 00:02:38.389
+The worker gets an error in place of a day, but the next customer can have this worker.
+
+00:02:40.589 --> 00:02:43.466
+Where do you put this limit? Tom sees two places.
+
+00:02:44.166 --> 00:02:49.552
+The first place is a library in each app: ready code that adds limits to the calls.
+
+00:02:50.652 --> 00:02:55.468
+But each language needs a different library, and each change needs a new build of the app.
+
+00:02:56.668 --> 00:03:02.087
+The second place is outside the app: one helper beside each app, which makes its calls.
+
+00:03:03.387 --> 00:03:08.624
+The helper is the same for all languages, and its settings are in a file, not in the app.
+
+00:03:10.824 --> 00:03:14.828
+In an office, a worker needs a delivery day from a transport company.
+
+00:03:15.528 --> 00:03:20.445
+The worker does not call. An assistant sits beside the worker and makes all the calls.
+
+00:03:21.145 --> 00:03:24.386
+The worker only says what is needed: ask them for the day.
+
+00:03:25.086 --> 00:03:30.030
+The assistant calls the first person of the company. It rings and rings, and nobody answers.
+
+00:03:32.230 --> 00:03:36.680
+After one minute, the assistant hangs up and calls a different person of the same team.
+
+00:03:37.780 --> 00:03:42.667
+This person answers, and the worker gets the day. The worker does not know of the first call.
+
+00:03:43.367 --> 00:03:47.662
+After three failed calls to the first person, the assistant stops for some time.
+
+00:03:48.862 --> 00:03:53.156
+All calls go to the others now. Later, the assistant tries the first person again.
+
+00:03:53.856 --> 00:03:59.702
+An assistant understands the talk. The helper of an app sees less: address, status and time.
+
+00:04:01.902 --> 00:04:04.555
+For an app, this assistant is a proxy.
+
+00:04:05.255 --> 00:04:09.307
+A proxy is a program that stands between a caller and a service.
+
+00:04:10.607 --> 00:04:14.305
+It takes the request, makes the real call, and brings the answer back.
+
+00:04:15.605 --> 00:04:19.827
+So the time limit can live in the proxy, and the shop stays as it is.
+
+00:04:20.527 --> 00:04:25.980
+Tom takes the proxy Envoy, because it is free, and because many service meshes use it.
+
+00:04:26.680 --> 00:04:31.180
+Envoy does what one file says. We read this file from the top to the bottom.
+
+00:04:33.380 --> 00:04:35.467
+The first word in the file is listener.
+
+00:04:36.167 --> 00:04:40.394
+A listener is the door of Envoy: the address and the port where requests come in.
+
+00:04:41.794 --> 00:04:44.250
+Tom has one listener, on port ten thousand.
+
+00:04:45.350 --> 00:04:50.623
+Behind the door, a filter reads the request as HTTP: its address and its method.
+
+00:04:51.323 --> 00:04:54.774
+Without a listener, Envoy runs, but no request can come in.
+
+00:04:56.974 --> 00:05:01.416
+Now the request is in. Where does it go? The route decides this.
+
+00:05:02.116 --> 00:05:06.951
+A route is a rule: when the address of a request fits, send it to this group.
+
+00:05:08.351 --> 00:05:12.853
+The rule of Tom fits each address, because each address begins with a slash.
+
+00:05:13.553 --> 00:05:16.498
+So all requests go to the group with the name delivery.
+
+00:05:17.598 --> 00:05:22.194
+A larger shop has more routes, for example one for payments and one for the stock.
+
+00:05:24.394 --> 00:05:29.373
+This group is called a cluster. In Envoy, a cluster is a list of copies of one service.
+
+00:05:30.673 --> 00:05:34.973
+The cluster delivery has two addresses: copy A and copy B.
+
+00:05:35.673 --> 00:05:40.286
+Envoy takes turns: one request goes to copy A, and the next one goes to copy B.
+
+00:05:41.586 --> 00:05:45.650
+Be careful with this word. A cluster in Kubernetes is a group of servers.
+
+00:05:46.850 --> 00:05:50.578
+So a request has a short way now: listener, route, cluster, copy.
+
+00:05:52.778 --> 00:05:58.134
+Tom lets the timetable of copy B run again, so both copies are good.
+
+00:05:58.834 --> 00:06:03.620
+Then he starts the proxy. A second file for Docker Compose adds Envoy to the shop.
+
+00:06:04.920 --> 00:06:10.505
+He sends two requests to port ten thousand. Copy A answers, and then copy B answers.
+
+00:06:11.905 --> 00:06:16.592
+One line changed for the shop: it calls the address of Envoy, not the address of the service.
+
+00:06:17.692 --> 00:06:20.421
+The code of the shop is the same, and nobody built it again.
+
+00:06:22.621 --> 00:06:26.385
+Now the time limit. Tom has two numbers in the file.
+
+00:06:27.085 --> 00:06:31.614
+The full request has three seconds. After this time, the shop gets an error.
+
+00:06:32.814 --> 00:06:37.488
+But one try has only one second. So time is left for a second try.
+
+00:06:38.788 --> 00:06:42.643
+Without these lines, Envoy still has a limit: it waits fifteen seconds.
+
+00:06:43.743 --> 00:06:47.012
+For a page of a shop, this is too long, so write your own number.
+
+00:06:49.212 --> 00:06:54.069
+Tom stops the timetable of copy B again, and he measures the time of each request.
+
+00:06:54.769 --> 00:06:58.591
+The first request goes to copy A, and the answer is there at once.
+
+00:06:59.291 --> 00:07:04.345
+The second request goes to copy B. One second goes by, and no answer comes.
+
+00:07:05.645 --> 00:07:10.327
+Now Envoy makes a retry: it sends the same request one more time, to the other copy.
+
+00:07:11.627 --> 00:07:16.594
+Copy A answers. The full request took about one second, and it is a success.
+
+00:07:17.794 --> 00:07:22.331
+Without the retry, this customer gets an error. With it, the customer only waits a little.
+
+00:07:24.531 --> 00:07:29.768
+A retry looks free, but it has a price: more work for a service that is slow already.
+
+00:07:30.468 --> 00:07:34.043
+Think of three calls in a row, and each one makes three tries.
+
+00:07:34.743 --> 00:07:38.447
+Then one click can become twenty-seven calls to the last service.
+
+00:07:39.747 --> 00:07:45.065
+And a retry must be safe. The question for a delivery day only reads, so it is safe.
+
+00:07:46.165 --> 00:07:50.905
+A payment is different. Maybe the first try took the money, and only its answer is late.
+
+00:07:51.605 --> 00:07:56.564
+Then a retry pays two times. So do not repeat a payment without a protection against this.
+
+00:07:57.664 --> 00:08:03.507
+This protection is a key: one number for each payment. The service then knows the second try.
+
+00:08:05.707 --> 00:08:10.012
+But the next requests also wait for one second. Envoy can do better.
+
+00:08:10.712 --> 00:08:15.512
+It counts the failed answers of each copy. A silent try counts as a failure too.
+
+00:08:16.712 --> 00:08:21.890
+After three failures, one after the other, Envoy takes copy B out for thirty seconds.
+
+00:08:23.390 --> 00:08:27.164
+This is outlier detection: it finds the copy that is not like the others.
+
+00:08:28.264 --> 00:08:31.269
+All requests go to copy A now, and nobody waits.
+
+00:08:31.969 --> 00:08:37.223
+After this time, Envoy tries copy B again. If it still fails, it stays out for longer.
+
+00:08:39.823 --> 00:08:44.243
+Tom sends more requests. Two more are slow, and then each answer comes at once.
+
+00:08:45.543 --> 00:08:50.131
+What does Envoy think now? It has an admin page on port ninety-nine oh one.
+
+00:08:50.831 --> 00:08:55.119
+Tom asks this page for its clusters, and he keeps only the names and the flags.
+
+00:08:56.319 --> 00:09:00.612
+Copy A is healthy. Copy B has the flag: failed outlier check.
+
+00:09:02.012 --> 00:09:06.356
+Remember its health page. It still says ok, but Envoy looks at the real answers.
+
+00:09:08.556 --> 00:09:14.219
+Now the test from the start: twenty orders at the same moment, with copy B still sick.
+
+00:09:14.919 --> 00:09:18.356
+All twenty are sent, and this took a small part of one second.
+
+00:09:19.656 --> 00:09:23.673
+The front page is open too, because no worker waits for copy B now.
+
+00:09:24.373 --> 00:09:28.673
+The timetable of copy B is still stopped. Tom repaired nothing there.
+
+00:09:29.773 --> 00:09:33.979
+The proxy only keeps the fault small, so Tom has time to look for the cause.
+
+00:09:36.179 --> 00:09:40.965
+This is the way of one request in one picture: receive, choose, send.
+
+00:09:41.665 --> 00:09:47.020
+Receive: the listener takes the request at its port, and the HTTP filter reads its address.
+
+00:09:47.720 --> 00:09:51.162
+Choose: the route finds the group, and it gives the request its limits.
+
+00:09:51.862 --> 00:09:56.487
+Send: the cluster picks a copy. When a try fails, the next one goes to another copy.
+
+00:09:57.187 --> 00:10:01.300
+Outlier detection watches all answers, and it takes a sick copy out of the list.
+
+00:10:03.500 --> 00:10:09.491
+So far, one proxy stands in front of one service, and Tom changed one address by hand.
+
+00:10:10.191 --> 00:10:15.088
+In Kubernetes, the shop runs in a Pod: a small box around its container.
+
+00:10:16.288 --> 00:10:21.098
+A mesh can put a second container into this Pod: the proxy. This is a sidecar.
+
+00:10:22.498 --> 00:10:25.739
+The name comes from the small seat at the side of a motorcycle.
+
+00:10:26.439 --> 00:10:30.925
+Network rules in the Pod send each call of the shop through the proxy first.
+
+00:10:32.225 --> 00:10:36.448
+So the shop keeps its old address, and it does not know that a proxy is there.
+
+00:10:38.648 --> 00:10:42.818
+Now each service gets such a proxy: the shop, the payments, the stock.
+
+00:10:43.718 --> 00:10:47.311
+Forty services with some copies each have more than one hundred proxies.
+
+00:10:48.011 --> 00:10:52.432
+Nobody writes a file for each of them by hand. One program does it: the control plane.
+
+00:10:53.732 --> 00:10:57.728
+Tom gives his rules to the control plane, and it sends the settings to all proxies.
+
+00:10:59.028 --> 00:11:02.556
+All the proxies together with their control plane are a service mesh.
+
+00:11:04.056 --> 00:11:09.148
+All calls go through the proxies. So they can also encrypt them against strangers, and count them.
+
+00:11:09.848 --> 00:11:15.160
+Istio and Linkerd are two service meshes that you meet frequently in companies.
+
+00:11:17.360 --> 00:11:23.496
+A mesh is also work, and each proxy needs memory and some time. So ask three questions.
+
+00:11:24.196 --> 00:11:27.163
+Do you have one app that calls one or two services?
+
+00:11:27.863 --> 00:11:32.930
+Then write a time limit into the code. This is one short setting for each call.
+
+00:11:34.030 --> 00:11:36.563
+Do you have a few services, all in one language?
+
+00:11:37.263 --> 00:11:41.627
+Then one shared library is enough. It sets the limits for all of them.
+
+00:11:42.727 --> 00:11:47.342
+Do you have many services, more than one language, and a team that can look after a mesh?
+
+00:11:48.042 --> 00:11:52.665
+Then a service mesh is right, because one place has the rules for all calls.
+
+00:11:54.865 --> 00:11:59.077
+Some rules help you with each proxy, and also without one.
+
+00:11:59.777 --> 00:12:04.345
+Set a time limit for each call, because a call with no limit can hold your workers.
+
+00:12:05.045 --> 00:12:09.917
+Give one try less time than the full request, because the retry needs time too.
+
+00:12:10.617 --> 00:12:15.092
+Run three copies or more, because the good copies must do the work of the sick one.
+
+00:12:15.792 --> 00:12:20.166
+Do not repeat a payment without protection, because the customer can pay two times.
+
+00:12:20.866 --> 00:12:24.956
+Do not set many retries, because they give more work to a slow service.
+
+00:12:25.656 --> 00:12:31.487
+And do not open the admin page to the network. It has no login, and it can stop the proxy.
+
+00:12:33.687 --> 00:12:38.583
+Ben orders his chain again, and copy B of the delivery service is still sick.
+
+00:12:39.283 --> 00:12:43.109
+The proxy waits for one second, and then it asks copy A.
+
+00:12:43.809 --> 00:12:49.521
+Ben reads: order sent, delivery on Thursday. He does not know that a copy is sick.
+
+00:12:50.221 --> 00:12:54.150
+Each call has a limit, a second try, and a way around the sick copy.
+
+00:12:54.850 --> 00:12:59.612
+Now find one call from your own app to a different service, and look for its time limit.
+
+00:13:00.312 --> 00:13:05.416
+If it has none, set one today. This one number keeps the other pages of your app open.

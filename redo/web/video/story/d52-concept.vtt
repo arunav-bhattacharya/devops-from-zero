@@ -1,0 +1,457 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.074
+On Saturday evening, Priya orders a book about plants. The shop says: order not possible.
+
+00:00:07.274 --> 00:00:12.392
+The disk of the order database became full at noon, so the shop cannot save new orders.
+
+00:00:13.092 --> 00:00:18.935
+The team has an alarm for exactly this. But nobody gets a call, and nobody comes until Monday.
+
+00:00:20.235 --> 00:00:24.650
+The alarm asks for a number with an old name. The new name is a little longer.
+
+00:00:25.350 --> 00:00:30.512
+So it finds no number, and no error comes. On its page, the alarm stays green.
+
+00:00:31.812 --> 00:00:34.960
+The cure: let each alarm ring one time, before you need it.
+
+00:00:36.160 --> 00:00:40.065
+Prometheus finds the problem, and Alertmanager decides who gets the call.
+
+00:00:40.765 --> 00:00:44.582
+In this video, you write an alarm, test it, and send it to the right person.
+
+00:00:46.782 --> 00:00:52.785
+On Monday morning, Leo finds the full disk. He removes old files, and the shop saves orders again.
+
+00:00:53.485 --> 00:00:56.077
+Then he wants to know why nobody got a call.
+
+00:00:57.177 --> 00:01:02.262
+Prometheus collects the numbers of each server. An alarm is a rule for one of these numbers.
+
+00:01:03.462 --> 00:01:09.049
+He opens the page with the alarms in Prometheus. The rule is there, and it is green.
+
+00:01:10.149 --> 00:01:14.962
+Its name is DiskAlmostFull. It must ring when less than ten percent of the disk is free.
+
+00:01:15.662 --> 00:01:19.489
+On Saturday, the disk had nothing free. So why did the rule stay green?
+
+00:01:22.389 --> 00:01:28.256
+Leo has the same setup on his laptop. Four files start the shop, Prometheus and the alarms.
+
+00:01:28.956 --> 00:01:34.847
+Here the order database has a very small disk: one hundred megabytes. Its name is /orders.
+
+00:01:35.947 --> 00:01:40.365
+The rule asks for the free bytes of this disk, with the name node_filesystem_avail.
+
+00:01:41.065 --> 00:01:43.955
+Leo sends only this name to Prometheus, with no limit.
+
+00:01:44.655 --> 00:01:48.962
+The answer is: no rows. Prometheus has no number with this name.
+
+00:01:50.262 --> 00:01:54.814
+For Prometheus, this is not an error. No number is under the limit, so the rule stays green.
+
+00:01:57.614 --> 00:02:03.450
+Where does this number come from? The node exporter gives it, a small program on each server.
+
+00:02:04.550 --> 00:02:09.023
+Leo opens its page, and looks for the free space of the disk /orders.
+
+00:02:09.723 --> 00:02:15.332
+He finds one line with a number. The e and the eight mean: move the point eight places.
+
+00:02:16.732 --> 00:02:22.274
+It is about one hundred and five million. But the name is longer: it ends with the word bytes.
+
+00:02:23.574 --> 00:02:28.108
+Since version zero point sixteen, the node exporter writes the unit into the name.
+
+00:02:28.808 --> 00:02:34.418
+Leo copied his rule from an old article, with the old name. So the rule never worked, not one day.
+
+00:02:35.718 --> 00:02:40.472
+He asks again with the new name, and he gets a number: about one hundred and five million bytes.
+
+00:02:43.172 --> 00:02:47.147
+Think of a hospital at night. A small device stands at each bed.
+
+00:02:47.847 --> 00:02:52.444
+It measures one thing, for example the heart. When the number is bad, it beeps.
+
+00:02:53.144 --> 00:02:56.481
+The device does not know who must come. It can only beep.
+
+00:02:57.681 --> 00:03:02.162
+The beep arrives at the desk of the nurses, and the desk decides who gets the call.
+
+00:03:02.862 --> 00:03:08.244
+For the heart, it calls the doctor at once. An empty bottle goes on the list for the morning.
+
+00:03:09.444 --> 00:03:14.713
+After a power fault, twenty devices beep. The doctor gets one call, not twenty.
+
+00:03:17.513 --> 00:03:21.406
+The rule in Prometheus is the device at the bed. Alertmanager is the desk.
+
+00:03:22.606 --> 00:03:25.250
+Twenty beeps and one call: this is called grouping.
+
+00:03:25.950 --> 00:03:31.607
+A note at a bed says: planned test, do not call. This is called a silence.
+
+00:03:32.807 --> 00:03:36.568
+One thing is different. A nurse sees a device that is not connected.
+
+00:03:37.268 --> 00:03:40.036
+Alertmanager does not see a rule that can never ring.
+
+00:03:41.336 --> 00:03:43.316
+So you must test each rule yourself.
+
+00:03:46.016 --> 00:03:52.224
+How does a number become an alarm? Leo tries it first with a question to Prometheus, a query.
+
+00:03:53.424 --> 00:03:59.398
+He divides the free bytes by the size of the disk. The result is almost one: the disk is empty.
+
+00:04:00.098 --> 00:04:04.820
+Then he adds the limit: smaller than zero point one, so less than ten percent free.
+
+00:04:05.920 --> 00:04:11.015
+Now the answer is no rows. This is good news, because this disk is not full.
+
+00:04:11.715 --> 00:04:15.510
+When a row comes, the alarm begins. Each row is one alarm.
+
+00:04:16.710 --> 00:04:19.892
+This is called an alert rule: a query with a limit.
+
+00:04:21.192 --> 00:04:25.641
+But the old name also gives no rows. A healthy disk and a wrong name look the same.
+
+00:04:28.541 --> 00:04:34.073
+The rule stands in a file. Behind alert is its name, and behind expr is the query.
+
+00:04:34.773 --> 00:04:40.713
+A label is a pair of a name and a value. The label severity says how urgent the alarm is.
+
+00:04:42.013 --> 00:04:47.615
+Here the value is page: call a person now. The other value is ticket: read it in the morning.
+
+00:04:48.815 --> 00:04:52.911
+The summary is the text of the message. Prometheus puts the number into it.
+
+00:04:54.011 --> 00:04:59.508
+In the file, the query still has the old names. Leo does not repair them now.
+
+00:05:00.208 --> 00:05:02.357
+First he wants a test that finds such a fault.
+
+00:05:03.557 --> 00:05:06.896
+One line is still open: the word for, with two minutes.
+
+00:05:09.096 --> 00:05:13.884
+The word for gives a time. Here, the disk must stay under the limit for two minutes.
+
+00:05:14.984 --> 00:05:19.517
+Why? A program can write a large file, and delete it after a few seconds.
+
+00:05:20.216 --> 00:05:24.884
+Nobody has to get up at night for this. So an alarm has three states.
+
+00:05:25.984 --> 00:05:31.099
+With no row, it is inactive. With the first row it is pending: it waits.
+
+00:05:31.799 --> 00:05:35.332
+After two minutes it is firing, and now the alarm goes out.
+
+00:05:36.632 --> 00:05:40.123
+If the row goes away before that, the clock goes back to zero.
+
+00:05:42.823 --> 00:05:47.756
+Now to the test. Prometheus has a tool for its files, with the name promtool.
+
+00:05:48.456 --> 00:05:53.030
+Leo asks it to check the file. The answer is: success, two rules found.
+
+00:05:54.130 --> 00:05:58.207
+The second one, CopyDown, rings when a copy of the shop does not answer.
+
+00:05:58.907 --> 00:06:03.364
+But the first rule still has the old names, and promtool finds nothing wrong.
+
+00:06:04.564 --> 00:06:08.705
+This check reads only the form of the file. It does not know which names exist.
+
+00:06:11.505 --> 00:06:17.062
+A rule test is a small file with invented numbers, and with the alarm that must come.
+
+00:06:18.262 --> 00:06:23.574
+Leo writes one number of free space for each minute: fifty, fifty, and then only five.
+
+00:06:24.274 --> 00:06:28.157
+The disk has one hundred. So from minute two on, it is under the limit.
+
+00:06:29.257 --> 00:06:33.013
+At minute three, it is too early. The test expects no alarm.
+
+00:06:33.713 --> 00:06:37.679
+At minute five, the test expects DiskAlmostFull, with its text.
+
+00:06:38.879 --> 00:06:42.508
+The test needs no real disk, and it plays the five minutes in less than a second.
+
+00:06:45.108 --> 00:06:49.063
+Now the important question: which names does Leo write into the test?
+
+00:06:49.763 --> 00:06:55.500
+If he copies them from the rule, both have the same fault. The green test then proves nothing.
+
+00:06:56.800 --> 00:07:01.588
+So he copies the names from the page of the node exporter. These names are real.
+
+00:07:02.288 --> 00:07:07.388
+He starts the test, and it fails: at minute five the alarm must come, and nothing came.
+
+00:07:08.688 --> 00:07:13.016
+This is what he wanted. The fault is visible, and it is not Saturday evening.
+
+00:07:14.216 --> 00:07:17.465
+He writes the new names into the rule. Now the test is green.
+
+00:07:18.665 --> 00:07:21.830
+Then he restarts Prometheus, and it reads the new rule.
+
+00:07:24.030 --> 00:07:27.373
+Now the rule can ring. But Prometheus does not call a person.
+
+00:07:28.073 --> 00:07:32.047
+It sends each firing alarm to another program: Alertmanager.
+
+00:07:33.247 --> 00:07:39.037
+Many Prometheus servers can use the same Alertmanager, so the rules for calls are in one place.
+
+00:07:40.137 --> 00:07:44.815
+In the file of Prometheus, two things are new: the folder with the alarms, and this address.
+
+00:07:45.515 --> 00:07:49.634
+Alertmanager answers three questions: who gets the message, when, and how often?
+
+00:07:52.434 --> 00:07:58.695
+The first question: who? A receiver is a place for messages, such as a pager, a chat or a mailbox.
+
+00:07:59.895 --> 00:08:05.733
+On his laptop, Leo has two receivers. Both are one small script that only prints the messages.
+
+00:08:06.433 --> 00:08:11.494
+A route decides which alarm goes to which receiver. It reads the labels of the alarm.
+
+00:08:12.694 --> 00:08:15.783
+Severity page goes to the pager, so a person gets a call now.
+
+00:08:16.483 --> 00:08:19.738
+All other alarms go to the tickets. Somebody reads them in the morning.
+
+00:08:20.838 --> 00:08:26.249
+The tool amtool can test a route. Leo asks for severity page, and the answer is: pager.
+
+00:08:28.849 --> 00:08:34.527
+Now the alarm must ring one time, on the full way. Leo writes a large file on the small disk.
+
+00:08:35.227 --> 00:08:39.061
+It has ninety-five megabytes, so only about five percent is free.
+
+00:08:40.161 --> 00:08:45.661
+Prometheus keeps its active alarms as a metric, ALERTS. Leo counts them: one alarm, pending.
+
+00:08:46.961 --> 00:08:48.722
+After two minutes, it is firing.
+
+00:08:49.422 --> 00:08:54.344
+About half a minute later, the message is at the pager: only four point nine percent is free.
+
+00:08:55.744 --> 00:08:59.105
+And the shop still takes orders. The alarm came before the damage.
+
+00:09:00.405 --> 00:09:03.276
+Leo deletes the file, because the test is over.
+
+00:09:03.976 --> 00:09:09.491
+On a real server, never fill the disk. Set the limit very high, and after the test set it back.
+
+00:09:12.191 --> 00:09:17.429
+The second question: when? Three copies of the shop run, and Leo stops two of them.
+
+00:09:18.129 --> 00:09:23.755
+The rule CopyDown gives two rows, one for each copy. So two alarms are firing.
+
+00:09:24.455 --> 00:09:28.559
+Alertmanager waits thirty seconds, and puts alarms with the same name into one group.
+
+00:09:29.759 --> 00:09:33.463
+Then one message goes out, with both alarms in it. This is grouping.
+
+00:09:34.763 --> 00:09:38.825
+It goes to the tickets, not to the pager, because the third copy still sells books.
+
+00:09:39.525 --> 00:09:43.224
+If fifty copies stop at one time, it is still one message.
+
+00:09:44.524 --> 00:09:49.029
+The third question: how often? While the fault stays, the message comes again every four hours.
+
+00:09:50.329 --> 00:09:51.817
+Leo starts the two copies again.
+
+00:09:54.017 --> 00:09:57.906
+Tonight, Leo installs a new version, and for a few minutes two copies are away.
+
+00:09:58.606 --> 00:10:01.944
+He knows that CopyDown rings then. So he makes a silence.
+
+00:10:02.644 --> 00:10:07.259
+A silence is a planned pause for one alarm. It has an end, a name and a reason.
+
+00:10:08.559 --> 00:10:13.593
+He stops the two copies. In Prometheus both alarms are firing, but no message comes.
+
+00:10:14.793 --> 00:10:18.901
+All other alarms still ring. A full disk calls him now too.
+
+00:10:19.601 --> 00:10:24.175
+After thirty minutes, the silence ends by itself. Nobody can forget to remove it.
+
+00:10:26.975 --> 00:10:32.586
+One problem stays. Some day the name changes again, or the node exporter stops.
+
+00:10:33.286 --> 00:10:36.759
+Then the rule gets no number, and it is quiet again.
+
+00:10:37.959 --> 00:10:44.204
+PromQL, the language of the queries, has a function for this: absent. It turns the answer around.
+
+00:10:44.904 --> 00:10:49.417
+When a number comes, it gives no rows. When no number comes, it gives one row.
+
+00:10:50.717 --> 00:10:53.673
+Leo tries it with the old name, and now he gets a row.
+
+00:10:54.773 --> 00:10:59.177
+So he writes one more rule: tell me when the number of the order disk is missing.
+
+00:10:59.877 --> 00:11:02.377
+Such a rule finds a wrong name on its first day.
+
+00:11:05.177 --> 00:11:10.254
+The shop of the team runs in a cluster, on Kubernetes. Prometheus runs there too, in a Pod.
+
+00:11:10.954 --> 00:11:15.331
+Leo can change a file in this Pod. But a new Pod starts without his change.
+
+00:11:16.631 --> 00:11:21.302
+So the rule must be an object, like a Deployment. The cluster keeps its objects.
+
+00:11:22.002 --> 00:11:27.023
+But Prometheus reads files, not objects. A program must stand between the two.
+
+00:11:28.223 --> 00:11:32.864
+Such a program is called an operator. It reads objects, and does the work of a person.
+
+00:11:34.164 --> 00:11:39.202
+The Prometheus Operator reads the object PrometheusRule, and makes a rule file for Prometheus.
+
+00:11:42.002 --> 00:11:47.394
+Leo sends his rule to the cluster with kubectl apply. The answer is: created.
+
+00:11:48.094 --> 00:11:52.506
+But on the page Rules of Prometheus, the rule is not there. And no error comes.
+
+00:11:53.806 --> 00:11:58.453
+Why? A cluster can have more than one Prometheus, and each one has its own rules.
+
+00:11:59.553 --> 00:12:03.814
+So this Prometheus looks only for rules with the label release and the value monitoring.
+
+00:12:05.114 --> 00:12:09.072
+Leo adds the label. About half a minute later, the rule is there.
+
+00:12:10.272 --> 00:12:12.522
+So after each apply, look at the page Rules.
+
+00:12:14.722 --> 00:12:17.249
+This is the full way, from the disk to a person.
+
+00:12:18.349 --> 00:12:23.797
+Watch: the node exporter gives the numbers, and Prometheus asks its rules every fifteen seconds.
+
+00:12:24.497 --> 00:12:28.831
+Sort: Alertmanager makes groups, looks for a silence, and takes the route.
+
+00:12:29.531 --> 00:12:32.400
+Call: the pager for now, the tickets for the morning.
+
+00:12:33.600 --> 00:12:38.188
+If one part is missing, the pager is silent. And this looks like good news.
+
+00:12:39.588 --> 00:12:41.744
+So one test must always go the full way.
+
+00:12:43.944 --> 00:12:47.517
+When do you need all this, and when is a simpler thing enough?
+
+00:12:48.217 --> 00:12:54.174
+For one server, an alarm of your cloud provider for the disk is enough. Let it ring one time too.
+
+00:12:55.374 --> 00:13:00.045
+Take Prometheus and Alertmanager when you have many servers, or numbers of your own app.
+
+00:13:00.745 --> 00:13:04.912
+If nobody has to do anything, you need no alarm. A graph is enough.
+
+00:13:06.112 --> 00:13:10.576
+And one check must come from outside, because a dead Prometheus cannot call you.
+
+00:13:12.776 --> 00:13:17.946
+Do this: let each rule ring one time, because a quiet rule can be a broken rule.
+
+00:13:18.646 --> 00:13:23.926
+Do this: copy the names for a test from the exporter, because the rule itself can be wrong.
+
+00:13:24.626 --> 00:13:29.955
+Do this: write an absent rule for each important number, because no number is not a good number.
+
+00:13:30.655 --> 00:13:36.297
+Do not do this: send all alarms to the pager. After ten useless calls, nobody listens.
+
+00:13:36.997 --> 00:13:41.991
+Do not do this: write a rule with no time. Then each short peak calls a person.
+
+00:13:42.691 --> 00:13:47.215
+And do not delete a rule for planned work. Make a silence, because it ends by itself.
+
+00:13:49.415 --> 00:13:53.240
+A few weeks later, on a Friday afternoon, the order disk is almost full again.
+
+00:13:53.940 --> 00:13:58.565
+But now the pager rings. Leo removes old files, and the disk has room.
+
+00:13:59.865 --> 00:14:05.124
+On Saturday evening, Priya orders her next book about plants. The shop says: order saved.
+
+00:14:06.424 --> 00:14:09.131
+Now it is your turn. Take one important alarm.
+
+00:14:09.831 --> 00:14:12.346
+Put its query into Prometheus, without the limit.
+
+00:14:13.446 --> 00:14:15.936
+If the answer is empty, this alarm can never ring.

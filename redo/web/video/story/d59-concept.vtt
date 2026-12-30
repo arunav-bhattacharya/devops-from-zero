@@ -1,0 +1,583 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.056
+Edith opens a letter from her bank: did you pay four hundred and eighty euros to Wheelhouse?
+
+00:00:06.756 --> 00:00:11.709
+She did not. A stranger used the card that she saved in your bicycle shop.
+
+00:00:12.409 --> 00:00:17.212
+The stranger got into a small program of the shop: the one that sends the newsletter.
+
+00:00:17.912 --> 00:00:21.918
+From there, one call went to the payment service, and the service took the money.
+
+00:00:22.618 --> 00:00:27.907
+It did not ask who calls, so this call looked like all other calls, and no error came.
+
+00:00:29.007 --> 00:00:34.885
+Istio gives each program a name that it must prove, and each service a list of callers.
+
+00:00:35.585 --> 00:00:40.843
+In this video, you see how to prove the name, hide the text, and say who may call the payments.
+
+00:00:43.043 --> 00:00:48.093
+Alice looks after the cluster of Wheelhouse: the servers on which Kubernetes runs the shop.
+
+00:00:48.793 --> 00:00:52.019
+She repeats the call in a small test cluster on her laptop.
+
+00:00:52.719 --> 00:00:56.228
+Three programs are enough: the checkout, the newsletter, and the payments.
+
+00:00:57.228 --> 00:01:00.612
+Each one runs in a Pod, the small house around a container.
+
+00:01:01.312 --> 00:01:06.293
+One file starts them, all in the namespace shop. In this test, no real money moves.
+
+00:01:06.993 --> 00:01:11.095
+Now she runs a command inside the Pod of the newsletter, as the stranger did.
+
+00:01:12.295 --> 00:01:17.100
+With the tool curl, she sends one call: take four hundred and eighty euros from Edith.
+
+00:01:18.300 --> 00:01:23.906
+The payment service answers: paid, with status two hundred. This number means: all is good.
+
+00:01:24.606 --> 00:01:26.679
+But a newsletter never has a reason to take money.
+
+00:01:28.879 --> 00:01:33.562
+What does the payment service know about this call? Alice reads its log.
+
+00:01:34.262 --> 00:01:38.808
+It has the amount and the customer. It does not say who sent the call.
+
+00:01:40.008 --> 00:01:43.829
+So the first hole is at the door: nobody asks the caller for a name.
+
+00:01:45.029 --> 00:01:48.532
+The second hole is on the way: the text of the call is open.
+
+00:01:49.732 --> 00:01:53.909
+These are two different faults, and each one needs its own cure.
+
+00:01:56.109 --> 00:02:00.568
+Two Pods talk over the network of the node: the server on which they run.
+
+00:02:01.268 --> 00:02:06.223
+A call is text. The text goes in small pieces from the one Pod to the other.
+
+00:02:06.923 --> 00:02:09.986
+A normal Pod does not see the calls of other Pods.
+
+00:02:11.086 --> 00:02:15.685
+But somebody who controls the node, or a part of the network, can read each call.
+
+00:02:16.885 --> 00:02:22.717
+Alice tests this. Her small script listens on the node, and then the checkout sends a call.
+
+00:02:23.417 --> 00:02:29.537
+One line comes, and it is easy to read: the customer is Edith, and the amount is there too.
+
+00:02:30.937 --> 00:02:34.628
+This is open text: a message that each reader on the way can read.
+
+00:02:36.828 --> 00:02:40.785
+The first hole needs a name for the caller. What can the payment service look at?
+
+00:02:41.485 --> 00:02:44.965
+Each call comes from an address. Can this be the name of the newsletter?
+
+00:02:45.665 --> 00:02:49.574
+Alice starts the newsletter again. The new Pod has a different address.
+
+00:02:50.774 --> 00:02:55.216
+Each Pod also has a label, a small sign such as app, checkout.
+
+00:02:55.916 --> 00:03:02.010
+But each person who writes a file can write this label. Alice starts a copy with the same sign.
+
+00:03:03.210 --> 00:03:08.639
+So an address changes, and a label can be copied. Alice deletes the copy again.
+
+00:03:09.339 --> 00:03:13.251
+The payments need a name that stays the same, and that nobody else can show.
+
+00:03:15.951 --> 00:03:18.266
+Think of a company with many offices.
+
+00:03:18.966 --> 00:03:24.252
+In the morning, each worker goes to the badge office, and the clerk checks who the person is.
+
+00:03:24.952 --> 00:03:29.224
+Then the worker gets a badge with a name. It is good for one day.
+
+00:03:30.324 --> 00:03:35.541
+Each office door has a reader. The badge proves the name of the person at the door.
+
+00:03:37.741 --> 00:03:43.157
+Now a worker of the newsletter stands at the door of the cash office, with a true badge.
+
+00:03:43.857 --> 00:03:49.669
+The reader knows the name now. But may this person go in? The badge does not say it.
+
+00:03:50.969 --> 00:03:56.192
+A list at the door says it. The name is not on the list, so the door stays closed.
+
+00:03:57.392 --> 00:04:01.043
+The worker of the checkout is on the list, and the door opens.
+
+00:04:01.743 --> 00:04:07.170
+A badge does not hide what people say in the corridor. Our cure also hides the text.
+
+00:04:09.370 --> 00:04:14.514
+The reader at the door must stand beside each app, and the code of the apps must not change.
+
+00:04:15.214 --> 00:04:21.480
+So a second program takes each call first. It is a proxy: it stands between caller and service.
+
+00:04:22.680 --> 00:04:29.094
+Many proxies with one program that looks after them are a service mesh. Istio is a free one.
+
+00:04:30.294 --> 00:04:35.210
+So a call goes from the app to its proxy, to the other proxy, and then to the other app.
+
+00:04:36.510 --> 00:04:39.469
+The proxy at the payments is like the reader at the door.
+
+00:04:40.169 --> 00:04:44.611
+The program that looks after all of them has the name istiod.
+
+00:04:45.711 --> 00:04:49.808
+It is like the badge office, and it also sends the rules to each proxy.
+
+00:04:52.008 --> 00:04:58.603
+Alice has the tool istioctl on her laptop. The project Istio makes this tool.
+
+00:04:59.303 --> 00:05:03.682
+One command installs the mesh in the cluster. A profile is a named set of parts.
+
+00:05:04.382 --> 00:05:09.349
+The profile minimal has one part, istiod. This is enough for the job.
+
+00:05:10.649 --> 00:05:15.338
+After a few seconds, istiod runs as one Pod in a namespace of its own.
+
+00:05:16.038 --> 00:05:18.884
+The shop does not change yet, because no app has a proxy.
+
+00:05:21.484 --> 00:05:25.592
+Which apps get a proxy? Alice marks the full namespace shop with a label.
+
+00:05:26.292 --> 00:05:30.695
+She looks at the Pods. Each one still has one container, and no proxy came.
+
+00:05:31.895 --> 00:05:38.775
+Why? Before Kubernetes makes a Pod, it shows the plan to istiod, and istiod adds the proxy.
+
+00:05:39.975 --> 00:05:44.294
+But a Pod that runs already has no plan any more. It stays as it is.
+
+00:05:45.394 --> 00:05:47.249
+So she starts all apps again.
+
+00:05:48.049 --> 00:05:51.829
+Now each Pod shows two of two: the app, and its proxy.
+
+00:05:53.129 --> 00:05:57.540
+Such a second container is a sidecar. The files of the apps did not change.
+
+00:05:59.740 --> 00:06:05.633
+Now the name. It must stay the same when a Pod starts again, so it cannot be in the Pod.
+
+00:06:06.733 --> 00:06:10.705
+Alice writes it into the cluster, as a thing of its own: newsletter.
+
+00:06:11.405 --> 00:06:15.417
+Then the app gets one line in its file: run with the name newsletter.
+
+00:06:16.617 --> 00:06:21.289
+Kubernetes calls this a service account: a name for a program, not for a person.
+
+00:06:22.489 --> 00:06:24.957
+The checkout has its own, and the payments too.
+
+00:06:25.657 --> 00:06:30.769
+Without this line, a Pod gets the account default. Then many apps have the same name.
+
+00:06:32.969 --> 00:06:38.012
+A name in a file is only a word. The newsletter can also say: I am the checkout.
+
+00:06:38.712 --> 00:06:43.868
+So Kubernetes puts a small pass into each Pod. The name of its service account is in it.
+
+00:06:45.068 --> 00:06:50.483
+Under the text stands a signature. Kubernetes calculates it from the text, with a secret key.
+
+00:06:51.683 --> 00:06:57.383
+Alice changes one letter of the name, and shows the pass to Kubernetes. The answer is no.
+
+00:06:58.783 --> 00:07:03.279
+The signature fits only the old text, and nobody else has the key to make a new one.
+
+00:07:03.979 --> 00:07:08.674
+This is a token. Anybody who reads it can act as the newsletter, so it stays in the Pod.
+
+00:07:09.774 --> 00:07:15.944
+The proxy shows its token to istiod, and so istiod knows that the name is true.
+
+00:07:18.144 --> 00:07:24.697
+The token is only for istiod. For its calls, the newsletter needs a badge to show to everybody.
+
+00:07:25.397 --> 00:07:30.832
+You know such a badge from a web server: a certificate, a small signed file with a name.
+
+00:07:31.932 --> 00:07:36.799
+A certificate can be public, because only its owner has the private key that belongs to it.
+
+00:07:37.999 --> 00:07:44.292
+Istiod is the office here. It signs a certificate for each proxy, with the name of its app.
+
+00:07:45.492 --> 00:07:50.004
+Alice looks at the certificate of the newsletter. The name in it is the service account.
+
+00:07:50.704 --> 00:07:54.985
+It is good for about one day. The proxy gets a new one before the old one ends.
+
+00:07:56.185 --> 00:08:00.586
+Why so short? If somebody steals the key, it is of use only for this time.
+
+00:08:02.786 --> 00:08:08.251
+Your browser uses TLS: a sealed envelope for the text, and a certificate from the web server.
+
+00:08:08.951 --> 00:08:13.536
+But the web server does not ask who you are. The payments must ask.
+
+00:08:14.236 --> 00:08:18.385
+So here both sides show a certificate: the caller, and the service.
+
+00:08:19.685 --> 00:08:23.928
+This is mutual TLS. Mutual means: each side to the other one.
+
+00:08:24.628 --> 00:08:28.268
+So the payments know the name of the caller, and the caller knows the payments.
+
+00:08:29.468 --> 00:08:33.819
+Alice listens on the node again, and the checkout sends the same call.
+
+00:08:34.519 --> 00:08:39.756
+Now nobody on the way can read the customer or the amount. The second hole is closed.
+
+00:08:41.156 --> 00:08:44.483
+The apps know nothing of this. Their proxies do all of the work.
+
+00:08:46.683 --> 00:08:52.196
+But not every program is in the mesh. The office of Wheelhouse has an old report program.
+
+00:08:52.896 --> 00:08:57.176
+It runs in a different namespace. Its Pod has one container, so it has no proxy.
+
+00:08:58.276 --> 00:09:02.003
+The report asks the payments for their version, and it still gets an answer.
+
+00:09:03.203 --> 00:09:07.844
+The proxy at the payments takes calls with a certificate, and also calls with none.
+
+00:09:08.544 --> 00:09:13.863
+Istio begins in this mode. Its name is permissive, because it permits both.
+
+00:09:15.063 --> 00:09:19.512
+That is good for the first days, because no old caller breaks. But it leaves a door open.
+
+00:09:21.712 --> 00:09:25.064
+Alice wants to close this door. Where does she write such a rule?
+
+00:09:25.764 --> 00:09:29.915
+Kubernetes keeps files of some kinds: a Pod, a Deployment, a Service.
+
+00:09:30.615 --> 00:09:36.857
+With no Istio, she asks for a rule about certificates. Kubernetes does not know this kind.
+
+00:09:38.057 --> 00:09:43.648
+The installation of Istio taught new kinds to the cluster. The answer now is: no rule found.
+
+00:09:44.848 --> 00:09:46.901
+So the word is known, and the list is empty.
+
+00:09:47.601 --> 00:09:52.186
+Istiod reads each file of these kinds, and tells the proxies what to do.
+
+00:09:53.286 --> 00:09:56.879
+So Alice writes one file, and she does not go to each proxy.
+
+00:09:59.079 --> 00:10:04.509
+The new kind has the name peer authentication. A peer is the program at the other side.
+
+00:10:05.209 --> 00:10:09.714
+One line is important: mode, strict. It means: only calls with a certificate.
+
+00:10:10.914 --> 00:10:14.230
+The file is for the full namespace shop. Alice applies it.
+
+00:10:15.130 --> 00:10:19.012
+The report asks again. Now the connection ends at once, and no answer comes.
+
+00:10:20.412 --> 00:10:23.958
+No status comes, because the proxy stops before it reads the call.
+
+00:10:24.658 --> 00:10:28.573
+So first find each caller that has no proxy. Then change to strict.
+
+00:10:29.273 --> 00:10:32.681
+Each call to the shop has a proven name now. Is Edith safe?
+
+00:10:35.581 --> 00:10:39.979
+Alice goes into the newsletter again, and she sends the same call as at the start.
+
+00:10:40.679 --> 00:10:44.884
+The payment service takes the money again. The status is two hundred.
+
+00:10:46.284 --> 00:10:50.125
+How can this be? The newsletter is in the mesh, and it has a true certificate.
+
+00:10:50.825 --> 00:10:55.171
+The stranger sits inside this program, so each call has its good name.
+
+00:10:55.871 --> 00:11:00.433
+Two questions look the same, but they are different. The first one is: who are you?
+
+00:11:01.533 --> 00:11:05.208
+Mutual TLS answers it. This is called authentication.
+
+00:11:06.408 --> 00:11:11.640
+The second one is: may you do this? This is called authorization, and nobody asks it yet.
+
+00:11:12.940 --> 00:11:15.416
+The reader at the door works. Only the list is missing.
+
+00:11:17.616 --> 00:11:23.134
+The list is a file too, of the kind authorization policy. A policy is a set of rules.
+
+00:11:23.834 --> 00:11:28.863
+It has three parts. For whom is it? For all Pods with the label app payments.
+
+00:11:29.963 --> 00:11:32.385
+What does it do? It allows calls.
+
+00:11:33.085 --> 00:11:37.599
+From whom? From one name: the service account checkout in the namespace shop.
+
+00:11:38.899 --> 00:11:42.344
+This is the same name that stands in the certificate of the checkout.
+
+00:11:43.044 --> 00:11:46.293
+The file has no line against the newsletter. Does it need one?
+
+00:11:47.393 --> 00:11:52.432
+No. When a service has an allow list, each caller that is not on it gets a no.
+
+00:11:53.732 --> 00:11:58.147
+This is safer than a list of bad names, because nobody knows the next stranger.
+
+00:12:00.347 --> 00:12:04.972
+Alice applies the policy, and she waits one minute. You see the reason soon.
+
+00:12:05.672 --> 00:12:11.246
+Then the newsletter sends its call one more time: access denied, four hundred and three.
+
+00:12:12.646 --> 00:12:17.027
+A status that begins with four means: the fault is in the question.
+
+00:12:17.727 --> 00:12:22.475
+Four hundred and three says it exactly: I understood you, but you may not do this.
+
+00:12:23.775 --> 00:12:28.412
+In strict mode, the report got no number at all, because nobody read its call.
+
+00:12:29.112 --> 00:12:32.157
+Here the proxy read the call, looked at the list, and said no.
+
+00:12:33.257 --> 00:12:37.135
+So the call never came to the payment program, and its log has no line for it.
+
+00:12:39.335 --> 00:12:45.628
+A rule that stops all callers is easy. The good caller must still work, so Alice tests it too.
+
+00:12:46.328 --> 00:12:50.224
+The checkout sends the same call: paid, with status two hundred.
+
+00:12:51.524 --> 00:12:55.426
+The log of the payments has one new line. It is the call of the checkout.
+
+00:12:56.126 --> 00:12:59.738
+Nobody changed the code of the payments, and nobody built it again.
+
+00:13:00.838 --> 00:13:04.521
+So the call of the newsletter had three answers: first two hundred.
+
+00:13:05.221 --> 00:13:08.142
+Then two hundred with a true name. And now a no.
+
+00:13:10.842 --> 00:13:16.563
+Why the minute? Each new connection costs work: both certificates go over, and both sides check.
+
+00:13:17.663 --> 00:13:21.937
+So two proxies keep a connection open, and they use it for the next calls.
+
+00:13:22.837 --> 00:13:26.764
+But a connection that was open before the change can still have the old rule.
+
+00:13:27.964 --> 00:13:33.168
+Alice tests this. She applies the list, waits twenty seconds, and sends ten calls.
+
+00:13:33.868 --> 00:13:37.404
+The first two still take the money, and the other eight get a no.
+
+00:13:38.804 --> 00:13:43.237
+She does it again, and waits sixty seconds. Now all ten get a no.
+
+00:13:44.537 --> 00:13:49.527
+Old connections end about forty-five seconds after a change. So wait one minute, then test.
+
+00:13:51.727 --> 00:13:55.900
+These are all the parts in one picture: decide, prove, check.
+
+00:13:56.900 --> 00:14:01.594
+Decide: Alice writes the files, and istiod sends them to the proxies.
+
+00:14:02.294 --> 00:14:07.193
+Prove: the service account is the name, and in mutual TLS the certificate proves it.
+
+00:14:07.893 --> 00:14:11.352
+Check: the proxy at the payments takes the name of the caller, and it reads the list.
+
+00:14:12.552 --> 00:14:15.804
+The checkout goes through all three. The newsletter stops at the last one.
+
+00:14:18.004 --> 00:14:22.486
+Is all safe now? No. Think of a stranger who gets into the checkout.
+
+00:14:23.186 --> 00:14:28.650
+Then the call has the name checkout, and the list says yes. This way is still open.
+
+00:14:29.950 --> 00:14:34.587
+The policy does not make a program safe. It makes the number of ways small.
+
+00:14:35.287 --> 00:14:38.497
+This works only when each app has its own service account.
+
+00:14:39.197 --> 00:14:44.381
+If the newsletter and the checkout share one account, they have one name, and the list is no help.
+
+00:14:45.581 --> 00:14:50.224
+And the payment program must still check the call: the amount, the order, and the customer.
+
+00:14:52.424 --> 00:14:57.468
+The next day, Alice has a new version of the payments. Her tests are green.
+
+00:14:58.168 --> 00:15:03.745
+But a test never knows all real customers. If the version has a fault, all of them feel it.
+
+00:15:04.445 --> 00:15:10.184
+Can only some customers try it first? The proxies see each call, so they can share the calls.
+
+00:15:11.484 --> 00:15:16.281
+First she tells the proxies: all calls go to version one. This rule is a route.
+
+00:15:16.981 --> 00:15:20.130
+Then she starts version two, and no call goes there.
+
+00:15:21.230 --> 00:15:26.451
+Without the route, the two Pods share all calls, so the new version gets about half at once.
+
+00:15:27.551 --> 00:15:30.535
+A new version with a small share is called a canary.
+
+00:15:31.735 --> 00:15:36.160
+The name comes from the bird that miners took with them. It showed bad air early.
+
+00:15:38.360 --> 00:15:44.502
+Now Alice changes two numbers in the file: ninety for version one, and ten for version two.
+
+00:15:45.202 --> 00:15:50.830
+Such a number is a weight: the share of one hundred calls. A fault then hits about ten of them.
+
+00:15:51.530 --> 00:15:56.196
+She counts one hundred calls: ninety-one go to version one, and nine to version two.
+
+00:15:57.596 --> 00:16:01.383
+The number is not exactly ten, because each call has its own chance.
+
+00:16:02.083 --> 00:16:06.871
+The list protects version two as well, because it has the same label: app payments.
+
+00:16:07.971 --> 00:16:13.068
+If version two makes errors, she sets its weight to zero, and all calls go to version one.
+
+00:16:13.768 --> 00:16:16.390
+If it is good, she gives it more, step by step.
+
+00:16:18.590 --> 00:16:23.123
+A mesh is work, and each proxy needs memory. So ask three questions.
+
+00:16:23.823 --> 00:16:26.689
+Do you only want to say which Pods may connect?
+
+00:16:27.389 --> 00:16:32.692
+Then a network policy of Kubernetes can be enough: a list of labels for a group of Pods.
+
+00:16:33.792 --> 00:16:38.865
+It works only if the network of your cluster reads such files. Not every one does.
+
+00:16:39.565 --> 00:16:44.347
+It looks at labels, and it does not encrypt. A Pod with a copied label gets in.
+
+00:16:45.447 --> 00:16:48.721
+Do you need a proven name, and encrypted calls between many services?
+
+00:16:49.421 --> 00:16:54.174
+Then use a mesh such as Istio, and plan a team that looks after it.
+
+00:16:55.274 --> 00:16:59.201
+Do you want only a canary? For this alone, a simpler tool is enough.
+
+00:17:01.401 --> 00:17:03.529
+Some rules help you with each mesh.
+
+00:17:04.229 --> 00:17:09.522
+Begin with permissive mode, and change to strict later, because old callers have no certificate.
+
+00:17:10.222 --> 00:17:14.353
+Give each app its own service account, because the account is its name.
+
+00:17:15.053 --> 00:17:19.042
+Write the first list for the service with the largest damage, for example the payments.
+
+00:17:19.742 --> 00:17:24.424
+Do not stop after mutual TLS, because a name alone refuses nobody in the mesh.
+
+00:17:25.124 --> 00:17:30.717
+Do not write the names from memory. With one wrong letter, the list shuts out the good caller too.
+
+00:17:31.417 --> 00:17:36.024
+And do not forget the restart, because a Pod with no proxy has no door that checks.
+
+00:17:38.224 --> 00:17:42.194
+The stranger is in the newsletter again, and calls the payments of Wheelhouse.
+
+00:17:42.894 --> 00:17:46.906
+The proxy reads the name in the certificate, and the name is not on the list.
+
+00:17:47.606 --> 00:17:53.274
+The call is refused, and no money moves. The next letter for Edith has no strange payment.
+
+00:17:53.974 --> 00:17:59.340
+Mutual TLS proves who calls and hides the text. The policy decides who may call.
+
+00:18:00.640 --> 00:18:03.957
+Now choose the service in your company that needs the most protection.
+
+00:18:04.657 --> 00:18:09.048
+Write a list of the programs that must call it. This list is your first policy.
