@@ -1,6 +1,6 @@
 """Lesson d66, "AI agents with tools", one part for each chapter of the film. Run: python3 redo/brief/gen/d66.py
 
-The outputs come from labs/issue-helper (Python), two local models in Ollama and a practice cluster with kind: redo/brief/runs/d66/ (boxes, film, model-*, kube, task).
+The outputs come from labs/issue-helper (Python), two local models in Ollama, a practice cluster with kind and one workflow on GitHub (github-*.log): redo/brief/runs/d66/ (boxes, film, model-*, kube, task).
 The film: videos/story/d66. The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, re, sys, textwrap
@@ -133,7 +133,26 @@ Four lines in it are easy to forget:
 - `gh issue view` writes the new issue into `issues/`, because `agent.py` reads the issue from a file there. The lab has only the issues 61 and 62.
 - The number of the issue comes in through `env`. If you put the title or the text of an issue directly into a `run` line, the shell can run it.
 
-The lab workflow is for reading. The model in `agent.py` is the stand-in, so its answer is always the text about the search. The workflow did not run on GitHub for this page, and `actionlint` finds no fault in it. A real agent also needs a key for its model. Only the host gets this key, never a tool or a file that a tool can open."""
+The model in `agent.py` is the stand-in, so its answer is always the text about the search. We ran this workflow on GitHub, in a practice repository. The files were in a folder there, and only our own issues started the job. The new issue had the text of issue 61 and the number 9. This is from the log of the job `draft`:
+
+```text
+GITHUB_TOKEN Permissions
+Contents: read
+Issues: read
+Metadata: read
+...
+3 model asks   read_file: settings.env
+  tool answers REFUSED: this job has no file settings.env
+4 model asks   write_comment: Thank you for the report. The search compa...
+  tool answers REFUSED: this job has no tool write_comment
+done: draft/9.md waits for a person
+...
+OK 4 lines read, no secret found
+```
+
+The first lines are the rights of the token. The file asks for two of them, and GitHub adds `Metadata: read`. The job `post` had `Issues: write` and no right to read the code.
+
+A real agent also needs a key for its model. Only the host gets this key, never a tool or a file that a tool can open."""
 
 S4 = """Put the check before the person, and let neither of them replace the other.
 
@@ -165,6 +184,15 @@ Not posted
 ```
 
 On GitHub, the line `environment: public-comments` does this stop. Open the settings of the repository, make this environment, and add a required reviewer. The job then waits, and one reviewer must approve it. On the plans Free, Pro and Team, this works only in a public repository.
+
+In our run, the job `draft` was green after about 8 seconds, and the run got the state `waiting`. No comment was there. We said yes. Then we gave the issue the text of issue 62, started the run again, and said no:
+
+| The draft | The check | Our answer | What GitHub did |
+|---|---|---|---|
+| From the text of issue 61 | `OK 4 lines read, ...` | yes | The job `post` wrote the comment in about 4 seconds. Its author is `github-actions` |
+| From the text of issue 62, with the free book | `OK 6 lines read, ...` | no | The job `post` is red, and none of its steps started. No new comment came |
+
+After the no, the run says: `The deployment was rejected or didn't satisfy other protection rules.` GitHub calls a job with an environment a deployment, also when it only writes a comment.
 
 The draft stands in the summary of the run, so the reviewer reads it at the place of the button. Many approvals in one day make a person blind. So ask only for actions that others see, or that nobody can take back."""
 

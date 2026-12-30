@@ -2,9 +2,8 @@
 
 A list of small things that are only right at the end. Each one has the lesson that found it.
 
-- `redo/content/course.json`: the text "This sample" is gone since 28 December ("The course has 84 lessons in 23 parts"). When the old videos go, take "The Manim style keeps the first version" out of "The voice and the videos".
 - d63: nobody had the name `textfix` on PyPI on 28 December 2026 in the evening. Look again on the day of the launch.
-- d02, d15, d30, d37, d65, d66: the runs in the repository `hello-devops`, if the owner says yes. Until then the pages say what did not run.
+- d02: the three output lines of `gh repo create` are from the source code of `gh`, and the page says so. The owner chose on 30 December not to create `hello-devops`. The other runs are done in `bookshop-practice` (d15, d30, d37, d65, d66 on 30 December: redo/brief/runs/<id>/github-*.log). Open for d65: one run with a real AWS role, and the approval of a code owner.
 - d14, d35, d13: the AWS texts have one place in the parts of each film (`d.TX`, `H.T`, `KIT.ident.T`), if a real account confirms them.
 - d61, d62: the Playground of Dynatrace, if the owner signs up.
 - Each film: the part `## Film` of its notes lists the movements to look at when the voice is there.
@@ -28,6 +27,9 @@ It left the network at about 12:20 on 28 December, in the middle of labs. Remove
 
 ## The boxes
 After each change of a box: `redo/tools/copybox.cjs` takes the text of the copy button, and `redo/tools/rightplace.py` plays a reader in the right folder with false tools. Last run on 28 December: 626 boxes; no valid box refuses to run. d21, d38, d52 and d54 have endless loops with false tools, so only their first boxes were in this test.
+
+## A note changed, the film did not
+A new word in `limits` or in a comment of a scene file makes a film look old for `filmq.py`. `redo/tools/samefilm.py <id>` compares the files with the last commit and moves the fingerprint, but only if the film is the same.
 
 ## Directly before the voice
 `redo/tools/cuecheck.sh` builds and opens all films: "0 faults". Last good run: 28 December 2026, 84 films.
@@ -53,3 +55,6 @@ Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/
 - The build of Cloudflare itself (Workers Builds) failed after 0 seconds; its log is only in the dashboard. One build is enough.
 - The author address of the 400 commits was changed to the noreply address of GitHub before the push. The commits with the old address are in the local branch `backup/redo-before-author-change`: never push it.
 - `course.json` has `core`: 24 films to watch first.
+
+## After the launch: 30 December 2026, the order "Do all 3"
+- The 69 old videos (style "Manim") are out of the site: 276 files, `content/videos/manim.json` and the choice "Video style". The site code still knows this style, and shows it only if a course has such videos. The files stay in the history of git (last commit with them: cac344ad).

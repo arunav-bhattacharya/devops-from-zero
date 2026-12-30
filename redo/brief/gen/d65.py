@@ -1,7 +1,7 @@
 """Lesson d65, "Check what an AI assistant writes", one part for each chapter of the film. Run: python3 redo/brief/gen/d65.py
 
 The outputs of Terraform 1.17.3 (container, AWS provider 6.75.0, invented keys), checkov 3.4.18, trivy 0.77.0, pytest, check_plan.py,
-PostgreSQL 18 and the two local models come from runs on the test Mac: redo/brief/runs/d65/ (terraform, trivy, film, boxes, ask, task, postgres). The film: videos/story/d65. The files of the reader: labs/check-the-answer.
+PostgreSQL 18 and the two local models come from runs on the test Mac (and checks.yaml from GitHub, github-*.log): redo/brief/runs/d65/ (terraform, trivy, film, boxes, ask, task, postgres). The film: videos/story/d65. The files of the reader: labs/check-the-answer.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -216,12 +216,32 @@ Then put the checks into the pipeline. This is the complete job of the lab:
 """ + code("checks.yaml") + """
 ```
 
-This job did not run on GitHub for this page. In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.
+We ran this job on GitHub, in a practice repository with no AWS account. The login step tried 12 times in about one minute, and then it stopped:
+
+```text
+Retry AssumeRole: reached max retries (12); giving up.
+Error: Could not assume role with OIDC: The web identity token
+provided could not be validated. ...
+```
+
+OIDC is the login with a signed pass from GitHub, the "web identity token". GitHub skipped all steps below the login, also `Form`, which needs no AWS. So this red job says nothing about the firewall rule. Read the name of the red step first.
+
+For practice with no AWS account, take the line `id-token` and the login step out of the file, and add `practice_override.tf`. Then all steps run, in about half a minute:
+
+| The pull request has | Form, scan, plan, tests | The step "Our own rule" | The job |
+|---|---|---|---|
+| Draft 1 | green | `DENY ... port 5432 is open for 0.0.0.0/0` | red |
+| Draft 2 | green | `OK 2 firewall rule(s) read, ...` | green |
+| Draft 3 | green | `OK 1 firewall rule(s) read, ...` | green |
+
+In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one. We did not run the job with a real role.
 
 A red job alone stops nobody. Two settings of the repository do it:
 
-1. Make the job a required status check for `main`. Then GitHub refuses the merge until the check is green.
+1. Make the job a required status check for `main`. Then GitHub refuses the merge until the check is green. In our run, the command `gh pr merge` answered: `the base branch policy prohibits the merge`.
 2. Write a `CODEOWNERS` file for `check_plan.py`, `test_check_plan.py`, `AGENTS.md` and the workflow, and require the approval of an owner.
+
+The second setting is necessary: we changed `checks.yaml` in the pull request itself, and GitHub ran the changed file at once.
 
 Know two exceptions. A required check that was skipped also counts as good. And administrators can pass the rules, if you do not switch on "Do not allow bypassing the above settings"."""
 

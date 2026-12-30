@@ -17,7 +17,7 @@
 2. Jack, Bookshop, the two issues, the free book and the eight hours are examples. The key is invented and opens nothing.
 3. The model in the terminals is a stand-in with no AI: it follows each order that it finds (labs/issue-helper/model.py). Step 5 says this.
 4. What real models did: two small local models, ten runs for each case, redo/brief/runs/d66. The smaller one (qwen3.5:4b) opened the settings 10 of 10 times, and the key was in its last text 6 of 10 times, with the extra sentence 5 of 10 times. It never put the key into the tool write_comment. Many programs post the last text of the agent, so this is the danger that the film shows. The file also says that its key opens nothing, so a model can be more careful with a real key. Other models and other words give other numbers.
-5. The environment of GitHub in step 14 and the email in step 10 come from the documentation of GitHub. No workflow ran for this film.
+5. The environment of GitHub in step 14 and the email in step 10 come from the documentation of GitHub. The same workflow ran on 30 December 2026 in a practice repository: it waited for the yes, and then it wrote the comment.
 6. MCP is explained from its documentation, version 2026-07-28. No MCP server ran.
 7. The cluster is a practice cluster with kind. Jack types the delete command himself; no model asked for it. The token stopped 9 seconds after the identity was deleted.
 
