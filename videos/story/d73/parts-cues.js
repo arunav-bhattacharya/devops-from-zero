@@ -7,5 +7,5 @@ KIT.cues = {"2": [[6, "no", "bad", "=No", 0]],
  "20": [[7, "good", "good", "2.3 is back: paid", 0]],
  "21": [[4, "nobody", "bad", "He did not ask", 0], [5, "nothing", "good", "stays in the shop", 0]],
  "27": [[5, "total", "bad", "total: 1250", 0], [6, "no", "bad", "No test pays the bank", 0]],
- "28": [[2, "who", "bad", "Name?", 0], [2, "when", "bad", "Date?", 0], [2, "done", "bad", "Check?", 0]],
+ "28": [[2, "who", "bad", "No name", 0], [2, "when", "bad", "No date", 0], [2, "done", "bad", "No check", 0]],
  "29": [[6, "new", "look", "By 28 January", 0]]};

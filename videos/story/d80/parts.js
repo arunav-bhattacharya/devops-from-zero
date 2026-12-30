@@ -111,3 +111,5 @@
     face: function (x, y, r, c, o) { return part(I.clock(x, y, r, c), q0(o)); }
   };
 })();
+// the prompt of zsh that waits, so that a terminal never stands empty: k.idle(x, y, w, o), (x, y) as in t.cmd
+KIT.idle = function (x, y, w, o) { return KIT.work.cmd(x, y, w, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + KIT.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', Object.assign({ now: [] }, o)); };

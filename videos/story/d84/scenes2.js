@@ -46,7 +46,7 @@
     var s = '', Z = 23, Q1 = "SELECT name, price FROM tool WHERE kind = 'hammer'", Q2 = 'SELECT code, value FROM voucher', X = 96, RX = 852, RW = 332, RH = 44, Y1 = 150, Y2 = 400, i, ch = Z * .6;
     s += V.q(0, X, Y1, Q1, 'shop', { on: 2, now: ['2@two', '3@first'], wait: '@two' }, { z: Z, h: 56 }) + V.q(0, X, Y2, Q2, 'shop', { on: 2, now: ['2@two', '3@second'], wait: '@two+300' }, { z: Z, h: 56 });
     s += V.ltx(X, Y1 - 18, 'Question 1', { on: 2, wait: '@two' }, 23, '#4A5670') + V.ltx(X, Y2 - 18, 'Question 2', { on: 2, wait: '@two+300' }, 23, '#4A5670');
-    s += V.hole(330, 230, 620, 130, 'One more word of SQL', { on: 1, off: 2, now: ['1@word'], wait: '@word' }, 34);
+    s += V.hole(330, 230, 620, 130, 'One more word of SQL', { on: 0, off: 2, now: ['1@word'] }, 34);
     // the empty list that a person wants, then the rows of the two answers
     var LY = 158, slot = function (j) { return LY + 58 + j * 50; }, R = [['BIRCH', '50', 2], ['MAPLE', '50', 2], ['OAK', '50', 2], ['claw hammer', '19.5', 1], ['rubber hammer', '14.0', 1]], from = function (j) { return j > 2 ? Y1 + 6 + (j - 3) * 50 : Y2 - 44 + j * 50; };
     s += V.hole(RX - 14, LY, RW + 28, 322, '', { on: 2, off: 3, wait: '@list' }) + V.ctx(RX + RW / 2, LY + 40, 'One list', { on: 2, off: 3, wait: '@list' }, 25);

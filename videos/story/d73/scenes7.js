@@ -4,8 +4,8 @@
 
   S[28] = function () {
     var s = '', X = [96, 566, 702, 874, 1184], RY = [276, 382, 488], H = 100, HY = 212;
-    s += V.card(240, 220, 800, 130, 'We must be more careful', o(1, '@careful', 3), 'bad', 44) + V.sign(1040, 220, 1, o(1, '@not', 3), 1.7) + V.card(96, 104, 454, 84, 'We must be more careful', o(3, 0), 'bad', 29) + V.sign(550, 104, 1, o(3, 0), 1.25);
-    ['Name?', 'Date?', 'Check?'].forEach(function (q, i) { s += V.hole(240 + i * 273, 390, 254, 120, q, o(2, ['@who', '@when', '@done'][i], 3), 36, 1); });
+    s += V.card(240, 220, 800, 130, 'A task for each cause', o(0, 0, '1@careful'), 0, 44) + V.card(240, 220, 800, 130, 'We must be more careful', o(1, '@careful', 3), 'bad', 44) + V.sign(1040, 220, 1, o(1, '@not', 3), 1.7) + V.card(96, 104, 454, 84, 'We must be more careful', o(3, 0), 'bad', 29) + V.sign(550, 104, 1, o(3, 0), 1.25);
+    ['No name', 'No date', 'No check'].forEach(function (q, i) { s += V.hole(240 + i * 273, 390, 254, 120, q, o(2, ['@who', '@when', '@done'][i], 3), 36, 1); });
     ['One name', 'One date', 'One check'].forEach(function (q, i) { s += V.card(574 + i * 208, 106, 194, 80, q, o(3, ['@name', '@date', '@check'][i]), 'ok', 27); });
     s += V.p('<rect class="own" x="96" y="' + HY + '" width="1088" height="52" rx="12" fill="#E3EAF5"/>' + ['Task', 'Name', 'By', 'How do we see it?'].map(function (q, i) { return text(X[i] + 18, HY + 35, q, V.fz(24, V.BLUE)); }).join(''), o(3, 0));
     var row = function (i, a, n, d, c, oa, on, od, oc) { var y = RY[i]; return V.sheet(96, y, 1088, H, '', oa) + V.p(a.map(function (q, j) { return text(X[0] + 18, y + (a.length > 1 ? 42 + j * 32 : 58), q, V.fz(24)); }).join(''), oa) + V.face(n, X[1] + 54, y + 38, 26, on) + V.cx(X[1] + 54, y + 88, n, on, 20) + V.p(text(X[2] + 18, y + 58, d, V.fz(25, V.BLUE)), od) + V.p(c.map(function (q, j) { return text(X[3] + 18, y + (c.length > 1 ? 42 + j * 32 : 58), q, V.fz(24, V.OK)); }).join(''), oc); };

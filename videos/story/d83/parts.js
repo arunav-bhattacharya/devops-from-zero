@@ -80,3 +80,5 @@
   k.known.add('globe', 'Region', '#4A7F9E', '<circle r="7.300" fill="none" stroke="#fff" stroke-width="1.700"/><path d="M-7.300,0 H7.300 M0,-7.300 c-4.600,4.400 -4.600,10.200 0,14.600 c4.600,-4.400 4.600,-10.200 0,-14.600" fill="none" stroke="#fff" stroke-width="1.500"/>');
   k.known.add('teashop', 'Teashop', '#5F7F4B', '<path d="M-6.500,-2 H4 V2.500 a4.500,4.500 0 0 1 -4.500,4.500 h-1.500 a4.500,4.500 0 0 1 -4.500,-4.500 Z" fill="#fff"/><path d="M4,-.500 h1.300 a2,2 0 0 1 0,4 H4" fill="none" stroke="#fff" stroke-width="1.600"/><path d="M-3.400,-4 q-1.200,-1.300 0,-2.600 M.6,-4 q-1.200,-1.300 0,-2.600" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"/>');
 })();
+// the prompt of zsh that waits, so that a terminal never stands empty: k.idle(x, y, w, o), (x, y) as in t.cmd
+KIT.idle = function (x, y, w, o) { return KIT.work.cmd(x, y, w, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + KIT.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', Object.assign({ now: [] }, o)); };

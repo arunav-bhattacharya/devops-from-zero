@@ -20,6 +20,7 @@
   var DOORS = [['search', 'A customer', 'types a word', 3, '@search', '@types', 'find'], ['sign-in', 'A customer', 'name and password', 4, '@sign', '@name', 'key'], ['picture upload', 'The team', 'sends a photo', 5, '@picture', '@sends', 'image'], ['office page', 'The office', 'reads all orders', 6, '@office', '@orders', 'dashboard']];
   S[14] = function () {
     var s = '', BX = 520, BW = 330, BY = 100, BH = 540, y = function (i) { return BY + 24 + 112 + i * 129; };
+    s += V.pill(BX + BW / 2, 330, 'What do we build?', 0, { on: 0, off: '1@shop' }, 34);
     s += part(V.hl(BX, BY, BW, BH, 24) + '<rect class="own" x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="24" fill="#EAF1FC" stroke="#6F97D6" stroke-width="3"/>' + k.known('nailbox', BX + 206, BY + 190, 104) + text(BX + 206, BY + 280, 'Nailbox', V.mid(32)), KP({ on: 1, now: ['1@shop'], wait: '@shop' }));
     s += part(V.cyl(986, 262, 198, 216, 'Database', '', ''), KP({ on: 1, now: ['1@database'], wait: '@database' })) + t.ar('M860,370 H962', [976, 370], { on: 1, now: [], wait: '@behind' }, NAVY) + V.ctx(1085, 520, 'Only the shop', { on: 1, wait: '@behind' }, 23, '#4A5670', 500) + V.ctx(1085, 552, 'goes to it', { on: 1, wait: '@behind' }, 23, '#4A5670', 500);
     s += V.pill(280, 370, 'Where does something come in?', 0, { on: 2, off: 3, now: ['2@outside'], wait: '@outside' }, 23) + part(V.doorD(BX, 404, 1.5), KP({ on: 2, off: 3, now: [], wait: '@door' })) + V.ctx(290, 430, 'Such a place is a door', { on: 2, off: 3, wait: '@door' }, 25);

@@ -38,7 +38,7 @@
     // two customers
     var ph = function (y, tea, q, id) { return V.phone(96, y, 190, 150, q, text(191, y + 104, tea, V.mid(26, 0, 700)) + text(191, y + 132, 'order', V.mid(20, V.MUT, 600)), 'Teashop'); };
     s += ph(148, 'Sencha', o(3, '@customers', 7)) + ph(328, 'Rooibos', o(3, '@customers', 7));
-    s += V.g('c3a', V.chipD('Sencha', 0, 24)) + V.g('c3b', V.chipD('Rooibos', 0, 24)); T.c3a = [[191, 240, 0], [4, '@order', { o: 1 }, 80, -200], [4, '@order', { x: 530, y: 418 }, 700], [4, '@order', { o: 0 }, 100]]; T.c3b = [[191, 420, 0], [4, '@order', { o: 1 }, 80, 200], [4, '@order', { x: 540, y: 520 }, 420], [4, '@order', { x: 984, y: 418 }, 420], [4, '@order', { o: 0 }, 100]];
+    s += V.g('c3a', V.chipD('Sencha', 0, 24)) + V.g('c3b', V.chipD('Rooibos', 0, 24)); T.c3a = [[191, 240, 0], [4, '@four', { o: 1 }, 80, -200], [4, '@four', { x: 530, y: 418 }, 700], [4, '@four', { o: 0 }, 100]]; T.c3b = [[191, 420, 0], [4, '@sencha', { o: 1 }, 80, 200], [4, '@sencha', { x: 540, y: 520 }, 420], [4, '@sencha', { x: 984, y: 418 }, 420], [4, '@sencha', { o: 0 }, 100]];
     s += V.row(A.G, 3, ['5004', 'Sencha'], o(4, '@sencha', '5@different')) + V.row(B.G, 3, ['5004', 'Rooibos'], o(4, '@rooibos', '5@different')) + V.row(A.G, 3, ['5004', 'Sencha'], o(5, '@different', '7'), 'bad') + V.row(B.G, 3, ['5004', 'Rooibos'], o(5, '@different', '7'), 'bad');
     s += V.pill(757, 534, 'The same number, two different orders', 'bad', o(5, '@order', 6), 26);
     s += V.pill(757, 534, 'Split brain', 'bad', o(6, '@split', 7), 38) + V.cx(757, 600, 'A person must repair it, order by order', o(6, '@person', 7), 26);

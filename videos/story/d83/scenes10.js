@@ -3,7 +3,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, I = k.ident, R = k.rights, d = k.d83, OK = d.OK, BAD = d.BAD;
 
   S[28] = function () {
-    var s = '', field = function (x, y, w, h, n, w0) { return part('<g class="own">' + I.R(x, y, w, h, 18, '#F6F8FC', '#C3CFE3', 2) + '</g>', KP({ on: 1, now: [], wait: w0 })) + part(text(x + 22, y + 40, n, { s: 'font-size:30px;font-weight:700;fill:#1F3A78' }), KP({ on: 1, now: [], wait: w0 })); };
+    var s = '', field = function (x, y, w, h, n, w0) { return part('<g class="own">' + I.R(x, y, w, h, 18, '#F6F8FC', '#C3CFE3', 2) + '</g>', KP({ on: 0, now: [] })) + part(text(x + 22, y + 40, n, { s: 'font-size:30px;font-weight:700;fill:#1F3A78' }), KP({ on: 1, now: [], wait: w0 })); };
     s += field(110, 118, 684, 146, 'Decide', '@decide') + field(110, 276, 684, 358, 'Work', '@work') + field(808, 118, 364, 516, 'Keep', '@keep');
     s += d.room(456, 128, 320, 126, 'top', { on: 2, now: ['2@top'], wait: '@top' }, { num: 0 }) + part(text(480, 208, 'makes accounts,', { s: 'font-size:23px' }) + text(480, 238, 'hangs the rule', { s: 'font-size:23px' }), KP({ on: 2, now: [], wait: '@makes' })) + part(text(132, 206, 'no shop runs in it', { c: 'k', s: 'font-size:23px' }), KP({ on: 2, now: [], wait: '@no' }));
     s += part('<path class="own" d="M616,256 V288" stroke="#2F4F96" stroke-width="5"/>', KP({ on: 2, now: [], wait: '@rule' })) + d.roof(456, 342, 320, { on: 2, now: ['2@rule', '7@guardrail'], wait: '@rule' }, { s: 'guard' });

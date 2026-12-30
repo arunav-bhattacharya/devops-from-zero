@@ -32,7 +32,7 @@
 
   S[7] = function () {
     k.dir = 'bookshop-recipes'; var s = '', T = F.term(96, 96, 1088, 3, 0, { on: 1, wait: '@quiet' }), RY = 268, i, B = { x: 640, w: 500 };
-    s += T.s + T.l(0, '$ docker stats --no-stream recipes-worker', { on: 2, now: ['2@docker'], wait: 0 }) + T.l(1, 'NAME             CPU %   ...', { on: 2, wait: '@measures' }) + T.l(2, 'recipes-worker   ' + F.CY('3.48%') + '   ...', { on: 2, now: ['2@three'], wait: '@measures' });
+    s += T.s + k.idle(108, T.Y(0), 1064, { on: 1, off: 2, wait: '@quiet' }) + T.l(0, '$ docker stats --no-stream recipes-worker', { on: 2, now: ['2@docker'], wait: 0 }) + T.l(1, 'NAME             CPU %   ...', { on: 2, wait: '@measures' }) + T.l(2, 'recipes-worker   ' + F.CY('3.48%') + '   ...', { on: 2, now: ['2@three'], wait: '@measures' });
     s += rack(96, RY, 1088, 208, 'recipes-worker', { on: 0 }); for (i = 0; i < 4; i++) s += part('<g transform="translate(' + (124 + i * 116) + ' ' + (RY + 56) + ')">' + F.pod('S', 108, 126) + '</g>', { on: 0, cls: 'keep' });
     var bar = function (y, a, b, f, c, o, now) { return part('<rect class="hl" x="' + (B.x - 14) + '" y="' + (y - 32) + '" width="' + (B.w + 28) + '" height="64" rx="13"/>' + tx(B.x, y - 6, a, 23, 'start', 700) + tx(B.x + B.w, y - 6, b, 23, 'end', 700, c) + own(R(B.x, y + 6, B.w, 18, 9, '#DDE5F1') + R(B.x, y + 6, Math.max(18, B.w * f), 18, 9, c)), KP(Object.assign({ now: now }, o))); };
     s += bar(RY + 88, 'Places taken', '1,000 of 1,000', 1, '#3F74CF', { on: 3, wait: '@full' }, ['3@full', '4@place']) + bar(RY + 154, 'Processor in use', 'about 35 of 1,000', .035, '#2F8487', { on: 2, wait: '@three' }, ['2@three', '3@nothing']);

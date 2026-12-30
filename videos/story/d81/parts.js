@@ -74,3 +74,5 @@
   P.K.DrugCounter = function (x, y, o) { return P.shadow(x, y, -26, 26, -9, 9) + box(x, y, -26, 26, -9, 9, 0, 29, { t: '#FFFFFF', l: '#DCE6E0', r: '#BCCFC4' }) + box(x, y, -28, 28, -10.5, 10.5, 29, 32, { t: '#F7F3EC', l: '#D8C9B4', r: '#C0AD95' }); };
 })();
 KIT.LINES['$ '] = '<tspan> </tspan>';      // an empty prompt
+// the prompt of zsh that waits, so that a terminal never stands empty: k.idle(x, y, w, o), (x, y) as in t.cmd
+KIT.idle = function (x, y, w, o) { return KIT.work.cmd(x, y, w, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + KIT.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>', Object.assign({ now: [] }, o)); };

@@ -24,4 +24,4 @@ KIT.cues = {"3": [[2, "size", "look", "How many reads in one second?", 0], [5, "
  "27": [[3, "nobody", "bad", "No log: nobody knows", 0], [4, "hold", "good", "The admin must not hold", 0], [7, "few", "good", "Few people", 0]],
  "28": [[2, "no", "good", "no shop runs in it", 0]],
  "29": [[6, "much", "bad", "too much for a team of three", 0]],
- "31": [[3, "no", "good", "As admin in production: no", 0], [6, "both", "look", "2. Where is the wall?", 0]]};
+ "31": [[3, "no", "look", "As admin in production: no", 0], [6, "both", "look", "2. Where is the wall?", 0]]};

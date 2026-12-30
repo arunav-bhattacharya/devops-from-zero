@@ -26,14 +26,14 @@
     s += V.arr('M746,290 H824', [840, 290], o(1, '@way'), NAVY, { w: 4 });
     // the customers
     [0, 1, 2].forEach(function (i) { var c = function (q, w, kind) { return V.sheet(96, PY(i), 230, 98, k.known('phone', 134, PY(i) + 49, 48) + text(170, PY(i) + 42, 'Order ' + (i + 1), V.fz(25, 0, 700)) + (w ? text(170, PY(i) + 76, w, V.fz(26, kind === 'bad' ? V.CLAY : V.OK, 700)) : ''), q, kind); }, last = i === 2;
-      s += last ? c(o(1, '@three', '2@saved')) + c(o(2, '@saved', '4@lost'), 'saved') + c(o(4, '@lost', 5), 'saved?', 'bad') + c(o(5, 0, '5@says')) + c(o(5, '@says+900'), 'saved', 'ok') : c(o(1, '@three', '2@saved')) + c(o(2, '@saved', 5), 'saved');
+      s += last ? c(o(1, '@three', '2@saved')) + c(o(2, '@saved', '4@lost'), 'saved') + c(o(4, '@lost', 5), 'saved?', 'bad') + c(o(5, 0, '5@db2+900')) + c(o(5, '@db2+900'), 'saved', 'ok') : c(o(1, '@three', '2@saved')) + c(o(2, '@saved', 5), 'saved');
       s += V.g('n12' + i, V.chipD('' + (i + 1), 0, 28)) + V.bl(X[0] + 26, ly(i), W - 46, 0, 'order ' + (i + 1), o(on[i][0], L(2, on[i][1], 0) + 460, last ? '4@dies' : 5), 0, 28); T['n12' + i] = [[300, PY(i) + 49, 0], [2, on[i][1], { o: 1 }, 50, -60], [2, on[i][1], { x: X[0] + 160, y: ly(i) }, 420], [2, on[i][1], { o: 0 }, 60]];
       s += V.g('q12' + i, V.chipD('' + (i + 1), 0, 28)); if (!last) { s += V.bl(X[1] + 26, ly(i), W - 46, 0, 'order ' + (i + 1), o(3, L(3, '@one', 0) + 500 + i * 420, 5), 0, 28); T['q12' + i] = [[X[0] + 180, ly(i), 0], [3, '@one', { o: 1 }, 50, i * 420 - 100], [3, '@one', { x: X[1] + 160 }, 500], [3, '@one', { o: 0 }, 60]]; }
       else T.q122 = [[X[0] + 180, ly(2), 0], [3, '@three', { o: 1 }, 50], [3, '@three', { x: 794 }, 800], [4, '@dies', { y: ly(2) + 130, o: 0 }, 500]]; });
     s += V.bl(X[0] + 26, ly(2), W - 46, 0, 'order 3', o(4, '@dies', 5), 0, 28);
     s += V.pill(792, 540, 'Order 3: not in db2, lost', 'bad', o(4, '@lost', 5), 30);
     // with the wait: order 3 alone
-    s += V.bl(X[0] + 26, ly(0), W - 46, 0, 'order 3', o(5, '@wait'), 0, 28) + V.g('w12', V.chipD('3', 0, 28)) + V.bl(X[1] + 26, ly(0), W - 46, 0, 'order 3', o(5, '@only'), 0, 28) + V.arr('M840,350 H764', [748, 350], o(5, '@db2'), '#3F8F5F', { a: 180, w: 4 }) + V.arr('M392,' + (PY(2) + 49) + ' H350', [334, PY(2) + 49], o(5, L(5, '@says', 0) + 700), '#3F8F5F', { a: 180, w: 4 });
+    s += V.bl(X[0] + 26, ly(0), W - 46, 0, 'order 3', o(5, '@wait'), 0, 28) + V.g('w12', V.chipD('3', 0, 28)) + V.bl(X[1] + 26, ly(0), W - 46, 0, 'order 3', o(5, '@only'), 0, 28) + V.arr('M840,350 H764', [748, 350], o(5, '@db2'), '#3F8F5F', { a: 180, w: 4 }) + V.arr('M392,' + (PY(2) + 49) + ' H350', [334, PY(2) + 49], o(5, L(5, '@db2', 0) + 700), '#3F8F5F', { a: 180, w: 4 });
     T.w12 = [[X[0] + 180, ly(0), 0], [5, '@wait', { o: 1 }, 60, 200], [5, '@wait', { x: X[1] + 160 }, 700], [5, '@wait', { o: 0 }, 60]];
     s += V.pill(792, 496, 'I have it', 'ok', o(5, '@db2', 6), 27);
     s += V.pill(640, 540, 'Synchronous', 'look', o(6, 0, 7, ['6@synchronous']), 40) + V.cx(640, 606, 'It counts only when both copies have it', o(6, '@counts', 7), 28);
@@ -43,7 +43,7 @@
 
   S[13] = function () {
     k.dir = V.DIR; k.shell = 'zsh'; var s = '', T = {}, B = V.two(300, 300), A = V.tt(96, 92, 1088, 176, o(1, 0, 6), { title: 'stand-in: two Postgres' }), R4 = V.R3.concat([G4]), q = o(1, 0, 6);
-    s += V.src('lap', o(1, 0, 6)) + V.src('doc', o(6)) + A.s + A.l(0, '$ docker exec teashop-db2 psql -c \\', o(1, '@kate', 6, ['1@sends'])) + A.l(1, "    \"INSERT INTO orders VALUES (5005, 'Assam');\"", o(1, '@kate', 6, ['1@sends'])) + A.l(2, V.rd('ERROR:') + '  cannot execute INSERT in a read-only transaction', o(2, 0, 6, ['2@refuses']));
+    s += V.src('lap', o(1, 0, 6)) + V.src('doc', o(6)) + A.s + A.idle(0, o(1, 0, '1@kate')) + A.l(0, '$ docker exec teashop-db2 psql -c \\', o(1, '@kate', 6, ['1@sends'])) + A.l(1, "    \"INSERT INTO orders VALUES (5005, 'Assam');\"", o(1, '@kate', 6, ['1@sends'])) + A.l(2, V.rd('ERROR:') + '  cannot execute INSERT in a read-only transaction', o(2, 0, 6, ['2@refuses']));
     s += V.full(B, 0, 'db1', q, { rows: R4, tag: 'takes orders' }) + V.full(B, 1, 'db2', o(1, 0, '5@standby'), { rows: R4 }) + V.full(B, 1, 'db2', o(5, '@standby', 6), { rows: R4, tag: 'standby' });
     s += V.arr('M582,450 H682', [698, 450], q, NAVY, { w: 4 });
     s += V.g('e13', V.chipD('5005 Assam', 0, 24)); T.e13 = [[640, 340, 0], [1, '@order', { o: 1 }, 60, -200], [1, '@order', { x: 930, y: 322 }, 600], [2, 0, { o: 1 }, 20], [2, '@refuses', { x: 640, y: 340, o: 0 }, 360]];

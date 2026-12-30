@@ -19,6 +19,7 @@
   S[28] = function () {
     k.dir = d.DIR; var s = '', A = [84, 508], B = [604, 592], y = function (i) { return 166 + i * 33; }, YL = '#F2BD62', V = 520, thx = function (o) { return ['... answer   200  Thank you for your order.', o]; };
     s += t.term(A[0], 104, A[1], 328, 'stand-in for Lambda', { on: 1, now: ['1@stand'], wait: '@small' }) + t.term(B[0], 104, B[1], 328, d.TT, { on: 2, now: [], wait: 0 });
+    s += k.idle(A[0] + 8, y(0), A[1] - 16, { on: 1, off: 2, wait: '@small' }) + k.idle(B[0] + 8, y(0), B[1] - 16, { on: 2, off: '2@message', wait: 0 });
     s += d.mid(860, 262, 'Moto starts a real function only in Docker', { on: 1, off: 2, wait: '@docker' }, 27);
     s += t.typ('c28', A[0] + 8, y(0), A[1] - 16, '$ python cloud.py', { on: 2, now: ['2@looks'], wait: 0 }, L(2, '@looks', 0), 46);
     s += d.lines(A[0] + 8, y(1), A[1] - 16, [['  3 s  email sent to ingrid@example.com', { on: 3, now: [], wait: '@first' }], ['  3 s  function started now: <tspan fill="' + YL + '">212 ms</tspan>, ok', { on: 3, now: ['3@two'], wait: '@needs' }], ['  4 s  email sent to otto@example.com', { on: 4, now: [], wait: '@needs' }], ['  4 s  function ready already: ' + d.GR('4 ms') + ', ok', { on: 4, now: ['4@four'], wait: '@four' }], ['  9 s  no message, so the function stops', { on: 5, now: ['5@stop'], wait: '@stop' }], [' 14 s  email sent to nina@example.com', { on: 5, now: [], wait: '@order' }], [' 14 s  function started now: <tspan fill="' + YL + '">128 ms</tspan>, ok', { on: 5, now: ['5@again'], wait: '@again' }]]);
