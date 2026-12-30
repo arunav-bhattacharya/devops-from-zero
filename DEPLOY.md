@@ -1,8 +1,13 @@
 # Deploy to Cloudflare
 
-The site is one static page: `public/index.html`. `wrangler.jsonc` in the repo root tells Cloudflare to serve
-the `public/` folder. There is no server code and no sign-in: anyone with the link can read every lesson, and each
-visitor's progress is saved in their own browser.
+The site is the folder `redo/web`. `redo/site/build.py` writes it, and it is in git, so Cloudflare needs no build step.
+`wrangler.jsonc` in the repo root names this folder and a small Worker (`redo/site/worker.js`). The Worker answers requests for a part
+of a video, so a viewer can jump in a film. There is no sign-in: anyone with the link can read each lesson, and the progress of each
+visitor stays in their own browser.
+
+The new films are too large for git. They are in a Worker of their own, `devops-from-zero-films` (`redo/films/wrangler.jsonc`).
+`python3 redo/tools/filmstore.py deploy` sends them from the computer that made them. The site asks this Worker through the binding
+`FILMS`, so it must exist before the first deploy of the site.
 
 Cloudflare's dashboard changes now and then, so button names may differ a little from these steps.
 
@@ -74,15 +79,17 @@ npx wrangler deploy
 
 ## Changing the course later
 
-1. Edit the lessons in `content/pN.json` (or the site in `site/`).
-2. Rebuild the page:
+1. Change a lesson with its generator in `redo/brief/gen/`, or the site in `redo/site/`.
+2. Build the site:
 
    ```bash
-   pip install pygments
-   python3 site/build.py
+   cd redo && uv run --with markdown --with pygments python site/build.py
    ```
 
-3. Commit and push. With Option A or C, the site redeploys on its own. With Option B, run `npx wrangler deploy` again.
+3. Look at it on the preview address first (`redo/tools/preview.sh`), and test it with `redo/tools/sitecheck.py` and
+   `redo/tools/pagecheck.cjs`.
+4. Commit and push to `main`. With Option A or C, the site changes by itself. With Option B, run `npx wrangler deploy` again.
+   After a new film, run `python3 redo/tools/filmstore.py deploy` before the push.
 
 ## Optional extras
 
@@ -93,5 +100,7 @@ npx wrangler deploy
 - The live site still shows an old version (for example a sign-in page): it was deployed by hand and never updated.
   Use Option A (or run Option B again), then open the site in a private window.
 - "Worker name does not match": make the dashboard name and `"name"` in `wrangler.jsonc` the same.
-- The page shows old content: run `python3 site/build.py` and commit `public/index.html`.
-- Blank page or 404: check that `public/index.html` exists in the repo and `wrangler.jsonc` says `"directory": "./public"`.
+- The page shows old content: build the site again and commit `redo/web`.
+- Blank page or 404: check that `redo/web/index.html` exists in the repo and that `wrangler.jsonc` says `"directory": "./redo/web"`.
+- A film does not start: deploy the films (`python3 redo/tools/filmstore.py deploy`), then the site.
+- For the first seconds after a deploy, some files can be missing at some places. Wait two minutes and look again.

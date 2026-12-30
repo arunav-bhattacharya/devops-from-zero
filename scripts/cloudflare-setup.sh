@@ -6,7 +6,7 @@
 #
 # What it does:
 #   1. Gets the latest course code into ~/code/devops-from-zero.
-#   2. Logs you in to Cloudflare (your browser opens once) and deploys public/ as the
+#   2. Logs you in to Cloudflare (your browser opens once) and deploys redo/web as the
 #      Worker "devops-from-zero". It prints the site's URL.
 #   3. If you say yes: checks a Cloudflare API token you paste (it is never shown or saved
 #      on disk), stores it and your account ID as GitHub secrets, and runs the deploy

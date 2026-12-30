@@ -1,65 +1,71 @@
 # DevOps, from zero
 
-A hands-on DevOps course for an engineer who has never done cloud or DevOps work.
-68 lessons in 20 parts, about 45 focused minutes each, at your own pace. You ship a real app,
-`hello-devops`, from your laptop to a Kubernetes cluster, and build a Kotlin service with Gradle on the way.
+A hands-on DevOps course for an engineer who is new to cloud and operations work: 84 lessons in 23 parts.
+It starts with one shell command. It ends with a cluster that repairs itself, a pipeline that ships it, and dashboards that show its health.
 
-| Section | Part | Days | Topic |
+| Section | Part | Lessons | Topic |
 |---|---|---|---|
-| Foundations | 0 | 1–2 | Start here: the DevOps map, set up your laptop |
-|  | 1 | 3–7 | The Linux command line (shell, files, grep and regex, pipes, permissions, processes, systemd, SSH, scripts) |
-|  | 2 | 8–9 | Version control with Git (snapshots, undo, branches, merge, rebase, remotes) |
-|  | 3 | 10–14 | Networking and the cloud (IP, ports, DNS, HTTP, TLS, load balancers, cloud basics), then hands-on AWS (IAM, CLI, S3, EC2, VPC, CloudWatch) |
-|  | 4 | 15–16 | Python scripts for automation (files, JSON, CLI tools, APIs, boto3, tests) |
-| Build and ship | 5 | 17–22 | Docker (containers, images and layers, Dockerfiles, volumes and networks, Compose, production images) |
-|  | 6 | 23–27 | CI/CD with GitHub Actions |
-|  | 7 | 28–30 | Builds with Gradle |
-| Infrastructure as code | 8 | 31–35 | Infrastructure as Code with Terraform |
-|  | 9 | 36–37 | Configuration management with Ansible |
-| Run on Kubernetes | 10 | 38–46 | Kubernetes (nine lessons, ending with a break-and-fix troubleshooting lab) |
-|  | 11 | 47–48 | GitOps with Argo CD |
-| Observability | 12 | 49–52 | Monitoring with Prometheus |
-|  | 13 | 53–54 | Dashboards with Grafana |
-|  | 14 | 55–57 | Logs and traces: ELK, EFK and OpenTelemetry |
-| Operate at scale | 15 | 58–60 | Service mesh: Envoy, Istio, Linkerd and Cilium |
-|  | 16 | 61–62 | Dynatrace |
-| Security, AI and the capstone | 17 | 63–64 | DevSecOps |
-|  | 18 | 65–66 | AI in DevOps (assistants, agents, MCP, guardrails) |
-|  | 19 | 67–68 | Platform engineering and your capstone |
+| Foundations | Start here | 2 | The map of the work, and your tools. |
+|  | The Linux command line | 5 | The shell, files, text and processes. |
+|  | Version control with Git | 2 | Save each change, and work with a team. |
+|  | Networking and the cloud | 5 | How a request gets to a server. |
+|  | Python scripts for automation | 2 | Small scripts that do the dull work. |
+| Build and ship | Docker | 6 | Pack an app so that it runs the same on each machine. |
+|  | CI/CD with GitHub Actions | 5 | Test and publish on each push. |
+|  | Builds with Gradle | 3 | Fast builds for Java and Kotlin. |
+| Infrastructure as code | Terraform | 5 | Servers and networks from files. |
+|  | Ansible | 2 | The same setup on each server. |
+| Run on Kubernetes | Kubernetes | 10 | Run many copies on many machines. |
+|  | GitOps with Argo CD | 2 | Git is the plan of the cluster. |
+| Observability | Monitoring with Prometheus | 4 | Numbers that show the health of a system. |
+|  | Dashboards with Grafana | 2 | Pictures of those numbers. |
+|  | Logs and traces | 3 | What the system said, and where the time went. |
+| Operate at scale | Service mesh | 3 | Safe calls between services. |
+|  | Dynatrace | 2 | One product for each signal. |
+|  | Run a live system | 5 | New versions, a big day, a backup and an incident. |
+|  | The cloud in daily work | 5 | Rights, databases, queues, machines and accounts. |
+| Security, AI and the capstone | DevSecOps | 3 | Protect the code, the image and the keys. |
+|  | AI in DevOps | 3 | Use AI and keep control. |
+|  | AIOps | 3 | Let programs find the pattern, and let a person decide. |
+|  | Platform engineering | 2 | A platform for the team, and the last project. |
 
-Every lesson has a warm-up guess, key words, sections with a diagram and an analogy, a worked example
-with real output, the files and commands it uses, a hands-on task with hints, "explain it back",
-a 3-question check, interview questions, an optional "go deeper", and links and videos for further learning.
-The site adds spaced-repetition review of every term, a command cheat sheet, a glossary, a library of
-every link and video, the finished lab files, and a plan that moves with your pace.
+Each lesson takes about 60 to 95 minutes and has:
 
-## What is in this repo
+- a story from daily work, with one problem and its cure
+- a lesson diagram that moves step by step, with a voice
+- a film with chapters and captions, and the same lesson as audio
+- parts with commands, real output, figures and a "try it" box
+- a lab that runs on your own computer, with hints and a clear end
+- questions to check yourself, a recap, key terms, commands and sources
+
+Your progress stays in your browser. The site has a search, a review of terms, a list of all commands and two video playlists.
+
+## What is in this repository
 
 | Folder | What it holds |
 |---|---|
-| `content/` | The lessons, one JSON file per part (`p0.json` to `p19.json`); `content/v1/` is the first edition |
-| `labs/` | The finished, checked lab projects: `hello-devops`, `hello-jvm`, `linux`, `git`, `aws`, `python-ops`, `ansible`, `terraform-practice` |
-| `brief/` | The course plan (`index.json`), the writer brief and the validator |
-| `research_notes/`, `reports/` | The research behind the second edition (the third edition's new parts were researched by their writers) |
-| `design/` | The "Freight Notation" design philosophy and the generator for the part plates |
-| `site/` | The site source: `template.html`, `app.css`, `art.css`, `app.js`, `art/` and `build.py` |
-| `public/index.html` | The built site as a complete web page (what Cloudflare serves) |
-| `dist/index.html` | The same page as a fragment, for publishing as a claude.ai artifact |
+| `redo/content/` | The lessons, the diagrams, the questions and the order of the course (`course.json`) |
+| `redo/site/` | The site: the builder (`build.py`), the page, the player, the diagrams, the small Worker (`worker.js`) |
+| `redo/web/` | The built site, as Cloudflare serves it. `redo/site/build.py` writes it, so do not edit it by hand |
+| `redo/brief/gen/` | The generators: one lesson, its diagram and its figures each have a Python file |
+| `redo/tools/` | The tools: checks, the lanes for voice and films, the film storage, the tests of the site |
+| `labs/` | The practice projects of the lessons, for example `bookshop-shop` and `nailbox-compose` |
+| `videos/story/` | The source of the 84 films: story, scenes, signs and the record of the check. The films are not in git |
+| `docs/stories/` | How the lessons and the films are made, and the notes of each lesson |
+| `content/`, `site/`, `public/`, `dist/`, `design/`, `brief/` | The first edition of the course |
 
-## Build
+## Build and test
 
 ```bash
-pip install pygments
-python3 site/build.py                          # writes public/index.html and dist/index.html
-python3 brief/validate.py content/p3.json      # checks one part against the brief
-python3 design/covers.py                       # regenerates the part plates (only after design changes)
+cd redo && uv run --with markdown --with pygments python site/build.py
 ```
 
-## Deploy to Cloudflare
+```bash
+python3 redo/tools/sitecheck.py ADDRESS_OF_THE_SITE
+```
 
-The site is one static file, so Cloudflare serves it from `public/` with no server code (`wrangler.jsonc`).
-Anyone with the link can read every lesson, and progress is saved in each visitor's browser.
-Steps are in [DEPLOY.md](DEPLOY.md).
+The first command writes `redo/web`. The second one asks the live site for each file and compares it with yours. It also needs the films, which are only on the computer of the author.
 
-The same page also works as a claude.ai artifact (`dist/index.html`), where progress syncs across devices
-and the "Ask the tutor" box appears.
+## Deploy
+
+A push to `main` puts `redo/web` on Cloudflare. The films are in a Worker of their own. The steps are in [DEPLOY.md](DEPLOY.md).
