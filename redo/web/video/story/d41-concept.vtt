@@ -1,0 +1,418 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.325
+In the supermarket, Sarah sees a cookbook for thirty euros.
+
+00:00:05.025 --> 00:00:09.655
+She scans it with the app of the bookshop, because it often costs less there.
+
+00:00:10.355 --> 00:00:14.043
+The app shows the book, but no price, so she buys it here.
+
+00:00:14.743 --> 00:00:18.945
+The price service of the bookshop runs, and all its copies are healthy.
+
+00:00:19.645 --> 00:00:24.762
+But in the night, one copy got a new address, and the shop still calls the old one.
+
+00:00:25.462 --> 00:00:29.204
+No alarm rang, because a new address is normal in Kubernetes.
+
+00:00:29.904 --> 00:00:33.643
+The cure is a Service: one fixed name in front of all copies.
+
+00:00:34.343 --> 00:00:39.620
+In this video, you put a Service in front of your Pods, call it by name, and choose its callers.
+
+00:00:41.820 --> 00:00:45.820
+Sam is an engineer at the bookshop. This morning, the support team writes to him.
+
+00:00:46.520 --> 00:00:48.866
+Many customers see books with no price.
+
+00:00:49.566 --> 00:00:55.827
+kubectl get pods lists the Pods. A Pod is the thin box around one copy of an app.
+
+00:00:56.527 --> 00:01:00.969
+The shop has three copies, and the price service has two. All of them are ready.
+
+00:01:01.669 --> 00:01:06.538
+With kubectl exec, he starts a command in one copy. It opens the page of the cookbook.
+
+00:01:07.238 --> 00:01:12.684
+The answer is: no price. But the page comes, so nobody got an error or an alarm.
+
+00:01:13.384 --> 00:01:16.654
+Each part is healthy, but one part does not find the other.
+
+00:01:18.854 --> 00:01:23.353
+What did the shop try? Sam reads its log, with kubectl logs.
+
+00:01:24.053 --> 00:01:28.199
+It has the address of the price service, and then: timed out. Nobody answered.
+
+00:01:28.899 --> 00:01:33.698
+This address stands in the settings of the shop. A colleague wrote it there three weeks ago.
+
+00:01:34.398 --> 00:01:40.087
+Now Sam asks for the addresses of today: kubectl get pods, with -o wide.
+
+00:01:40.787 --> 00:01:45.078
+Both copies of the price service are there, but none has the address from the settings.
+
+00:01:46.178 --> 00:01:51.150
+The cluster is a group of servers. One got an update, so Kubernetes made a new Pod on another.
+
+00:01:51.850 --> 00:01:54.376
+The shop calls a Pod that does not exist any more.
+
+00:01:56.576 --> 00:02:02.407
+Each Pod gets a number in the network of the cluster: its address. Other Pods call it there.
+
+00:02:03.107 --> 00:02:08.467
+The address belongs to this one Pod. When the Pod goes, its address goes too.
+
+00:02:09.467 --> 00:02:12.951
+The new Pod does the same job, but it gets another address.
+
+00:02:13.651 --> 00:02:18.686
+And Pods go often: with each new version, each update of a server, and each fault.
+
+00:02:19.386 --> 00:02:23.001
+It can get worse: one day, a different app can get the old address.
+
+00:02:23.701 --> 00:02:26.242
+So never write the address of a Pod into your settings.
+
+00:02:28.442 --> 00:02:33.007
+Think of a taxi company in your town. Its drivers change with each shift.
+
+00:02:33.707 --> 00:02:38.314
+If you save the number of one driver, you can call a person who is at home.
+
+00:02:39.014 --> 00:02:43.165
+So you save the number of the company: one entry with the name taxi.
+
+00:02:43.865 --> 00:02:47.987
+The company knows which drivers are free now, and it sends one of them.
+
+00:02:48.687 --> 00:02:50.741
+You never ask who drives tonight.
+
+00:02:52.941 --> 00:02:57.211
+The drivers are the Pods, and the one number of the company is the Service.
+
+00:02:57.911 --> 00:03:02.831
+The sign on the car shows its company. In Kubernetes, this sign is a label.
+
+00:03:03.531 --> 00:03:07.325
+The list of the free drivers has a name too: the EndpointSlice.
+
+00:03:08.025 --> 00:03:13.839
+The DNS is the address book of the network. A name in it is the entry taxi in your phone.
+
+00:03:14.939 --> 00:03:18.922
+One thing is different. At the company, a person answers and chooses a driver.
+
+00:03:19.622 --> 00:03:25.072
+A Service has no person and no program in the middle. Rules on each server do this job.
+
+00:03:27.272 --> 00:03:34.007
+So far, a service was a program that runs. In Kubernetes, a Service is an object, not a program.
+
+00:03:34.707 --> 00:03:39.454
+It gives a group of Pods two things that do not change: a name and an address.
+
+00:03:40.554 --> 00:03:45.859
+Here, the name is prices. The shop calls this name, and one of the Pods answers.
+
+00:03:46.559 --> 00:03:50.252
+Pods can come and go behind the name, and the shop does not see it.
+
+00:03:50.952 --> 00:03:55.441
+The basket of the shop has a Service already, so the shop always finds it.
+
+00:03:56.141 --> 00:03:57.905
+But the price service never got one.
+
+00:04:00.105 --> 00:04:04.473
+How does the Service know its Pods? You do not give it a list of names.
+
+00:04:05.173 --> 00:04:10.865
+You give it a question: which Pods have the label app, prices? This is the selector.
+
+00:04:11.965 --> 00:04:16.859
+Both copies have this label, because it stands in the template of their Deployment.
+
+00:04:17.559 --> 00:04:21.842
+The Pod of the basket has a different label, so it does not belong to the group.
+
+00:04:22.542 --> 00:04:27.651
+And a new Pod brings the label with it, so it belongs to the group from its start.
+
+00:04:29.851 --> 00:04:36.380
+Who asks this again and again? A controller: a program that compares and repairs, all the time.
+
+00:04:37.080 --> 00:04:42.994
+It writes the answer into a list, the EndpointSlice. An endpoint is the address of one Pod.
+
+00:04:44.094 --> 00:04:46.829
+Two Pods fit now, so the list has two addresses.
+
+00:04:47.529 --> 00:04:51.561
+Each one has a mark: ready, or not ready. Calls go to those that are ready.
+
+00:04:52.561 --> 00:04:57.823
+A Pod goes, and its address goes off the list. A new Pod comes, and its address comes in.
+
+00:04:58.523 --> 00:05:02.295
+You never write this list. But read it first when a Service does not answer.
+
+00:05:04.495 --> 00:05:07.715
+The ClusterIP is the address of the Service itself.
+
+00:05:08.715 --> 00:05:11.204
+It stays the same as long as the Service exists.
+
+00:05:11.904 --> 00:05:16.542
+But no server and no Pod has this address, and no program listens there.
+
+00:05:17.242 --> 00:05:21.441
+It works only in the cluster. A laptop outside cannot call it.
+
+00:05:22.141 --> 00:05:24.721
+So how does a call to this address get to a Pod?
+
+00:05:26.921 --> 00:05:30.286
+On each server stands a small helper with the name kube-proxy.
+
+00:05:30.986 --> 00:05:36.163
+It reads the Services and their lists, and it writes rules into Linux, the system of the server.
+
+00:05:36.863 --> 00:05:40.344
+A rule says: a call to this address goes to one of these two Pods.
+
+00:05:41.444 --> 00:05:44.656
+When the list changes, kube-proxy writes the rule again.
+
+00:05:45.356 --> 00:05:49.853
+The call itself goes directly from the shop to a Pod, and not through kube-proxy.
+
+00:05:50.553 --> 00:05:56.375
+A connection is an open line between two programs. Each new one gets a Pod at random.
+
+00:05:58.575 --> 00:06:02.309
+One thing is missing: the shop calls a name, and not an address.
+
+00:06:03.009 --> 00:06:10.039
+For this, the cluster has a DNS server of its own. In most clusters, CoreDNS does this job.
+
+00:06:10.739 --> 00:06:13.856
+The shop asks for prices, and the ClusterIP comes back.
+
+00:06:14.956 --> 00:06:19.758
+A namespace is a folder for objects. In the same one, the short name is enough for all Pods.
+
+00:06:20.458 --> 00:06:24.113
+From another namespace, you also say where the Service is: prices.default.
+
+00:06:24.813 --> 00:06:28.076
+And the same name works in each cluster, also when all addresses are different.
+
+00:06:30.276 --> 00:06:35.456
+A port is the number of one program at an address. A Service has two ports.
+
+00:06:36.156 --> 00:06:41.617
+The app in the Pod listens on port eight thousand. In the Service, this is the targetPort.
+
+00:06:42.317 --> 00:06:46.264
+The Service itself has the port eighty, the normal port for the web.
+
+00:06:47.364 --> 00:06:50.277
+So the shop writes only the name, and no number.
+
+00:06:50.977 --> 00:06:55.562
+When the app gets another port, Sam changes one line in the Service, and no caller.
+
+00:06:56.262 --> 00:07:00.390
+But when the targetPort is wrong, the list looks good, and each call is refused.
+
+00:07:02.590 --> 00:07:08.179
+Look at the full way of one call. It has three parts: name, choose, answer.
+
+00:07:08.879 --> 00:07:14.154
+Name: the shop asks the cluster DNS for prices, and it gets the fixed address.
+
+00:07:14.854 --> 00:07:19.163
+Choose: the selector finds the Pods, the list has their addresses, and a rule takes one.
+
+00:07:19.863 --> 00:07:22.986
+Answer: this Pod gets the call, and it sends the price back.
+
+00:07:23.686 --> 00:07:26.783
+The Pods change all the time. But the shop sees only the name.
+
+00:07:28.983 --> 00:07:32.806
+Now Sam writes the file for the price service. It has only ten lines.
+
+00:07:33.506 --> 00:07:36.520
+The kind is Service, and the name is prices.
+
+00:07:37.220 --> 00:07:41.125
+Then comes the selector, with the label of the Pods, and then the two ports.
+
+00:07:41.825 --> 00:07:44.001
+He sends the file with kubectl apply.
+
+00:07:44.701 --> 00:07:47.728
+The command kubectl get service shows the fixed address.
+
+00:07:48.428 --> 00:07:52.926
+And kubectl get endpointslices shows the list: two addresses, those of the two Pods.
+
+00:07:55.526 --> 00:08:01.099
+The shop still has the old address, so Sam opens its file: bookshop.yaml.
+
+00:08:01.799 --> 00:08:05.488
+He takes the address and the port out of the setting, and he writes the name.
+
+00:08:06.188 --> 00:08:11.882
+He sends this file too. The setting stands in the template, so all copies of the shop change.
+
+00:08:12.582 --> 00:08:14.378
+Then he opens the page of the cookbook again.
+
+00:08:15.078 --> 00:08:16.955
+Twenty-two euros. The price is back.
+
+00:08:19.155 --> 00:08:23.792
+But last week, the price was there too. So Sam repeats that night, on purpose.
+
+00:08:24.492 --> 00:08:29.495
+He deletes both Pods of the price service, with kubectl delete pod and the label.
+
+00:08:30.195 --> 00:08:33.822
+At once, the list marks the two old addresses as not ready.
+
+00:08:34.522 --> 00:08:38.799
+After about two seconds, two new Pods are ready, and the list has their addresses.
+
+00:08:39.499 --> 00:08:43.060
+Sam opens the page: twenty-two euros. He changed no setting.
+
+00:08:43.760 --> 00:08:46.962
+The Pods are new, the addresses are new, and the name is the same.
+
+00:08:49.162 --> 00:08:54.656
+What if one letter in the selector is wrong? Sam tries it: price in place of prices.
+
+00:08:55.356 --> 00:08:58.548
+Kubernetes accepts the file, because a label can be any word.
+
+00:08:59.248 --> 00:09:03.710
+The Service is there, with its name and its address. Nothing looks wrong.
+
+00:09:04.410 --> 00:09:06.268
+But the shop has no price again.
+
+00:09:06.967 --> 00:09:11.225
+The list shows the reason: it is empty, because no Pod has this label.
+
+00:09:12.325 --> 00:09:16.727
+So when a Service does not answer, look at its list before you look at the network.
+
+00:09:17.427 --> 00:09:20.458
+Sam corrects the letter, and the two addresses are back.
+
+00:09:22.658 --> 00:09:26.283
+The name helps the shop. But it helps all other apps in the cluster too.
+
+00:09:26.983 --> 00:09:32.050
+Sam starts a test Pod with the name stranger. It has nothing to do with the shop.
+
+00:09:32.750 --> 00:09:35.561
+The stranger asks for the price, and gets it.
+
+00:09:36.261 --> 00:09:40.124
+With no rule, each Pod in the cluster can call all other Pods.
+
+00:09:40.824 --> 00:09:44.700
+For the prices of books, this is not so bad. For payments, it is.
+
+00:09:45.400 --> 00:09:51.369
+The answer is a NetworkPolicy: a list of the allowed callers for a group of Pods.
+
+00:09:54.069 --> 00:09:58.155
+Sam writes the file prices-callers.yaml. It has two labels.
+
+00:09:58.855 --> 00:10:02.594
+The first one says whose door this is: the Pods with the label app, prices.
+
+00:10:03.294 --> 00:10:07.390
+The second one says who can come in: app, bookshop, on port eight thousand.
+
+00:10:08.090 --> 00:10:11.073
+He sends the file, and the door is closed for all others.
+
+00:10:11.773 --> 00:10:14.762
+The stranger asks again, and it gets no answer: timed out.
+
+00:10:15.462 --> 00:10:17.532
+The shop asks, and it gets its price.
+
+00:10:18.232 --> 00:10:23.767
+Kubernetes only stores this list. The cluster network must apply it, so test the closed door.
+
+00:10:25.967 --> 00:10:29.192
+Who must reach your app? The answer gives you the type of the Service.
+
+00:10:29.892 --> 00:10:34.696
+Only other apps in the cluster? Then take ClusterIP. This is the normal type.
+
+00:10:35.396 --> 00:10:39.868
+You, for a short test from outside? NodePort opens one port on each server.
+
+00:10:40.568 --> 00:10:44.697
+Customers on the internet? LoadBalancer asks your cloud for an address outside.
+
+00:10:45.397 --> 00:10:50.461
+And two containers on one computer need none of this. Docker Compose gives them names too.
+
+00:10:52.661 --> 00:10:54.982
+These rules help you with each Service.
+
+00:10:55.682 --> 00:10:59.583
+Call an app by the name of its Service, because its Pods get new addresses.
+
+00:11:00.283 --> 00:11:04.270
+Look at the EndpointSlice first, because an empty list shows a wrong label.
+
+00:11:04.970 --> 00:11:09.617
+Give each app a label of its own, because two apps with one label get mixed calls.
+
+00:11:10.317 --> 00:11:14.801
+Do not copy a Pod address into a setting, because it is right only today.
+
+00:11:15.501 --> 00:11:21.175
+Do not trust a Service only because it exists. Kubernetes does not check its selector.
+
+00:11:21.875 --> 00:11:26.280
+Do not leave an important app open, because each Pod in the cluster can call it.
+
+00:11:28.480 --> 00:11:33.221
+On Saturday, Sarah wants the same cookbook as a gift, and she scans it again.
+
+00:11:33.921 --> 00:11:38.263
+The app shows twenty-two euros, so now she orders it at the bookshop.
+
+00:11:38.963 --> 00:11:44.400
+In the meantime, the price service got new Pods and new addresses. The shop did not see it.
+
+00:11:45.100 --> 00:11:49.138
+Pods come and go. So call the Service, because its name stays.
+
+00:11:49.838 --> 00:11:53.961
+Now it is your turn. Search your settings for an address that begins with ten.
+
+00:11:54.661 --> 00:11:57.493
+Do you find one? Then ask if a name can stand there.

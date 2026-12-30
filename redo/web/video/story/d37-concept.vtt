@@ -1,0 +1,421 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.138
+The setup tool says that all is well, but since Tuesday no customer gets an email.
+
+00:00:06.838 --> 00:00:11.763
+Ingrid sent a coat back, and the shop pays her eighty euros only with the tracking number.
+
+00:00:12.463 --> 00:00:15.680
+This number comes by email, and no email comes.
+
+00:00:16.780 --> 00:00:20.647
+On Tuesday, Grace wrote the address of the new mail server into the settings.
+
+00:00:21.347 --> 00:00:25.656
+But the old address also stands in a second place, and there it wins.
+
+00:00:26.856 --> 00:00:31.375
+The tool, Ansible, takes the strongest value and does not tell you about the other one.
+
+00:00:32.075 --> 00:00:37.751
+In this video, you see which value wins, what a role is, and how a password stays secret in Git.
+
+00:00:39.951 --> 00:00:42.492
+Grace is an engineer at the parcel company Parcelpost.
+
+00:00:43.192 --> 00:00:49.785
+Three servers take the parcels: web one, web two and web three. Each one also sends the emails.
+
+00:00:50.485 --> 00:00:54.438
+On Tuesday, a new mail server came, and the old one was switched off.
+
+00:00:55.138 --> 00:01:00.901
+So Grace opened the settings of Ansible and changed one line: mail host is now mail new.
+
+00:01:02.101 --> 00:01:05.790
+Then she ran the playbook, the file that says how each server must be.
+
+00:01:06.490 --> 00:01:10.139
+The recap says: changed zero, on all three servers, and no error.
+
+00:01:11.439 --> 00:01:16.740
+She changed a value, and no server changed. This is the first sign, and she did not see it.
+
+00:01:17.841 --> 00:01:22.787
+The emails wait in a queue on each server. The app tries again and again, and tells nobody.
+
+00:01:24.987 --> 00:01:28.485
+Think of an office with a director and a team leader.
+
+00:01:29.185 --> 00:01:34.081
+Last year, the director made a rule: all letters go out with the old post company.
+
+00:01:34.781 --> 00:01:40.474
+Today, the team leader writes a new rule: all letters go out with the new post company.
+
+00:01:41.574 --> 00:01:45.759
+The team leader has a good reason: the old company closes its office today.
+
+00:01:46.459 --> 00:01:51.130
+Both papers hang on the same wall, and the paper of the team leader is newer.
+
+00:01:51.830 --> 00:01:57.027
+But the letters still go to the old company, because the rule of the director is stronger.
+
+00:01:58.227 --> 00:02:02.486
+So the letters lie in front of a closed door, and nobody in the office knows it.
+
+00:02:04.686 --> 00:02:10.578
+In this office, the rank counts, and not the date. The director stands above the team leader.
+
+00:02:11.678 --> 00:02:16.894
+Under the two papers lie the printed standard rules. They count only when nobody wrote a rule.
+
+00:02:17.594 --> 00:02:21.820
+And when the owner comes into the room and says something, this beats all papers.
+
+00:02:22.520 --> 00:02:26.691
+One thing is different with Ansible. A person asks when two rules do not agree.
+
+00:02:27.391 --> 00:02:30.748
+Ansible does not ask. It takes the stronger rule and goes on.
+
+00:02:33.448 --> 00:02:39.289
+Back to Grace. Her servers need an address, a port and a password for the emails.
+
+00:02:39.989 --> 00:02:45.407
+A variable is a name for such a value. Mail host is the name, and the address is the value.
+
+00:02:46.707 --> 00:02:50.307
+One line in a file is enough: the name, a colon, and the value.
+
+00:02:51.007 --> 00:02:55.725
+The instructions use only the name. So a new value needs a change in one place only.
+
+00:02:56.425 --> 00:03:00.880
+Without variables, the same address stands in many files, and somebody forgets one.
+
+00:03:03.080 --> 00:03:08.024
+The mail service reads its settings from a file on each server: mail.env.
+
+00:03:08.724 --> 00:03:11.860
+Grace does not write this file three times. She writes one template.
+
+00:03:12.560 --> 00:03:17.461
+A template is a file with empty fields. A field has curly brackets, with a name between them.
+
+00:03:18.761 --> 00:03:23.588
+For each server, Ansible puts the values into the fields, and writes the finished file there.
+
+00:03:24.688 --> 00:03:27.095
+Web one gets a time limit of five seconds.
+
+00:03:27.795 --> 00:03:32.582
+Web three tests a longer one, so its file says twenty. Same template, different value.
+
+00:03:34.782 --> 00:03:39.331
+The last line of the file is the name of the server. Who knows this name?
+
+00:03:40.031 --> 00:03:43.430
+Grace did not write it down. Ansible asked the server.
+
+00:03:44.530 --> 00:03:49.960
+At the start of each run, it collects facts: the name, the system, the memory, the addresses.
+
+00:03:50.660 --> 00:03:53.777
+A fact is a value that comes from the server itself.
+
+00:03:55.077 --> 00:03:59.885
+The template can use a fact like each other value. So each server gets its own name.
+
+00:04:02.085 --> 00:04:05.742
+Where do the other values come from? They can live in several places.
+
+00:04:06.442 --> 00:04:13.092
+The folder group vars has one file for each group. The file web is for all web servers.
+
+00:04:14.292 --> 00:04:20.222
+The folder host vars has one file for one server. Here stands the longer time limit of web three.
+
+00:04:21.422 --> 00:04:26.666
+A role has values too. A role is a folder for one job, and it comes in a moment.
+
+00:04:27.366 --> 00:04:31.297
+And you can give a value directly in the command, with the option -e.
+
+00:04:31.997 --> 00:04:36.640
+Each place is useful. The problem starts when one name gets a value in two of them.
+
+00:04:39.240 --> 00:04:44.991
+Precedence is the order of strength. The documentation has twenty-two levels, and you need six.
+
+00:04:46.191 --> 00:04:49.280
+At the bottom are the defaults of a role, the weakest place.
+
+00:04:49.980 --> 00:04:53.626
+Above them comes the group, and above the group the single server.
+
+00:04:54.726 --> 00:04:59.047
+So web three gets twenty seconds: its own value beats the default of five.
+
+00:04:59.747 --> 00:05:03.369
+Then come the variables in the playbook, and above them the vars of a role.
+
+00:05:04.069 --> 00:05:07.790
+At the top is the option -e. It beats all others.
+
+00:05:09.090 --> 00:05:13.184
+Ansible takes the highest value that it finds, and it says nothing about the others.
+
+00:05:15.384 --> 00:05:20.446
+Now Grace looks for her fault. First, she asks each server for the line in its file.
+
+00:05:21.146 --> 00:05:25.698
+All three answer: mail old. So the old address is still there.
+
+00:05:26.898 --> 00:05:31.418
+Then she asks Ansible for the value of mail host, with the module debug.
+
+00:05:32.118 --> 00:05:36.779
+The answer is mail new, three times. This looks good, and it is a trap.
+
+00:05:38.079 --> 00:05:42.232
+This command reads the values of the group and of the server. It does not read the role.
+
+00:05:42.932 --> 00:05:46.491
+But the playbook uses the role, and there a stronger value waits.
+
+00:05:48.691 --> 00:05:53.844
+A value that you cannot see needs a search. Grace looks for the name in all files.
+
+00:05:54.544 --> 00:05:59.986
+Grep is the search command. The options R and N mean: all folders, with the line numbers.
+
+00:06:00.686 --> 00:06:05.069
+Three lines come. The template only uses the name, so this line is right.
+
+00:06:06.169 --> 00:06:09.065
+The file of the group gives the name a value: mail new.
+
+00:06:09.765 --> 00:06:15.336
+And in the role, the file main in the folder vars gives it a value too: mail old.
+
+00:06:16.636 --> 00:06:19.620
+One name has two values. This is the second place.
+
+00:06:21.820 --> 00:06:27.306
+What is this folder? A role is a folder for one job. This one looks after the emails.
+
+00:06:28.506 --> 00:06:34.576
+Be careful with this word. In the cloud, a role is a name with rights. Here, it is a folder.
+
+00:06:35.276 --> 00:06:40.458
+Its tasks say what must be true: the settings are correct, and the mail service runs.
+
+00:06:41.158 --> 00:06:43.841
+Its templates folder has the file with the empty fields.
+
+00:06:44.541 --> 00:06:48.132
+Its handler starts the mail service again, but only after a change.
+
+00:06:48.832 --> 00:06:52.330
+And two of its folders have values: defaults and vars.
+
+00:06:53.030 --> 00:06:56.733
+So the playbook gets short: the group web, and the name of the role.
+
+00:06:57.833 --> 00:07:01.484
+Another team can take the same folder, and give it other values.
+
+00:07:02.184 --> 00:07:05.556
+Without a role, each playbook has its own copy of these tasks.
+
+00:07:07.756 --> 00:07:11.817
+Why does a role have two folders for values? They have different jobs.
+
+00:07:12.517 --> 00:07:16.490
+Defaults has the normal values, for example port twenty-five.
+
+00:07:17.590 --> 00:07:20.885
+Each other place is stronger, so a group can take another port.
+
+00:07:21.585 --> 00:07:26.287
+Vars has the values that belong to the role itself, for example the name of its service.
+
+00:07:26.987 --> 00:07:30.427
+They beat the group and the single server, so nobody changes them there.
+
+00:07:31.627 --> 00:07:36.005
+But an address changes. Somebody wrote it into vars, one of the strongest places.
+
+00:07:37.105 --> 00:07:40.058
+While both places said mail old, nobody saw a problem.
+
+00:07:42.258 --> 00:07:47.515
+Grace deletes the line in vars. Now mail host has one home: the file of the group.
+
+00:07:48.715 --> 00:07:54.029
+Does the role need a normal value too? The port has one, because it is almost always right.
+
+00:07:54.729 --> 00:07:57.940
+An address has no normal value, so she writes none.
+
+00:07:58.640 --> 00:08:03.510
+If somebody forgets the address, the run stops with an error: mail host is undefined.
+
+00:08:04.610 --> 00:08:07.164
+A loud error is better than a silent old value.
+
+00:08:08.264 --> 00:08:12.018
+She searches again. One line gives the value, and one line uses it.
+
+00:08:14.218 --> 00:08:18.970
+Before a server changes, she asks for the plan, with the options check and diff.
+
+00:08:19.670 --> 00:08:24.805
+The line with a minus says mail old, and the line with a plus says mail new.
+
+00:08:26.005 --> 00:08:28.840
+The same two lines come for each of the three servers.
+
+00:08:29.540 --> 00:08:33.928
+On Tuesday, this plan was empty. Now the new value is really in it.
+
+00:08:34.628 --> 00:08:39.412
+But look at the next line. The password of the mail server stands there, in open text.
+
+00:08:40.612 --> 00:08:42.742
+First the emails, then the password.
+
+00:08:44.942 --> 00:08:48.658
+Now the real run. The settings change on all three servers.
+
+00:08:49.358 --> 00:08:54.006
+The handler starts the mail service again, because it reads its file only at the start.
+
+00:08:54.706 --> 00:08:58.112
+So each server has two changes: the file and the restart.
+
+00:08:59.212 --> 00:09:01.659
+A few seconds later, the queues are empty.
+
+00:09:02.659 --> 00:09:06.621
+The new mail server has three emails: for Ingrid, for Oscar and for Lena.
+
+00:09:07.821 --> 00:09:11.630
+Nobody wrote them a second time. They waited on the servers since Tuesday.
+
+00:09:13.830 --> 00:09:18.098
+The password stands in the file of the group, and this file is in Git.
+
+00:09:18.798 --> 00:09:23.978
+Each person who can read the repository can read it. And Git keeps the old versions too.
+
+00:09:25.078 --> 00:09:31.186
+So Grace first gets a new password for the mail server. Then she locks it with Ansible Vault.
+
+00:09:31.886 --> 00:09:37.134
+Vault turns a value into a text that nobody can read without the password of the Vault.
+
+00:09:38.434 --> 00:09:44.533
+The command asks for the name of the variable and for the secret. The secret is not on the screen.
+
+00:09:45.233 --> 00:09:50.160
+She puts the result in the place of the open password. This text can go into Git.
+
+00:09:51.260 --> 00:09:54.877
+The name of the variable is still there, so a search still finds it.
+
+00:09:57.077 --> 00:10:01.932
+The password of the Vault is in a file on her laptop, and Git ignores this file.
+
+00:10:02.632 --> 00:10:07.542
+In the run, Ansible opens the locked value and writes it into the file on the server.
+
+00:10:08.742 --> 00:10:12.967
+This version of Ansible hides the new password on the screen, but not the old one.
+
+00:10:13.667 --> 00:10:19.528
+So the task gets one more line: diff false. Now the screen shows only the word changed.
+
+00:10:20.628 --> 00:10:25.499
+Vault protects the value in Git. On the server, the password stands in open text.
+
+00:10:28.199 --> 00:10:33.172
+Who can read this file on the server? Grace did not think about it, but a program does.
+
+00:10:33.872 --> 00:10:39.073
+A linter is a program that reads your files and looks for known mistakes. It needs no server.
+
+00:10:40.373 --> 00:10:44.840
+She starts Ansible lint, and it finds one problem: no file permissions.
+
+00:10:45.540 --> 00:10:51.233
+Her task does not say who can read the file. So each user of the server can read the password.
+
+00:10:51.933 --> 00:10:57.691
+She adds the mode 0600. After the next run, only root can read the file.
+
+00:10:58.791 --> 00:11:02.068
+From now on, the pipeline runs this check for each pull request.
+
+00:11:02.768 --> 00:11:07.320
+But the linter did not find the two values. For them, you need the search and the plan.
+
+00:11:09.920 --> 00:11:12.919
+When do you need all this? Look at your values.
+
+00:11:13.619 --> 00:11:18.316
+You have one playbook with three values. Then write them into the playbook, and make no role.
+
+00:11:19.016 --> 00:11:23.750
+Some servers need other values. Then use group vars and host vars.
+
+00:11:24.450 --> 00:11:28.218
+Two playbooks do the same job. Then put this job into a role.
+
+00:11:28.918 --> 00:11:33.748
+One value is secret. Then lock it before it goes into Git, or use a store for secrets.
+
+00:11:35.948 --> 00:11:37.851
+Some rules keep your values clear.
+
+00:11:38.551 --> 00:11:43.388
+Give each value one home, because Ansible does not tell you about a second one.
+
+00:11:44.088 --> 00:11:49.058
+Write normal values into defaults, because each other place can replace them.
+
+00:11:49.758 --> 00:11:54.510
+Search for the name before you change a value, because a stronger place can have it too.
+
+00:11:55.210 --> 00:12:00.721
+Look at the plan after each change, because an empty plan means that your value lost.
+
+00:12:01.421 --> 00:12:05.771
+Do not write a value that changes into the vars of a role, because the group cannot replace it.
+
+00:12:06.471 --> 00:12:11.879
+Do not repair a value only with -e, because the next run without it brings the old one back.
+
+00:12:12.579 --> 00:12:16.858
+Do not put an open password into Git, because it stays there when you delete it.
+
+00:12:19.058 --> 00:12:23.423
+Back to Ingrid. On her phone is the email with the tracking number.
+
+00:12:24.123 --> 00:12:27.185
+The shop gets the number and pays her eighty euros.
+
+00:12:28.285 --> 00:12:33.894
+Ansible takes the strongest value and says nothing about the others. So give each value one home.
+
+00:12:35.094 --> 00:12:38.686
+Now open your own Ansible folder, and pick one important variable.
+
+00:12:39.386 --> 00:12:42.992
+Search for its name with grep, and count the places where it gets a value.
+
+00:12:43.692 --> 00:12:47.486
+If you find two places, find out which one wins before you change anything.

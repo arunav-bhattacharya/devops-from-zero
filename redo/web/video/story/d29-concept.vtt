@@ -1,0 +1,406 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.717
+A customer needs the invoice for her flight today, because her employer pays only until midnight.
+
+00:00:07.417 --> 00:00:11.148
+She taps on the button, and your app shows only an error page.
+
+00:00:11.848 --> 00:00:16.880
+This morning, your team added a small library, code from other people that prints bag labels.
+
+00:00:17.580 --> 00:00:22.031
+It brought a new version of a different library, and your invoices need the old one.
+
+00:00:22.731 --> 00:00:26.322
+The build was green, and all other pages work, so nobody saw it.
+
+00:00:27.022 --> 00:00:30.966
+Only the customer sees it, and she can lose one hundred and seventy dollars.
+
+00:00:31.666 --> 00:00:35.289
+So the question is: which version of a library do you get?
+
+00:00:35.989 --> 00:00:41.134
+In this video, you find who brought a library, choose one version, and keep one list for all.
+
+00:00:43.334 --> 00:00:48.649
+This customer is Hanna, and the app is Cloudbird, the app of a small airline.
+
+00:00:49.349 --> 00:00:54.717
+Emma, a developer of the team, starts the same app on her laptop with gradlew app run.
+
+00:00:55.417 --> 00:00:59.202
+In the browser she asks for the invoice, and she gets the same error page.
+
+00:01:00.302 --> 00:01:03.302
+The log says five hundred: the app itself failed.
+
+00:01:04.002 --> 00:01:08.080
+The next line says: no such method. A method is a function in Java.
+
+00:01:09.380 --> 00:01:13.461
+The missing function has the name load, and line thirteen of the invoice code calls it.
+
+00:01:14.161 --> 00:01:17.133
+Nobody changed this line. So where is the function?
+
+00:01:19.333 --> 00:01:23.608
+Emma looks at the last change in git, with git show and the name of the build file.
+
+00:01:24.308 --> 00:01:27.778
+The build file tells Gradle which libraries the app needs.
+
+00:01:29.078 --> 00:01:32.849
+This morning, one line came in: the library for bag labels.
+
+00:01:33.549 --> 00:01:37.187
+The labels work. Each bag gets its flight and its name.
+
+00:01:38.387 --> 00:01:42.271
+The line does not speak of PDF, and it does not speak of invoices.
+
+00:01:42.971 --> 00:01:45.531
+But before this line, each invoice was good.
+
+00:01:47.731 --> 00:01:51.443
+Think of a dinner with two recipes: a cake and a pie.
+
+00:01:52.143 --> 00:01:54.787
+Both need butter, but not the same butter.
+
+00:01:55.487 --> 00:01:58.339
+The cake needs the old kind, which is soft.
+
+00:01:59.039 --> 00:02:01.441
+The pie needs the new kind, which is hard.
+
+00:02:02.641 --> 00:02:05.118
+Each recipe is good, when you make it alone.
+
+00:02:07.319 --> 00:02:11.985
+Now you make both for one dinner, and the kitchen has room for only one kind of butter.
+
+00:02:12.685 --> 00:02:15.991
+A helper goes to the shop, and always buys the newest kind.
+
+00:02:16.691 --> 00:02:18.980
+The pie is good. The cake stays flat.
+
+00:02:20.280 --> 00:02:22.642
+A cook tastes this fault at once.
+
+00:02:23.342 --> 00:02:28.818
+Gradle tastes nothing. It only compares version numbers, so something else must find the fault.
+
+00:02:31.018 --> 00:02:36.700
+Now the app of Emma. It must make a PDF, and nobody writes this code again.
+
+00:02:37.400 --> 00:02:43.565
+So the app uses a library with the name PDFBox. It opens an empty form, and fills in the invoice.
+
+00:02:44.265 --> 00:02:46.535
+A library that your app needs is a dependency.
+
+00:02:47.835 --> 00:02:51.903
+It has three names: the group that makes it, its own name, and its version.
+
+00:02:53.103 --> 00:02:56.265
+Emma's build file asks for version two of PDFBox.
+
+00:02:56.965 --> 00:03:01.220
+Gradle reads these three names, and gets the library from the internet as one jar file.
+
+00:03:03.420 --> 00:03:08.424
+The label library also makes PDF pages, so it uses PDFBox too.
+
+00:03:09.124 --> 00:03:12.132
+Each library has its own list of the libraries that it needs.
+
+00:03:12.832 --> 00:03:16.720
+The list of the label library says: PDFBox, version three.
+
+00:03:17.420 --> 00:03:20.778
+Gradle reads this list too, and brings version three into the build.
+
+00:03:22.178 --> 00:03:26.576
+This is a transitive dependency: a library that comes because a different library needs it.
+
+00:03:27.276 --> 00:03:29.778
+Nobody wrote version three into the build file of Emma.
+
+00:03:30.978 --> 00:03:33.267
+Now two versions of one library want to come in.
+
+00:03:35.467 --> 00:03:40.232
+Java can use only one version of PDFBox in this app, so Gradle must choose.
+
+00:03:40.932 --> 00:03:43.906
+Its rule is short: the highest version wins.
+
+00:03:45.306 --> 00:03:49.888
+The app asks for two, the label library asks for three, so all get three.
+
+00:03:50.588 --> 00:03:55.292
+This rule is usually good, because a new version can do most things of the old one.
+
+00:03:55.992 --> 00:03:59.562
+But a new first number is a sign: the makers took something out.
+
+00:04:00.262 --> 00:04:03.817
+Version three of PDFBox does not have the function load any more.
+
+00:04:05.117 --> 00:04:07.668
+Gradle does not know this, and gives no warning.
+
+00:04:09.868 --> 00:04:12.868
+Emma does not guess. She asks Gradle for its report.
+
+00:04:13.568 --> 00:04:19.104
+The task has the name dependencies. The option names one list: the libraries for the run.
+
+00:04:20.304 --> 00:04:24.827
+The report is a tree. Under each library stand the libraries that it needs.
+
+00:04:25.527 --> 00:04:28.124
+In the line of PDFBox is an arrow.
+
+00:04:29.524 --> 00:04:34.666
+Before the arrow is the version that the app asked for. After it is the version that it gets.
+
+00:04:35.866 --> 00:04:38.798
+Two became three. So this is the cause of the missing function.
+
+00:04:40.998 --> 00:04:43.908
+In a large project, this tree has hundreds of lines.
+
+00:04:44.608 --> 00:04:50.018
+So Emma asks about one library, with the task dependency insight and the name PDFBox.
+
+00:04:50.718 --> 00:04:55.175
+The report gives the reason: a conflict between version three and version two.
+
+00:04:56.375 --> 00:05:00.541
+Under it stands the path: version three comes from the library for bag labels.
+
+00:05:01.841 --> 00:05:03.334
+This is the line from this morning.
+
+00:05:04.034 --> 00:05:07.918
+The first report shows what you get. The second one shows who asked for it.
+
+00:05:10.118 --> 00:05:14.931
+One question is open. The function is not there, so why was the build green?
+
+00:05:15.631 --> 00:05:19.131
+Gradle does not have one list of libraries. It has two.
+
+00:05:20.431 --> 00:05:24.572
+The compiler reads the first list. The app uses the second list when it runs.
+
+00:05:25.772 --> 00:05:30.577
+The label library uses PDFBox only inside its own code, so this is private.
+
+00:05:31.277 --> 00:05:35.011
+A private library of a library comes only into the list for the run.
+
+00:05:35.711 --> 00:05:40.040
+So the first list still has version two, and the second list has version three.
+
+00:05:42.840 --> 00:05:45.049
+Follow the path of the function load.
+
+00:05:45.749 --> 00:05:50.130
+The compiler looks into version two. The function is there, so it finds no fault.
+
+00:05:51.330 --> 00:05:54.998
+The team has a test for the price, but no test makes an invoice.
+
+00:05:55.698 --> 00:06:01.034
+Then the app starts, because Java looks for a function only when the code calls it.
+
+00:06:02.334 --> 00:06:04.964
+The price page works, and the label page works.
+
+00:06:05.664 --> 00:06:11.451
+Then Hanna taps on the button. Java looks for the function in version three, and it is not there.
+
+00:06:13.651 --> 00:06:19.355
+Emma has a choice. The label library needs version three, so she takes three for all.
+
+00:06:20.055 --> 00:06:22.651
+She writes version three into her own build file.
+
+00:06:23.351 --> 00:06:24.990
+Now the two lists are the same.
+
+00:06:26.190 --> 00:06:29.916
+She builds the app with gradlew build, and the build fails.
+
+00:06:30.616 --> 00:06:34.255
+The compiler names line thirteen: it cannot find the function load.
+
+00:06:35.455 --> 00:06:39.069
+This is good news. The fault was silent, and now it is loud.
+
+00:06:39.769 --> 00:06:43.446
+Emma sees it in seconds, so Hanna does not see it on the last day.
+
+00:06:45.646 --> 00:06:51.483
+The guide of PDFBox names the new function: load PDF, in a class with the name Loader.
+
+00:06:52.183 --> 00:06:53.759
+Emma changes this one call.
+
+00:06:54.859 --> 00:06:59.719
+Then she writes the test that was missing. It makes one invoice, with the name of Hanna.
+
+00:07:00.419 --> 00:07:03.814
+And it checks that the result begins like each PDF file.
+
+00:07:05.014 --> 00:07:09.378
+She builds again: green, and this time the green color includes the invoice.
+
+00:07:10.678 --> 00:07:13.979
+She adds the files to git, makes a commit, and pushes it.
+
+00:07:14.679 --> 00:07:17.149
+A few minutes later, the repaired app is on the server.
+
+00:07:19.349 --> 00:07:24.528
+Cloudbird grows. The team puts all code for invoices into a folder of its own: documents.
+
+00:07:25.228 --> 00:07:30.075
+The settings file names the two folders. Now this build has two projects.
+
+00:07:31.275 --> 00:07:36.494
+The project app serves the pages, and it uses the project documents like a library.
+
+00:07:37.194 --> 00:07:40.777
+The app itself also makes one PDF from the invoice and the label.
+
+00:07:41.477 --> 00:07:46.000
+So the two projects need PDFBox, and each one has its own build file.
+
+00:07:46.700 --> 00:07:48.865
+The same version now stands in two files.
+
+00:07:50.065 --> 00:07:54.201
+Some day, somebody changes only one file, and then the two versions are different.
+
+00:07:56.401 --> 00:08:00.255
+The version must stand in one place, and the two projects must read it there.
+
+00:08:00.955 --> 00:08:04.269
+This place is the version catalog: one file in the folder gradle.
+
+00:08:05.569 --> 00:08:07.668
+Its first part has the version, one time.
+
+00:08:08.368 --> 00:08:10.599
+Its second part gives the library a short name.
+
+00:08:11.299 --> 00:08:16.907
+In the two build files, Emma writes only the short name: libs.pdfbox.
+
+00:08:18.207 --> 00:08:22.092
+She builds the two projects with one gradlew build, and all is green.
+
+00:08:22.792 --> 00:08:26.107
+The next version of PDFBox is a change in one line.
+
+00:08:28.307 --> 00:08:32.937
+Some libraries come as a family, such as JUnit, the library for the tests.
+
+00:08:33.637 --> 00:08:37.537
+It has many parts, and all parts must have versions that fit together.
+
+00:08:38.237 --> 00:08:43.188
+The makers of JUnit publish a list with one version for each part, and these versions fit.
+
+00:08:44.388 --> 00:08:49.282
+Gradle has the name platform for such a list. Other tools say: bill of materials.
+
+00:08:50.582 --> 00:08:53.905
+Emma writes the platform with its version, in one line.
+
+00:08:54.605 --> 00:08:57.849
+After that, she names the parts with no version, because the list has it.
+
+00:09:00.049 --> 00:09:05.616
+Does the catalog stop such a fault? Emma tries it, and writes version two into it.
+
+00:09:06.316 --> 00:09:08.494
+She asks for the report of each project.
+
+00:09:09.194 --> 00:09:12.811
+The project documents gets version two. But in the app, the arrow is back.
+
+00:09:14.111 --> 00:09:18.587
+So the catalog only gives names and versions. The highest version still wins.
+
+00:09:19.887 --> 00:09:25.130
+And each project has its own lists. A test in documents uses the lists of documents.
+
+00:09:25.830 --> 00:09:30.843
+But the customer uses the app, with the lists of the app. So Emma also adds a test there.
+
+00:09:31.543 --> 00:09:33.965
+Then she writes version three into the catalog again.
+
+00:09:36.165 --> 00:09:39.432
+Do you always need a catalog? Three questions help you.
+
+00:09:40.132 --> 00:09:45.184
+Do you have one project with few libraries? Then read the report after each new library.
+
+00:09:46.384 --> 00:09:49.561
+Do you have more than one project? Then use a catalog.
+
+00:09:50.761 --> 00:09:54.794
+Do you use a family, such as JUnit? Then use its platform.
+
+00:09:55.494 --> 00:09:59.152
+The best moment is the review of a pull request with a new library.
+
+00:09:59.852 --> 00:10:03.542
+One new line can bring ten libraries, and only the report shows them.
+
+00:10:05.742 --> 00:10:08.467
+Some rules help you with each new library.
+
+00:10:09.167 --> 00:10:12.901
+Read the report, because an arrow shows a version that nobody chose.
+
+00:10:13.601 --> 00:10:18.141
+Test each important function one time in the app, because only the call shows the fault.
+
+00:10:18.841 --> 00:10:23.649
+In the build file, write the version that you run, because then the compiler checks it.
+
+00:10:24.349 --> 00:10:29.537
+Do not write a range, such as three point plus. The next build can get a different version.
+
+00:10:30.237 --> 00:10:34.829
+Do not force the old version. Then the invoices work, and the bag labels fail.
+
+00:10:35.529 --> 00:10:40.008
+And do not trust a green build alone. The compiler knows only the first list.
+
+00:10:42.208 --> 00:10:44.904
+Look at Hanna one more time, with the repaired app.
+
+00:10:45.604 --> 00:10:48.969
+She taps on the button, and the PDF of the invoice opens.
+
+00:10:49.669 --> 00:10:53.373
+She sends it before midnight, and her employer pays for the flight.
+
+00:10:54.073 --> 00:10:59.796
+When libraries want different versions, Gradle takes the highest. Only a test shows if it fits.
+
+00:11:00.996 --> 00:11:05.540
+Now it is your turn. Open one of your projects, and run the dependency report.
+
+00:11:06.240 --> 00:11:09.628
+Look for an arrow. Can you say who asked for the higher version?

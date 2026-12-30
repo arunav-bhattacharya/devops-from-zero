@@ -1,0 +1,649 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.599
+Daniel buys bread in a café when the alarm comes: nobody can pay in the bookshop.
+
+00:00:06.299 --> 00:00:11.915
+He runs to his laptop and starts things again: the payment app, the database, a whole server.
+
+00:00:12.615 --> 00:00:17.578
+After two hours, nothing works better, and the shop has lost four hundred orders.
+
+00:00:18.278 --> 00:00:22.192
+The cause stood in one line all the time, and Daniel never read it.
+
+00:00:23.392 --> 00:00:27.822
+The payment app looks for a list of settings. Since Tuesday, this list has a new name.
+
+00:00:28.522 --> 00:00:32.867
+The shop runs on Kubernetes, and there, many faults look the same from outside.
+
+00:00:33.567 --> 00:00:38.525
+The cure: look at four places first, always in the same order. Then change one thing.
+
+00:00:39.825 --> 00:00:43.764
+In this video, you learn this order, and you repair four broken apps with it.
+
+00:00:45.964 --> 00:00:51.650
+Daniel is an engineer at this bookshop. Today, he is on call: the alarms come to his phone.
+
+00:00:52.350 --> 00:00:56.474
+The shop runs in a cluster, a group of servers that Kubernetes manages.
+
+00:00:57.174 --> 00:01:02.299
+Each copy of an app lives in a Pod, a small box around the container with the program.
+
+00:01:02.999 --> 00:01:08.488
+With the command kubectl, Daniel talks to the cluster. And each time, he only said: start again.
+
+00:01:09.188 --> 00:01:14.527
+A new copy of the payment app came, and it had the same fault. So he tried the next thing.
+
+00:01:15.627 --> 00:01:20.223
+He gave three orders, and he asked no question. So each order was a guess.
+
+00:01:22.423 --> 00:01:28.084
+But is a restart not a good first try? Take the small app with the name letters. It prints labels.
+
+00:01:28.784 --> 00:01:34.339
+In the night, its program stopped one time. Kubernetes started the container again, and it runs.
+
+00:01:35.039 --> 00:01:39.251
+Why did it stop? The log, the diary of the program, still has the answer.
+
+00:01:40.351 --> 00:01:45.062
+Kubectl logs, with the option previous, shows the diary from before the stop.
+
+00:01:45.762 --> 00:01:52.083
+The last line says: order ten forty-two has no address. So now, somebody can repair this order.
+
+00:01:53.183 --> 00:01:57.249
+But what if you delete the Pod first? A new Pod comes, and it looks healthy.
+
+00:01:57.949 --> 00:02:03.370
+Ask it for the diary from before, and the answer is: not found. It went away with the old Pod.
+
+00:02:04.570 --> 00:02:09.491
+And the bad order still waits there. So the next stop will come, and you know nothing about it.
+
+00:02:11.691 --> 00:02:16.832
+Think of the emergency room of a hospital. A man comes in, and he feels very bad.
+
+00:02:17.532 --> 00:02:22.625
+The doctor does not begin with a medicine. The doctor asks, and always in the same order.
+
+00:02:23.325 --> 00:02:29.032
+Does he breathe? What happened, and when? Where does it hurt? Is there a pulse in his foot?
+
+00:02:30.332 --> 00:02:34.870
+The first answer needs one second, and it decides about the next question.
+
+00:02:35.570 --> 00:02:38.834
+A person who does not breathe cannot tell you where it hurts.
+
+00:02:40.034 --> 00:02:44.129
+Only then does the man get one medicine. And the doctor looks at him again.
+
+00:02:44.829 --> 00:02:49.718
+In a full room, this order helps even more: nobody has to think about what comes next.
+
+00:02:51.918 --> 00:02:57.226
+For an app, the questions are nearly the same. Does it breathe? This is its state.
+
+00:02:57.926 --> 00:03:02.444
+What happened, and when? The cluster writes notes about this. They are called events.
+
+00:03:03.144 --> 00:03:07.023
+Where does it hurt? The program says this itself, in its log.
+
+00:03:07.723 --> 00:03:11.154
+The pulse in the foot: does a call from outside really reach the app?
+
+00:03:11.854 --> 00:03:15.049
+And one medicine is one change, with a new look after it.
+
+00:03:15.749 --> 00:03:21.258
+One thing is different. A doctor cannot replace the patient. Kubernetes replaces a Pod in seconds.
+
+00:03:22.358 --> 00:03:26.057
+So a restart is very easy here, and the traces are gone very quickly.
+
+00:03:28.257 --> 00:03:33.921
+Why do these questions fit each fault? Follow one new copy, from the plan to the first call.
+
+00:03:34.621 --> 00:03:40.001
+Daniel sends a plan to the cluster: one copy of an app. At this moment, nothing runs.
+
+00:03:40.701 --> 00:03:45.432
+First, the cluster chooses a server. Second, this server gets the image, the packed program.
+
+00:03:46.732 --> 00:03:50.235
+Third, the settings come in, for example the address of the bank.
+
+00:03:50.935 --> 00:03:56.166
+Fourth, the program starts. Fifth, it is ready: it says that it can take work.
+
+00:03:57.366 --> 00:03:59.688
+Sixth, a call from a different app reaches it.
+
+00:04:00.388 --> 00:04:05.162
+The copy cannot leave out a station. So when something is wrong, it stands at one of these six.
+
+00:04:07.962 --> 00:04:12.002
+At each station, somebody works. So ask the one who did this work.
+
+00:04:12.702 --> 00:04:17.451
+The first three stations are work of the cluster. It writes a note about each step: the events.
+
+00:04:18.151 --> 00:04:23.262
+Then the program starts. The cluster sees that it runs, but not what it does inside.
+
+00:04:23.962 --> 00:04:28.134
+Only the program can say, in its log, what happens inside.
+
+00:04:29.334 --> 00:04:34.230
+At the last station, nobody writes a note. The app waits, and no call comes.
+
+00:04:34.930 --> 00:04:37.406
+Then you must follow the way of the call yourself.
+
+00:04:38.506 --> 00:04:42.850
+But first, you must know the station. So the first question of all is the state.
+
+00:04:45.050 --> 00:04:49.638
+So the order comes from the way itself: state, events, log, way.
+
+00:04:50.338 --> 00:04:54.726
+The state names the station. The events tell you about the work before the start.
+
+00:04:55.426 --> 00:04:58.477
+The log tells you about the program, and the way about the calls.
+
+00:04:59.177 --> 00:05:04.983
+These four questions only look. They change nothing, so you can ask them in the live shop too.
+
+00:05:05.683 --> 00:05:11.716
+The fifth step is the change. It is the only one that can take something away, so it comes last.
+
+00:05:13.016 --> 00:05:15.634
+On Saturday, Daniel began with this fifth step.
+
+00:05:16.334 --> 00:05:19.931
+On Monday, he writes the five words on a card, and he tries them.
+
+00:05:22.131 --> 00:05:27.767
+Sam, a teammate, sits beside him. He breaks some apps in a test cluster, where no customers are.
+
+00:05:28.467 --> 00:05:33.826
+The first one is a small app with the name gift. Sam sends its file with kubectl apply.
+
+00:05:34.526 --> 00:05:39.833
+The answer is: created. You know this word already: the plan is stored, no more.
+
+00:05:40.533 --> 00:05:44.968
+Question one, the state. Daniel types: kubectl get pods.
+
+00:05:45.668 --> 00:05:50.640
+Under ready, he reads zero of one. One container belongs to this Pod, and none of them is ready.
+
+00:05:51.840 --> 00:05:56.388
+Under status, he reads Pending. The Pod waits, and no server has it yet.
+
+00:05:57.488 --> 00:05:58.750
+So it stands at station one.
+
+00:06:00.950 --> 00:06:06.516
+Question two, the events. The command is kubectl describe pod, with the name of the Pod.
+
+00:06:07.216 --> 00:06:11.660
+The answer is long. The events stand at its end, and this Pod has only one.
+
+00:06:12.360 --> 00:06:16.706
+It says: failed scheduling. The cluster looked for a server, and it found none.
+
+00:06:17.406 --> 00:06:22.010
+And it gives the reason: insufficient memory. Memory is the work space of a program.
+
+00:06:23.110 --> 00:06:26.633
+This Pod orders five hundred gibibytes. Each server here has about eight.
+
+00:06:27.333 --> 00:06:29.557
+Stop here for a moment. What do you change?
+
+00:06:32.457 --> 00:06:37.680
+The number is wrong. Fifty mebibytes are enough for this small app: ten thousand times less.
+
+00:06:38.380 --> 00:06:43.174
+Daniel corrects the line and sends the file. The copy goes through all stations, and it runs.
+
+00:06:45.374 --> 00:06:49.722
+Did he need the log? No. A program that never started has no diary.
+
+00:06:50.422 --> 00:06:55.896
+Now Sam makes it harder. He removes gift and starts four apps, each one with a different fault.
+
+00:06:56.596 --> 00:07:02.127
+Daniel waits two minutes, because some faults show only after some tries. Then question one again.
+
+00:07:03.227 --> 00:07:08.040
+The catalog says: ImagePullBackOff. The checkout says: CreateContainerConfigError.
+
+00:07:08.740 --> 00:07:12.770
+The reports app says: CrashLoopBackOff, and it was started again four times.
+
+00:07:13.470 --> 00:07:17.041
+The search app has two copies. Both are running, and both are ready.
+
+00:07:18.141 --> 00:07:21.013
+These are long words. Do you have to learn them by heart?
+
+00:07:23.213 --> 00:07:28.205
+No, because each word has its station in it. Put them on the way of the Pod.
+
+00:07:28.905 --> 00:07:33.510
+Image: this is station two. The server does not get the package with the program.
+
+00:07:34.210 --> 00:07:37.801
+Config: this is station three. The settings are not there.
+
+00:07:38.501 --> 00:07:42.951
+Crash: the program did start, and then it stopped. This is station four.
+
+00:07:43.651 --> 00:07:49.310
+Running, and one of one ready: this Pod is good up to station five. So only the call is left.
+
+00:07:50.410 --> 00:07:54.869
+Daniel does not know one cause yet. But he knows for each app where he must ask.
+
+00:07:57.569 --> 00:08:02.546
+Begin with the catalog. Its server needs the image, the package with the program.
+
+00:08:03.246 --> 00:08:08.788
+If the server does not have it, it gets it from a store for images. This is called a pull.
+
+00:08:09.488 --> 00:08:15.490
+Here, the pull failed. The server tries again and again, and it waits longer each time.
+
+00:08:16.590 --> 00:08:19.281
+Back off means: this pause before the next try.
+
+00:08:19.981 --> 00:08:24.277
+So the full word says: I did not get the image, and I wait before I try again.
+
+00:08:25.477 --> 00:08:29.896
+At the moment of a try, you can also read ErrImagePull. It is the same fault.
+
+00:08:32.096 --> 00:08:36.037
+This is work of the cluster, so question two is right: the events.
+
+00:08:36.737 --> 00:08:43.237
+They say: failed to pull image, bookshop, three point one. Not found, or you have no right to it.
+
+00:08:44.337 --> 00:08:48.405
+Why two reasons? The store does not tell a stranger which images it has.
+
+00:08:49.105 --> 00:08:54.194
+So Daniel compares the name first, letter by letter. The server has version three point zero.
+
+00:08:54.894 --> 00:08:59.671
+He asks Sam, and three point one is not built yet. Somebody was too early with this line.
+
+00:09:00.371 --> 00:09:04.764
+Daniel writes three point zero, and he sends this one file. Then he looks again.
+
+00:09:05.464 --> 00:09:08.033
+One of one, running. The first app is good.
+
+00:09:10.633 --> 00:09:15.684
+Next, the checkout, the app that takes the money. Read its long word in pieces.
+
+00:09:16.384 --> 00:09:22.481
+Create container: the server wants to build it. Config: it needs the settings for this. Error.
+
+00:09:23.681 --> 00:09:26.842
+What happens when Daniel asks the log first? He tries it.
+
+00:09:27.542 --> 00:09:32.476
+The answer is: the container is waiting to start. It has no diary, because no program ran.
+
+00:09:33.176 --> 00:09:36.744
+This is the reason for the order. The state says which question can have an answer.
+
+00:09:37.944 --> 00:09:39.503
+Here, only the cluster knows more.
+
+00:09:41.703 --> 00:09:46.343
+Daniel asks for the events of the checkout. One line comes again and again.
+
+00:09:47.043 --> 00:09:52.550
+ConfigMap checkout-config, not found. A ConfigMap is a list with settings in the cluster.
+
+00:09:53.850 --> 00:09:57.662
+So which lists are there? He asks: kubectl get configmaps.
+
+00:09:58.362 --> 00:10:02.084
+He finds one with the name checkout-settings. Somebody gave the list a new name.
+
+00:10:02.784 --> 00:10:05.293
+But the file of the app still asks for the old one.
+
+00:10:06.393 --> 00:10:09.174
+Daniel corrects this one name, and he sends the file.
+
+00:10:09.874 --> 00:10:13.983
+The settings come in, the program starts, and the checkout is ready. It was one line.
+
+00:10:16.183 --> 00:10:21.428
+You know this line: it was the line of Saturday. But the list got its new name on Tuesday.
+
+00:10:22.128 --> 00:10:27.656
+Why did the shop work for four days? A program reads these settings one time, at its start.
+
+00:10:28.856 --> 00:10:33.625
+The copies of the shop started long before that. They had their values already.
+
+00:10:34.325 --> 00:10:40.000
+On Saturday, the servers got an update. For this, each server must be empty for a short time.
+
+00:10:40.700 --> 00:10:44.733
+So all copies were replaced, and each new copy looked for the old name.
+
+00:10:46.033 --> 00:10:51.448
+Now you also see why a restart does not help. It makes one more copy with the same question.
+
+00:10:53.648 --> 00:10:57.272
+The third app is reports. It counts the books that the shop sold.
+
+00:10:57.972 --> 00:11:03.884
+CrashLoopBackOff: the program stops again and again, and the cluster waits between two starts.
+
+00:11:04.584 --> 00:11:08.708
+The word names the station, the start. But it does not name the cause.
+
+00:11:09.408 --> 00:11:15.082
+The events say: image is there, container created, container started. So the cluster did its work.
+
+00:11:16.182 --> 00:11:21.301
+Then question three, the log. With the option previous, Daniel gets the run that stopped.
+
+00:11:22.001 --> 00:11:25.707
+It starts, and it reads the orders of this year. Then nothing.
+
+00:11:27.107 --> 00:11:32.552
+After a healthy start, the next line is: ready. Here, no ready comes, and no error either.
+
+00:11:34.752 --> 00:11:39.059
+A program that finds an error can write it down. When does it stop with no word?
+
+00:11:39.759 --> 00:11:43.740
+When somebody stops it from outside, at once. Then it has no time to write.
+
+00:11:44.840 --> 00:11:51.157
+The cluster keeps a record of the last stop. In kubectl describe pod, its name is last state.
+
+00:11:51.857 --> 00:11:56.615
+It gives a reason, OOMKilled, and an exit code, one hundred thirty-seven.
+
+00:11:57.715 --> 00:12:01.969
+An exit code is the number that a program leaves at its end. Zero is good.
+
+00:12:02.669 --> 00:12:08.312
+One hundred twenty-eight is the sign for an order from Linux. And order nine is: stop at once.
+
+00:12:09.012 --> 00:12:14.245
+O O M means out of memory: the program needed more than its limit, and Linux stopped it.
+
+00:12:15.445 --> 00:12:19.388
+Between two starts, the state can also show this word. So look two times.
+
+00:12:21.588 --> 00:12:26.241
+In the file, the limit is forty mebibytes. So a larger number helps. But which one?
+
+00:12:26.941 --> 00:12:32.589
+Daniel does not guess. In the test cluster, he gives the app far too much: five hundred twelve.
+
+00:12:33.289 --> 00:12:38.594
+It starts, and it is ready. Kubectl exec runs a small command in this container.
+
+00:12:39.294 --> 00:12:44.318
+It asks Linux for the highest use since the start. The answer: one hundred sixteen mebibytes.
+
+00:12:45.518 --> 00:12:50.010
+So he sets the limit to two hundred fifty-six, a little more than two times as much.
+
+00:12:51.110 --> 00:12:55.466
+Why not exactly the highest use? Next month, the shop has more orders to read.
+
+00:12:56.166 --> 00:13:01.020
+Why not ten times? Then a fault in this program can take the memory of its neighbors.
+
+00:13:03.220 --> 00:13:09.099
+The last app is search. Two copies run, both are ready, and none of them was started again.
+
+00:13:09.799 --> 00:13:13.069
+The events show a normal start. The log says: ready.
+
+00:13:14.169 --> 00:13:18.508
+And still, the page with the search is empty. So Daniel tries a call himself.
+
+00:13:19.208 --> 00:13:24.159
+Again with kubectl exec: in the container of the catalog, he starts a call to the search app.
+
+00:13:24.859 --> 00:13:27.080
+The answer is: connection refused.
+
+00:13:28.280 --> 00:13:34.008
+Five stations are good, and the call does not arrive. So only question four is left: the way.
+
+00:13:36.208 --> 00:13:41.388
+How does a call find a Pod? It goes to a Service, a fixed name in front of all copies.
+
+00:13:42.088 --> 00:13:47.368
+The Service has a question: which Pods have this label? A label is a small sign on a Pod.
+
+00:13:48.068 --> 00:13:53.625
+The addresses of all Pods that fit go on a list. Kubectl get endpointslices shows it.
+
+00:13:54.325 --> 00:13:56.950
+For search, the list is empty. Nobody is on it.
+
+00:13:58.250 --> 00:14:02.869
+The Service looks for the label search-api. The Pods have the label search.
+
+00:14:03.969 --> 00:14:08.923
+Nobody reported an error, because an empty list is allowed. It can fill one minute later.
+
+00:14:09.623 --> 00:14:14.747
+Daniel corrects the question. Now two addresses are on the list, and the call gets its answer.
+
+00:14:16.947 --> 00:14:22.468
+All four apps run. And for each one, Daniel changed exactly one thing. Why?
+
+00:14:23.168 --> 00:14:28.982
+Think of three changes at one time, and then the app works. Which one was the cause?
+
+00:14:29.682 --> 00:14:34.400
+You do not know it. And the other two stay in the file, where they can do harm later.
+
+00:14:35.500 --> 00:14:40.178
+And a second reason: a Pod shows only one fault, the one at its station.
+
+00:14:40.878 --> 00:14:44.093
+A second fault can wait behind it, at a later station.
+
+00:14:45.293 --> 00:14:49.993
+So repair the first one, and the word in the state can change. This is not a failure.
+
+00:14:50.693 --> 00:14:54.459
+It is the next station. So after each change, go back to question one.
+
+00:14:57.059 --> 00:14:59.231
+Now look at the full way with all its words.
+
+00:14:59.931 --> 00:15:03.839
+Pending: no server. ImagePull: no image. ConfigError: no settings.
+
+00:15:05.039 --> 00:15:10.318
+CrashLoopBackOff, Error, or OOMKilled: the program started, and it stopped.
+
+00:15:11.018 --> 00:15:16.914
+One case is left. Running, but zero of one: it runs, and to the question “ready?” it says no.
+
+00:15:18.114 --> 00:15:21.689
+Then the events show this question, and the log often says why.
+
+00:15:22.389 --> 00:15:25.813
+Running, one of one, and no answer: look at the list of the Service.
+
+00:15:27.013 --> 00:15:30.914
+And if you meet a word that you do not know? Ask how far the Pod came.
+
+00:15:33.114 --> 00:15:38.472
+Sometimes you must look inside a container. But some images have only the program in them.
+
+00:15:39.172 --> 00:15:44.759
+The app with the name covers is like this. No shell, no tool: the command is not found.
+
+00:15:45.859 --> 00:15:49.388
+This is on purpose. A stranger who gets in finds nothing to work with.
+
+00:15:50.088 --> 00:15:55.484
+So how do you look inside? Kubectl debug puts a second container beside the first one.
+
+00:15:56.184 --> 00:16:00.995
+It has small tools with it. And it is in the same Pod, so it uses the same network.
+
+00:16:02.095 --> 00:16:07.444
+From there, Daniel calls the program. The helper has the answer in its log: the program is good.
+
+00:16:08.144 --> 00:16:13.287
+Such a helper is called a debug container. The app goes on, and nobody restarts it.
+
+00:16:15.987 --> 00:16:21.511
+Back in the live shop, one more word. Daniel asks for the Secrets, the passwords of the apps.
+
+00:16:22.211 --> 00:16:27.734
+The answer is: Forbidden. Read the line like a sentence: who may not do what, with which thing.
+
+00:16:28.934 --> 00:16:34.427
+Daniel cannot list Secrets. The app is not broken. A door is closed, and it protects the shop.
+
+00:16:35.127 --> 00:16:40.452
+What may he do? He asks: kubectl auth can-i. For Secrets, the answer is no.
+
+00:16:41.152 --> 00:16:45.018
+For the Pods, it is yes. So he can still ask his questions.
+
+00:16:46.018 --> 00:16:49.731
+Do not look for a way around the door. Ask the person who has the key.
+
+00:16:51.931 --> 00:16:57.045
+All this was for one app. But what if ten different apps fail in the same minute?
+
+00:16:57.745 --> 00:17:02.444
+Ten new faults at one time are not likely. So look for the thing that they have in common.
+
+00:17:03.144 --> 00:17:10.183
+Often, it is the server. So begin with kubectl get nodes. A node is a server of the cluster.
+
+00:17:11.283 --> 00:17:15.084
+In a test, we stopped one of them. Some time later, the list says: not ready.
+
+00:17:15.784 --> 00:17:18.926
+And its Pods? They still say Running. How can this be?
+
+00:17:19.626 --> 00:17:25.402
+The kubelet, a small program on each server, reports about its Pods. A dead server sends none.
+
+00:17:26.602 --> 00:17:31.007
+So you read the last report. For many Pods, ask for the servers first.
+
+00:17:33.207 --> 00:17:36.839
+Must the customers always wait until you know the cause? No.
+
+00:17:37.539 --> 00:17:43.754
+Did a new version of the app come just before the fault? Then go back first: kubectl rollout undo.
+
+00:17:44.854 --> 00:17:48.328
+The old version worked until ten o’clock, so this step is no guess.
+
+00:17:49.028 --> 00:17:54.909
+But save the events and the log before it, because the bad Pods go away. This takes half a minute.
+
+00:17:56.209 --> 00:17:59.422
+Then the shop is open, and you can look for the cause in peace.
+
+00:18:00.122 --> 00:18:06.214
+On Saturday, this was not possible. The app had no new version, so Daniel had no way back.
+
+00:18:08.414 --> 00:18:13.744
+And is a restart always wrong? No. It is right when you know what it changes.
+
+00:18:14.844 --> 00:18:20.588
+A program can be stuck: it runs, but it waits for something that never comes. A new start helps.
+
+00:18:21.288 --> 00:18:25.330
+Save the log first, because the next team needs it to repair the program.
+
+00:18:26.030 --> 00:18:31.169
+Or the settings are new, and the running copy still has the old ones. A new start reads them.
+
+00:18:31.869 --> 00:18:37.402
+But a wrong name, image or limit is in the plan. A restart reads the same plan again.
+
+00:18:38.102 --> 00:18:41.875
+So ask before each restart: what will be different after it?
+
+00:18:43.175 --> 00:18:45.466
+If you have no answer, it is a guess.
+
+00:18:47.666 --> 00:18:50.390
+Some rules help you when the next alarm comes.
+
+00:18:51.090 --> 00:18:55.974
+Ask the questions in their order, because each answer says where you look next.
+
+00:18:56.674 --> 00:19:00.870
+Make one change and look again, because only then do you know what helped.
+
+00:19:01.570 --> 00:19:07.065
+Write the time beside each step, because the next person must see what you did, and when.
+
+00:19:07.765 --> 00:19:12.259
+Do not delete the Pod first, because its log and its last state go with it.
+
+00:19:12.959 --> 00:19:17.407
+Do not change three things at one time, because you cannot tell which one was right.
+
+00:19:18.107 --> 00:19:22.494
+Do not raise a limit without a measurement, because the next number is a guess too.
+
+00:19:24.694 --> 00:19:29.903
+Saturday again. The alarm comes, and Daniel goes to his laptop. This time, he has his card.
+
+00:19:30.603 --> 00:19:35.805
+Question one: CreateContainerConfigError, station three. So the settings are not there.
+
+00:19:36.505 --> 00:19:40.377
+Question two: ConfigMap checkout-config, not found.
+
+00:19:41.077 --> 00:19:45.097
+Two commands, one line, one name. After two minutes, he knows the cause.
+
+00:19:46.297 --> 00:19:50.691
+So he writes the right name, checkout-settings, into the file of the app, and he sends it.
+
+00:19:51.391 --> 00:19:54.639
+Each new copy finds its list, and the customers can pay again.
+
+00:19:55.839 --> 00:19:59.447
+The log and the way were not necessary, because the Pod never came that far.
+
+00:20:00.147 --> 00:20:05.979
+Now it is your turn. The lab has a fifth app, profile. It runs, but it starts again and again.
+
+00:20:06.679 --> 00:20:09.693
+Its log looks healthy. Which question gives you the answer?
+
+00:20:11.193 --> 00:20:15.814
+And write the five words on a card: state, events, log, way, change.

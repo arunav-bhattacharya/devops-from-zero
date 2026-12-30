@@ -164,7 +164,7 @@ def tts_one(work, m=None):
     m = m or load_model(TTS_MODEL)
     for t in todo:
         parts, sr = [], SR
-        for r in m.generate(text=spoken(t["text"], work.name), ref_audio=ref, ref_text=ref_text):
+        for r in m.generate(text=spoken(t["text"], work.name), ref_audio=ref, ref_text=ref_text, max_tokens=150 + 10 * len(t["text"].split())):
             parts.append(np.array(r.audio, dtype=np.float32).squeeze()); sr = getattr(r, "sample_rate", SR)
         a = np.concatenate(parts); p = d / (t["id"] + ".wav")
         sf.write(str(p) + ".part.wav", a, sr); os.replace(str(p) + ".part.wav", p)   # a take appears only when it is complete

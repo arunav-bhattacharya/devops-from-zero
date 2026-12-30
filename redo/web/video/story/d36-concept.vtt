@@ -1,0 +1,463 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.553
+Every third payment of a parcel company fails, and all its servers look healthy.
+
+00:00:06.253 --> 00:00:10.741
+Laura sits in a café and buys a parcel label with her phone. Payment failed.
+
+00:00:11.841 --> 00:00:16.631
+She tries it again, and now it works. But many people do not try again.
+
+00:00:17.331 --> 00:00:21.635
+Three servers take the payments in turn, and one has no new certificate of the bank.
+
+00:00:22.335 --> 00:00:26.843
+Somebody copied this file by hand, server after server, and forgot the last one.
+
+00:00:27.943 --> 00:00:31.958
+The start page is good on all three servers, so the monitoring sees no fault.
+
+00:00:32.658 --> 00:00:37.154
+Ansible prevents this. You write how each server must be, and it checks all of them.
+
+00:00:37.854 --> 00:00:42.555
+In this video, you list your servers, ask them one question, and write a playbook.
+
+00:00:44.755 --> 00:00:48.451
+The company is Parcelpost, and Grace is its engineer.
+
+00:00:49.151 --> 00:00:53.006
+On Monday, the bank gave its payments a new address and a new certificate.
+
+00:00:53.706 --> 00:00:58.498
+A certificate is a file. With it, a server can check that it really talks to the bank.
+
+00:00:59.798 --> 00:01:05.116
+So Grace logged in to web one, web two and web three. Each server needed the same four steps.
+
+00:01:05.816 --> 00:01:10.250
+Install the package, write the setting, copy the certificate, and start the service again.
+
+00:01:11.450 --> 00:01:16.726
+Three servers and four steps: these are twelve small jobs, and nobody wrote them down.
+
+00:01:17.826 --> 00:01:22.358
+On web three, the telephone rang after the second step, and then she did the last one.
+
+00:01:23.058 --> 00:01:25.363
+Nothing told her that the certificate was missing.
+
+00:01:27.563 --> 00:01:31.519
+Before a server sends a payment, it asks: is this really the bank?
+
+00:01:32.219 --> 00:01:38.893
+The bank shows its identity card, the certificate. As with HTTPS, the card has a signature.
+
+00:01:39.593 --> 00:01:43.851
+Your browser knows the large offices that sign such cards, so it can check them by itself.
+
+00:01:44.551 --> 00:01:50.200
+But this bank signs its cards itself, and at the start no computer knows its signature.
+
+00:01:50.900 --> 00:01:56.380
+So the bank gives one file to its customers. With this file, a server can check the signature.
+
+00:01:57.080 --> 00:02:01.830
+Web one and web two have the new file. They check the card, and the payment goes out.
+
+00:02:02.530 --> 00:02:07.524
+Web three does not have it. It cannot check the card, so it sends nothing, and the payment fails.
+
+00:02:08.224 --> 00:02:13.037
+Both have the name certificate: the card is at the bank, and the file is on each server.
+
+00:02:15.237 --> 00:02:17.862
+Think of a trainer with three teams before a game.
+
+00:02:18.562 --> 00:02:23.202
+The trainer has a list of the teams, and gives one instruction: all shoes are tied.
+
+00:02:24.302 --> 00:02:28.330
+A helper goes to each player with this instruction, and looks at the shoes.
+
+00:02:29.030 --> 00:02:32.646
+Tied shoes stay as they are. An open shoe gets a knot.
+
+00:02:33.846 --> 00:02:39.377
+At the end, the trainer hears one answer for each team: all right, or repaired now.
+
+00:02:41.577 --> 00:02:46.885
+The instruction says how the shoes must be. It does not say what the helper must do.
+
+00:02:47.585 --> 00:02:52.349
+So the trainer can give it two times. The second time, nobody has an open shoe.
+
+00:02:53.549 --> 00:02:57.466
+One thing is different with Ansible. A trainer sees the teams all day.
+
+00:02:58.566 --> 00:03:02.288
+Ansible looks only when you start it. Between two runs, it sees nothing.
+
+00:03:04.488 --> 00:03:07.719
+Ansible is a program, and Grace installs it on her laptop.
+
+00:03:08.419 --> 00:03:13.150
+The computer that runs Ansible is called the control node. Here, it is this laptop.
+
+00:03:14.450 --> 00:03:20.073
+Ansible reaches each server through SSH, the same safe login that Grace used on Monday.
+
+00:03:21.173 --> 00:03:25.743
+It sends a small program to the server. The server runs it, and the answer comes back.
+
+00:03:26.943 --> 00:03:32.255
+You do not install Ansible on the servers. A Linux server needs only SSH and Python.
+
+00:03:32.955 --> 00:03:35.983
+So a server that you can log in to is almost ready for Ansible.
+
+00:03:38.183 --> 00:03:42.605
+Ansible must know its servers. The list of them is called the inventory.
+
+00:03:43.805 --> 00:03:48.153
+It is a small text file. In brackets stands the name of a group: web.
+
+00:03:48.853 --> 00:03:51.367
+Under it stand the three servers of the group.
+
+00:03:52.067 --> 00:03:57.607
+From now on, the word web means all three servers, and the word all means the full file.
+
+00:03:58.907 --> 00:04:03.350
+When a fourth server comes, Grace adds one line here, and each playbook knows it.
+
+00:04:04.450 --> 00:04:07.643
+Without this list, a person must remember each server.
+
+00:04:09.843 --> 00:04:13.874
+Can Ansible reach all three servers? Grace asks them with one command.
+
+00:04:14.574 --> 00:04:18.435
+The word all means each server of the inventory, and ping is the question.
+
+00:04:19.435 --> 00:04:23.027
+This ping does a login on each server, and starts Python there.
+
+00:04:23.727 --> 00:04:28.349
+Each server answers with pong. So SSH works, and Python works.
+
+00:04:29.649 --> 00:04:33.150
+The order can change, because Ansible asks the servers at the same time.
+
+00:04:33.850 --> 00:04:37.455
+If a server is off, its answer is unreachable, and the other servers still answer.
+
+00:04:39.655 --> 00:04:44.044
+Now Grace asks what nobody asked on Monday: does each server have the certificate?
+
+00:04:44.744 --> 00:04:51.089
+She writes the group, web, and after it a normal Linux command: ls, with the path of the file.
+
+00:04:51.789 --> 00:04:56.548
+This is an ad-hoc command: one question for many servers, and you do not save it.
+
+00:04:57.748 --> 00:05:00.647
+Web one has the file, and web two has the file.
+
+00:05:01.347 --> 00:05:03.949
+Web three answers: no such file or directory.
+
+00:05:05.349 --> 00:05:08.705
+One question shows which server is the problem, and why.
+
+00:05:09.405 --> 00:05:10.996
+But a question repairs nothing.
+
+00:05:13.196 --> 00:05:17.692
+Grace can copy the file by hand again. But she wants a helper that looks first.
+
+00:05:18.392 --> 00:05:22.536
+In Ansible, this helper is a module: a small program for one job.
+
+00:05:23.836 --> 00:05:29.703
+Be careful with this word. In Terraform, a module was a folder with files. Here, it is a program.
+
+00:05:30.403 --> 00:05:35.686
+The module copy looks after a file, service after a service, and apt after a package.
+
+00:05:36.386 --> 00:05:40.717
+The module copy gets a file and its place on the server. Then it compares.
+
+00:05:41.417 --> 00:05:45.504
+Is the same file there already? Then it changes nothing, and it reports: ok.
+
+00:05:46.704 --> 00:05:51.893
+Is the file different, or not there? Then it copies the file, and it reports: changed.
+
+00:05:53.193 --> 00:05:56.453
+Ok and changed are the two words that you read most in Ansible.
+
+00:05:58.653 --> 00:06:03.682
+A step and a state sound almost the same. Grace tries the difference on web one.
+
+00:06:04.382 --> 00:06:09.873
+A step says: add this line to the file. After two runs, the line is there two times.
+
+00:06:11.173 --> 00:06:16.561
+A state says: this line is in the file. After two runs, the line is there one time.
+
+00:06:17.961 --> 00:06:23.405
+The step does its work each time. The state is true already, so the second run does nothing.
+
+00:06:24.505 --> 00:06:26.989
+On Monday, Grace had four steps in her head.
+
+00:06:27.689 --> 00:06:31.189
+Now she writes a state: the certificate is there, with this content.
+
+00:06:33.389 --> 00:06:38.106
+Where does Grace write her states? In a playbook: a file with instructions for a group.
+
+00:06:39.206 --> 00:06:45.718
+Her file has the name payments.yml. YAML is a text form with names and values.
+
+00:06:46.418 --> 00:06:48.946
+The line hosts says for whom: the group web.
+
+00:06:49.646 --> 00:06:55.096
+The line become gives Ansible the rights of root, because only root can write these files.
+
+00:06:56.296 --> 00:07:00.145
+Under tasks stand the four lines of Monday, each one as a state.
+
+00:07:00.845 --> 00:07:05.363
+The package is installed. The setting is correct. The certificate is there. The service runs.
+
+00:07:06.663 --> 00:07:10.152
+Now the list is in a file and not in one head, and the team keeps it in Git.
+
+00:07:12.352 --> 00:07:17.768
+Look at one of the four. A task is one state: a name, a module and its values.
+
+00:07:18.968 --> 00:07:22.668
+The name is for people. You read it again on the screen, in each run.
+
+00:07:23.368 --> 00:07:25.256
+Then comes the module, copy.
+
+00:07:25.956 --> 00:07:29.221
+src is the source: the certificate on the laptop.
+
+00:07:29.921 --> 00:07:33.637
+Dest is the destination: the place of the file on the server.
+
+00:07:34.737 --> 00:07:37.704
+Mode says who can read the file, and who can write it.
+
+00:07:38.404 --> 00:07:42.368
+The last line, notify, rings a bell when this task changes something.
+
+00:07:44.868 --> 00:07:47.410
+Why does the new certificate need more than a copy?
+
+00:07:48.110 --> 00:07:53.122
+The payment service reads this file only one time: when it starts. So it needs a restart.
+
+00:07:54.322 --> 00:07:59.037
+But nobody wants a restart in each run, because a restart can break a payment.
+
+00:07:59.737 --> 00:08:04.869
+A handler is a task that waits. It runs only after a task that changed something.
+
+00:08:06.269 --> 00:08:11.331
+The certificate task has the line notify, with the name of the handler: restart payments.
+
+00:08:12.031 --> 00:08:15.633
+If the file changed, the handler runs at the end, only on this server.
+
+00:08:16.733 --> 00:08:19.490
+If the file is ok, the handler does nothing.
+
+00:08:21.690 --> 00:08:26.018
+A new playbook can also make a mistake, and it makes it on each server.
+
+00:08:26.718 --> 00:08:30.728
+So Grace first runs it in check mode, with the option check.
+
+00:08:31.428 --> 00:08:35.567
+In check mode, Ansible looks at each server and says what it wants to change.
+
+00:08:36.867 --> 00:08:40.404
+The option diff also shows the lines that are different.
+
+00:08:41.104 --> 00:08:46.039
+Web one and web two are ok. Web three gets the word changed, at the certificate.
+
+00:08:47.339 --> 00:08:51.313
+But the file is still not on web three. Check mode changes nothing.
+
+00:08:52.513 --> 00:08:55.806
+Now Grace knows the plan, and it is the plan that she wants.
+
+00:08:58.006 --> 00:09:02.759
+Now she runs the same command without the two options. This is the real run.
+
+00:09:03.459 --> 00:09:08.573
+First, Ansible collects facts: it asks each server for its system and its version.
+
+00:09:09.273 --> 00:09:13.538
+Then the tasks run in the order of the file, each one on all three servers.
+
+00:09:14.638 --> 00:09:17.130
+The package is ok, and the setting is ok.
+
+00:09:17.830 --> 00:09:21.323
+The certificate is ok on two servers, and changed on web three.
+
+00:09:22.623 --> 00:09:26.474
+At the end, the handler restarts the payment service, only on web three.
+
+00:09:27.574 --> 00:09:32.565
+The recap has one line for each server. Web three has two changes: the file and the restart.
+
+00:09:33.865 --> 00:09:38.022
+The other two servers have zero changes, and nobody touched their payment service.
+
+00:09:40.222 --> 00:09:43.609
+What happens when Grace starts the same playbook one more time?
+
+00:09:44.309 --> 00:09:48.857
+Each task says ok, and changed is zero on all three servers.
+
+00:09:50.157 --> 00:09:53.065
+Ansible looked at everything, and it found nothing to repair.
+
+00:09:53.765 --> 00:09:59.054
+This has a name: idempotent. The first run repairs, and the second run changes nothing.
+
+00:10:00.554 --> 00:10:05.059
+So she can start it again after a lost connection, or when a new server is on the list.
+
+00:10:05.759 --> 00:10:09.180
+With twelve steps by hand, she must first find out where she stopped.
+
+00:10:11.380 --> 00:10:15.868
+A few days later, a colleague changes a setting directly on web two.
+
+00:10:16.568 --> 00:10:21.450
+The time limit for the bank goes from five seconds to fifty, and nobody tells Grace.
+
+00:10:22.550 --> 00:10:27.225
+Now web two is different from the other servers. This silent difference is called drift.
+
+00:10:28.525 --> 00:10:31.673
+Grace runs her playbook again, with the option diff.
+
+00:10:32.373 --> 00:10:37.234
+Web two is changed: the line with fifty goes out, and the line with five comes back.
+
+00:10:38.634 --> 00:10:42.972
+Ansible did not see the change on the day it happened. It found it in the next run.
+
+00:10:43.672 --> 00:10:46.692
+So Grace starts the playbook with a timer, each night.
+
+00:10:48.892 --> 00:10:53.868
+What happens when you delete a task from the playbook? Grace tries it with the certificate.
+
+00:10:54.568 --> 00:11:00.220
+She takes the task out and runs the playbook. The file is still on all three servers.
+
+00:11:01.520 --> 00:11:04.602
+A person who deletes a task removes nothing from a server.
+
+00:11:05.302 --> 00:11:10.753
+Ansible looks only at the things that the playbook names. So Grace puts the task back.
+
+00:11:11.853 --> 00:11:16.229
+But the certificate of the old bank also lies on each server, and nobody needs it.
+
+00:11:16.929 --> 00:11:21.613
+For this, she writes a state too: absent. It means that the file must not be there.
+
+00:11:23.013 --> 00:11:26.632
+After the next run, the old file is gone from all three servers.
+
+00:11:28.832 --> 00:11:30.961
+This is one run of Ansible in one picture.
+
+00:11:31.661 --> 00:11:36.257
+On the laptop are the inventory, the playbook, and the files that the servers must get.
+
+00:11:36.957 --> 00:11:41.062
+Ansible reads the list, and opens an SSH connection to each server.
+
+00:11:42.162 --> 00:11:47.154
+For each task, it sends a module. The module compares, and repairs only a difference.
+
+00:11:48.454 --> 00:11:52.828
+The answer comes back: ok or changed. And a change calls the handler.
+
+00:11:54.028 --> 00:11:57.066
+After the run, no part of Ansible stays active on the servers.
+
+00:11:59.266 --> 00:12:02.173
+When do you need Ansible? Look at your servers.
+
+00:12:02.873 --> 00:12:07.702
+You have some servers that live for a long time. Then Ansible keeps them all in one state.
+
+00:12:08.902 --> 00:12:14.696
+You have no server yet. Then Terraform makes the server, and Ansible sets up what is in it.
+
+00:12:15.996 --> 00:12:21.544
+Your app runs in containers. Then the files are in the image, and Ansible has less to do.
+
+00:12:22.744 --> 00:12:27.978
+You have one server, and you can build it again in minutes. Then a start script is enough.
+
+00:12:30.178 --> 00:12:32.319
+Some rules help you with each playbook.
+
+00:12:33.019 --> 00:12:37.341
+Write states, because then you can start the playbook again after each failure.
+
+00:12:38.041 --> 00:12:42.966
+Look with check and diff first, because one wrong line goes to all servers.
+
+00:12:43.666 --> 00:12:48.009
+Use a module before the shell, because the shell does its step in each run.
+
+00:12:48.709 --> 00:12:53.472
+Keep the playbook in Git, because then the team sees each change and its reason.
+
+00:12:54.172 --> 00:12:58.393
+Do not change a server by hand, because the next run takes your change away.
+
+00:12:59.093 --> 00:13:03.758
+Do not write a password into a playbook, because each person with the file can read it.
+
+00:13:04.458 --> 00:13:08.081
+Do not only delete a task, because the thing itself stays on the server.
+
+00:13:10.281 --> 00:13:15.217
+Back to Laura. She buys her next parcel label, and this payment goes to web three.
+
+00:13:15.917 --> 00:13:18.336
+Label paid, at the first try.
+
+00:13:19.036 --> 00:13:23.003
+Nine payments one after the other give nine labels, and no payment fails.
+
+00:13:24.203 --> 00:13:29.046
+Write how each server must be. Ansible checks all of them, and changes only what differs.
+
+00:13:30.246 --> 00:13:34.363
+Now write two of your own servers into an inventory, and ask them one question.
+
+00:13:35.063 --> 00:13:38.316
+Does the same file exist on both, with the same size?
+
+00:13:39.016 --> 00:13:41.607
+If the answers are different, you have your first task.

@@ -1,0 +1,511 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.701
+At ten in the evening, a bookshop starts to sell five hundred signed novels.
+
+00:00:05.401 --> 00:00:10.297
+David is ready for his copy. But at ten, his page is white.
+
+00:00:10.997 --> 00:00:16.329
+The shop runs in three copies. Each one gets a fixed part of the memory, its work space.
+
+00:00:17.029 --> 00:00:22.373
+The crowd comes, the first copy needs more than its part, and the system stops it at once.
+
+00:00:23.073 --> 00:00:26.371
+Now its customers go to the other two copies, and these die too.
+
+00:00:27.071 --> 00:00:32.387
+On a normal evening, a copy uses less than half of its part, so nobody saw the danger.
+
+00:00:33.087 --> 00:00:38.333
+The cure has three parts: questions about the health, the right limits, and more copies.
+
+00:00:39.033 --> 00:00:43.897
+In this video, you build all three, and you let the number of copies grow with the crowd.
+
+00:00:46.097 --> 00:00:50.780
+Sam is an engineer at the bookshop. The shop runs in a cluster, a group of servers.
+
+00:00:51.480 --> 00:00:56.652
+With the command kubectl, he asks the cluster for the copies. Each copy lives in a Pod.
+
+00:00:57.352 --> 00:01:02.022
+None of the three is ready, and each one was started again two or three times. Why?
+
+00:01:02.722 --> 00:01:08.976
+kubectl describe pod shows the last stop: OOMKilled, and the number one hundred thirty-seven.
+
+00:01:10.176 --> 00:01:14.553
+The first letters mean out of memory: the copy needed more work space than it was allowed.
+
+00:01:15.653 --> 00:01:20.601
+The number is an exit code. This one says: somebody stopped the program from outside.
+
+00:01:21.701 --> 00:01:26.433
+So the log, the diary of the program, has no error. The program had no time to write one.
+
+00:01:28.633 --> 00:01:31.660
+Think of a supermarket with three open checkouts.
+
+00:01:32.360 --> 00:01:36.257
+A bus stops in front of the door, and many customers come at one time.
+
+00:01:36.957 --> 00:01:40.800
+The first checkout gets too much on its belt, and it must close.
+
+00:01:41.500 --> 00:01:45.002
+But its customers do not go home. They go to the other two checkouts.
+
+00:01:45.702 --> 00:01:51.518
+So these get too much even faster. A new checkout must open before the first one closes.
+
+00:01:53.718 --> 00:01:58.234
+Each checkout is one copy of the shop. Its belt is the work space of this copy.
+
+00:01:58.934 --> 00:02:03.943
+The sign over the checkout says: open. A copy of the shop can say this too.
+
+00:02:04.643 --> 00:02:10.074
+The manager checks if each cashier still works, and opens one more checkout when the queues grow.
+
+00:02:10.774 --> 00:02:15.851
+The cluster can do both for the shop. But somebody must tell it how, and with which numbers.
+
+00:02:16.951 --> 00:02:21.836
+One thing is different. A cashier with a full belt works slowly, but goes on.
+
+00:02:22.536 --> 00:02:27.342
+A copy that needs too much work space is stopped at once, with all its customers.
+
+00:02:29.542 --> 00:02:33.593
+What is this work space? A program puts there what it needs at this moment.
+
+00:02:34.293 --> 00:02:39.038
+For one open page, this shop puts there a large picture of the book: four megabytes.
+
+00:02:39.738 --> 00:02:44.670
+Three customers open the page at the same time. So the shop needs three times four: twelve.
+
+00:02:46.170 --> 00:02:51.394
+After one second, a page is complete, and its picture goes away. Then eight are left.
+
+00:02:52.894 --> 00:02:57.445
+This work space is called memory. More open pages need more memory.
+
+00:02:58.645 --> 00:03:02.868
+Each server has a fixed amount of it, and all programs on the server share it.
+
+00:03:05.068 --> 00:03:10.440
+What if one program takes all of the memory? Then the other programs on this server have none.
+
+00:03:11.140 --> 00:03:16.408
+So each copy gets a border: the most that it may use. This is its memory limit.
+
+00:03:17.708 --> 00:03:23.015
+For the shop, the file says two hundred fifty-six mebibytes. A mebibyte is about one megabyte.
+
+00:03:24.115 --> 00:03:28.022
+A copy with no customer needs only sixteen, so there is much room.
+
+00:03:28.722 --> 00:03:33.486
+But memory cannot wait. A program that needs a place for a picture needs it now.
+
+00:03:34.186 --> 00:03:38.622
+So when a copy goes over its limit, Linux, the system of the server, kills it.
+
+00:03:39.922 --> 00:03:42.997
+This is the reason that Sam read: out of memory, killed.
+
+00:03:45.197 --> 00:03:51.465
+Count it. On a normal evening, forty-five customers read at one time, so fifteen for each copy.
+
+00:03:52.165 --> 00:03:57.449
+One copy then uses fifty to eighty mebibytes, and about one hundred ten at the highest moment.
+
+00:03:58.549 --> 00:04:05.429
+At the sale, one hundred fifty come, so fifty for each copy. Now each one needs about two hundred.
+
+00:04:06.729 --> 00:04:10.393
+This is still under the limit. But the Service, the fixed door of the shop, does not count.
+
+00:04:11.093 --> 00:04:16.081
+It sends each customer to a copy by chance. One copy gets some more, and goes over the line.
+
+00:04:18.281 --> 00:04:21.873
+The first copy dies, and its fifty customers load the page again.
+
+00:04:22.573 --> 00:04:27.535
+The Service sends them to the other two. Now each one has seventy-five, and that is too much.
+
+00:04:28.935 --> 00:04:34.431
+In a test, the second copy died about one second after the first one, and then the third one.
+
+00:04:35.631 --> 00:04:40.297
+Each copy that comes back stands there alone, gets the full crowd, and dies again.
+
+00:04:41.597 --> 00:04:47.032
+Is the lost copy the cause? In a second test, three copies carry one hundred twenty customers.
+
+00:04:47.732 --> 00:04:52.726
+Nothing falls. Then one copy is taken away, and seconds later, the other two are dead.
+
+00:04:55.526 --> 00:05:01.439
+Memory is one thing that a copy needs. The second one is the processor, the part that calculates.
+
+00:05:02.139 --> 00:05:07.020
+One processor does one thing at a time. If two programs want it, they take turns.
+
+00:05:08.320 --> 00:05:13.084
+Look at one second. The shop calculates for one quarter of it, and then others have their turn.
+
+00:05:14.384 --> 00:05:19.655
+Kubernetes cuts a processor into one thousand parts. So the shop uses two hundred fifty of them.
+
+00:05:20.955 --> 00:05:25.671
+More customers mean more to calculate. With two times as many, it uses about five hundred.
+
+00:05:26.371 --> 00:05:31.863
+In the files, the processor has the short name CPU, and the letter m stands for one part.
+
+00:05:34.063 --> 00:05:37.996
+The processor can have a limit too. But this one works in another way.
+
+00:05:38.696 --> 00:05:43.918
+For a test, Sam gives each copy at most one hundred parts, one tenth of a processor.
+
+00:05:44.618 --> 00:05:48.612
+When a copy has used them, Linux lets it wait until its next turn.
+
+00:05:49.912 --> 00:05:55.372
+A turn can wait. A picture that needs its place cannot. So no copy dies of this.
+
+00:05:56.072 --> 00:06:00.087
+But with the crowd, a page that took one second now takes two or three.
+
+00:06:01.387 --> 00:06:05.493
+Too much memory means killed, and too much processor time means slow.
+
+00:06:07.693 --> 00:06:11.600
+A new copy must stand on a server. But which one has room?
+
+00:06:12.300 --> 00:06:15.708
+The cluster must know how much the copy needs, before it starts.
+
+00:06:16.408 --> 00:06:21.304
+Take a server with one thousand mebibytes, and copies that need four hundred each.
+
+00:06:22.504 --> 00:06:27.543
+Two of them fit. For the third one, only two hundred are free, so it goes to another server.
+
+00:06:29.043 --> 00:06:33.085
+This number is the request: the part that a server keeps free for one copy.
+
+00:06:34.285 --> 00:06:38.494
+The scheduler, the part of the cluster that chooses the server, reads only this number.
+
+00:06:39.194 --> 00:06:44.365
+If no server has this much free, the copy waits. Its status is then Pending.
+
+00:06:45.065 --> 00:06:49.213
+So the request is a reserved place, and the limit is a border.
+
+00:06:51.413 --> 00:06:56.207
+A copy can run and still not serve, for example when its basket is away.
+
+00:06:56.907 --> 00:07:02.747
+So the kubelet, the helper on each server, asks each copy again and again: can you take customers?
+
+00:07:03.447 --> 00:07:08.960
+This is the readiness check. For a test, Sam closes one copy for a moment. It answers no.
+
+00:07:10.160 --> 00:07:13.785
+Now the Service sends nobody to it. No customer sees a fault.
+
+00:07:15.085 --> 00:07:18.489
+The copy is not ready, but it lives. Nobody starts it again.
+
+00:07:19.189 --> 00:07:23.644
+Then it answers yes, and its customers come back. It is like the sign over a checkout.
+
+00:07:26.244 --> 00:07:31.722
+Now Sam makes one copy stuck. Its program runs, but it waits for a thing that never comes.
+
+00:07:32.422 --> 00:07:37.333
+It will never answer again. A sign that says closed does not help, because nobody opens it.
+
+00:07:38.033 --> 00:07:41.812
+And the cluster sees a program that runs, so for the cluster, all is well.
+
+00:07:42.912 --> 00:07:48.764
+So the kubelet needs a second question: are you still alive? This is the liveness check.
+
+00:07:49.464 --> 00:07:54.216
+The copy does not answer. After three failures, the kubelet starts its container again.
+
+00:07:55.716 --> 00:07:59.638
+Less than one minute after the fault, the copy works, and nobody got up.
+
+00:08:00.638 --> 00:08:03.909
+The first check stops the customers. The second one stops the container.
+
+00:08:06.109 --> 00:08:10.779
+When does the kubelet start a copy again? Three numbers decide this.
+
+00:08:11.479 --> 00:08:15.300
+How often does it ask? Every ten seconds, if you write nothing else.
+
+00:08:16.000 --> 00:08:18.752
+How long does it wait for the answer? One second.
+
+00:08:19.452 --> 00:08:23.488
+How many failures in a row does it accept? The third one is too many.
+
+00:08:24.588 --> 00:08:30.284
+Calculate it: three times ten seconds. So a stuck copy starts again after about thirty seconds.
+
+00:08:31.784 --> 00:08:36.057
+One late answer does no harm, because the next good answer sets the count back to zero.
+
+00:08:38.857 --> 00:08:44.503
+Some programs need a long time before they can answer. Sam tries a copy that needs forty seconds.
+
+00:08:45.203 --> 00:08:52.024
+Here the kubelet asks every five seconds. After three failures, at fifteen, it kills the copy.
+
+00:08:53.324 --> 00:08:57.205
+The copy starts again, and gets killed again. So it never opens.
+
+00:08:58.505 --> 00:09:03.603
+A longer wait for each question is no good cure, because then a stuck copy waits longer too.
+
+00:09:04.303 --> 00:09:08.121
+So there is a third question, only for the start: is your start complete?
+
+00:09:08.821 --> 00:09:12.725
+This is the startup check. Until its first yes, the other two checks wait.
+
+00:09:15.425 --> 00:09:21.002
+Can a check do harm? Sam sends the crowd again, but each copy gets very little processor time.
+
+00:09:21.702 --> 00:09:27.678
+The copies are healthy, but slow. An answer to the liveness check needs more than one second.
+
+00:09:28.378 --> 00:09:32.393
+After three late answers, the kubelet kills a copy that did nothing wrong.
+
+00:09:33.093 --> 00:09:37.387
+Its customers go to the others, these get slower, and the next check fails.
+
+00:09:38.687 --> 00:09:44.168
+The events, the notes of the cluster, give the reason: failed liveness probe. A probe is a check.
+
+00:09:44.868 --> 00:09:49.940
+So give this check time. And let it ask only the app: a new start does not repair a database.
+
+00:09:52.140 --> 00:09:58.209
+Now Sam can repair the shop. But which numbers are right? He does not guess, he measures.
+
+00:09:58.909 --> 00:10:03.402
+He cannot wait for the next sale, and he must not try things on real customers.
+
+00:10:04.102 --> 00:10:09.684
+So he uses a second cluster with the same shop, and a small program that plays the customers.
+
+00:10:10.784 --> 00:10:14.919
+It opens the page for forty-five customers at one time, again and again.
+
+00:10:16.219 --> 00:10:20.853
+This is a load test: you make the crowd yourself, on a day when it can do no harm.
+
+00:10:21.553 --> 00:10:25.815
+Sam makes two crowds: one of a normal evening, and one of the sale.
+
+00:10:26.515 --> 00:10:31.559
+In the test, the memory limit is high, because a dead copy cannot show what it needs.
+
+00:10:33.759 --> 00:10:38.491
+A small helper, the metrics server, collects from each copy how much it uses now.
+
+00:10:39.191 --> 00:10:45.397
+The command kubectl top pods shows it. On the normal evening, a copy uses about sixty mebibytes.
+
+00:10:46.597 --> 00:10:50.112
+Then the crowd of the sale comes, one hundred fifty customers.
+
+00:10:50.812 --> 00:10:54.903
+Now each copy uses more than two hundred, and about two hundred parts of a processor.
+
+00:10:56.103 --> 00:11:00.048
+But this is one moment. Between two looks, the use goes up and down.
+
+00:11:00.748 --> 00:11:06.684
+The highest value was two hundred eighty-seven. The old limit, two hundred fifty-six, was too low.
+
+00:11:09.284 --> 00:11:14.074
+The request is a little more than a copy uses with the crowd, so that the server keeps enough.
+
+00:11:14.774 --> 00:11:20.924
+For the limit, Sam takes one copy away in the test. The others go up to three hundred seventy-six.
+
+00:11:22.124 --> 00:11:28.353
+So the new limit is five hundred twelve. Now two copies can carry the crowd, with some room.
+
+00:11:29.053 --> 00:11:33.250
+He sets no limit for the processor, because a slow shop loses customers too.
+
+00:11:33.950 --> 00:11:38.491
+The three checks come into the same file. Then he sends it with kubectl apply.
+
+00:11:39.191 --> 00:11:42.191
+The crowd comes again, and this time, all three copies live.
+
+00:11:44.891 --> 00:11:50.277
+Three copies carry this crowd now. But they are quite busy. How do you say how busy?
+
+00:11:50.977 --> 00:11:55.858
+Compare what a copy uses with its request. It reserved two hundred fifty parts of the processor.
+
+00:11:57.058 --> 00:12:02.072
+If it uses one hundred twenty-five, that is fifty percent. If it uses all, that is one hundred.
+
+00:12:03.572 --> 00:12:09.668
+A copy can also go over its request, when the server has free time. The request is not a border.
+
+00:12:10.868 --> 00:12:15.591
+A copy at fifty percent has room for more customers. This is what Sam wants.
+
+00:12:16.291 --> 00:12:19.024
+But without a request, nobody can calculate this number.
+
+00:12:21.224 --> 00:12:25.863
+Say that three copies are at one hundred percent. How many copies do you need for fifty?
+
+00:12:26.563 --> 00:12:31.033
+Three times one hundred is three hundred. Divide it by fifty: six copies.
+
+00:12:32.733 --> 00:12:37.088
+Sam can calculate this and change the number by hand. But he does not look at it all day.
+
+00:12:37.788 --> 00:12:42.090
+So the cluster has a small program for it. Every fifteen seconds, it calculates again.
+
+00:12:43.390 --> 00:12:48.925
+It is called an autoscaler. Kubernetes writes HPA, for Horizontal Pod Autoscaler.
+
+00:12:49.625 --> 00:12:53.670
+Sam gives it two borders: never less than three copies, and never more than six.
+
+00:12:54.370 --> 00:12:59.819
+With three, one copy can be lost. And not more than six, because each copy costs money.
+
+00:13:02.019 --> 00:13:05.215
+Sam sends the autoscaler to the cluster, and then the crowd.
+
+00:13:05.915 --> 00:13:10.408
+With the option w, the command kubectl get hpa shows each change.
+
+00:13:11.108 --> 00:13:15.999
+The use goes up, and the autoscaler asks for more copies, up to its border of six.
+
+00:13:17.499 --> 00:13:21.349
+After about fifty seconds, six copies are ready, and they share the crowd.
+
+00:13:22.849 --> 00:13:27.701
+Now each copy has about twenty-five customers, and its memory is about one quarter full.
+
+00:13:28.401 --> 00:13:32.430
+When the crowd goes, the autoscaler waits five minutes, and then it takes copies away again.
+
+00:13:34.630 --> 00:13:38.964
+But look at the time. The crowd was there at once, and the new copies came later.
+
+00:13:39.664 --> 00:13:44.790
+The autoscaler must measure first, then decide, and then the new copies must start.
+
+00:13:45.990 --> 00:13:51.921
+With the old limit, it does not help. All three copies die before it asks for one new copy.
+
+00:13:53.121 --> 00:13:58.229
+The bookshop knows the time of its sale. So Sam does not wait for the autoscaler.
+
+00:13:58.929 --> 00:14:02.073
+One hour before the sale, he sets the lower border to six.
+
+00:14:02.773 --> 00:14:04.939
+Now the crowd comes to six open copies.
+
+00:14:07.139 --> 00:14:11.823
+One danger is left, and it comes from the team itself. A server needs an update.
+
+00:14:12.523 --> 00:14:18.368
+Before it, somebody empties the server, with kubectl drain. Its copies must go to another server.
+
+00:14:19.068 --> 00:14:24.528
+In a test, all three copies stood on one server. They went at one moment, and the shop was closed.
+
+00:14:25.928 --> 00:14:29.078
+Nobody told the command how many copies the shop needs.
+
+00:14:29.778 --> 00:14:35.650
+So Sam writes: at least two must stay, because two carry the crowd. This is a disruption budget.
+
+00:14:36.350 --> 00:14:41.010
+Now the command takes away one copy, and waits for its replacement before it takes the next one.
+
+00:14:42.510 --> 00:14:46.585
+The budget is only for planned work. A server that breaks does not ask.
+
+00:14:48.785 --> 00:14:50.906
+Do you need all of this? Start small.
+
+00:14:51.606 --> 00:14:57.561
+An app for ten people needs two copies, a request, a memory limit and a readiness check.
+
+00:14:58.261 --> 00:15:03.323
+Can your app get stuck, or does it start slowly? Then add the other two checks.
+
+00:15:04.023 --> 00:15:08.206
+Does the number of customers change during the day? Then add the autoscaler.
+
+00:15:08.906 --> 00:15:12.338
+Do you know the time of the crowd? Then set more copies before it comes.
+
+00:15:14.538 --> 00:15:16.458
+These rules help you with each app.
+
+00:15:17.158 --> 00:15:21.883
+Measure with a crowd before you set a limit, because a quiet app shows you a wrong number.
+
+00:15:22.583 --> 00:15:26.287
+Always set a request, because the scheduler and the autoscaler need it.
+
+00:15:26.987 --> 00:15:31.107
+Test the loss of one copy too, because the others must carry its customers.
+
+00:15:31.807 --> 00:15:37.368
+Do not ask a database in the liveness check, because then one slow database kills all copies.
+
+00:15:38.068 --> 00:15:42.417
+Do not trust the autoscaler with a sudden crowd, because it comes later than the crowd.
+
+00:15:43.117 --> 00:15:48.582
+Do not read OOMKilled as a small thing. The next copy gets the same customers.
+
+00:15:50.782 --> 00:15:53.873
+It is ten in the evening again, and the next sale begins.
+
+00:15:54.573 --> 00:16:00.906
+The crowd is as large as before. But now six copies are open, each one about one quarter full.
+
+00:16:01.606 --> 00:16:05.349
+David loads the page, and his signed novel is in the basket.
+
+00:16:06.049 --> 00:16:12.066
+One full copy stops the next one. So give each copy room, and open more before the crowd comes.
+
+00:16:12.766 --> 00:16:17.161
+Now it is your turn. Look at the memory of one app in its busiest hour.
+
+00:16:17.861 --> 00:16:19.500
+Then compare it with its limit.

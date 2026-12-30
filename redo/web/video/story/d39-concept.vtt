@@ -1,0 +1,466 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.300
+The bus is late, so Felix opens the e-book that he bought yesterday.
+
+00:00:05.000 --> 00:00:07.799
+The page does not load, and he tries again and again.
+
+00:00:08.499 --> 00:00:13.606
+Behind this page, a new app starts, runs for five seconds, stops, and starts again.
+
+00:00:14.306 --> 00:00:17.824
+Each pause is longer than the last one, up to five minutes.
+
+00:00:18.524 --> 00:00:23.143
+The cause is one setting: two letters changed places, and the app cannot find the library.
+
+00:00:23.843 --> 00:00:29.233
+Nobody saw it, because Kubernetes accepted the file, and for five seconds all looked well.
+
+00:00:30.233 --> 00:00:33.868
+The app is in a Pod: the smallest thing that Kubernetes runs.
+
+00:00:34.568 --> 00:00:39.939
+In this video, you write a Pod as a file, read its state and its log, and repair it.
+
+00:00:42.139 --> 00:00:47.303
+Sam is an engineer at the bookshop. Eight minutes ago, he started a new, small app: the reader.
+
+00:00:48.003 --> 00:00:52.048
+It is only a first test, and some customers have the link. Felix is one of them.
+
+00:00:52.748 --> 00:00:57.096
+After the start, Sam looked one time. The state was Running, so he did other work.
+
+00:00:57.796 --> 00:01:02.356
+Now a customer complains, and Sam asks again: kubectl get pods.
+
+00:01:03.556 --> 00:01:07.407
+He sees one Pod, with the name reader. Ready: zero of one.
+
+00:01:08.107 --> 00:01:12.454
+Restarts: six. So the app started again six times in eight minutes.
+
+00:01:13.154 --> 00:01:16.361
+And the state is a strange word: CrashLoopBackOff.
+
+00:01:17.461 --> 00:01:20.528
+To understand it, follow this Pod from the first line of its file.
+
+00:01:22.727 --> 00:01:27.743
+A Pod is a thin box around one container, or around some that belong together.
+
+00:01:28.443 --> 00:01:32.395
+Think of a tent on a camping site. It has a place number: twelve.
+
+00:01:33.095 --> 00:01:37.549
+The people in the tent share this number, so a visitor finds all of them there.
+
+00:01:38.549 --> 00:01:39.964
+They also share one lamp.
+
+00:01:40.664 --> 00:01:42.908
+They arrive together, and they leave together.
+
+00:01:45.108 --> 00:01:48.596
+The tent is the Pod, and the people in it are the containers.
+
+00:01:49.296 --> 00:01:52.648
+The place number is the network address: one for the full Pod.
+
+00:01:53.348 --> 00:01:56.939
+The lamp is a volume: a folder that the containers can share.
+
+00:01:57.639 --> 00:02:01.841
+And the field is the node, the server on which the Pod stands.
+
+00:02:02.941 --> 00:02:08.156
+One thing is different: people can go to another tent, but a container never leaves its Pod.
+
+00:02:08.856 --> 00:02:13.296
+And a Pod never goes to another node. Kubernetes makes a new one there.
+
+00:02:15.496 --> 00:02:19.736
+Sam describes his Pod in a file. Such a file is called a manifest.
+
+00:02:20.436 --> 00:02:25.335
+Few people know all its lines by heart, so kubectl writes the first version for him.
+
+00:02:26.035 --> 00:02:30.707
+The command says: run a Pod with the name reader, from the image reader, version one.
+
+00:02:31.807 --> 00:02:34.943
+It also gets a small sign, a label. We come back to it.
+
+00:02:35.643 --> 00:02:40.143
+The image is ready: Sam made it with Docker, and the cluster can get it.
+
+00:02:40.843 --> 00:02:45.549
+The words dry run mean: do not make the Pod, only show its text.
+
+00:02:46.249 --> 00:02:50.104
+The last part puts this text into a file: reader.yaml.
+
+00:02:50.804 --> 00:02:55.026
+No Pod runs now. Sam has a file, and he can read it and change it.
+
+00:02:57.526 --> 00:03:02.788
+A manifest has four parts, and most kinds of object in Kubernetes have the same four.
+
+00:03:03.488 --> 00:03:07.940
+The first one is apiVersion: the version of the rules for this file.
+
+00:03:08.940 --> 00:03:12.692
+The second one is kind: what is this thing? Here it is a Pod.
+
+00:03:13.692 --> 00:03:17.698
+The third one is metadata: the name of the thing, and some signs on it.
+
+00:03:18.698 --> 00:03:21.024
+The fourth one is spec: what must run.
+
+00:03:21.724 --> 00:03:25.935
+In the spec of Sam stands one container, with its name and its image.
+
+00:03:28.135 --> 00:03:31.536
+In the cluster, the Pod gets one more part: status.
+
+00:03:32.236 --> 00:03:35.916
+The two halves have two writers. You write the spec: what you want.
+
+00:03:36.616 --> 00:03:39.136
+Kubernetes writes the status: what is there now.
+
+00:03:40.236 --> 00:03:45.526
+Does the container run? How many restarts? Which address? All of this is in the status.
+
+00:03:46.226 --> 00:03:49.000
+You never write the status yourself. You only read it.
+
+00:03:49.700 --> 00:03:53.014
+And when a Pod has a problem, the answer stands in this half.
+
+00:03:55.214 --> 00:03:59.191
+Look at the signs in the metadata. Such a sign is called a label.
+
+00:03:59.891 --> 00:04:04.818
+A label has two halves, a key and a value: app, and reader.
+
+00:04:05.518 --> 00:04:11.259
+A cluster soon has many Pods, so you ask for a label: show only the Pods of the reader.
+
+00:04:12.359 --> 00:04:15.150
+Other parts of Kubernetes find Pods in the same way.
+
+00:04:15.850 --> 00:04:20.323
+A new Pod with the same label is found at once, so nobody must know its name.
+
+00:04:22.523 --> 00:04:26.602
+Each Pod has a name. Can two Pods have the same name?
+
+00:04:27.302 --> 00:04:32.411
+Not in the same namespace. A namespace is like a folder in the cluster, but for objects.
+
+00:04:33.111 --> 00:04:37.475
+When you name no folder, your Pod goes into the namespace with the name default.
+
+00:04:38.475 --> 00:04:42.626
+The same reader can also stand in a second folder, for example in test.
+
+00:04:43.326 --> 00:04:46.568
+And kubectl get pods shows only one folder.
+
+00:04:47.268 --> 00:04:51.965
+Is a Pod not in your list? Add a large A, and you see the Pods of all folders.
+
+00:04:54.165 --> 00:04:59.858
+One thing is not in the file yet. The reader gets its books from a different service, the library.
+
+00:05:00.558 --> 00:05:03.000
+So the app needs the address of this library.
+
+00:05:03.700 --> 00:05:08.587
+It reads the address from a setting, an environment variable, with the name LIBRARY_HOST.
+
+00:05:09.287 --> 00:05:14.177
+Sam writes three lines by hand: the word env, the name, and the value.
+
+00:05:15.377 --> 00:05:17.883
+He reads the address two times. It is correct.
+
+00:05:18.583 --> 00:05:19.843
+He does not read the name again.
+
+00:05:22.043 --> 00:05:28.026
+In fact, Sam made two errors. First: when he typed the new lines, he also changed the word image.
+
+00:05:28.726 --> 00:05:34.000
+He sends the file with kubectl apply, and Kubernetes says no: unknown field.
+
+00:05:35.100 --> 00:05:39.383
+Nothing was stored. Sam corrects the word, and this error costs him ten seconds.
+
+00:05:40.083 --> 00:05:44.819
+The second error is in the name of the setting, and Kubernetes does not say a word about it.
+
+00:05:45.519 --> 00:05:49.667
+Why? Kubernetes knows the fields of a Pod. It has a list of them.
+
+00:05:50.367 --> 00:05:55.338
+But the name of a setting can be any text. Only your app knows which name it needs.
+
+00:05:56.338 --> 00:05:59.649
+So a wrong field is refused, and a wrong setting is stored.
+
+00:06:01.849 --> 00:06:04.240
+Sam sends the corrected file again.
+
+00:06:04.940 --> 00:06:10.045
+The answer is: created. Remember what this word means: the plan is stored, no more.
+
+00:06:11.145 --> 00:06:15.066
+With one more letter, w for watch, kubectl shows each change.
+
+00:06:15.766 --> 00:06:19.125
+First the node prepares the container. Then the state is Running.
+
+00:06:19.825 --> 00:06:22.973
+At this moment Sam looked, and he saw a good Pod.
+
+00:06:23.673 --> 00:06:26.489
+After five seconds the app stops, and the state is Error.
+
+00:06:27.489 --> 00:06:30.219
+The kubelet starts it again at once. It stops again.
+
+00:06:30.919 --> 00:06:33.196
+And after the second stop comes the strange word.
+
+00:06:35.396 --> 00:06:40.929
+A Pod has a life with some phases. The first one is Pending: no container runs yet.
+
+00:06:41.629 --> 00:06:46.132
+Then comes Running: the Pod is on its node, and its containers started.
+
+00:06:46.832 --> 00:06:52.104
+A Pod with a job that ends has a last phase: Succeeded, or Failed.
+
+00:06:53.204 --> 00:06:56.232
+An app that must always run stays in the phase Running.
+
+00:06:56.932 --> 00:07:00.683
+This is also true for our reader, even when its container is stopped at this moment.
+
+00:07:01.383 --> 00:07:05.409
+The word in the list, the status, tells you more: it also looks at the container.
+
+00:07:07.609 --> 00:07:14.524
+Read the word in three parts. Crash: the app stopped. Loop: it happens again and again.
+
+00:07:15.224 --> 00:07:18.732
+Back off means: the kubelet waits before the next start.
+
+00:07:19.832 --> 00:07:24.200
+So this word is not a new fault. It is only a pause.
+
+00:07:24.900 --> 00:07:28.931
+The first new start comes at once. Then the kubelet waits about ten seconds.
+
+00:07:29.631 --> 00:07:34.365
+Then twenty, forty, eighty: each pause is double, and it ends at five minutes.
+
+00:07:35.665 --> 00:07:38.673
+This protects the server from an app that stops all the time.
+
+00:07:39.373 --> 00:07:42.740
+When the app runs for ten good minutes, the count begins again.
+
+00:07:44.940 --> 00:07:49.629
+Now Sam looks for the cause. His first command is kubectl describe pod.
+
+00:07:50.329 --> 00:07:53.401
+The output is long. Read its end first: the events.
+
+00:07:54.101 --> 00:07:58.396
+An event is a short note: what happened to this Pod, when, and who says it.
+
+00:07:59.496 --> 00:08:03.957
+The scheduler chose a node. The kubelet created the container, and started it.
+
+00:08:04.657 --> 00:08:07.814
+Then comes the warning: back off, the container stopped again.
+
+00:08:08.514 --> 00:08:12.985
+So the node is good, and the image is there. The app stops by itself.
+
+00:08:13.685 --> 00:08:17.276
+The events do not say why the app stops. Only the app can say this.
+
+00:08:19.476 --> 00:08:24.198
+All that an app prints goes into its log. The command is kubectl logs.
+
+00:08:24.898 --> 00:08:28.609
+But each new start has a new log, and the reason stands in the old one.
+
+00:08:29.309 --> 00:08:32.589
+So Sam asks for the previous run, the one that stopped.
+
+00:08:33.689 --> 00:08:36.892
+The last line tells it: LIBRARY_HOST is not set.
+
+00:08:37.592 --> 00:08:41.276
+Not set? Sam opens his file, because he wrote this setting there.
+
+00:08:41.976 --> 00:08:47.135
+The app wants LIBRARY_HOST. The file says LIBRARY_HOTS. Two letters changed places.
+
+00:08:48.435 --> 00:08:51.083
+The app looks for a name that is not there, and it stops.
+
+00:08:53.283 --> 00:08:56.525
+Sam corrects the name in the file, and sends the file again.
+
+00:08:57.225 --> 00:09:02.707
+This time Kubernetes says no. Most fields of a Pod cannot change after its start.
+
+00:09:03.807 --> 00:09:06.340
+So he does not change the Pod. He replaces it.
+
+00:09:07.040 --> 00:09:11.892
+The command kubectl replace, with the word force, deletes the old Pod and makes a new one.
+
+00:09:12.592 --> 00:09:16.669
+The new Pod has the same name, but a new address and a new life.
+
+00:09:17.669 --> 00:09:22.049
+Sam waits longer than five seconds this time. Running, and no restart.
+
+00:09:24.249 --> 00:09:27.864
+Is the page good now? Sam wants to see it in his own browser.
+
+00:09:28.564 --> 00:09:31.722
+But the address of a Pod works only inside the cluster.
+
+00:09:32.422 --> 00:09:38.791
+So he opens a connection: kubectl port-forward, from port eight thousand to port eight thousand.
+
+00:09:39.891 --> 00:09:44.642
+The first number is the port on his laptop, and the second one is the port of the Pod.
+
+00:09:45.342 --> 00:09:47.004
+The browser shows chapter one.
+
+00:09:47.704 --> 00:09:51.577
+This connection is only for a test. It closes when he stops the command.
+
+00:09:53.777 --> 00:09:57.242
+The reader now runs with one container. But some apps need a helper.
+
+00:09:57.942 --> 00:10:01.942
+For example: before the reader starts, its first page must be there.
+
+00:10:02.642 --> 00:10:07.895
+An init container does this job. It runs first, and it must finish without an error.
+
+00:10:08.995 --> 00:10:12.844
+It writes the page into a volume, the folder that the two containers share.
+
+00:10:13.544 --> 00:10:18.213
+Then it stops, and only now does the reader start. The page is there.
+
+00:10:18.913 --> 00:10:24.119
+When the helper fails, the app does not start, so the app never runs with half of its files.
+
+00:10:26.319 --> 00:10:31.581
+A second kind of helper does not stop. It stays beside the app for its full life.
+
+00:10:32.281 --> 00:10:36.482
+It is called a sidecar, like the small car at the side of a motorcycle.
+
+00:10:37.182 --> 00:10:41.470
+Here it reads the list of visits, for each page that the reader sends.
+
+00:10:42.470 --> 00:10:47.345
+The sidecar starts before the app, and it stops after it. So it does not miss a visit.
+
+00:10:48.045 --> 00:10:54.760
+Sam sends this file, and the list says: ready, two of two. These are the reader and its sidecar.
+
+00:10:55.460 --> 00:10:59.878
+Most Pods need no helper. Do not put the shop and its database in one Pod.
+
+00:11:02.078 --> 00:11:05.398
+Now the hard test. Sam deletes the Pod.
+
+00:11:06.098 --> 00:11:09.184
+He waits, and he looks again. The list is empty.
+
+00:11:10.484 --> 00:11:14.462
+The kubelet starts a container again, but only in a Pod that exists.
+
+00:11:15.162 --> 00:11:20.991
+For a new Pod, a controller must compare the plan with the facts, and this Pod has no controller.
+
+00:11:21.691 --> 00:11:25.824
+The same is true when the node dies: a Pod that stands alone is lost.
+
+00:11:26.524 --> 00:11:30.792
+A real app needs a Deployment. It has a controller, and it makes the Pods for you.
+
+00:11:32.992 --> 00:11:38.165
+Do you only want to try one container on your laptop? Then docker run is enough.
+
+00:11:38.865 --> 00:11:43.440
+Do you want to learn, or to test an image in the cluster? Then write a Pod.
+
+00:11:44.140 --> 00:11:48.259
+Do customers need the app? Then write a Deployment, not a Pod.
+
+00:11:49.259 --> 00:11:54.442
+But nothing is lost: in the file of a Deployment, you find the same lines of the Pod again.
+
+00:11:55.142 --> 00:11:59.491
+And its Pods have the same states, the same events and the same logs.
+
+00:12:01.691 --> 00:12:03.866
+These rules help you with each Pod.
+
+00:12:04.566 --> 00:12:09.559
+Look again after one minute, because a bad app can also look good for five seconds.
+
+00:12:10.259 --> 00:12:15.023
+Read the events first and then the previous log, because together they name the cause.
+
+00:12:15.723 --> 00:12:19.595
+Give the image a fixed version, because then you know what runs.
+
+00:12:20.295 --> 00:12:23.781
+Do not trust the word created. It only means that the file is stored.
+
+00:12:24.481 --> 00:12:28.057
+Do not delete a Pod before you read its log, because the log goes with it.
+
+00:12:28.757 --> 00:12:33.879
+And do not delete anything before you check the cluster: kubectl config current-context.
+
+00:12:36.079 --> 00:12:40.304
+Sam puts the corrected reader back, and Felix reads chapter one on the bus.
+
+00:12:41.004 --> 00:12:44.159
+The fault was only two letters, and nothing refused them.
+
+00:12:44.859 --> 00:12:48.024
+But the Pod told Sam where to look, step by step.
+
+00:12:48.724 --> 00:12:53.499
+The state said: it stops again and again. The events said: the node is good.
+
+00:12:54.499 --> 00:12:56.653
+And the log said the name of the setting.
+
+00:12:57.353 --> 00:13:03.902
+Now it is your turn. In a cluster that you can read, run kubectl get pods, with a large A.
+
+00:13:04.602 --> 00:13:08.235
+Look at the column with the restarts, and begin with the highest number.

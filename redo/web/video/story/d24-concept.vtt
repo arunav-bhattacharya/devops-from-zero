@@ -1,0 +1,379 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.619
+In a café, you finish a new page for your bookshop, and the tests are green on your laptop.
+
+00:00:06.319 --> 00:00:10.320
+You push your work, close the laptop, and take a train with no network.
+
+00:00:11.020 --> 00:00:15.956
+One hour before a demo, your colleague gets the code, and the app stops at its first line.
+
+00:00:16.656 --> 00:00:22.767
+One new file, with the discount, is only on your laptop. Nobody can start the app: no demo.
+
+00:00:23.467 --> 00:00:29.622
+Your commit took only the files that Git knew, and your own tests still found the new one.
+
+00:00:30.322 --> 00:00:35.228
+GitHub Actions tests each push on a clean machine, which has only what you pushed.
+
+00:00:35.928 --> 00:00:40.100
+In this video, you write your first workflow, watch it run, and read its log.
+
+00:00:42.300 --> 00:00:46.511
+This was the afternoon of Victor, a developer of the online shop Bookshop.
+
+00:00:47.211 --> 00:00:53.871
+His change has three files: the page, its test, and discount.py, a new one with the discount.
+
+00:00:54.571 --> 00:00:57.356
+The command pytest starts his tests: two passed.
+
+00:00:58.656 --> 00:01:03.956
+Then git status shows each change. An M means: Git knows this file, and it is different now.
+
+00:01:05.356 --> 00:01:09.802
+Two question marks mean: Git does not know this file. It is the discount file.
+
+00:01:11.302 --> 00:01:16.740
+He types git commit with a and m. The a takes all changed files that Git knows, and only these.
+
+00:01:17.940 --> 00:01:21.871
+Git answers: two files changed. It does not say a word about the third one.
+
+00:01:22.571 --> 00:01:25.662
+He pushes. And in git status, the two question marks are still there.
+
+00:01:27.862 --> 00:01:31.419
+The next day, Victor wants to see what his colleague saw.
+
+00:01:32.119 --> 00:01:38.496
+The command git clone makes a fresh copy of the repository, in a new folder with the name clean.
+
+00:01:39.796 --> 00:01:43.684
+He compares the two folders. The discount file is not in the copy.
+
+00:01:44.984 --> 00:01:50.109
+He starts the app there, and Python stops at line one: no module named discount.
+
+00:01:51.509 --> 00:01:56.039
+On the same laptop, the app starts in one folder, and it stops in the other one.
+
+00:01:56.739 --> 00:02:01.759
+The fault was easy to see, but each person tests in an old folder, and nobody looked.
+
+00:02:02.459 --> 00:02:06.391
+Victor does not repair it now. First, he wants a machine that finds it for him.
+
+00:02:08.591 --> 00:02:11.916
+Think of a man who makes a cupboard and sells it in a box.
+
+00:02:12.616 --> 00:02:18.320
+At home, he takes the parts out of the box and builds it, because he wants to test it.
+
+00:02:19.020 --> 00:02:25.451
+One screw is not in the box. He takes one from his pocket, and does not think about it.
+
+00:02:26.651 --> 00:02:29.520
+The cupboard stands, so he sends the box away.
+
+00:02:31.720 --> 00:02:34.725
+Now a stranger opens the box in an empty room.
+
+00:02:35.425 --> 00:02:39.993
+The stranger has only two things: the box, and the paper with the steps.
+
+00:02:40.693 --> 00:02:44.951
+The stranger follows the paper, line after line, until one screw is missing.
+
+00:02:46.151 --> 00:02:48.988
+This is a good test, because nothing in the room can help.
+
+00:02:49.688 --> 00:02:54.514
+But a person looks for another screw. A machine does not look: it stops at once.
+
+00:02:56.714 --> 00:03:01.646
+GitHub Actions gives you this stranger: machines of GitHub that run your commands.
+
+00:03:02.846 --> 00:03:06.785
+They start when something happens in your repository, for example a push.
+
+00:03:08.185 --> 00:03:13.572
+The repository is the box. The machine gets what is in it, and nothing from your laptop.
+
+00:03:14.872 --> 00:03:18.418
+The steps are the paper. You write them one time, in a file.
+
+00:03:19.118 --> 00:03:23.283
+At the end, GitHub shows a green tick or a red cross beside your commit.
+
+00:03:24.483 --> 00:03:28.654
+You see this sign in two places: in the list of commits, and on a pull request.
+
+00:03:30.854 --> 00:03:35.556
+The paper has a name: a workflow. It is a text file in your repository.
+
+00:03:36.856 --> 00:03:42.465
+GitHub looks for it in only one place: the folder .github, and in it the folder workflows.
+
+00:03:43.665 --> 00:03:49.118
+Victor makes the two folders with one command, mkdir. The option p makes both at one time.
+
+00:03:49.818 --> 00:03:54.061
+Then he opens a new file, ci.yml, there in his editor.
+
+00:03:54.761 --> 00:03:59.526
+CI is short for continuous integration: a machine tests each change when it arrives.
+
+00:04:00.826 --> 00:04:04.447
+The first line is the name of the workflow. GitHub shows it on its pages.
+
+00:04:05.147 --> 00:04:09.669
+The file is written in YAML: a name, a colon, a value. Spaces show what belongs together.
+
+00:04:12.369 --> 00:04:16.508
+When does the workflow start? The second line says it: on push.
+
+00:04:17.208 --> 00:04:21.625
+An event is something that happens in the repository. A push is an event.
+
+00:04:22.925 --> 00:04:27.805
+A new pull request is an event too. You can also use a button, or a time of the day.
+
+00:04:28.505 --> 00:04:34.207
+Each time the event comes, GitHub starts the workflow one time. This is a run.
+
+00:04:35.607 --> 00:04:40.933
+When the file names only the pull request, a push to main starts nothing, and no error comes.
+
+00:04:42.033 --> 00:04:44.578
+Victor wants a test of each push, so he takes push.
+
+00:04:46.778 --> 00:04:51.705
+Where do the commands run? On a runner: the computer that does the work of the workflow.
+
+00:04:53.005 --> 00:04:59.763
+The line runs-on picks it. Victor takes ubuntu-latest: Linux, on a machine of GitHub.
+
+00:05:00.863 --> 00:05:05.811
+This machine is new. It has many tools, such as Git and Python, but none of your files.
+
+00:05:07.211 --> 00:05:11.455
+It does not have the discount file, your settings, or a tool that you added last year.
+
+00:05:12.155 --> 00:05:15.489
+The next run gets a new machine again, so nothing old can help it.
+
+00:05:16.689 --> 00:05:18.900
+This is the empty room of the stranger.
+
+00:05:21.100 --> 00:05:26.502
+What does the runner do? The file has a list of jobs. Each job gets its own runner.
+
+00:05:27.802 --> 00:05:31.553
+Victor needs only one job. He gives it the name test.
+
+00:05:32.253 --> 00:05:36.774
+A job has steps: small tasks, one after the other, from top to bottom.
+
+00:05:38.174 --> 00:05:42.866
+The word run begins a step with a command, the same one that you type in your terminal.
+
+00:05:43.566 --> 00:05:47.844
+The first command gets the tool pytest. The second one starts the tests.
+
+00:05:49.144 --> 00:05:53.506
+When a step fails, the job stops there, and the steps below it do not start.
+
+00:05:55.706 --> 00:05:59.104
+But the runner is empty. It has no code, so it has nothing to test.
+
+00:05:59.804 --> 00:06:04.899
+You can write commands for this, or use a finished step. A finished step is an action.
+
+00:06:06.299 --> 00:06:11.146
+An action comes from a repository of its own, and the word uses brings it in.
+
+00:06:12.346 --> 00:06:16.657
+The first one, actions/checkout, copies your repository to the runner.
+
+00:06:17.957 --> 00:06:22.600
+The second one, actions/setup-python, gets the Python version that you name.
+
+00:06:23.900 --> 00:06:28.132
+The number after the sign @ is the version of the action. Here it is seven.
+
+00:06:28.832 --> 00:06:32.717
+With no checkout, the next command does not find its file, and the run is red.
+
+00:06:35.317 --> 00:06:40.362
+This is the full workflow in one picture. It has three parts: ask, start, work.
+
+00:06:41.562 --> 00:06:46.323
+You ask, with a push. The commit has your code and the workflow file.
+
+00:06:47.523 --> 00:06:51.126
+GitHub starts a run, because the event in the file is a push.
+
+00:06:52.326 --> 00:06:55.115
+The runner works. It has one job with four steps.
+
+00:06:55.815 --> 00:06:59.417
+Get the code, get Python, install the tools, run the tests.
+
+00:07:00.917 --> 00:07:05.146
+All that the steps write goes into a log, and the result goes back to your commit.
+
+00:07:07.346 --> 00:07:12.290
+Now Victor sends the file to GitHub. It is new, so git add must take it first.
+
+00:07:12.990 --> 00:07:18.750
+He adds the folder .github, commits it, and pushes. The push is the event, and a run starts.
+
+00:07:19.950 --> 00:07:26.200
+The tool gh is GitHub for your terminal. With gh run watch, Victor sees each step of the run.
+
+00:07:27.500 --> 00:07:31.725
+The code is there, Python is there, and pytest is there: three green ticks.
+
+00:07:32.925 --> 00:07:35.229
+The fourth step is red: run the tests.
+
+00:07:36.429 --> 00:07:40.403
+This red cross is good news. From now on, a machine looks at each push.
+
+00:07:42.603 --> 00:07:46.706
+How does the machine know that the tests failed? It does not read the text.
+
+00:07:47.406 --> 00:07:51.775
+Each command gives back one number when it ends. This number is the exit code.
+
+00:07:53.175 --> 00:07:56.586
+Zero means success, and each other number means a failure.
+
+00:07:57.886 --> 00:08:03.026
+Here pytest ends with two, because the app did not load, and no test started.
+
+00:08:04.226 --> 00:08:09.025
+When a test finds a wrong result, pytest ends with one. This step is red too.
+
+00:08:09.725 --> 00:08:13.154
+So each tool that gives an honest exit code can be a step.
+
+00:08:15.354 --> 00:08:18.839
+The red cross says that something is wrong. The log says what.
+
+00:08:19.539 --> 00:08:23.896
+The log is the text that the steps wrote: each command and its answer.
+
+00:08:25.096 --> 00:08:31.121
+It can be long, so Victor asks only for the red step: gh run view, with log-failed.
+
+00:08:32.521 --> 00:08:35.803
+He begins at the bottom. The last line has the exit code two.
+
+00:08:36.903 --> 00:08:40.831
+Some lines above it stands the cause: no module named discount.
+
+00:08:42.231 --> 00:08:45.702
+And above the cause stands the place: the first line of the app.
+
+00:08:46.402 --> 00:08:50.082
+On the website of GitHub, you find the same text under the tab Actions.
+
+00:08:52.282 --> 00:08:55.915
+The repair is one command: git add, with the name of the file.
+
+00:08:57.115 --> 00:09:01.702
+Now git status shows an A: the file is new, and the next commit takes it.
+
+00:09:02.902 --> 00:09:07.475
+Victor commits and pushes, and the same four steps start again, on a new machine.
+
+00:09:08.175 --> 00:09:13.208
+This time, the runner has the discount file, and pytest says: two passed.
+
+00:09:14.508 --> 00:09:19.090
+The exit code is zero, the run is green, and a tick stands beside the commit.
+
+00:09:20.290 --> 00:09:23.099
+Now his colleague can get the code, and the app starts.
+
+00:09:25.299 --> 00:09:29.094
+What does green mean? Your tests passed. It does not say more.
+
+00:09:29.794 --> 00:09:34.191
+Victor tries it. He sets the discount to one hundred percent, and takes its test away.
+
+00:09:35.391 --> 00:09:38.482
+The run is green, and each book costs nothing.
+
+00:09:39.982 --> 00:09:45.312
+A second fault is silent too: the folder has the name workflow, with no s at its end.
+
+00:09:46.012 --> 00:09:50.540
+Then GitHub finds no file. No run starts, and no error comes.
+
+00:09:51.840 --> 00:09:55.689
+So after your first push, look for the run, and not only for a red cross.
+
+00:09:57.889 --> 00:10:01.459
+Does each project need a workflow? Two cases help you.
+
+00:10:02.159 --> 00:10:05.322
+You have a small script, and only you use it.
+
+00:10:06.022 --> 00:10:11.225
+Then clone it into an empty folder and start it there. This is the same test, by hand.
+
+00:10:12.425 --> 00:10:15.890
+Or other people start your code, and you push again and again.
+
+00:10:16.590 --> 00:10:20.348
+Then a workflow is right, because it does not forget a test on a busy day.
+
+00:10:21.448 --> 00:10:25.425
+In a public repository, the standard machines of GitHub are free.
+
+00:10:27.625 --> 00:10:30.147
+Some rules help you from the first file on.
+
+00:10:30.847 --> 00:10:34.142
+Get the code in the first step, because the machine is empty.
+
+00:10:34.842 --> 00:10:40.787
+Put the Python version in quotes, because YAML reads three point ten as three point one.
+
+00:10:41.487 --> 00:10:46.001
+Set a time limit, because a job with no limit can go on for six hours.
+
+00:10:46.701 --> 00:10:51.070
+Do not print a password in a step, because other people can read the log.
+
+00:10:51.770 --> 00:10:56.698
+Do not use your own computer for a public repository. A stranger can send code to it.
+
+00:10:57.398 --> 00:11:01.859
+And do not begin with ten steps. Begin with one test that you have today.
+
+00:11:04.059 --> 00:11:07.761
+Look at the café one more time, now with the workflow.
+
+00:11:08.461 --> 00:11:12.888
+Victor pushes his work, and he waits for the result before he closes the laptop.
+
+00:11:13.588 --> 00:11:18.620
+The commit gets a red cross before the train leaves, and the log names the lost file.
+
+00:11:19.320 --> 00:11:23.897
+He adds it and pushes again. The run is green, and the demo starts.
+
+00:11:24.597 --> 00:11:30.377
+After each push, a clean machine tests what is in the repository, not what is on your laptop.
+
+00:11:31.077 --> 00:11:35.966
+Now take a project of your own, clone it into an empty folder, and start the tests.
+
+00:11:36.666 --> 00:11:41.025
+Look at each fault. It can be a file or a setting that only your laptop has.

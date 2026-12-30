@@ -1,0 +1,457 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.775
+In one week, your phone gets two hundred alarms about your online bookshop.
+
+00:00:05.475 --> 00:00:11.872
+A busy processor, a program that starts again, a disk that is half full: none of them needs you.
+
+00:00:12.572 --> 00:00:15.096
+So on Thursday night, you put the phone on silent.
+
+00:00:15.796 --> 00:00:21.305
+At ten past two, the payments fail, and the right alarm comes: number two hundred and one.
+
+00:00:22.005 --> 00:00:27.641
+It looks the same as all the others, so nobody hears it, and until seven, no customer can pay.
+
+00:00:28.341 --> 00:00:33.629
+The cure is an SLO: a target that says how good the shop must be for its customers.
+
+00:00:34.329 --> 00:00:39.240
+In this video, you write a target, calculate an error budget, and keep the few alarms that count.
+
+00:00:41.440 --> 00:00:45.139
+This was the week of Frida, an engineer on call for the bookshop.
+
+00:00:45.839 --> 00:00:50.971
+On call means: for one week, the alarms of the shop come to her phone, day and night.
+
+00:00:52.371 --> 00:00:54.819
+When something breaks, she gets up and repairs it.
+
+00:00:55.519 --> 00:01:00.124
+On Friday morning, she looks for the fault together with Leo, who works in the same team.
+
+00:01:00.824 --> 00:01:07.016
+The shop keeps its orders in a store, the database Redis. This store stopped at ten past two.
+
+00:01:08.316 --> 00:01:10.255
+Without the store, each payment failed.
+
+00:01:10.955 --> 00:01:16.358
+One command starts the store again. This takes one minute, but the shop waited almost five hours.
+
+00:01:19.158 --> 00:01:23.822
+Leo prints all the alarms of the week, and asks one question: what did a person do?
+
+00:01:25.022 --> 00:01:30.628
+Ninety times, the processor, the part that calculates, was busy. Frida looked, and did nothing.
+
+00:01:31.328 --> 00:01:36.461
+Fifty times, a program stopped and started again. It ran well after that, so she did nothing.
+
+00:01:37.161 --> 00:01:40.847
+Forty times, a disk was half full. The other half was free.
+
+00:01:41.547 --> 00:01:46.837
+Twenty times, a test server did not answer. The team does not use this server any more.
+
+00:01:47.937 --> 00:01:52.133
+These are two hundred alarms, and the answer is always the same: nothing.
+
+00:01:53.533 --> 00:01:56.644
+Only the next one needed a person, and it had the same sound.
+
+00:01:58.844 --> 00:02:01.689
+Think of a house with a doorbell and a fire alarm.
+
+00:02:02.389 --> 00:02:07.618
+The doorbell rings, because a letter is there. It is good to know, but nothing burns.
+
+00:02:08.318 --> 00:02:11.529
+You can drink your coffee, and get the letter after that.
+
+00:02:12.229 --> 00:02:15.692
+The fire alarm rings: get up now, and act.
+
+00:02:16.392 --> 00:02:21.849
+In the cellar is a meter for the water. It never rings, and you look at it when you want.
+
+00:02:22.549 --> 00:02:27.824
+So the house has three ways to tell you something, and only one of them can wake you.
+
+00:02:30.024 --> 00:02:33.327
+Now the fire alarm also rings for each piece of toast.
+
+00:02:34.026 --> 00:02:38.152
+On the first day, you run. After two weeks, you take the battery out.
+
+00:02:38.852 --> 00:02:42.630
+You did nothing strange. The alarm taught you that it means nothing.
+
+00:02:43.330 --> 00:02:46.637
+Then a real fire comes, and the house is silent.
+
+00:02:47.338 --> 00:02:51.269
+The phone of Frida had the same problem: one sound for each small thing.
+
+00:02:51.969 --> 00:02:55.680
+One thing is different: a fire alarm knows only yes or no.
+
+00:02:56.380 --> 00:02:59.122
+Leo also wants to know how fast the trouble grows.
+
+00:03:01.322 --> 00:03:06.019
+Which alarm of the shop is the fire alarm? Leo starts with the customers.
+
+00:03:06.719 --> 00:03:12.306
+A customer opens the shop, picks a book and pays. A busy processor means nothing to this person.
+
+00:03:13.006 --> 00:03:17.474
+Customers feel three things: an error, a slow page, or no answer at all.
+
+00:03:18.874 --> 00:03:21.343
+What the customers feel is called a symptom.
+
+00:03:22.643 --> 00:03:27.789
+The thing behind it, for example a full disk or a stopped store, is called a cause.
+
+00:03:29.189 --> 00:03:33.618
+One symptom can have a hundred causes. So one alarm on the symptom finds them all.
+
+00:03:35.818 --> 00:03:39.267
+Leo wants to measure one symptom: payments that fail.
+
+00:03:39.967 --> 00:03:45.371
+He does not break the real shop for this. He starts a copy of it on his laptop, with Docker.
+
+00:03:46.071 --> 00:03:49.537
+One command starts the two parts: the shop, and its store Redis.
+
+00:03:50.737 --> 00:03:54.922
+Then he pays one time with curl, a tool that sends a request from the terminal.
+
+00:03:55.621 --> 00:03:58.016
+The shop answers: paid, order one.
+
+00:04:00.716 --> 00:04:04.715
+One good payment does not say much. How good is the shop for all customers?
+
+00:04:05.415 --> 00:04:09.114
+Leo counts the good payments, and divides them by all payments.
+
+00:04:10.414 --> 00:04:14.292
+This share is called an SLI. The long name is service level indicator.
+
+00:04:15.792 --> 00:04:20.378
+Each answer of the shop has a status, a number. Five hundred or more: the shop failed.
+
+00:04:21.578 --> 00:04:24.794
+So a payment is good when its status is below five hundred.
+
+00:04:25.494 --> 00:04:31.413
+A loop sends two hundred payments with curl, and writes each status into the file sli.txt.
+
+00:04:32.713 --> 00:04:36.588
+A number that you measure again and again is also called a metric.
+
+00:04:38.788 --> 00:04:42.104
+Now the file has two hundred lines, one for each payment.
+
+00:04:42.804 --> 00:04:48.577
+awk reads the file and keeps each line with a status below five hundred. wc counts these lines.
+
+00:04:49.877 --> 00:04:54.411
+The answer is two hundred. All payments are good, so the SLI is one hundred percent.
+
+00:04:55.611 --> 00:04:58.634
+Then Leo makes the fault of the night: he stops the store.
+
+00:04:59.334 --> 00:05:04.079
+He sends twenty more payments, and each of them gets the status five hundred and three.
+
+00:05:05.379 --> 00:05:09.719
+awk still finds two hundred good lines, but the file has two hundred and twenty.
+
+00:05:11.019 --> 00:05:15.925
+The SLI falls to ninety point nine percent. Now the symptom has a number.
+
+00:05:18.725 --> 00:05:23.141
+Is ninety point nine percent good or bad? Without a target, nobody can say.
+
+00:05:23.841 --> 00:05:27.631
+So the team writes down a target for the SLI, and a time for it.
+
+00:05:28.331 --> 00:05:32.573
+For the payments, they take ninety-nine point nine percent, in thirty days.
+
+00:05:33.873 --> 00:05:37.600
+This target is an SLO, a service level objective.
+
+00:05:39.000 --> 00:05:42.960
+It means: of one thousand payments, nine hundred and ninety-nine must be good.
+
+00:05:44.260 --> 00:05:48.371
+The SLI is what you measure. The SLO is what you want.
+
+00:05:50.571 --> 00:05:55.038
+Why does the team not write one hundred percent? No shop can keep this promise.
+
+00:05:55.738 --> 00:06:01.160
+Each new version of the shop is a small risk. With one hundred percent, no change is possible.
+
+00:06:02.360 --> 00:06:07.787
+And each more exact target costs much more: more servers, more tests, more work.
+
+00:06:09.087 --> 00:06:13.247
+The customers do not even see the difference, because their phone network fails more frequently.
+
+00:06:14.447 --> 00:06:17.256
+So the right target is the one where the customers are content.
+
+00:06:19.456 --> 00:06:24.679
+The target also says how much can fail: one hundred minus ninety-nine point nine.
+
+00:06:25.379 --> 00:06:30.017
+This small rest, zero point one percent, is called the error budget.
+
+00:06:31.517 --> 00:06:34.927
+How much is it for the shop? Leo has a small script for this.
+
+00:06:35.627 --> 00:06:40.340
+He gives it three numbers: the target, the days, and ten thousand payments for each day.
+
+00:06:41.040 --> 00:06:46.007
+In thirty days, the shop gets three hundred thousand payments, and three hundred of them can fail.
+
+00:06:47.407 --> 00:06:50.914
+In time, this is forty-three minutes in which no payment goes through.
+
+00:06:52.314 --> 00:06:57.096
+The night of Frida had two hundred and ninety minutes. This is the budget of more than six months.
+
+00:06:59.296 --> 00:07:03.342
+The team can use this budget, as long as some of it is left.
+
+00:07:04.042 --> 00:07:08.740
+A new version of the shop comes, and it has a fault. Forty payments fail.
+
+00:07:09.940 --> 00:07:15.742
+This is not good, but the budget has room for it. The team repairs the fault and continues.
+
+00:07:16.942 --> 00:07:21.840
+When the budget is empty, the team makes no new features. It repairs the shop first.
+
+00:07:23.240 --> 00:07:27.530
+All agreed on this rule before, so nobody has to discuss it in a bad moment.
+
+00:07:29.730 --> 00:07:34.719
+Three hundred failures in thirty days are in the plan. Three hundred in one night are not.
+
+00:07:35.419 --> 00:07:39.233
+So Leo also needs the speed: how fast does the budget go?
+
+00:07:40.033 --> 00:07:44.827
+This speed is the burn rate: the share that fails now, divided by the budget.
+
+00:07:46.427 --> 00:07:51.976
+Zero point one percent fail: the burn rate is one, and the budget lasts exactly thirty days.
+
+00:07:53.376 --> 00:07:57.407
+One percent fails: the burn rate is ten, and the budget is gone after three days.
+
+00:07:58.707 --> 00:08:03.223
+All payments fail: the burn rate is one thousand, and the budget lasts forty-three minutes.
+
+00:08:05.923 --> 00:08:11.485
+Leo calculates two faults. In the first one, two percent of the payments fail for one hour.
+
+00:08:12.185 --> 00:08:16.929
+The burn rate is twenty. If nobody acts, the budget is gone in one and a half days.
+
+00:08:18.329 --> 00:08:22.900
+In the second one, only zero point three percent fail, but they fail all week.
+
+00:08:23.600 --> 00:08:28.662
+The burn rate is three. This is a slow leak, and the budget lasts ten days.
+
+00:08:29.962 --> 00:08:33.571
+But in this one week, the leak takes seventy percent of the budget.
+
+00:08:34.871 --> 00:08:39.880
+So the first fault needs a person now. The second one needs a person this week.
+
+00:08:42.080 --> 00:08:45.356
+An alarm that wakes a person has its own name: a page.
+
+00:08:46.756 --> 00:08:51.605
+In the past, it came to a pager, a small device that people carried before the phone.
+
+00:08:52.305 --> 00:08:55.703
+A page costs sleep, so it must pass two questions.
+
+00:08:56.403 --> 00:09:00.844
+Do customers feel it now? And can a person do something about it now?
+
+00:09:02.344 --> 00:09:08.013
+For the speed, Leo takes a value from a book of Google: a burn rate of fourteen point four.
+
+00:09:08.713 --> 00:09:11.630
+When the last hour is faster than this, the phone rings.
+
+00:09:12.830 --> 00:09:18.605
+One lost payment does not wake Frida. When all payments fail, she knows it after a few minutes.
+
+00:09:20.805 --> 00:09:24.794
+Why fourteen point four, and not ten? You can calculate this number.
+
+00:09:25.494 --> 00:09:29.272
+The budget is for thirty days. This is seven hundred and twenty hours.
+
+00:09:29.972 --> 00:09:35.093
+A small part can go in each hour. But the book says: two percent in one hour is too much.
+
+00:09:35.793 --> 00:09:39.443
+Two percent of seven hundred and twenty hours is fourteen point four hours.
+
+00:09:40.143 --> 00:09:43.896
+So at this speed, one hour takes the budget of more than fourteen hours.
+
+00:09:44.596 --> 00:09:50.837
+Can it wait? Eight hours of sleep cost sixteen percent, and after about two days, all is gone.
+
+00:09:51.537 --> 00:09:55.544
+In this shop, two percent of three hundred failures is six.
+
+00:09:56.244 --> 00:09:59.971
+So with more than six failed payments in one hour, the phone rings.
+
+00:10:02.171 --> 00:10:06.832
+And the slow leak? It can wait for the morning, but it cannot wait for a month.
+
+00:10:07.532 --> 00:10:11.918
+So it becomes a ticket: one line in the list of work for the day.
+
+00:10:13.418 --> 00:10:18.201
+The book has a value for this too: a burn rate above one, for three days.
+
+00:10:19.401 --> 00:10:25.656
+At a burn rate of one, three days take ten percent of the budget. So a person must look.
+
+00:10:26.356 --> 00:10:29.842
+The leak has a burn rate of three, so it gets its ticket.
+
+00:10:31.042 --> 00:10:36.286
+In the morning, Leo opens the ticket and looks for the cause. Nobody lost any sleep.
+
+00:10:38.486 --> 00:10:42.694
+Now Leo takes the list of the week again, and gives each alarm a place.
+
+00:10:43.794 --> 00:10:49.095
+The busy processor goes to the dashboard, the screen with the graphs. It is a cause.
+
+00:10:49.795 --> 00:10:54.405
+The restarts go there too. They help Frida when she looks for the cause of a real fault.
+
+00:10:55.505 --> 00:10:58.788
+The disk gets a ticket, but only when it is almost full.
+
+00:10:59.488 --> 00:11:03.095
+The test server is gone, so Leo deletes its alarms.
+
+00:11:04.295 --> 00:11:07.902
+For the night, he writes three alarms, and each one is a symptom.
+
+00:11:09.102 --> 00:11:13.617
+Customers cannot pay. The shop is very slow. The shop does not answer.
+
+00:11:15.817 --> 00:11:19.942
+One thing is still missing. At two in the morning, nobody thinks fast.
+
+00:11:20.642 --> 00:11:23.676
+So each page gets a short note with three lines.
+
+00:11:24.376 --> 00:11:28.977
+What does this alarm mean? What do I look at first? And who can help me?
+
+00:11:30.477 --> 00:11:34.923
+For the payments, the note says: look at the store Redis first, and start it again.
+
+00:11:36.123 --> 00:11:41.157
+Leo tests his own note on the laptop. He starts the store, and pays one more time.
+
+00:11:42.357 --> 00:11:45.297
+The shop answers: paid. The note is correct.
+
+00:11:47.497 --> 00:11:49.388
+This is the full path in one picture.
+
+00:11:50.088 --> 00:11:55.613
+The customers pay, and each payment is good or bad. The SLI is the good share.
+
+00:11:56.313 --> 00:12:00.102
+The SLO is the target for it, and the rest is the error budget.
+
+00:12:00.802 --> 00:12:03.073
+The burn rate shows how fast the budget goes.
+
+00:12:03.773 --> 00:12:08.131
+Fast means a page, and slow means a ticket. The causes stay on the dashboard.
+
+00:12:09.431 --> 00:12:15.394
+Leo counted by hand. For a real shop, a program counts all the time, for example Prometheus.
+
+00:12:17.594 --> 00:12:20.215
+Does each app need all this? No.
+
+00:12:20.915 --> 00:12:26.253
+A shop with ten orders in a day learns nothing from a percentage: one failure is ten percent.
+
+00:12:27.453 --> 00:12:33.200
+For such a shop, one check from outside is enough: each minute, a service opens one web page.
+
+00:12:33.900 --> 00:12:39.388
+But open the web page that counts. That night, the front page was good, and the payments failed.
+
+00:12:40.688 --> 00:12:44.994
+Write an SLO when many customers need the app, and when people are on call for it.
+
+00:12:47.194 --> 00:12:52.379
+Do this: make alarms for symptoms, because one of them finds many causes.
+
+00:12:53.079 --> 00:12:58.471
+Do this: give each page a note, and a second person, for a night when the first one sleeps.
+
+00:12:59.171 --> 00:13:02.957
+Do this: look at the alarms of each week, and ask what a person did.
+
+00:13:03.657 --> 00:13:09.403
+Do not do this: wake a person for a busy processor. It does its work, and no customer feels it.
+
+00:13:10.103 --> 00:13:15.331
+Do not do this: promise one hundred percent. Then each small fault breaks the promise.
+
+00:13:16.031 --> 00:13:20.155
+And do not keep an alarm that nobody answers, because it hides the one that counts.
+
+00:13:22.355 --> 00:13:27.580
+It is Thursday night again. The store stops at ten past two, and the payments fail.
+
+00:13:28.280 --> 00:13:33.205
+Two minutes later, the phone of Frida rings. It is the only alarm of this night.
+
+00:13:34.405 --> 00:13:39.690
+It says: customers cannot pay. Under it is the note: look at the store first.
+
+00:13:40.390 --> 00:13:44.757
+She starts the store again, and at twenty-five past two, the payments go through.
+
+00:13:45.457 --> 00:13:48.913
+This took fifteen minutes. The budget of the month has room for them.
+
+00:13:50.213 --> 00:13:55.617
+Now it is your turn. Take your last ten alarms, and write next to each one what a person did.
+
+00:13:56.817 --> 00:14:00.588
+Is the answer nothing? Then move the alarm to the dashboard, or delete it.

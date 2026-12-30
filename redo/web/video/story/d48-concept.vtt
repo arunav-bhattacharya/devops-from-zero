@@ -1,0 +1,604 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.590
+Henry orders a book in the Bookshop app. His voucher takes two euros off the price.
+
+00:00:06.290 --> 00:00:08.230
+But the app takes the full price.
+
+00:00:08.930 --> 00:00:12.964
+Your team tested this version for three days, and the voucher worked each time.
+
+00:00:13.664 --> 00:00:18.894
+After the test, somebody changed one more line, and built the program again with the same name.
+
+00:00:19.594 --> 00:00:24.299
+So the customers got the right name with the wrong content, and no tool complained.
+
+00:00:24.999 --> 00:00:28.776
+The cure: name a program by a number that comes from its content.
+
+00:00:29.476 --> 00:00:34.434
+In this video, you bring one tested program to production, with GitOps and a pull request.
+
+00:00:36.634 --> 00:00:40.165
+Grace works on this app. The Bookshop runs in two places.
+
+00:00:40.865 --> 00:00:45.415
+One is the test shop. Only the team orders there, and no order is real.
+
+00:00:46.115 --> 00:00:49.952
+The other one is production. There, customers like Henry pay real money.
+
+00:00:50.652 --> 00:00:54.447
+Such a full copy of a system, for one purpose, is an environment.
+
+00:00:55.147 --> 00:00:59.820
+Each new version goes into the test first, because a mistake there costs no customer money.
+
+00:01:00.520 --> 00:01:05.669
+Both run in a cluster, a group of servers that Kubernetes manages. Each shop has its own server.
+
+00:01:07.869 --> 00:01:11.855
+Look at the week. On Monday, Grace built version one point four point two.
+
+00:01:12.555 --> 00:01:18.268
+To build means: a machine packs the program and all its files. This package is an image.
+
+00:01:18.968 --> 00:01:23.815
+The image went into the registry, a store for images, and from there into the test shop.
+
+00:01:24.515 --> 00:01:26.705
+For three days, each voucher counted.
+
+00:01:27.405 --> 00:01:31.508
+On Wednesday evening, a colleague changed one line, and built the image again.
+
+00:01:32.208 --> 00:01:35.485
+It was only one line, so he gave the image the same name.
+
+00:01:36.185 --> 00:01:39.140
+On Thursday, production got version one point four point two.
+
+00:01:41.340 --> 00:01:47.098
+What did this one line do? The shop has a list of its vouchers, and the word has capital letters.
+
+00:01:47.798 --> 00:01:52.294
+Some customers type small letters. So the new line makes each letter small.
+
+00:01:52.994 --> 00:01:57.930
+Now Henry types his word in capital letters, and the line changes them to small letters.
+
+00:01:58.630 --> 00:02:02.926
+The shop looks for the small word in its list with capital letters, and finds nothing.
+
+00:02:03.626 --> 00:02:09.024
+So it takes the full price. It shows no error, because customers often type a wrong voucher.
+
+00:02:09.724 --> 00:02:14.875
+One order in the test shop can find this fault. But the test shop never got this program.
+
+00:02:17.075 --> 00:02:22.177
+Grace asks the cluster: what runs in each place? She asks for three columns.
+
+00:02:22.877 --> 00:02:26.320
+The first column is the place. Prod is short for production.
+
+00:02:27.020 --> 00:02:32.423
+The second column is the name of the image. The part after the colon is its tag, the version.
+
+00:02:33.123 --> 00:02:38.164
+Both say one point four point two. Here, most people look no further, because all seems equal.
+
+00:02:38.864 --> 00:02:43.083
+The third column is a long number for the content that the server really got.
+
+00:02:43.783 --> 00:02:47.085
+These two numbers are different. So one name stands for two programs.
+
+00:02:49.285 --> 00:02:54.757
+Think of a theater. The workshop builds one set for a play: a small house of wood.
+
+00:02:55.457 --> 00:03:00.353
+First, it stands on the rehearsal stage. The actors open its door and climb its stairs.
+
+00:03:01.053 --> 00:03:05.252
+All works. So the workers carry the same set to the main stage.
+
+00:03:05.952 --> 00:03:10.935
+Nobody builds a new one for the first evening, because nobody tested the door of a new one.
+
+00:03:11.635 --> 00:03:17.001
+The workshop also burns a number into the wood. So all can see that it is the same set.
+
+00:03:19.201 --> 00:03:22.950
+The rehearsal stage is the test, and the main stage is production.
+
+00:03:23.650 --> 00:03:27.706
+The set is the image: built one time, and then used in both places.
+
+00:03:28.406 --> 00:03:31.253
+The burned number is the number of the content.
+
+00:03:31.953 --> 00:03:37.197
+And before the set moves, the director says yes. Later, a colleague does this for Grace.
+
+00:03:37.897 --> 00:03:41.611
+One thing is different. The theater has only one set, and it moves.
+
+00:03:42.311 --> 00:03:46.082
+An image is copied, so both places can run it at the same time.
+
+00:03:48.282 --> 00:03:52.729
+First, look at the name. A tag is like a sticker on a box.
+
+00:03:53.429 --> 00:03:57.393
+On Monday, the sticker went on the box from Monday.
+
+00:03:58.093 --> 00:04:01.026
+On Wednesday, a new box came with the same name.
+
+00:04:01.726 --> 00:04:06.281
+The registry took the sticker off the old box, and put it on the new one.
+
+00:04:06.981 --> 00:04:10.308
+The old box is still there, but now it has no sticker.
+
+00:04:11.008 --> 00:04:16.071
+So a sticker tells you what a person wrote. It does not tell you what is in the box.
+
+00:04:18.271 --> 00:04:23.306
+Grace wants a better name. She begins with the smallest example: two text files.
+
+00:04:24.006 --> 00:04:28.659
+Both files have the same name, but they are in two folders: Monday and Wednesday.
+
+00:04:29.359 --> 00:04:33.726
+She prints them. The first one says eighteen, and the second one says twenty.
+
+00:04:34.426 --> 00:04:37.522
+This is the price of the book, with the voucher and without it.
+
+00:04:38.222 --> 00:04:42.604
+Here, you see the difference at once. But an image has thousands of files.
+
+00:04:43.304 --> 00:04:47.260
+Nobody can read them all. So we need a short number for a long content.
+
+00:04:49.460 --> 00:04:53.428
+You can make such a number by hand. The rule: add the digits.
+
+00:04:54.128 --> 00:04:58.557
+Eighteen: one plus eight is nine. Twenty: two plus zero is two.
+
+00:04:59.257 --> 00:05:02.268
+Nobody chooses these numbers. They come from the content.
+
+00:05:02.968 --> 00:05:07.560
+The same content always gives the same number. Here, different content gives a different one.
+
+00:05:08.260 --> 00:05:11.138
+But this rule is weak. Twenty-seven also gives nine.
+
+00:05:11.838 --> 00:05:15.257
+With a good rule, such a pair is so hard to find that nobody finds one.
+
+00:05:17.457 --> 00:05:21.849
+Computers use a better rule. It has the name SHA two fifty-six.
+
+00:05:22.549 --> 00:05:25.175
+The command shasum calculates it for the two files.
+
+00:05:25.875 --> 00:05:30.387
+The result always has sixty-four characters: digits, and the letters A to F.
+
+00:05:31.087 --> 00:05:35.273
+Two contents with the same number are possible, but nobody ever found such a pair.
+
+00:05:35.973 --> 00:05:40.996
+She copies the first file, with a new name. The number stays, because only the content counts.
+
+00:05:41.696 --> 00:05:44.226
+A number that comes from the content is called a digest.
+
+00:05:46.426 --> 00:05:51.720
+Now the same with images. Grace opens the log of the two builds of the week.
+
+00:05:52.420 --> 00:05:57.790
+On Monday, docker push sent the image to the registry. The last line shows tag and digest.
+
+00:05:58.490 --> 00:06:02.345
+On Wednesday, the colleague built the new image, and pushed it with the same tag.
+
+00:06:03.045 --> 00:06:06.034
+The last line has the same tag, but a different digest.
+
+00:06:06.734 --> 00:06:10.233
+No warning comes. By default, this registry permits it.
+
+00:06:10.933 --> 00:06:15.857
+And the image from Monday is still there. Its sticker is gone, but its digest still finds it.
+
+00:06:18.057 --> 00:06:21.690
+Why did the test shop stay good after Wednesday? Look at the servers.
+
+00:06:22.390 --> 00:06:27.291
+A server keeps each image that it got, because this saves time at the next start.
+
+00:06:27.991 --> 00:06:33.334
+When a copy starts, Kubernetes first asks the server: do you have an image with this name?
+
+00:06:34.034 --> 00:06:38.396
+The test server got it on Monday. So it did not ask the registry again.
+
+00:06:39.096 --> 00:06:44.515
+The production server never had this version. So it asked on Thursday, after the sticker moved.
+
+00:06:45.215 --> 00:06:48.390
+Both servers did the same thing, and they got two different programs.
+
+00:06:50.590 --> 00:06:54.140
+Where does Grace write which image runs? In files in Git.
+
+00:06:54.840 --> 00:06:57.372
+The base has the lines that both places share.
+
+00:06:58.072 --> 00:07:04.316
+Each place has an overlay: a small folder with only its differences. One of them is the image.
+
+00:07:05.016 --> 00:07:08.502
+In both overlays, Grace writes the digest in place of the tag.
+
+00:07:09.202 --> 00:07:13.566
+She takes the digest that runs in the test, because this program passed three days of tests.
+
+00:07:14.266 --> 00:07:19.228
+After the number sign, she adds the version. The computer skips it. It is a note for people.
+
+00:07:19.928 --> 00:07:25.812
+The command kubectl kustomize shows the finished plan. The name now has an at sign and the digest.
+
+00:07:28.012 --> 00:07:31.338
+She sends the plan to the cluster, with kubectl apply.
+
+00:07:32.038 --> 00:07:36.627
+The production server asks the registry for this digest, and not for a sticker.
+
+00:07:37.327 --> 00:07:43.243
+So it gets the image from Monday. Without this content, the new copy does not start at all.
+
+00:07:43.943 --> 00:07:47.932
+That is good: a copy that does not start is better than a wrong program.
+
+00:07:48.632 --> 00:07:52.074
+Grace compares the two places again. Now the numbers are equal.
+
+00:07:52.774 --> 00:07:56.736
+She orders a book with a voucher in production, and it counts: eighteen euros.
+
+00:07:57.436 --> 00:08:01.360
+Nobody built anything for this. The right image was in the store all the time.
+
+00:08:03.560 --> 00:08:08.615
+The code is in Git. So why not build the image again for production, from the same code?
+
+00:08:09.315 --> 00:08:14.456
+Grace tries it. She builds the same code two times, with no stored steps, and changes nothing.
+
+00:08:15.156 --> 00:08:16.954
+The two digests are different.
+
+00:08:17.654 --> 00:08:21.852
+One reason: the files in an image carry the date and the time of the build.
+
+00:08:22.552 --> 00:08:28.091
+A second reason is worse. A build can get newer packages from the internet than the last one.
+
+00:08:28.791 --> 00:08:32.696
+So a second build is a second program, and nobody tested it.
+
+00:08:33.396 --> 00:08:37.767
+This gives the rule: build one time, and use this image in each place.
+
+00:08:39.967 --> 00:08:44.914
+Until now, Grace sent each overlay by hand. With two places, she can forget one.
+
+00:08:45.614 --> 00:08:51.873
+Argo CD does this for her. It runs in the cluster, and keeps it equal to Git. This is GitOps.
+
+00:08:52.573 --> 00:08:57.371
+For each place, it needs an Application: a short file that says which folder goes where.
+
+00:08:58.071 --> 00:09:03.097
+Here, two of them have the same text. Only one word is different: test or prod.
+
+00:09:03.797 --> 00:09:08.506
+You know a cure for this: a template, one text with a hole, and a list of words for it.
+
+00:09:09.206 --> 00:09:13.208
+In Argo CD, this template with its list is called an ApplicationSet.
+
+00:09:15.408 --> 00:09:20.557
+She pushes her files to Git first. Here, a small Git server stands in for GitHub.
+
+00:09:21.257 --> 00:09:23.521
+Then she applies this one file.
+
+00:09:24.221 --> 00:09:30.014
+Argo CD makes one Application for each word in the list: bookshop test, and bookshop prod.
+
+00:09:30.714 --> 00:09:35.875
+Both are Synced: the cluster is equal to Git. And both are Healthy: the copies answer.
+
+00:09:36.575 --> 00:09:39.974
+From now on, the test follows its folder, and production follows its own.
+
+00:09:40.674 --> 00:09:44.071
+For a third place, she adds one more word and one more folder.
+
+00:09:46.271 --> 00:09:52.091
+Now the next version, one point four point three. It must accept small letters in the right way.
+
+00:09:52.791 --> 00:09:58.578
+The new line makes each letter a capital, as in the list. So capital and small letters both work.
+
+00:09:59.278 --> 00:10:03.711
+Grace changes one more thing. The list of vouchers is no longer in the program.
+
+00:10:04.411 --> 00:10:07.982
+It is a setting: the shop reads it from outside when it starts.
+
+00:10:08.682 --> 00:10:11.547
+So the team can add a voucher with no new build.
+
+00:10:12.247 --> 00:10:17.612
+She builds the image one time, and pushes it. Then she copies the digest from the last line.
+
+00:10:18.312 --> 00:10:20.500
+From here, only this number travels.
+
+00:10:22.700 --> 00:10:28.141
+She writes the new digest into the overlay of the test, and also the setting with the voucher.
+
+00:10:28.841 --> 00:10:33.878
+Git diff shows the line: the minus is the old number, and the plus is the new one.
+
+00:10:34.578 --> 00:10:41.142
+She commits and pushes. Argo CD sees the commit, and a new copy starts in the test shop.
+
+00:10:41.842 --> 00:10:45.337
+Production does not change, because its own folder still has the old number.
+
+00:10:46.037 --> 00:10:50.427
+So for a few days, the two places run different versions, and this is the plan.
+
+00:10:52.627 --> 00:10:58.118
+Does the new version work? Argo CD says Healthy, but this only means that the copies answer.
+
+00:10:58.818 --> 00:11:03.730
+So Grace starts a small program. It orders one book with a voucher, as a customer does.
+
+00:11:04.430 --> 00:11:07.251
+The answer: voucher counted, eighteen euros.
+
+00:11:07.951 --> 00:11:11.930
+A short test directly after a new version starts is called a smoke test.
+
+00:11:12.630 --> 00:11:16.383
+The name comes from machines: switch it on, and see if smoke comes out.
+
+00:11:17.083 --> 00:11:22.120
+It finds only the big faults. So the team also uses the test shop for three days.
+
+00:11:24.320 --> 00:11:28.336
+Three days are over, and the image is good. Now production must get it.
+
+00:11:29.036 --> 00:11:33.241
+Nobody builds. The same digest goes into the folder of production.
+
+00:11:33.941 --> 00:11:37.843
+This step is called a promotion: a tested image goes one place further.
+
+00:11:38.543 --> 00:11:43.500
+It is only one line, but it changes the shop for all customers. So no person does it alone.
+
+00:11:44.200 --> 00:11:50.201
+Grace makes the change on a branch, a line of work beside main. Argo CD follows only main.
+
+00:11:50.901 --> 00:11:55.955
+On GitHub, she opens a pull request: a page that asks to bring her branch into main.
+
+00:11:56.655 --> 00:11:59.164
+There, a colleague can read the line before it counts.
+
+00:12:01.364 --> 00:12:07.456
+Her colleague Sam opens the page. Sixty-four characters tell him nothing. So what must he see?
+
+00:12:08.156 --> 00:12:13.232
+First: is it the number that runs in the test now? Two lines, one below the other, show it.
+
+00:12:13.932 --> 00:12:16.734
+Second: what is new in this version for the customers?
+
+00:12:17.434 --> 00:12:21.017
+Third: who tested it, for how long, and what was the result?
+
+00:12:21.717 --> 00:12:26.074
+Fourth: what is the way back? It is the old number, in the line with the minus.
+
+00:12:26.774 --> 00:12:30.018
+Grace writes these four answers into the text of the pull request.
+
+00:12:30.718 --> 00:12:35.905
+Sam reads them, and says yes. A rule on GitHub can make this yes necessary.
+
+00:12:38.105 --> 00:12:44.561
+With this yes, the branch goes into main. Argo CD sees the new commit, and gives it to Kubernetes.
+
+00:12:45.261 --> 00:12:49.698
+Kubernetes starts one new copy. When it is ready, one old copy goes away.
+
+00:12:50.398 --> 00:12:55.226
+It does this again, until all three copies are new. So the shop is never closed.
+
+00:12:55.926 --> 00:13:00.539
+Then Grace compares the two places. The number in test and in production is the same.
+
+00:13:01.239 --> 00:13:04.311
+The tested program runs in production. This was the plan.
+
+00:13:06.511 --> 00:13:11.163
+She starts the smoke test here too. The answer: full price paid, twenty euros!
+
+00:13:11.863 --> 00:13:17.031
+But the digest is equal. This is the tested program. How can it give a different answer?
+
+00:13:17.731 --> 00:13:22.036
+A program is not alone. It reads its settings from the place where it runs.
+
+00:13:22.736 --> 00:13:26.410
+The test has the setting with the voucher. Production does not have it.
+
+00:13:27.110 --> 00:13:31.856
+So the list of vouchers is empty there. The program starts, and it shows no error.
+
+00:13:32.556 --> 00:13:36.489
+The log says it: vouchers, and then two brackets with nothing between them.
+
+00:13:37.189 --> 00:13:41.757
+The same image is necessary, but it is not enough. The settings must fit too.
+
+00:13:43.957 --> 00:13:48.574
+Customers wait, so Grace goes back first. She looks for the repair later.
+
+00:13:49.274 --> 00:13:53.107
+Git revert makes a new commit that does the opposite of the last one.
+
+00:13:53.807 --> 00:14:00.423
+The old number has the plus now, and the new number has the minus. It is the same line, backwards.
+
+00:14:01.123 --> 00:14:04.704
+She pushes, and Argo CD brings the old copies back.
+
+00:14:05.604 --> 00:14:09.735
+The production server still has the image from Monday, so it does not wait for a download.
+
+00:14:10.435 --> 00:14:13.440
+She starts the smoke test again. The voucher counts.
+
+00:14:14.140 --> 00:14:17.475
+A way back is this easy only because the old number stands in Git.
+
+00:14:19.675 --> 00:14:22.461
+Now she compares the finished plans of the two places.
+
+00:14:23.161 --> 00:14:28.682
+The number of copies is different, and the server too. This is right: each place needs its own.
+
+00:14:29.382 --> 00:14:34.018
+But one name of a setting is only in the test. In production, this line is missing.
+
+00:14:34.718 --> 00:14:39.584
+The page of the pull request did not show this. A page shows changes, and not a missing line.
+
+00:14:40.284 --> 00:14:45.365
+So Grace writes compare.py. It compares the images and the names of the settings.
+
+00:14:46.065 --> 00:14:51.417
+It says: the images are different, because production went back. And VOUCHERS is only in test.
+
+00:14:52.117 --> 00:14:57.623
+On GitHub, this program can run as a check. Then a pull request with this fault stays closed.
+
+00:14:59.823 --> 00:15:04.817
+She makes a new branch. This time, two things travel together: the number and the new setting.
+
+00:15:05.517 --> 00:15:08.522
+It is the same digest as before. Nobody builds.
+
+00:15:09.222 --> 00:15:14.610
+The check says: the same image, and the same names of settings. Sam says yes again.
+
+00:15:15.310 --> 00:15:19.789
+Argo CD follows, and the smoke test in production says: voucher counted.
+
+00:15:20.489 --> 00:15:23.710
+Why does the setting not go into the base, which both places share?
+
+00:15:24.410 --> 00:15:28.960
+Because a change in the base reaches both places at the same moment. Then no test comes first.
+
+00:15:31.160 --> 00:15:35.157
+Look at the full picture. It has three parts: build, choose, run.
+
+00:15:35.857 --> 00:15:40.356
+Build: a machine makes one image from the code, and the registry keeps it under its digest.
+
+00:15:41.056 --> 00:15:44.438
+Choose: each place has an overlay with the digest that must run there.
+
+00:15:45.138 --> 00:15:50.000
+The number comes into the overlay of the test first. A pull request brings it into production.
+
+00:15:50.700 --> 00:15:56.738
+Run: the ApplicationSet makes one Application for each place, and Argo CD follows both folders.
+
+00:15:57.438 --> 00:16:00.066
+Each server gets exactly this content from the registry.
+
+00:16:00.766 --> 00:16:03.985
+And the way back is the old number, in the same line.
+
+00:16:06.185 --> 00:16:09.383
+Do you always need all of this? Ask three questions.
+
+00:16:10.083 --> 00:16:16.027
+Do you have only one place? Then you need no overlay and no promotion. Write the digest here too.
+
+00:16:16.727 --> 00:16:21.900
+Can your registry lock a tag? Then a second push with the same tag stops with an error.
+
+00:16:22.600 --> 00:16:25.965
+In such a registry, the fault of this week cannot occur.
+
+00:16:26.665 --> 00:16:32.114
+Do you only try something on your own laptop? Then a tag is enough, because no customer uses it.
+
+00:16:34.314 --> 00:16:36.933
+These rules bring the tested program to your customers.
+
+00:16:37.633 --> 00:16:42.096
+Build one time, because a second build is a program that nobody tested.
+
+00:16:42.796 --> 00:16:46.729
+Write the digest into Git, because a tag can move to a different image.
+
+00:16:47.429 --> 00:16:51.483
+Send an image and its new settings together, because the program needs both.
+
+00:16:52.183 --> 00:16:56.640
+Do not use a version number two times, because then nobody knows which one runs.
+
+00:16:57.340 --> 00:17:01.828
+Do not trust Healthy alone. Order one book, because only this tests the voucher.
+
+00:17:02.528 --> 00:17:06.811
+Do not change the base to try something, because production gets it at the same moment.
+
+00:17:09.011 --> 00:17:14.286
+The shop gives Henry his two euros back. For his next book, he types the voucher in small letters.
+
+00:17:14.986 --> 00:17:17.006
+Voucher counted: eighteen euros.
+
+00:17:17.706 --> 00:17:22.618
+A tag is a sticker, and a person can move it. A digest comes from the content.
+
+00:17:23.318 --> 00:17:27.604
+So test one image, and send exactly this number to production.
+
+00:17:28.304 --> 00:17:33.798
+Now it is your turn. Take one app in two places, and ask both for the ID of its image.
+
+00:17:34.498 --> 00:17:38.956
+Are the two numbers equal? If not, your customers use a program that you did not test.

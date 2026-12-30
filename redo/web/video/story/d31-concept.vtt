@@ -1,0 +1,385 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.934
+Your phone rings on holiday, and it is the office: the server of the tea shop is dead.
+
+00:00:07.634 --> 00:00:12.726
+The team has a new, empty server, but nobody knows how the old one was set up.
+
+00:00:13.426 --> 00:00:18.461
+Two years ago, you clicked through its forty settings by hand, and you wrote nothing down.
+
+00:00:19.161 --> 00:00:24.746
+Now you stand at a garden gate and try to remember each one. The shop is closed all day.
+
+00:00:25.446 --> 00:00:30.774
+A server that runs needs no plan, so for two years, nobody saw that no plan was there.
+
+00:00:31.474 --> 00:00:36.285
+With Terraform, you write the setup into a file, and the tool builds it from this file.
+
+00:00:36.985 --> 00:00:42.263
+In this video, you write such a file, read the plan, and let the tool build a small shop.
+
+00:00:44.463 --> 00:00:50.029
+This was the holiday of Rosa, an engineer who looks after the Teashop, an online shop for tea.
+
+00:00:50.729 --> 00:00:55.847
+Back at her desk, she opens the page of the cloud, where she clicked the forty settings.
+
+00:00:57.047 --> 00:01:02.867
+A page shows a setting, for example the size or a port, but not who chose it, or why.
+
+00:01:03.567 --> 00:01:07.165
+Now the server is gone, and an empty sheet is all that she has.
+
+00:01:07.865 --> 00:01:11.738
+All that an app needs around it has a name: infrastructure.
+
+00:01:13.138 --> 00:01:17.353
+It is the servers, the networks and the storage. Rosa wants to write it down.
+
+00:01:19.953 --> 00:01:24.536
+Her first idea is a script: a file with the commands, one after the other.
+
+00:01:25.236 --> 00:01:30.873
+She tries it with Docker on her laptop. Docker run starts a container with the name tea-shop.
+
+00:01:32.073 --> 00:01:38.066
+A container is a closed box with one program. Here it is a web server for a small shop page.
+
+00:01:39.366 --> 00:01:44.160
+Then she runs the same command again, and it fails: the name is already in use.
+
+00:01:45.460 --> 00:01:49.229
+A script knows only the steps. It does not look at what is there already.
+
+00:01:49.929 --> 00:01:54.578
+So for each new case, Rosa must write more code. She removes the container again.
+
+00:01:56.778 --> 00:01:59.664
+Think of a builder who builds a house, with no drawing.
+
+00:02:00.364 --> 00:02:05.069
+Everything is in the head of the builder: the walls, the door, the windows.
+
+00:02:05.769 --> 00:02:08.837
+The house is good, and nobody asks a question.
+
+00:02:09.537 --> 00:02:13.005
+Two years later, somebody wants the same house one more time.
+
+00:02:13.705 --> 00:02:18.503
+The builder tries to remember, but the door is in another place, and one window is too many.
+
+00:02:20.703 --> 00:02:25.344
+A better builder works from a drawing. It shows how the house must be at the end.
+
+00:02:26.044 --> 00:02:30.294
+And in a notebook, the builder writes what is built, and where it stands.
+
+00:02:30.994 --> 00:02:36.953
+At each visit, the builder compares three things: the drawing, the notebook and the house.
+
+00:02:37.653 --> 00:02:41.767
+Then the builder shows a list of the work that is missing, and waits for a yes.
+
+00:02:42.467 --> 00:02:46.342
+The shed is missing, so the builder builds the shed, and nothing else.
+
+00:02:47.042 --> 00:02:51.831
+At the next visit, nothing is missing. The list is empty, and the builder goes home.
+
+00:02:54.031 --> 00:02:59.805
+Rosa wants this builder for her shop. The drawing is a text file, and the builder is Terraform.
+
+00:03:01.005 --> 00:03:05.237
+The notebook is the state, and the house is the real container or the real server.
+
+00:03:05.937 --> 00:03:09.333
+This way of work has a name: Infrastructure as Code.
+
+00:03:10.733 --> 00:03:15.474
+The setup is a text file, so it can live in Git, beside the code of the shop.
+
+00:03:16.174 --> 00:03:22.486
+Git shows who changed a setting, when, and why. A teammate reviews the change before it is real.
+
+00:03:23.686 --> 00:03:27.143
+And with the file, a second person can build the same thing again.
+
+00:03:29.343 --> 00:03:34.306
+A script says: do this, then this. A Terraform file says something different.
+
+00:03:35.006 --> 00:03:39.911
+It says what must exist at the end: one container, with this name, on this port.
+
+00:03:41.211 --> 00:03:45.633
+This is the desired state. The order of the steps is the job of Terraform.
+
+00:03:47.033 --> 00:03:51.182
+Terraform is a program for the terminal. It reads the file, and looks at the real world.
+
+00:03:51.882 --> 00:03:56.335
+Then it makes the difference: what is missing comes, and what is there already stays.
+
+00:03:59.035 --> 00:04:04.375
+Terraform itself does not know Docker, or a cloud. For each platform, it needs a provider.
+
+00:04:05.475 --> 00:04:09.711
+A provider is a small program that translates between Terraform and one platform.
+
+00:04:11.011 --> 00:04:16.589
+Rosa makes a folder and a file, main.tf. At the top, she names the provider for Docker.
+
+00:04:17.289 --> 00:04:20.766
+The source says where it comes from, and the version says which one.
+
+00:04:21.966 --> 00:04:25.802
+Then she types terraform init. Terraform gets the provider from the internet.
+
+00:04:26.502 --> 00:04:30.641
+It also writes a lock file with the exact version, so each teammate gets the same one.
+
+00:04:33.341 --> 00:04:38.733
+A resource is one thing that must exist. In the file, it is a block with two names.
+
+00:04:40.033 --> 00:04:44.312
+The first name is the kind of the thing. The second one is the name that Rosa gives it.
+
+00:04:45.612 --> 00:04:50.225
+The first block is the image: the packed web server, from which a container starts.
+
+00:04:50.925 --> 00:04:55.340
+The second block is the container. Its name in Docker is tea-shop.
+
+00:04:56.040 --> 00:05:00.979
+Its image comes from the block above, so Terraform knows that the image is first.
+
+00:05:02.179 --> 00:05:07.869
+Port eighty ninety is its door on the laptop. The last setting is the text of the shop page.
+
+00:05:09.069 --> 00:05:12.747
+Now the full setup of this small shop stands in thirty lines.
+
+00:05:14.947 --> 00:05:18.424
+Two small commands check the file before Terraform does any work.
+
+00:05:19.124 --> 00:05:23.578
+Terraform fmt puts the lines in order: the same spaces for each person in the team.
+
+00:05:24.278 --> 00:05:30.224
+Terraform validate reads the file and finds a wrong word, for example extern in place of external.
+
+00:05:31.524 --> 00:05:34.799
+The answer for the file of Rosa: the configuration is valid.
+
+00:05:35.499 --> 00:05:39.415
+This does not mean that the setup works, because the check does not ask Docker.
+
+00:05:41.615 --> 00:05:47.961
+Now Rosa types terraform plan. The plan is the list of work that Terraform shows before it starts.
+
+00:05:49.261 --> 00:05:54.812
+Each line with a plus is new. The container and the image do not exist, so the list has both.
+
+00:05:56.012 --> 00:06:01.462
+Rosa finds her settings again: the name, the port, and a restart rule with its normal value, no.
+
+00:06:02.162 --> 00:06:06.650
+Known after apply means: Docker gives this value later, the id for example.
+
+00:06:07.850 --> 00:06:12.621
+The last line is the most important one: two to add, zero to change, zero to destroy.
+
+00:06:14.121 --> 00:06:17.630
+Docker is still empty. A plan reads, but it does not build.
+
+00:06:19.830 --> 00:06:25.076
+To build it, she types terraform apply. It makes a new plan and shows the list again.
+
+00:06:25.776 --> 00:06:29.852
+Then it stops and waits. Only the word yes starts the work.
+
+00:06:31.352 --> 00:06:36.659
+Rosa types yes. The image comes first, and then the container, in about one second.
+
+00:06:37.959 --> 00:06:42.459
+Two added. But is the shop really open? She asks the port with curl.
+
+00:06:43.159 --> 00:06:46.380
+The answer is the text from her file: the Teashop is open.
+
+00:06:49.180 --> 00:06:55.605
+After apply, the folder has a new file: terraform.tfstate. This is the state.
+
+00:06:56.305 --> 00:07:00.795
+It is the notebook. It keeps the name from the file and the real id together.
+
+00:07:02.195 --> 00:07:07.465
+In the file, the container is docker container shop. In Docker, a long id stands for it.
+
+00:07:08.165 --> 00:07:11.487
+Rosa looks with docker ps, and finds the same id there.
+
+00:07:12.787 --> 00:07:16.422
+Without the state, Terraform does not know which container belongs to its file.
+
+00:07:17.622 --> 00:07:21.527
+The state can also hold a password as normal text, so it does not go into Git.
+
+00:07:23.727 --> 00:07:28.154
+What happens when Rosa runs apply a second time? The script failed at this point.
+
+00:07:28.854 --> 00:07:33.443
+Terraform takes each id from the state and asks Docker for the real settings.
+
+00:07:34.643 --> 00:07:39.116
+The file, the state and the container agree. The answer: no changes.
+
+00:07:40.616 --> 00:07:44.438
+So she can run it as frequently as she wants, and the result is the same.
+
+00:07:45.138 --> 00:07:50.147
+One difference from the builder: Terraform never comes by itself. It looks only when you call it.
+
+00:07:51.347 --> 00:07:55.477
+If somebody changes the container by hand, nobody sees it until the next plan.
+
+00:07:57.677 --> 00:08:01.324
+This is the full path in one picture: write, compare, build.
+
+00:08:02.024 --> 00:08:07.069
+Rosa writes main.tf. It names the provider and the things that must exist.
+
+00:08:08.269 --> 00:08:12.606
+Plan compares the file, the state and the real world, and shows the difference.
+
+00:08:13.906 --> 00:08:17.153
+Apply builds the difference through the provider, here in Docker.
+
+00:08:18.453 --> 00:08:22.750
+The new id goes back into the state, and the next change begins at the file again.
+
+00:08:24.950 --> 00:08:30.656
+Now something changes. When the container stops because of an error, Docker must start it again.
+
+00:08:31.356 --> 00:08:35.250
+Rosa adds one line to the file: the restart rule, unless stopped.
+
+00:08:36.350 --> 00:08:41.682
+Apply shows a new sign: a small wave. It means that a setting changes, and the thing stays.
+
+00:08:43.082 --> 00:08:47.811
+Zero to add, one to change, zero to destroy. She types yes.
+
+00:08:48.511 --> 00:08:52.558
+Docker changes the rule on the same container. Its id is the same as before.
+
+00:08:55.258 --> 00:08:59.926
+The next change looks small too: the port, from eighty ninety to eighty ninety-one.
+
+00:09:00.626 --> 00:09:06.232
+But this time, the plan shows a minus and a plus. The line ends with: forces replacement.
+
+00:09:07.732 --> 00:09:12.634
+Docker cannot change the port of a container. So the old one goes, and a new one comes.
+
+00:09:13.934 --> 00:09:17.763
+The last line says it too: one to add, one to destroy.
+
+00:09:19.063 --> 00:09:24.008
+For this small shop, that is fine: a short break, and a new id for the container.
+
+00:09:24.708 --> 00:09:29.945
+For a database, it can be the loss of all data. So read the plan before you type yes.
+
+00:09:32.745 --> 00:09:38.713
+Now Rosa tests the bad day. With docker rm, she removes the container by hand.
+
+00:09:39.813 --> 00:09:43.408
+The shop does not answer. This time, it is only her laptop.
+
+00:09:44.108 --> 00:09:49.220
+She types apply. The state knows an id, but Docker does not have it any more: one to add.
+
+00:09:50.520 --> 00:09:55.671
+She types yes, and in seconds, the shop is open again, with the same name, port and page.
+
+00:09:57.071 --> 00:10:00.084
+Nobody had to remember a setting. Everything came from the file.
+
+00:10:00.784 --> 00:10:05.936
+But the file gives back the setup, not the data. The orders of a shop need a backup.
+
+00:10:08.736 --> 00:10:12.327
+The test is over, so Rosa removes the shop with terraform destroy.
+
+00:10:13.027 --> 00:10:18.850
+The list has only minus signs: two to destroy. She reads it, and types yes.
+
+00:10:19.550 --> 00:10:22.125
+Terraform removes only what is in its state.
+
+00:10:23.425 --> 00:10:27.666
+Another container, which she started by hand, stays. Terraform does not know it.
+
+00:10:28.866 --> 00:10:31.628
+The file is still there, so one apply brings the shop back again.
+
+00:10:33.828 --> 00:10:37.228
+Do you need Terraform for each container? Two cases help you.
+
+00:10:37.928 --> 00:10:40.125
+You have one or two containers on one computer.
+
+00:10:40.825 --> 00:10:45.048
+Then Docker Compose is enough. It is also a file, and you learn less.
+
+00:10:46.148 --> 00:10:50.316
+Or you have servers, networks and storage, and other people must build them again.
+
+00:10:51.016 --> 00:10:55.634
+Then write them in Terraform. One tool and one language work for many platforms.
+
+00:10:57.834 --> 00:11:00.228
+Some rules help you from the first file on.
+
+00:11:00.928 --> 00:11:06.099
+Read the last line of the plan aloud, because one small edit can destroy a thing.
+
+00:11:06.799 --> 00:11:11.571
+Commit the lock file, because then all of you work with the same provider.
+
+00:11:12.271 --> 00:11:19.358
+Build the setup from the file one time as a test, because only this shows that nothing is missing.
+
+00:11:20.058 --> 00:11:22.571
+Do not commit the state, because it can hold passwords.
+
+00:11:23.271 --> 00:11:26.992
+Do not change a thing by hand, because the next apply takes your change away.
+
+00:11:27.692 --> 00:11:31.655
+Do not write yes before you read, because Terraform has no way back.
+
+00:11:32.355 --> 00:11:34.826
+And think of the data: the file does not keep it.
+
+00:11:37.026 --> 00:11:42.866
+Look at the garden gate one more time. The server is dead again, but now the setup is in Git.
+
+00:11:43.566 --> 00:11:49.716
+The office takes the folder from Git and types two commands: terraform init, and terraform apply.
+
+00:11:50.416 --> 00:11:55.117
+They read the plan, type yes, and the shop is open. Rosa stays on holiday.
+
+00:11:55.817 --> 00:12:00.398
+Write down what must exist. The tool compares it with the real world, and makes the difference.
+
+00:12:01.098 --> 00:12:05.469
+Now choose one server or service of yours. Can another person build it again today?
+
+00:12:06.169 --> 00:12:08.524
+If not, write its first three settings into a file.

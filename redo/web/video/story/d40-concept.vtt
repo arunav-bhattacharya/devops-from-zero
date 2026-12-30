@@ -1,0 +1,397 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.576
+The train leaves at ten, and before that, Robert wants to buy a travel guide.
+
+00:00:06.276 --> 00:00:09.104
+The page of the bookshop loads, but he cannot pay.
+
+00:00:09.804 --> 00:00:14.873
+Ten minutes before, the shop got a new version, and the report said: success.
+
+00:00:15.573 --> 00:00:20.250
+Kubernetes changed the three copies one after the other, like the lamps in a chain.
+
+00:00:20.950 --> 00:00:25.401
+Each new copy starts, but none of them finds the basket, so nobody can pay.
+
+00:00:26.101 --> 00:00:30.970
+And Kubernetes did not see it, because it never asked a new copy: can you do your work?
+
+00:00:31.670 --> 00:00:37.438
+The plan for such a change is a Deployment: it replaces old copies with new ones, step by step.
+
+00:00:38.138 --> 00:00:43.272
+In this video, you tell it what ready means, stop a bad version, and go back with one command.
+
+00:00:45.471 --> 00:00:50.963
+Sam is an engineer at the bookshop. At nine, he sent the new version: one point two.
+
+00:00:51.663 --> 00:00:54.987
+Then he asked for a report, with kubectl rollout status.
+
+00:00:55.687 --> 00:00:59.764
+The answer was: successfully rolled out. So he went on with other work.
+
+00:01:00.464 --> 00:01:03.818
+At ten past nine, the first customers write that they cannot pay.
+
+00:01:04.518 --> 00:01:08.818
+Sam starts a test payment in one of the new copies, with kubectl exec.
+
+00:01:09.518 --> 00:01:12.733
+The shop answers with the error five hundred: payment not possible.
+
+00:01:13.433 --> 00:01:17.177
+So the rollout is complete, and the shop is broken. Both are true.
+
+00:01:19.377 --> 00:01:24.771
+Think of a bridge with three lanes. Its surface is old, and each lane must get a new one.
+
+00:01:25.871 --> 00:01:31.289
+The manager does not close the full bridge. He closes one lane, and the cars use the others.
+
+00:01:31.989 --> 00:01:35.299
+The workers repair this lane. Then comes a test drive.
+
+00:01:36.499 --> 00:01:40.297
+Only after a good test does the lane open, and the next one closes.
+
+00:01:40.997 --> 00:01:45.272
+With no test drive, all three lanes can get the same bad surface.
+
+00:01:47.472 --> 00:01:52.328
+The lanes are the copies of the shop, and the manager with the plan is the Deployment.
+
+00:01:53.028 --> 00:01:55.872
+The test drive has a name too: the readiness check.
+
+00:01:56.572 --> 00:01:58.915
+This morning, the shop had no such check.
+
+00:01:59.615 --> 00:02:05.627
+One thing is different: an old lane is repaired, but an old copy goes away, and a new one comes.
+
+00:02:06.327 --> 00:02:10.699
+And Kubernetes can add an extra lane first, so no lane is missing.
+
+00:02:12.899 --> 00:02:18.124
+A Deployment is the plan for one app: which image, which settings, and how many copies.
+
+00:02:18.824 --> 00:02:23.889
+Sam has this plan in a file: bookshop.yaml. The number of copies is three.
+
+00:02:24.589 --> 00:02:28.433
+He sends the file with kubectl apply, and the cluster stores the plan.
+
+00:02:29.133 --> 00:02:32.180
+From now on, a controller compares the plan with the facts.
+
+00:02:32.880 --> 00:02:35.074
+When one copy is lost, it makes a new one.
+
+00:02:35.774 --> 00:02:40.441
+Before nine, three copies of version one point one were there, and each payment was good.
+
+00:02:42.641 --> 00:02:48.411
+In the same file stands a second part: the Pod template. It is the form for each copy.
+
+00:02:49.111 --> 00:02:54.122
+You know its lines from a Pod: labels, a container, an image, and settings.
+
+00:02:54.822 --> 00:02:59.966
+One setting is the name of the basket: a small database that the shop needs for each payment.
+
+00:03:00.666 --> 00:03:05.345
+All three copies come from this one form, so all three are the same.
+
+00:03:06.045 --> 00:03:08.731
+A change in the template makes a new version of the app.
+
+00:03:09.431 --> 00:03:14.075
+A new number of copies does not. Four in place of three is only one copy more.
+
+00:03:16.275 --> 00:03:21.769
+The Deployment does not make the Pods itself. It makes a ReplicaSet, and this one makes the Pods.
+
+00:03:22.469 --> 00:03:27.611
+A ReplicaSet has one template and one number, and it keeps this number of Pods.
+
+00:03:28.311 --> 00:03:33.208
+Sam sees it with kubectl get replicasets: three wanted, and three ready.
+
+00:03:33.908 --> 00:03:38.407
+Its name ends with a code for the template. The name of each Pod has the same code.
+
+00:03:39.107 --> 00:03:43.213
+For a new version, the Deployment makes a second ReplicaSet beside the first one.
+
+00:03:43.913 --> 00:03:48.005
+The old one stays, with the number zero. You need it when you want to go back.
+
+00:03:50.205 --> 00:03:56.429
+At nine, Sam changes two lines in the template. The first one is the image: version one point two.
+
+00:03:57.129 --> 00:04:02.242
+The second one is the name of the basket. He copies it from the file for the test cluster.
+
+00:04:02.942 --> 00:04:07.207
+There, the database has the name basket-test, and each test payment was good.
+
+00:04:07.907 --> 00:04:10.726
+In the cluster for the customers, it has the name basket.
+
+00:04:11.426 --> 00:04:15.019
+Nobody there has the name basket-test. Sam does not see this.
+
+00:04:15.719 --> 00:04:20.126
+He sends the file, and Kubernetes accepts it, because a setting can be any text.
+
+00:04:22.326 --> 00:04:28.093
+The template is different now, so the Deployment starts to change the copies. This is a rollout.
+
+00:04:28.793 --> 00:04:32.977
+The new ReplicaSet gets the number one, and the first new Pod starts.
+
+00:04:33.677 --> 00:04:37.539
+When this Pod is ready, the old ReplicaSet goes down from three to two.
+
+00:04:38.239 --> 00:04:42.682
+Then the same again: one new Pod comes, and one old Pod goes.
+
+00:04:43.382 --> 00:04:46.742
+At the end, the new set has three Pods, and the old set has none.
+
+00:04:47.442 --> 00:04:51.957
+This way is correct. But this morning, it carried a fault into all three copies.
+
+00:04:54.157 --> 00:04:57.370
+Two numbers in the file control the speed of a rollout.
+
+00:04:58.070 --> 00:05:02.527
+maxSurge says how many extra copies are allowed. Here it is one.
+
+00:05:03.227 --> 00:05:07.559
+maxUnavailable says how many copies can be missing. Here it is zero.
+
+00:05:08.259 --> 00:05:11.546
+So there are four copies at most, and always three that are ready.
+
+00:05:12.246 --> 00:05:15.772
+The price is free space: a node must have room for the extra copy.
+
+00:05:16.472 --> 00:05:20.530
+Now look at one small word, because the full plan depends on it: ready.
+
+00:05:22.730 --> 00:05:28.098
+If you say nothing, Kubernetes takes the simple answer: a Pod is ready when its container starts.
+
+00:05:28.798 --> 00:05:32.487
+But the shop needs three seconds before it can answer the first customer.
+
+00:05:33.187 --> 00:05:35.100
+Kubernetes does not know this.
+
+00:05:35.800 --> 00:05:38.769
+It also does not know that the shop needs its basket.
+
+00:05:39.469 --> 00:05:45.415
+So this morning, each bad copy was ready at once, and each time a good old copy went away.
+
+00:05:46.115 --> 00:05:49.955
+Started is not the same as ready. This is the hole in the plan.
+
+00:05:52.155 --> 00:05:56.948
+The customers wait, so Sam does not look for the fault now. First, he goes back.
+
+00:05:57.648 --> 00:06:00.217
+The command is kubectl rollout undo.
+
+00:06:00.917 --> 00:06:04.243
+The Deployment takes the template of the version before, and starts a rollout with it.
+
+00:06:04.943 --> 00:06:08.888
+The image and the setting come back together, because both stand in the template.
+
+00:06:09.588 --> 00:06:12.055
+This rollout is complete after a few seconds.
+
+00:06:12.755 --> 00:06:17.032
+Sam starts the test payment again: travel guide paid. The shop works.
+
+00:06:17.732 --> 00:06:22.268
+But his file still has the bad version. The undo changed only the cluster.
+
+00:06:24.468 --> 00:06:28.435
+How does the Deployment know the version before? It kept the old ReplicaSet.
+
+00:06:29.135 --> 00:06:34.753
+Each version has a number. It is called a revision, and kubectl rollout history shows the list.
+
+00:06:35.453 --> 00:06:40.655
+Version one point one was revision one, and the bad version is revision two.
+
+00:06:41.355 --> 00:06:45.164
+After the undo, the list shows two and three. Where is number one?
+
+00:06:45.864 --> 00:06:48.908
+It is the same template, but it got a new number: three.
+
+00:06:49.608 --> 00:06:53.536
+A Deployment keeps ten old versions, so you can also go back to an older one.
+
+00:06:55.736 --> 00:07:00.907
+Now Sam closes the hole. He writes three new lines into the template: a readiness check.
+
+00:07:01.607 --> 00:07:06.788
+Every three seconds, the kubelet asks the shop at the path readyz: can you work?
+
+00:07:07.488 --> 00:07:11.523
+The shop does not only say yes. It first asks its basket.
+
+00:07:12.223 --> 00:07:16.045
+When the basket answers, the shop says two hundred, and the Pod is ready.
+
+00:07:16.745 --> 00:07:21.189
+When the basket does not answer, it says five hundred and three, and the Pod is not ready.
+
+00:07:21.889 --> 00:07:27.204
+Kubernetes only asks. The code for the answer is in your app, because only you know its needs.
+
+00:07:29.404 --> 00:07:35.268
+The wrong name is still in the file, and Sam did not find it yet. He sends the version again.
+
+00:07:35.968 --> 00:07:38.853
+One new Pod starts beside the three old ones.
+
+00:07:39.553 --> 00:07:45.032
+The kubelet asks, the shop looks for its basket, and the answer is five hundred and three.
+
+00:07:45.732 --> 00:07:51.672
+Sam looks at the list of Pods. The container of the new one runs, but ready says zero of one.
+
+00:07:52.372 --> 00:07:56.164
+So the Deployment waits. It does not take an old copy away.
+
+00:07:56.864 --> 00:07:59.636
+The three old copies go on, and the customers can pay.
+
+00:08:01.836 --> 00:08:07.492
+How does Sam hear about it? He asks for the report again, now with a limit of sixty seconds.
+
+00:08:08.192 --> 00:08:11.634
+This time, the report ends with an error: timed out.
+
+00:08:12.334 --> 00:08:16.921
+This error is good news. A pipeline sees it, and it stops with a red sign.
+
+00:08:17.621 --> 00:08:22.828
+But Kubernetes does not go back by itself. The bad Pod stays, and the old ones do the work.
+
+00:08:23.528 --> 00:08:27.167
+You decide what comes next: repair the version, or undo it.
+
+00:08:29.367 --> 00:08:32.457
+The new Pod is still there, so Sam can read its log.
+
+00:08:33.157 --> 00:08:38.344
+It says: no basket at basket-test. This is the name from the test cluster.
+
+00:08:39.044 --> 00:08:43.492
+Sam corrects this one line in the file, and he sends the file again.
+
+00:08:44.192 --> 00:08:49.097
+Now each new copy gets an answer from the basket, and only then does an old copy go.
+
+00:08:49.797 --> 00:08:54.358
+The report says success, and this time, a test payment is good too.
+
+00:08:55.058 --> 00:08:58.385
+Version one point two is there, and the shop was open all the time.
+
+00:09:00.585 --> 00:09:05.739
+During a rollout, old and new copies work at the same time. Here, for about half a minute.
+
+00:09:06.439 --> 00:09:11.011
+So one customer can get the old version, and the next customer the new one.
+
+00:09:11.711 --> 00:09:14.720
+Both use the same database, and this can hurt.
+
+00:09:15.420 --> 00:09:20.966
+For example, the new version gives a column a new name, and each old copy fails at once.
+
+00:09:21.666 --> 00:09:25.599
+So add the new column first. Remove the old one in a later version.
+
+00:09:27.799 --> 00:09:31.464
+Sometimes two versions must never work at the same time.
+
+00:09:32.164 --> 00:09:36.639
+For this case, a Deployment has a second way, with the name Recreate.
+
+00:09:37.339 --> 00:09:41.642
+It stops all old copies first, and only then does it start the new ones.
+
+00:09:42.342 --> 00:09:47.471
+This is correct for an app that locks its file, or for a disk that only one Pod can use.
+
+00:09:48.171 --> 00:09:53.113
+The price is a gap. In our tests, nobody got an answer for up to seven seconds.
+
+00:09:55.313 --> 00:09:59.492
+Does a short break in the night hurt nobody? Then one copy is enough.
+
+00:10:00.192 --> 00:10:03.163
+Docker Compose with a new image does this job.
+
+00:10:03.863 --> 00:10:08.496
+Do customers need your app all day? Then use a Deployment with two copies or more.
+
+00:10:09.196 --> 00:10:14.123
+And give it a readiness check. But remember that a check finds only what it asks.
+
+00:10:14.823 --> 00:10:19.730
+A check that opens only the start page is green, and the bad version goes through again.
+
+00:10:21.930 --> 00:10:24.354
+These rules help you with each new version.
+
+00:10:25.054 --> 00:10:30.475
+Write the readiness check before the first rollout, because with no check, started means ready.
+
+00:10:31.175 --> 00:10:35.989
+Give each version a new image name, because with the same name, the template does not change.
+
+00:10:36.689 --> 00:10:41.577
+Put rollout status with a time limit into your pipeline, because apply does not wait.
+
+00:10:42.277 --> 00:10:45.708
+Do not search for the fault while customers wait. Go back first.
+
+00:10:46.408 --> 00:10:51.438
+Do not change the image only in the cluster, because the next apply brings the old one back.
+
+00:10:52.138 --> 00:10:55.330
+Do not trust the word success before one real payment is good.
+
+00:10:57.530 --> 00:11:04.186
+At twenty past nine, after the undo, Robert tries again. He pays, and he is on time for his train.
+
+00:11:04.886 --> 00:11:07.583
+The same wrong name went out two times this morning.
+
+00:11:08.283 --> 00:11:11.684
+The first time, ready meant started, and the shop was broken.
+
+00:11:12.384 --> 00:11:17.977
+The second time, ready meant that the basket answers. The rollout waited, and the shop was open.
+
+00:11:18.677 --> 00:11:23.659
+A Deployment waits until a copy is ready. But only you can tell it what ready means.
+
+00:11:24.359 --> 00:11:29.510
+Now it is your turn. Open the file of one Deployment, and look for the word readinessProbe.
+
+00:11:30.210 --> 00:11:33.869
+Is it not there? Then write down what your app needs before it can work.

@@ -1,0 +1,421 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.395
+In a meeting, the store says: we got no orders this afternoon.
+
+00:00:05.095 --> 00:00:07.684
+But the shop is open, and it shows no error.
+
+00:00:08.384 --> 00:00:13.197
+In the morning, you made a small change with Terraform, and no error came.
+
+00:00:13.897 --> 00:00:19.606
+Terraform keeps a list of all that it built, but this list was only on the laptop of a colleague.
+
+00:00:20.306 --> 00:00:25.152
+So your Terraform knew nothing, and it built a second database, new and empty.
+
+00:00:25.852 --> 00:00:30.014
+You put its address into the shop, and since noon, all orders go there.
+
+00:00:30.714 --> 00:00:33.468
+This list is the state: the memory of Terraform.
+
+00:00:34.168 --> 00:00:38.427
+In this video, you read the state, repair it, and share it safely with your team.
+
+00:00:40.627 --> 00:00:45.428
+This is Zoe, an engineer of the Teashop. This morning, the database needed more memory.
+
+00:00:46.128 --> 00:00:49.975
+So she got the Terraform files of the team from Git, and changed one number.
+
+00:00:50.675 --> 00:00:55.067
+She typed terraform init and terraform apply, and she expected one change.
+
+00:00:55.767 --> 00:00:58.840
+But the plan said: four to add, zero to change.
+
+00:01:00.140 --> 00:01:03.748
+She did not read this line. She typed yes, and no error came.
+
+00:01:04.948 --> 00:01:08.501
+At the end, Terraform printed the name of the database: brave fox.
+
+00:01:11.201 --> 00:01:17.495
+The shop has a small file of settings. One line in it is the address of the database: calm owl.
+
+00:01:18.195 --> 00:01:24.039
+Zoe thinks: my change gave the database a new address. So she writes brave fox into this line.
+
+00:01:25.339 --> 00:01:30.380
+The shop reads the line for each new order. If the table for the orders is missing, it makes one.
+
+00:01:31.080 --> 00:01:35.803
+A table is a list in the database: one row for each order, and one column for each fact.
+
+00:01:36.503 --> 00:01:42.371
+So no error comes here. Now Zoe types docker ps, and she sees two databases.
+
+00:01:43.671 --> 00:01:47.843
+Calm owl has the four orders of the morning, and the store looks there.
+
+00:01:48.543 --> 00:01:52.335
+Brave fox has the three orders of the afternoon, and nobody looks there.
+
+00:01:55.135 --> 00:01:59.939
+Think of a library. A list of wishes says which books the library must have.
+
+00:02:00.639 --> 00:02:05.464
+The clerk also has a catalog. It says which book stands on which shelf.
+
+00:02:06.564 --> 00:02:11.082
+He does not walk to the shelves. He compares the list of wishes with the catalog.
+
+00:02:11.782 --> 00:02:16.922
+One book is on the list, but not in the catalog. So he buys it, and writes it down.
+
+00:02:18.022 --> 00:02:22.158
+Now the list and the catalog are equal, and he has nothing to do.
+
+00:02:24.758 --> 00:02:30.278
+Then a second clerk comes. She has the same list of wishes, but her catalog is empty.
+
+00:02:30.978 --> 00:02:34.793
+All the books stand on the shelves. But she looks only into her catalog.
+
+00:02:35.893 --> 00:02:39.531
+So she buys each book again, and writes it into her own catalog.
+
+00:02:40.231 --> 00:02:44.349
+She followed the rules, and now the library has each book two times.
+
+00:02:47.149 --> 00:02:52.745
+The list of wishes is the Terraform files. The books on the shelves are the real containers.
+
+00:02:53.445 --> 00:02:58.551
+The catalog is the state. It says which real thing belongs to which line of the files.
+
+00:02:59.851 --> 00:03:04.686
+And the second clerk is the Terraform on the laptop of Zoe, with an empty state.
+
+00:03:05.886 --> 00:03:10.317
+The picture stops at one point. A clerk can walk to the shelves and look.
+
+00:03:11.017 --> 00:03:14.238
+Terraform does not search for things that are not in its state.
+
+00:03:17.138 --> 00:03:23.453
+Where is the state? Terraform writes it into a file in the folder: terraform.tfstate.
+
+00:03:24.153 --> 00:03:29.130
+Zoe goes to Tom. He built the database a few months ago, so the file is on his laptop.
+
+00:03:29.830 --> 00:03:33.992
+On this laptop, she types terraform state list. Four lines come.
+
+00:03:35.192 --> 00:03:38.744
+Each line is an address: the kind of the thing, and its name in the Terraform files.
+
+00:03:40.044 --> 00:03:43.389
+The container main is the database, and the volume data is its disk.
+
+00:03:44.089 --> 00:03:48.811
+Git does not have the state file. So Zoe got only the files, and no memory.
+
+00:03:51.711 --> 00:03:55.948
+Next, she types terraform state show, with the address of the container.
+
+00:03:56.648 --> 00:04:02.714
+The state has the name calm owl, and a long id. Docker shows the same id for the real container.
+
+00:04:03.914 --> 00:04:08.917
+So the state joins two things: the address in your files, and the id of the real thing.
+
+00:04:10.417 --> 00:04:15.673
+On the laptop of Zoe, the same address has another id: the id of brave fox.
+
+00:04:16.873 --> 00:04:20.088
+The files are the same. But two states mean two databases.
+
+00:04:22.888 --> 00:04:27.883
+Docker does not permit two containers with the same name. So why did it not stop Zoe?
+
+00:04:28.583 --> 00:04:34.017
+The name in the file has a random end. The resource random pet makes it from two words.
+
+00:04:35.417 --> 00:04:40.943
+On the laptop of Tom, the words were calm owl. Terraform keeps them in the state too.
+
+00:04:42.143 --> 00:04:45.589
+With an empty state, it makes two new words: brave fox.
+
+00:04:46.289 --> 00:04:50.023
+So the second database has another name. It does not meet the first one.
+
+00:04:52.823 --> 00:04:58.029
+Zoe makes a test. She takes the random words out, so tea-db is the full name.
+
+00:04:58.729 --> 00:05:03.768
+One folder builds the database. A second folder, with an empty state, tries to build it again.
+
+00:05:04.468 --> 00:05:09.812
+She types apply, and yes. Docker stops the second one: this name is already in use.
+
+00:05:11.212 --> 00:05:14.722
+This error is loud, but it comes before the first order gets lost.
+
+00:05:15.922 --> 00:05:20.870
+Random names are good for two copies side by side. But only the state knows which is which.
+
+00:05:23.570 --> 00:05:28.133
+Why does the team not put the state into Git? Then each person has it.
+
+00:05:28.833 --> 00:05:33.619
+The database has a password. In a plan, Terraform hides it: sensitive value.
+
+00:05:34.319 --> 00:05:39.301
+But Zoe looks for the password in the state file, and it stands there in plain text.
+
+00:05:40.801 --> 00:05:44.054
+Each person who can read the state can read this password.
+
+00:05:44.754 --> 00:05:49.727
+So the file with the name .gitignore keeps the state out of Git, and this is right.
+
+00:05:50.927 --> 00:05:52.376
+The team needs another place for it.
+
+00:05:55.176 --> 00:06:00.766
+The real world can change after Terraform wrote the state. So before each plan, it looks again.
+
+00:06:01.466 --> 00:06:06.822
+It goes through the state, and asks for each id: are you still there, and what are your settings?
+
+00:06:08.122 --> 00:06:14.053
+This look is the refresh. On the laptop of Tom, terraform plan shows one line for each thing.
+
+00:06:15.253 --> 00:06:20.821
+It asks for calm owl, but not for brave fox. This id is not in the state of Tom.
+
+00:06:22.021 --> 00:06:26.360
+And this morning, the state of Zoe was empty. So Terraform had nothing to ask for.
+
+00:06:29.060 --> 00:06:33.226
+Now the repair. First, no new order goes to the wrong place.
+
+00:06:33.926 --> 00:06:36.701
+In the settings of the shop, Zoe writes calm owl again.
+
+00:06:38.001 --> 00:06:42.597
+Then she copies the three orders. The tool pg_dump reads them from brave fox.
+
+00:06:43.297 --> 00:06:47.431
+A pipe gives them to calm owl, where psql writes them into the table.
+
+00:06:48.731 --> 00:06:53.406
+She lists the orders of the shop: seven orders, from the morning and from the afternoon.
+
+00:06:56.206 --> 00:06:59.961
+Brave fox can go now. But in which folder does she remove it?
+
+00:07:00.661 --> 00:07:05.003
+Only the state on her own laptop has brave fox. So she goes back to her folder.
+
+00:07:05.703 --> 00:07:11.535
+She types terraform destroy. Before she says yes, she reads the name in the plan: brave fox.
+
+00:07:12.935 --> 00:07:17.915
+Four things go: the container, its disk, the two words, and the line for the image.
+
+00:07:18.615 --> 00:07:24.513
+Calm owl stays, because it is not in this state. With docker ps, she sees one database again.
+
+00:07:27.413 --> 00:07:32.153
+Now the state of Tom is the only one. Before they share it, they put it in order.
+
+00:07:32.853 --> 00:07:38.885
+The address of the database is main. This name says nothing, so Zoe writes db in the file.
+
+00:07:39.585 --> 00:07:42.914
+But the plan wants to destroy the database, and to build a new one.
+
+00:07:44.214 --> 00:07:49.681
+The state has main, and the file has db. Terraform thinks that these are two things.
+
+00:07:50.381 --> 00:07:55.586
+A moved block says that they are the same. She writes it, and plans again: three zeros.
+
+00:07:56.986 --> 00:08:01.048
+She applies it. In the state, the address changes, and the id stays.
+
+00:08:03.848 --> 00:08:09.915
+One thing is not in the state: the network between the shop and the database. Tom made it by hand.
+
+00:08:10.615 --> 00:08:14.506
+An import brings a real thing into the state, and does not build it again.
+
+00:08:15.906 --> 00:08:20.912
+Zoe asks Docker for the id of the network. Then she writes an import block.
+
+00:08:21.612 --> 00:08:25.716
+To is the new address in the state, and id is the real thing.
+
+00:08:26.916 --> 00:08:29.345
+Below it, she writes the normal block of the network.
+
+00:08:30.045 --> 00:08:36.164
+She plans. One to import, and zero to destroy. This zero is important, because the shop needs it.
+
+00:08:37.564 --> 00:08:39.993
+She applies, and the state has five lines.
+
+00:08:42.193 --> 00:08:46.642
+The next morning, something is different. In the night, the database had a problem.
+
+00:08:47.342 --> 00:08:52.544
+A teammate changed a setting by hand: after a fault, the database does not start again.
+
+00:08:53.244 --> 00:08:58.462
+The file says one thing, and the real container says another. This difference is drift.
+
+00:08:59.862 --> 00:09:05.020
+Zoe types terraform plan with the option refresh-only. It shows only the changes from outside.
+
+00:09:06.320 --> 00:09:10.232
+A normal plan wants to set the old value again, because the file wins.
+
+00:09:11.532 --> 00:09:15.797
+This is right here, so she applies it. The database starts again after a fault.
+
+00:09:16.497 --> 00:09:19.362
+If the change by hand is the better one, write it into the file.
+
+00:09:21.562 --> 00:09:27.581
+The state is right now, but it is still on one laptop. If Tom is away, nobody else can work.
+
+00:09:28.281 --> 00:09:32.824
+The place of the state has a name: the backend. Normally, it is your folder.
+
+00:09:34.224 --> 00:09:38.782
+The team uses a second PostgreSQL database on its server, only for the state.
+
+00:09:39.482 --> 00:09:44.823
+Zoe writes a backend block with the name pg. The address and the password are not in this file.
+
+00:09:46.023 --> 00:09:51.600
+Tom types terraform init with migrate-state. Terraform asks to copy the state, and he types yes.
+
+00:09:52.900 --> 00:09:55.774
+Zoe gets the new files from Git, and types terraform init.
+
+00:09:56.474 --> 00:10:00.713
+Now she types terraform state list on her own laptop. The five lines are there.
+
+00:10:03.713 --> 00:10:08.463
+Now two people can use the state, also at the same time. Is this safe?
+
+00:10:09.163 --> 00:10:14.277
+Tom wants a new password for the database. He types terraform apply, and reads the plan.
+
+00:10:14.977 --> 00:10:21.308
+At this moment, Zoe types terraform plan. She gets an error: Terraform cannot get the state lock.
+
+00:10:22.608 --> 00:10:24.978
+A state lock permits only one run at a time.
+
+00:10:26.278 --> 00:10:30.713
+Without it, two runs read the same old state, and one of them writes over the work of the other.
+
+00:10:32.013 --> 00:10:37.307
+Tom types no for now, and the lock opens. Zoe types plan again, and it works.
+
+00:10:39.507 --> 00:10:44.925
+Look at the full picture. It has three fields: the files, the state, and the real world.
+
+00:10:45.625 --> 00:10:50.926
+The files say what you want. The real world is what runs in Docker.
+
+00:10:51.626 --> 00:10:56.656
+The state is between them. It joins each address with the id of a real thing.
+
+00:10:57.956 --> 00:11:01.686
+The refresh looks at the real world, and the plan compares it with the files.
+
+00:11:02.986 --> 00:11:08.689
+A moved block changes an address. An import adds a real thing. Drift is a change by hand.
+
+00:11:09.389 --> 00:11:13.631
+The backend is the place of the state, and the lock lets in one run at a time.
+
+00:11:16.331 --> 00:11:20.618
+Now Zoe makes her small change again: more memory for the database.
+
+00:11:21.318 --> 00:11:27.396
+She types terraform apply on her own laptop. This time, she reads the last line of the plan.
+
+00:11:28.096 --> 00:11:33.283
+Zero to add, one to change, zero to destroy. This is the change that she wants.
+
+00:11:34.683 --> 00:11:39.659
+She types yes. The database is still calm owl, and its id is the same.
+
+00:11:40.859 --> 00:11:44.308
+She lists the orders one more time, and all seven are there.
+
+00:11:45.008 --> 00:11:49.967
+It is the same change and the same command as in the morning. Only the state is different.
+
+00:11:52.767 --> 00:11:56.363
+Do you need a backend for the team? Ask who runs Terraform.
+
+00:11:57.063 --> 00:12:03.409
+You work alone, on one laptop. Then the file in your folder is enough. Keep a safe copy of it.
+
+00:12:04.509 --> 00:12:09.363
+Two people run it. Then you need one state, in one place, with a lock.
+
+00:12:10.063 --> 00:12:15.560
+A pipeline runs it. Then you need this too, because the pipeline begins with an empty folder.
+
+00:12:16.660 --> 00:12:20.382
+Do it from the first day, because then you never have a second state to repair.
+
+00:12:22.582 --> 00:12:24.973
+Some rules help you with each state.
+
+00:12:25.973 --> 00:12:32.008
+Read the number before the word add too, because too many new things are a sign of an empty state.
+
+00:12:32.708 --> 00:12:37.007
+Protect the state like a password, because it has passwords in plain text.
+
+00:12:37.707 --> 00:12:43.670
+Apply an import only with zero to destroy, because a wrong block can replace the real thing.
+
+00:12:44.370 --> 00:12:49.605
+Do not edit the state by hand, because one wrong id joins your file with another thing.
+
+00:12:50.305 --> 00:12:54.472
+Do not put the state into Git, because Git keeps each old copy for a long time.
+
+00:12:55.172 --> 00:13:00.076
+Do not break a lock that a run still needs, because then two runs write at the same time.
+
+00:13:02.276 --> 00:13:07.698
+The meeting again. The store sees all seven orders, and the shop has one database.
+
+00:13:08.398 --> 00:13:13.014
+In the morning, the files were the same on both laptops. But there were two states.
+
+00:13:13.714 --> 00:13:17.137
+Now the team has one state, in one place, with a lock.
+
+00:13:18.337 --> 00:13:20.774
+Terraform knows only what is in its state.
+
+00:13:22.174 --> 00:13:26.309
+Today, ask in your team: where is the state file, and who has it?
+
+00:13:27.409 --> 00:13:31.380
+If the answer is a laptop, move the state to a backend with a lock.

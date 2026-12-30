@@ -1,0 +1,517 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.996
+Carl sits in his garden and orders a book about roses. On the button, a ring turns for a minute.
+
+00:00:08.196 --> 00:00:12.132
+He gives up, and so do many other customers of this bookshop.
+
+00:00:12.832 --> 00:00:18.916
+An hour ago, the shop got a new version, with one short command. The answer was: deployed.
+
+00:00:19.616 --> 00:00:23.395
+But since this command, one copy of the shop does the work of six.
+
+00:00:24.495 --> 00:00:29.454
+The tool is Helm. It puts your settings into the files of an app, and sends them to the servers.
+
+00:00:30.154 --> 00:00:34.741
+The command had only one setting. All others fell back to the standard, with no warning.
+
+00:00:36.041 --> 00:00:39.801
+The cure: give Helm the full list of your settings each time.
+
+00:00:40.501 --> 00:00:45.940
+In this video, you build this list, make the mistake, go back, and try a second tool: Kustomize.
+
+00:00:48.140 --> 00:00:53.009
+Sam is an engineer at this bookshop. The shop runs in a cluster, a group of servers.
+
+00:00:53.709 --> 00:00:58.465
+A Deployment is the plan of the shop in the cluster: which version, and how many copies.
+
+00:00:59.165 --> 00:01:03.868
+Kubernetes, the system of the cluster, reads this plan and keeps this many copies alive.
+
+00:01:04.568 --> 00:01:10.086
+With the command kubectl, Sam asks for the Deployment. The answer: one of one is ready.
+
+00:01:11.286 --> 00:01:15.731
+So for Kubernetes, all is well. The plan wants one copy, and one copy is there.
+
+00:01:16.431 --> 00:01:19.818
+But yesterday, the plan said six. Who changed this number?
+
+00:01:22.018 --> 00:01:26.578
+First, the minute. In this shop, one copy completes two orders in a second.
+
+00:01:27.278 --> 00:01:32.630
+But four new orders come in each second. So each second, two of them stay and wait.
+
+00:01:33.830 --> 00:01:36.962
+After one minute, one hundred twenty orders stand in the queue.
+
+00:01:38.162 --> 00:01:43.043
+The copy needs a minute for them. Then Carl and others give up, so the queue stays this long.
+
+00:01:43.743 --> 00:01:47.941
+Six copies complete twelve orders in a second. Then the queue does not grow.
+
+00:01:48.641 --> 00:01:54.159
+The one copy is not broken. It only has too much work, so Kubernetes reports no fault.
+
+00:01:56.359 --> 00:02:01.133
+How can a number change, when nobody changes it? Think of a kitchen from a catalog.
+
+00:02:01.833 --> 00:02:06.076
+The standard kitchen has white doors, one drawer and a small oven.
+
+00:02:06.776 --> 00:02:10.682
+You get a form for your wishes. An empty line means: take the standard.
+
+00:02:11.882 --> 00:02:16.489
+You write: six drawers, a large oven. And you get exactly this kitchen.
+
+00:02:17.189 --> 00:02:22.957
+A few years later, you order it again, with blue doors. On the new form, you fill only this line.
+
+00:02:24.257 --> 00:02:28.335
+Now the doors are blue. But the kitchen has one drawer, and the oven is small.
+
+00:02:30.535 --> 00:02:35.578
+The standard kitchen is the app with its files. Somebody chose a standard for each setting.
+
+00:02:36.278 --> 00:02:41.422
+Your form is the list of your own settings. Six drawers are the six copies of the shop.
+
+00:02:42.122 --> 00:02:46.298
+And the second form, with only one line, is the short command of Sam.
+
+00:02:47.498 --> 00:02:51.230
+One thing is different. A kitchen shop calls you when most lines are empty.
+
+00:02:51.930 --> 00:02:56.063
+Helm does not call. It takes the standard, and it says: deployed.
+
+00:02:58.263 --> 00:03:03.491
+To find the cause, go back to the time before Helm. The bookshop has a second shop, for tests.
+
+00:03:04.191 --> 00:03:09.339
+The team tries each new version there. The real shop with the customers is called production.
+
+00:03:10.039 --> 00:03:15.492
+The plan of each shop is a text file. The command kubectl apply sends it to the cluster.
+
+00:03:16.192 --> 00:03:21.529
+The test shop has only a few visitors, so one copy is enough. Production needs six.
+
+00:03:22.229 --> 00:03:27.687
+So Sam has two files. The tool diff compares them, and prints only the lines that are different.
+
+00:03:28.887 --> 00:03:32.875
+Three lines are different: the copies, the text on the first page, and the memory.
+
+00:03:33.575 --> 00:03:35.425
+The other twenty-two lines are equal.
+
+00:03:37.625 --> 00:03:43.361
+Now one line must change in both shops: how often Kubernetes asks a copy if it is ready.
+
+00:03:44.061 --> 00:03:49.106
+Sam writes it into the file of the test. Then somebody calls, and he forgets the second file.
+
+00:03:49.806 --> 00:03:53.601
+No tool tells him. Both files are correct, and both shops start.
+
+00:03:54.301 --> 00:03:59.320
+After a year, nine lines are different. Which ones did somebody want? Which ones are mistakes?
+
+00:04:00.520 --> 00:04:05.359
+Nobody knows, because the same line stands in two places, and nothing keeps the two equal.
+
+00:04:06.059 --> 00:04:10.763
+So the equal lines must stand in one place only. But where do the different ones go?
+
+00:04:12.963 --> 00:04:19.301
+Take one line of the file: replicas, colon, six. Kubernetes calls the copies replicas.
+
+00:04:20.001 --> 00:04:24.654
+The test shop needs the same line with a one. Only the number is different.
+
+00:04:25.354 --> 00:04:29.575
+So cut the number out. Now the line has a hole, and it fits both shops.
+
+00:04:30.875 --> 00:04:34.818
+The hole needs a name, so that you know what goes in. Its name is copies.
+
+00:04:35.518 --> 00:04:40.908
+The number goes on a small list. For production, the list says: copies, six.
+
+00:04:41.608 --> 00:04:45.580
+Put the six into the hole, and you get the first line again. With a one, you get the second.
+
+00:04:48.280 --> 00:04:54.287
+A text with holes is called a template. The list that fills the holes is called the values.
+
+00:04:55.587 --> 00:05:01.108
+But how does a program find the hole? It needs a sign that the other lines do not have.
+
+00:05:01.808 --> 00:05:06.054
+The sign is a pair of braces. Two open the hole, and two close it.
+
+00:05:07.154 --> 00:05:11.789
+Between them stands the way to the value: dot, Values, dot, copies.
+
+00:05:12.989 --> 00:05:16.878
+Read it like this: go to the list with the name Values, and take the line copies.
+
+00:05:19.078 --> 00:05:24.570
+By hand, this is slow, and a person makes mistakes. So a program does it: Helm.
+
+00:05:25.270 --> 00:05:30.419
+For a first try, Sam makes a folder with two small files: the line with the hole, and the list.
+
+00:05:31.119 --> 00:05:35.679
+The command helm template fills the hole, and prints the result: replicas, six.
+
+00:05:36.879 --> 00:05:41.489
+Now he writes a one on the list, and starts the same command again: replicas, one.
+
+00:05:42.189 --> 00:05:47.404
+Nothing goes to a cluster here. Helm runs on the laptop: it reads files, and it writes text.
+
+00:05:49.604 --> 00:05:55.635
+A template needs its list, and the list needs its template. So both belong into one folder.
+
+00:05:56.335 --> 00:06:01.666
+The files with holes stand in a folder with the name templates. The list is values.yaml.
+
+00:06:02.366 --> 00:06:06.644
+A third file, Chart.yaml, gives the folder a name and a version number.
+
+00:06:07.344 --> 00:06:11.707
+Why a number? Other people use a copy of the folder, and they must know which one they have.
+
+00:06:12.407 --> 00:06:17.326
+Such a folder is called a chart. It is a package: an app, ready for Kubernetes.
+
+00:06:18.626 --> 00:06:23.216
+For many programs, the makers give you a finished chart. Then you write only your own list.
+
+00:06:25.416 --> 00:06:31.230
+Now Sam makes a chart from his two files. He takes one of them, and looks at each line.
+
+00:06:31.930 --> 00:06:35.610
+Is the line equal in both shops? Then it stays as it is.
+
+00:06:36.310 --> 00:06:41.460
+Is it different? Then its value becomes a hole: the copies, the text and the memory.
+
+00:06:42.160 --> 00:06:47.303
+The version gets a hole too, because the test shop gets a new version before production.
+
+00:06:48.003 --> 00:06:52.028
+So this chart has four holes. All other lines stand in one place.
+
+00:06:53.128 --> 00:06:57.552
+The line that Sam forgot before? Now he changes it one time, and both shops get it.
+
+00:06:59.752 --> 00:07:04.230
+A person who uses the chart can forget a line of the list. Then the hole stays empty.
+
+00:07:04.930 --> 00:07:10.968
+With no number of copies, Kubernetes takes one. With no memory, the copy has no limit at all.
+
+00:07:11.668 --> 00:07:17.288
+So the maker of the chart writes a first value for each hole, into the file values.yaml.
+
+00:07:17.988 --> 00:07:22.374
+Such a value is called a default. It counts when nobody gives a different one.
+
+00:07:23.674 --> 00:07:29.197
+Which number of copies does Sam take? One, because the chart must also run on a small laptop.
+
+00:07:29.897 --> 00:07:31.501
+This number will be important later.
+
+00:07:33.701 --> 00:07:38.947
+Production needs other values. But they do not go into the chart, because the test uses it too.
+
+00:07:39.647 --> 00:07:46.032
+Sam makes a list of his own, values-prod.yaml: six copies, more memory, a text and a version.
+
+00:07:46.732 --> 00:07:50.723
+Now two lists have a line with the name copies. Which one counts?
+
+00:07:51.423 --> 00:07:55.414
+Helm begins with the defaults. Then it writes your list over them, line by line.
+
+00:07:56.714 --> 00:08:00.933
+So your six wins. And a line that your list does not have keeps its default.
+
+00:08:02.133 --> 00:08:04.748
+With the option f, you give Helm this file.
+
+00:08:06.948 --> 00:08:10.552
+Before a list goes to the cluster, Sam looks at the result.
+
+00:08:11.252 --> 00:08:16.966
+He types helm template, a name, the folder of the chart, and the option f with his file.
+
+00:08:17.666 --> 00:08:22.989
+Helm prints the finished plan. No hole is left: six copies, and the text of production.
+
+00:08:24.089 --> 00:08:28.659
+Its lines are the same as in his old file for production. So the chart is right.
+
+00:08:29.359 --> 00:08:34.177
+And if a number is wrong, he sees it here, on his laptop, before a customer does.
+
+00:08:36.377 --> 00:08:40.593
+Now the real thing: helm install, the name bookshop, the chart, and the file.
+
+00:08:41.293 --> 00:08:46.051
+Helm fills the holes, and sends the finished plan to the cluster. Six copies start.
+
+00:08:46.751 --> 00:08:51.700
+The same chart can go into the test shop too. It is one package, installed two times.
+
+00:08:52.400 --> 00:08:57.735
+So each installation needs a name. A chart, installed with a name and a list, is a release.
+
+00:08:59.135 --> 00:09:04.806
+In other places, a release is a set of changes for the customers. In Helm, it is one installation.
+
+00:09:07.006 --> 00:09:12.308
+After the installation, the program ends. How does Helm know tomorrow what it installed today?
+
+00:09:13.008 --> 00:09:18.000
+It writes a note and puts it into the cluster, so each laptop of the team can find it.
+
+00:09:19.100 --> 00:09:24.787
+The note is a Secret, a list in the cluster that opens only with a special right. Sam has it.
+
+00:09:25.487 --> 00:09:29.984
+It has three things in it: the finished files, the chart, and the list that Sam gave.
+
+00:09:30.684 --> 00:09:35.924
+The command helm get values reads this list back. All four lines of production are there.
+
+00:09:36.624 --> 00:09:41.841
+This note has the number one. Each later change writes a new note: the next revision.
+
+00:09:44.741 --> 00:09:49.306
+This works for a few weeks. Then a new version of the shop is ready, two point one.
+
+00:09:50.006 --> 00:09:55.415
+The command for a change is helm upgrade. And Sam knows a short way to give one value: set.
+
+00:09:56.115 --> 00:10:00.016
+The option set takes a value from the command itself, with no file.
+
+00:10:01.116 --> 00:10:07.359
+He types helm upgrade, the name, the chart, and set, version two point one. No file stands there.
+
+00:10:08.059 --> 00:10:13.223
+Helm answers: deployed. The page shows the new version, and Sam goes on with other work.
+
+00:10:15.423 --> 00:10:20.878
+Now you know enough to look with Sam. An hour later, he finds one copy in place of six.
+
+00:10:21.578 --> 00:10:25.502
+He asks Helm for the list of this release. Before, it had four lines.
+
+00:10:26.202 --> 00:10:31.837
+Now it has one line: the version. The six, the memory and the text are gone.
+
+00:10:33.137 --> 00:10:37.541
+So the hole of the copies got the default of the chart. And this default is one.
+
+00:10:38.741 --> 00:10:44.269
+The word deployed was true. It says only: the files are complete, and the cluster took them.
+
+00:10:46.469 --> 00:10:52.172
+But the old list is still in the cluster, in note number one. Why did Helm not use it?
+
+00:10:52.872 --> 00:10:57.337
+Compare two commands. The first one is helm upgrade with no value at all.
+
+00:10:58.037 --> 00:11:02.037
+Then Helm takes your last list again, and nothing is lost.
+
+00:11:03.237 --> 00:11:08.549
+The second one gives a value. Then Helm reads this one value as your full list.
+
+00:11:09.249 --> 00:11:14.387
+It begins with the defaults, writes the one value over them, and does not open the old note.
+
+00:11:15.687 --> 00:11:20.869
+So a new value is not added to the old list. It takes the place of the full list.
+
+00:11:21.569 --> 00:11:24.510
+This is the second form for the kitchen, with only one line.
+
+00:11:26.710 --> 00:11:31.552
+The customers wait, so Sam goes back first. The command helm history shows the notes.
+
+00:11:32.252 --> 00:11:36.641
+Number one is the installation with six copies. Number two is the short command.
+
+00:11:37.341 --> 00:11:42.232
+Helm rollback with the number one takes the finished files of note one, and sends them again.
+
+00:11:43.432 --> 00:11:46.803
+Six copies are ready, and the list has its four lines again.
+
+00:11:47.503 --> 00:11:52.388
+The old version of the shop is back too: a rollback brings back everything from that moment.
+
+00:11:53.488 --> 00:11:58.439
+And the history gets longer: number three, rollback to one. The mistake stays in the list.
+
+00:12:00.639 --> 00:12:04.612
+The customers can order again. But Sam still needs the new version.
+
+00:12:05.312 --> 00:12:11.950
+This time, he opens values-prod.yaml, and he changes one line: the version. The six stays there.
+
+00:12:12.650 --> 00:12:18.277
+Then he types helm upgrade with the option f and this file. So Helm gets the full list.
+
+00:12:19.477 --> 00:12:23.292
+The new version comes, with six copies, more memory and the right text.
+
+00:12:23.992 --> 00:12:29.209
+The file goes into Git, the store with the history of all files. So the team sees each change.
+
+00:12:29.909 --> 00:12:33.553
+And from now on, he looks at the result with helm template before each upgrade.
+
+00:12:35.753 --> 00:12:39.965
+What if you get a release from another team, and nobody has the file with the values?
+
+00:12:40.665 --> 00:12:46.120
+The cluster still has the list. Save the answer of helm get values as your new file.
+
+00:12:46.820 --> 00:12:52.837
+Helm also has a switch for this. It takes the defaults, then your last list, then your new value.
+
+00:12:54.037 --> 00:13:00.124
+Its long name is reset then reuse values. An older switch is only called reuse values.
+
+00:13:00.824 --> 00:13:05.887
+The older one ignores the defaults of a new chart. So a fifth hole in this chart stays empty.
+
+00:13:07.087 --> 00:13:11.569
+A file is better than both switches, because a person can read it before the command.
+
+00:13:13.769 --> 00:13:18.809
+Holes have a price. A file with braces is no longer a file that Kubernetes can read.
+
+00:13:19.509 --> 00:13:23.479
+Kubectl apply refuses it. You must always fill it first.
+
+00:13:24.179 --> 00:13:29.593
+And you can change only what has a hole. For a different line, somebody must change the chart.
+
+00:13:30.693 --> 00:13:35.298
+So try it the other way. Take the normal file with one copy, and cut nothing out.
+
+00:13:35.998 --> 00:13:40.206
+On top of it, put a small paper with only one line: replicas, six.
+
+00:13:40.906 --> 00:13:44.440
+The paper covers this line. All other lines come from the file below.
+
+00:13:47.240 --> 00:13:52.330
+The tool for this idea is Kustomize. It has three names that you must know.
+
+00:13:53.030 --> 00:13:58.521
+The normal file below is the base. It has no holes, so Kubernetes can read it as it is.
+
+00:13:59.721 --> 00:14:04.194
+The small paper is a patch: a piece of the file with only the line that changes.
+
+00:14:05.394 --> 00:14:11.257
+How does the patch find its place? It names the object: a Deployment with the name bookshop.
+
+00:14:11.957 --> 00:14:17.233
+A folder for production says: take this base, and put this patch on it. This is an overlay.
+
+00:14:18.533 --> 00:14:22.660
+The test shop has an overlay of its own, and both use the same base.
+
+00:14:24.860 --> 00:14:29.158
+Kustomize is a part of kubectl already, so Sam installs nothing new.
+
+00:14:29.858 --> 00:14:35.407
+Kubectl kustomize, with the folder of production, prints the finished plan. It says six copies.
+
+00:14:36.107 --> 00:14:39.641
+With the folder of the test, it prints one copy, from the same base.
+
+00:14:40.741 --> 00:14:44.307
+Kubectl apply with the option k sends the result to the cluster.
+
+00:14:45.007 --> 00:14:50.725
+But this time, nobody writes a note. So Kustomize has no numbers and no command for the way back.
+
+00:14:51.925 --> 00:14:54.854
+The way back is Git: take the older files, and send them again.
+
+00:14:57.054 --> 00:15:02.621
+Both tools end with the same thing: finished files for Kubernetes. So ask how you work.
+
+00:15:03.621 --> 00:15:08.599
+Do other people install your app? Take Helm, because a chart is a package with a version.
+
+00:15:09.299 --> 00:15:14.287
+Do you install a program of other people? Often a chart is there already. Take Helm too.
+
+00:15:14.987 --> 00:15:20.402
+Is it your own app, in two or three places? Kustomize is enough, and its files have no holes.
+
+00:15:21.102 --> 00:15:25.734
+Do you need a way back with numbers? Helm has it. With Kustomize, you use Git.
+
+00:15:26.434 --> 00:15:31.814
+And one app in one place needs neither of them. A plain file and kubectl apply are enough.
+
+00:15:34.014 --> 00:15:35.997
+Some rules help you with each upgrade.
+
+00:15:36.697 --> 00:15:42.087
+Keep one list for each place in Git, because then the settings do not depend on one command.
+
+00:15:42.787 --> 00:15:47.735
+Give the full list with each upgrade, because Helm reads your values as the full list.
+
+00:15:48.435 --> 00:15:53.195
+Look at the finished files first, because deployed does not mean that the numbers are right.
+
+00:15:53.895 --> 00:15:58.895
+Do not use set for production, because no file shows this value to the next person.
+
+00:15:59.595 --> 00:16:05.418
+Do not expect an error for a wrong name. Helm ignores it, because no hole asks for this name.
+
+00:16:06.118 --> 00:16:10.047
+Do not write a password into the list, because the file lies in Git.
+
+00:16:12.247 --> 00:16:15.327
+Later in the afternoon, Carl tries it one more time.
+
+00:16:16.027 --> 00:16:20.626
+He presses the button for his book about roses, and at once the shop says: ordered.
+
+00:16:21.326 --> 00:16:26.121
+Behind the page, six copies share the work, and the new version is there too.
+
+00:16:26.821 --> 00:16:30.874
+Each value stands on one list, and Helm gets the full list each time.
+
+00:16:31.574 --> 00:16:36.689
+Now it is your turn. Take one release of your team, and run helm get values.
+
+00:16:37.389 --> 00:16:43.048
+Compare the answer with the file in Git. The next upgrade loses each line that is not in the file.

@@ -1,0 +1,454 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.958
+At ten past three, many customers come. The bookshop gets slow, and all its graphs stop.
+
+00:00:08.158 --> 00:00:12.633
+Leo is on call. He looks at his phone, and he needs these graphs now.
+
+00:00:13.332 --> 00:00:17.292
+Last week, a colleague added one word to a measurement: the number of the customer.
+
+00:00:17.992 --> 00:00:22.289
+So each customer makes a new row of numbers, and all rows stay in the memory.
+
+00:00:22.989 --> 00:00:27.968
+In the test there were three customers. Today there are many thousands, and the memory is full.
+
+00:00:29.268 --> 00:00:33.953
+The shop is only slow, but Prometheus, the program that watches it, is dead.
+
+00:00:35.253 --> 00:00:40.122
+Such a word is called a label. The cure: a label gets only a few fixed values.
+
+00:00:41.322 --> 00:00:46.488
+In this video, you see how Prometheus gets its numbers, and you find and remove a bad label.
+
+00:00:48.688 --> 00:00:52.761
+The shop itself still runs. Can Leo not ask the shop?
+
+00:00:53.461 --> 00:00:57.042
+Yes, he can. The shop shows its numbers on a small page.
+
+00:00:57.742 --> 00:01:00.809
+The page says: forty requests wait for their answer now.
+
+00:01:02.009 --> 00:01:05.811
+But is forty a lot? And how many were there before the shop got slow?
+
+00:01:06.511 --> 00:01:09.623
+The page does not know this. It shows only this moment.
+
+00:01:10.923 --> 00:01:15.543
+Leo needs the last hour, with a time at each number. Exactly this is gone.
+
+00:01:18.343 --> 00:01:22.265
+Think of a hospital at night. Beside each bed is a screen.
+
+00:01:22.965 --> 00:01:25.971
+It shows the pulse of one patient, at this moment.
+
+00:01:26.671 --> 00:01:30.867
+The screen remembers nothing. A new value comes, and the old one is gone.
+
+00:01:32.167 --> 00:01:37.212
+So a nurse goes from bed to bed, reads each screen, and writes the pulse into a chart.
+
+00:01:37.912 --> 00:01:43.057
+One hour later, she makes the same round again. Each value in the chart has its time.
+
+00:01:45.857 --> 00:01:49.268
+In the morning, the doctor reads the chart and sees the full night.
+
+00:01:49.968 --> 00:01:54.336
+Each line belongs to one bed and one measurement: bed four, pulse.
+
+00:01:55.536 --> 00:02:00.243
+Bed three is empty now. Nobody told the nurse, but she sees it on her round.
+
+00:02:00.943 --> 00:02:05.670
+Prometheus is this nurse, and the page of the shop is the screen beside the bed.
+
+00:02:06.970 --> 00:02:11.993
+One thing is different. A nurse has a line for each patient, and this is right in a hospital.
+
+00:02:12.693 --> 00:02:16.541
+In Prometheus, a line for each customer is exactly the fault.
+
+00:02:19.441 --> 00:02:24.638
+Later, Leo sits at his desk. He starts a copy of the shop on his laptop, with Docker.
+
+00:02:25.338 --> 00:02:30.547
+A setting names two files: one for the shop, and one for the programs that watch it.
+
+00:02:31.247 --> 00:02:33.598
+He starts only the shop, and pays one time.
+
+00:02:34.298 --> 00:02:38.638
+Then he asks for the page with the numbers. Its address ends with metrics.
+
+00:02:39.738 --> 00:02:43.768
+The page has many lines, so grep keeps only the ones that he wants to see.
+
+00:02:44.468 --> 00:02:50.714
+The line has a name and, at its end, a number. This is a metric: a number with a name.
+
+00:02:52.114 --> 00:02:56.892
+Leo pays again, and asks again. The number goes from one to two.
+
+00:02:59.692 --> 00:03:01.616
+Read this line from the left to the right.
+
+00:03:02.316 --> 00:03:06.905
+First comes the name: shop_responses_total. It counts the answers of the shop.
+
+00:03:08.105 --> 00:03:12.876
+In the braces are the labels. A label says to which part of the shop the number belongs.
+
+00:03:14.176 --> 00:03:19.800
+Here, the path is /pay, and the code is two hundred and one. This means: paid.
+
+00:03:20.500 --> 00:03:24.016
+At the end is the value: two such answers since the shop started.
+
+00:03:25.216 --> 00:03:30.865
+With labels, Leo can ask later: how many for this page? And how many of them were errors?
+
+00:03:33.065 --> 00:03:38.541
+The page shows a two now, and it forgot the one from before. So another program must remember it.
+
+00:03:39.241 --> 00:03:40.899
+This program is Prometheus.
+
+00:03:41.999 --> 00:03:46.771
+It gets the page of the shop again and again, and keeps each value with its time, on a disk.
+
+00:03:48.071 --> 00:03:52.809
+Look at the direction. The shop sends nothing. Prometheus comes and gets the numbers.
+
+00:03:54.109 --> 00:03:56.261
+So the shop never waits for Prometheus.
+
+00:03:56.961 --> 00:04:01.588
+When Prometheus is dead, the customers can still pay. Only the graphs stop.
+
+00:04:03.788 --> 00:04:08.667
+One visit of Prometheus is called a scrape. A page that it visits is called a target.
+
+00:04:09.967 --> 00:04:13.988
+Both are in the file prometheus.yml, a small text file.
+
+00:04:14.688 --> 00:04:18.288
+The first setting says how frequently: every fifteen seconds.
+
+00:04:19.488 --> 00:04:25.126
+Below are the jobs: each is a group of targets. The first is the shop, on port eight thousand.
+
+00:04:25.826 --> 00:04:29.224
+Prometheus adds /metrics, and the address is complete.
+
+00:04:29.924 --> 00:04:34.924
+Without this job, the shop still counts. But nobody comes, and each old value is lost.
+
+00:04:37.624 --> 00:04:41.873
+The second job is the server: its processor, its memory and its disk.
+
+00:04:42.573 --> 00:04:46.407
+But Linux has no such page. Prometheus cannot read it directly.
+
+00:04:47.507 --> 00:04:52.281
+So a small helper runs on the server. It reads the numbers of Linux, and shows them as a page.
+
+00:04:52.981 --> 00:04:57.738
+Such a helper is called an exporter. This one has the name node exporter.
+
+00:04:59.138 --> 00:05:03.518
+For Redis, for Postgres and for many other programs, you can find an exporter too.
+
+00:05:05.718 --> 00:05:09.864
+One command starts the two missing parts: Prometheus and the node exporter.
+
+00:05:11.364 --> 00:05:16.762
+Prometheus has a page of its own, on port ninety ninety. Leo opens the list of the targets.
+
+00:05:17.462 --> 00:05:20.841
+It has three rows: the node exporter, Prometheus and the shop.
+
+00:05:22.041 --> 00:05:26.296
+Yes, Prometheus also reads its own numbers. So it can also say how full it is.
+
+00:05:26.996 --> 00:05:30.263
+Each row says up. This means: the last visit was good.
+
+00:05:33.063 --> 00:05:36.670
+What does Prometheus do when a target is dead? Leo tests it.
+
+00:05:37.370 --> 00:05:40.391
+He stops the node exporter, and waits for the next visit.
+
+00:05:41.091 --> 00:05:48.720
+Then he asks Prometheus. The small script ask.py sends his question, and it is only one word: up.
+
+00:05:50.020 --> 00:05:54.757
+Prometheus writes this number at each visit: one for a good answer, zero for no answer.
+
+00:05:55.457 --> 00:05:58.482
+The shop has a one, and the node exporter has a zero.
+
+00:05:59.782 --> 00:06:05.056
+A dead program cannot call for help. But Prometheus comes, and sees that nobody answers.
+
+00:06:06.256 --> 00:06:07.874
+Leo starts the node exporter again.
+
+00:06:10.074 --> 00:06:15.647
+Leo pays one more time, and opens the front page. Then he asks for the metric of the start.
+
+00:06:16.347 --> 00:06:19.905
+He gets two rows. The name is the same, but the labels are different.
+
+00:06:21.105 --> 00:06:25.617
+Prometheus added two labels: the job from the file, and the address of the shop.
+
+00:06:26.317 --> 00:06:31.645
+Now he asks for one minute, and gets one row with its times: two, two, three, three.
+
+00:06:33.045 --> 00:06:38.031
+This is a time series: one name, one set of labels, and the values with their times.
+
+00:06:39.531 --> 00:06:45.068
+Another value in one label makes another time series. This rule stopped the graphs of Leo.
+
+00:06:47.868 --> 00:06:52.614
+Not all metrics are of the same kind. Three kinds are enough for the start.
+
+00:06:53.314 --> 00:06:58.749
+The first kind only goes up, for example the answers of the shop. It is called a counter.
+
+00:07:00.049 --> 00:07:03.266
+When the shop starts again, its counter begins at zero.
+
+00:07:03.966 --> 00:07:08.700
+So the count alone does not say much. More important is how fast it grows.
+
+00:07:09.900 --> 00:07:14.004
+The second kind goes up and down: the requests that wait at this moment.
+
+00:07:14.704 --> 00:07:17.972
+It is called a gauge, and you read its value as it is.
+
+00:07:20.772 --> 00:07:24.618
+The third kind is for times. How long does a payment take?
+
+00:07:25.318 --> 00:07:30.244
+An average hides the slow ones. One customer waits two seconds, and nobody sees it.
+
+00:07:30.944 --> 00:07:36.166
+The shop has boxes with fixed limits. The first is ten milliseconds: one hundredth of a second.
+
+00:07:37.366 --> 00:07:40.528
+Each box counts the payments that are not slower than its limit.
+
+00:07:41.228 --> 00:07:45.672
+A payment of thirty milliseconds counts in the box of fifty, and in each larger box.
+
+00:07:46.972 --> 00:07:51.848
+This kind is called a histogram. It costs more, because each box is a time series.
+
+00:07:54.748 --> 00:08:00.009
+How many time series does the shop have now? Leo asks Prometheus to count them: twenty-six.
+
+00:08:01.309 --> 00:08:05.878
+The question on the screen means: count all time series whose name begins with shop.
+
+00:08:06.578 --> 00:08:10.518
+Then he opens one page that nobody opened before: the list of the orders.
+
+00:08:11.218 --> 00:08:13.970
+After the next visit, he counts again: thirty-eight.
+
+00:08:15.270 --> 00:08:20.055
+One new path made twelve time series: one for the answers, and eleven for the times.
+
+00:08:21.355 --> 00:08:24.963
+The number of time series of a metric is called its cardinality.
+
+00:08:26.363 --> 00:08:30.027
+This shop has only three pages, so the number stays small. This is good.
+
+00:08:32.227 --> 00:08:38.873
+Now Leo tests the change of last week. In the code, the counter has two labels: path and code.
+
+00:08:39.573 --> 00:08:43.290
+The colleague added a third one: customer. It is only one word.
+
+00:08:44.590 --> 00:08:49.659
+Leo starts the shop with this change. A script sends one thousand customers, and each one pays.
+
+00:08:50.359 --> 00:08:54.744
+He counts only this metric, and gets one thousand time series. One for each customer.
+
+00:08:56.244 --> 00:09:01.062
+The test of the colleague had three customers, so it made three rows. No error, and no alarm.
+
+00:09:02.262 --> 00:09:06.287
+And these numbers multiply: the customers, the pages, and the copies of the shop.
+
+00:09:08.487 --> 00:09:14.027
+Prometheus keeps the newest values of each time series in the memory, so its answers are fast.
+
+00:09:14.726 --> 00:09:20.345
+How many are too many? This depends on the memory. Leo gives it only sixty-four megabytes.
+
+00:09:21.045 --> 00:09:24.765
+Then thirty thousand customers come. The shop answers all of them.
+
+00:09:26.065 --> 00:09:29.721
+But Prometheus has the status exited, with the code one hundred and thirty-seven.
+
+00:09:30.421 --> 00:09:32.968
+This means: it was killed, because it used too much memory.
+
+00:09:34.268 --> 00:09:38.671
+Leo starts it again, and it dies again. It reads all rows back from the disk.
+
+00:09:39.971 --> 00:09:43.924
+A real server has more memory. But a real shop also has more customers.
+
+00:09:46.124 --> 00:09:49.862
+Leo gives Prometheus its normal memory back, and now it runs.
+
+00:09:50.562 --> 00:09:56.087
+He asks Prometheus: count the time series of each metric name, and show the three largest.
+
+00:09:56.787 --> 00:10:00.571
+The first one has thirty thousand, and the second one has only ninety-nine.
+
+00:10:01.971 --> 00:10:05.486
+So he knows the metric. But which of its labels is the bad one?
+
+00:10:06.186 --> 00:10:12.502
+Prometheus has a page for this: TSDB status. TSDB means time series database.
+
+00:10:13.202 --> 00:10:17.314
+The page has a list of labels, and the top one is customer, with thirty thousand values.
+
+00:10:18.814 --> 00:10:23.187
+Leo did not read any code. He looked at two places, and he has the name of the fault.
+
+00:10:25.387 --> 00:10:30.392
+Leo takes the word out of the code. He starts the shop again, and pays as customer seventeen.
+
+00:10:31.092 --> 00:10:34.917
+After the next visit, he counts again: one time series.
+
+00:10:36.317 --> 00:10:39.575
+The old rows leave the memory too, but only after a few hours.
+
+00:10:40.275 --> 00:10:44.535
+And what if he wants to know what customer seventeen did? The question is good.
+
+00:10:45.235 --> 00:10:50.758
+But its place is the log. One line has the time, the order and the customer.
+
+00:10:52.058 --> 00:10:57.036
+A log line is written one time. A time series gets a new value every fifteen seconds.
+
+00:10:57.736 --> 00:11:00.930
+So a metric says how many, and a log says who.
+
+00:11:03.730 --> 00:11:07.202
+One bad app must not stop the graphs of all the others.
+
+00:11:07.902 --> 00:11:13.570
+Leo adds a line to the job: a sample limit of five hundred. One sample is one value.
+
+00:11:14.870 --> 00:11:18.649
+The page of the shop has about fifty lines, so this leaves enough room.
+
+00:11:19.349 --> 00:11:23.442
+Now he tests it: the bad label again, and one thousand customers.
+
+00:11:24.142 --> 00:11:30.067
+The page has too many lines, so Prometheus throws the full visit away. For the shop, up is zero.
+
+00:11:31.467 --> 00:11:35.618
+The graphs of the shop stop, but Prometheus lives, and all other graphs continue.
+
+00:11:36.918 --> 00:11:39.568
+After the test, Leo takes the bad label out again.
+
+00:11:41.768 --> 00:11:47.398
+This is the full path in one picture, in three fields: show, collect, ask.
+
+00:11:48.598 --> 00:11:51.896
+The shop and the exporter show their numbers, each on its own page.
+
+00:11:52.596 --> 00:11:56.657
+Prometheus collects them every fifteen seconds. The limit stands at its door.
+
+00:11:57.357 --> 00:12:00.502
+On the disk, each value goes into its time series.
+
+00:12:01.602 --> 00:12:06.505
+Then people ask: Leo with his script, the page of Prometheus, or a dashboard with graphs.
+
+00:12:07.205 --> 00:12:12.047
+So one payment becomes a number on a page, a point in a row, and a line on a phone.
+
+00:12:14.947 --> 00:12:17.910
+Does each app need Prometheus? No.
+
+00:12:18.610 --> 00:12:23.466
+For one small app, the log is enough, and a service that asks for the page each minute.
+
+00:12:24.666 --> 00:12:28.766
+Many cloud platforms also show such graphs, and you install nothing.
+
+00:12:29.466 --> 00:12:33.443
+Take Prometheus when you have many programs, and one place must show them all.
+
+00:12:34.143 --> 00:12:38.266
+Take it when you ask: how was it before? And when a number must wake a person.
+
+00:12:39.466 --> 00:12:42.338
+But for the question of one customer, open the log.
+
+00:12:44.538 --> 00:12:50.282
+Do this: give a label only a few fixed values, for example a path or a status.
+
+00:12:50.982 --> 00:12:56.612
+Do this: give all wrong addresses one name, because strangers can invent new ones all day.
+
+00:12:57.312 --> 00:13:02.424
+Do this: set a limit for each scrape, because then one bad app stops only itself.
+
+00:13:03.124 --> 00:13:09.366
+Do not do this: put a customer, an email or an order into a label. Each one makes new rows.
+
+00:13:10.066 --> 00:13:14.492
+Do not do this: add a label because you may need it later. It costs memory now.
+
+00:13:15.192 --> 00:13:19.171
+And do not forget the metric up, because a dead target shows no error, only a gap.
+
+00:13:21.371 --> 00:13:27.158
+It is ten past three again, a few days later. Many customers come, and the shop gets slow.
+
+00:13:27.858 --> 00:13:31.418
+Leo looks at his phone, and this time all graphs are there.
+
+00:13:32.718 --> 00:13:36.753
+A new customer makes no new row, so the memory has enough room.
+
+00:13:37.453 --> 00:13:42.157
+Forty requests wait now, not two, and this began at five past three.
+
+00:13:43.457 --> 00:13:45.160
+Now he knows where to look first.
+
+00:13:45.860 --> 00:13:51.309
+Now it is your turn. Ask your Prometheus for the five metrics with the most time series.
+
+00:13:52.409 --> 00:13:57.182
+Look at the labels of the first one. Is one of them a customer or an order? Take it out.

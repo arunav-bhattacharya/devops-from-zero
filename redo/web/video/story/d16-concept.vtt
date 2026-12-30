@@ -1,0 +1,445 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.350
+One library has a fault that lets strangers in, and all code of your company uses it.
+
+00:00:06.050 --> 00:00:10.948
+So your script asks GitHub for the list of all repositories, and thirty names come back.
+
+00:00:11.648 --> 00:00:14.876
+Your team repairs these thirty, and closes the task.
+
+00:00:15.576 --> 00:00:19.998
+Three weeks later, somebody breaks into an old service that still has the faulty library.
+
+00:00:20.699 --> 00:00:25.406
+You count on the website of GitHub: the company has one hundred and twelve repositories.
+
+00:00:26.106 --> 00:00:30.509
+The answer to your script was only the first of four pages, and nobody saw it.
+
+00:00:31.209 --> 00:00:36.151
+This is how an API, a door for programs, gives a long list: page by page.
+
+00:00:36.851 --> 00:00:42.934
+In this video, you read an API to its last page, set a time limit, and test with no network.
+
+00:00:45.134 --> 00:00:49.395
+This happened to Zoe, an engineer of the Fjord Shop, an online shop.
+
+00:00:50.096 --> 00:00:54.836
+A library is ready code that other people wrote. The repair is a newer version of it.
+
+00:00:55.536 --> 00:01:00.659
+The code of each service is in its own repository, so each repository needs the new version.
+
+00:01:01.859 --> 00:01:06.954
+Zoe starts her script with uv, and gives it the name of the company on GitHub: fjord-shop.
+
+00:01:08.054 --> 00:01:13.977
+The names go into a file, repos.txt. One line stays on the screen: thirty repositories.
+
+00:01:15.177 --> 00:01:20.398
+After the attack, she looks for the old service, photo-import, in this file. No line comes back.
+
+00:01:21.698 --> 00:01:23.284
+So it was never on the list of the team.
+
+00:01:25.484 --> 00:01:29.924
+Think of a shopkeeper who calls a supplier: which of my orders are still open?
+
+00:01:30.624 --> 00:01:34.983
+The supplier has a long list, and reads the first lines. Then the supplier stops.
+
+00:01:36.083 --> 00:01:40.576
+The shopkeeper asks: are there more? And the supplier reads the next lines.
+
+00:01:41.276 --> 00:01:44.720
+So it goes on, until the supplier says: that is all.
+
+00:01:45.920 --> 00:01:48.129
+Only now is the paper of the shopkeeper complete.
+
+00:01:50.329 --> 00:01:55.715
+Some calls go wrong. When nobody speaks for a long time, the shopkeeper hangs up.
+
+00:01:56.415 --> 00:02:00.764
+Or the line is busy. Then the shopkeeper waits a little, and calls again.
+
+00:02:01.864 --> 00:02:04.827
+A person on the telephone tells you that more lines come.
+
+00:02:05.527 --> 00:02:10.337
+An API writes it only in a small place beside the list, and gives no other sign.
+
+00:02:11.637 --> 00:02:15.752
+So a script must look at this place, or it stops after the first lines.
+
+00:02:17.952 --> 00:02:22.721
+The supplier of Zoe is GitHub, and her script talks to the API of GitHub.
+
+00:02:23.421 --> 00:02:27.712
+The website of GitHub is the door for people. The API is the door for programs.
+
+00:02:29.012 --> 00:02:34.290
+API is short for application programming interface. An interface is a place where two sides meet.
+
+00:02:34.990 --> 00:02:40.104
+A program sends a request to an address. This one means: the repositories of fjord-shop.
+
+00:02:41.404 --> 00:02:46.112
+At its end stands a wish: sorted by the day of creation, the newest repository first.
+
+00:02:47.312 --> 00:02:52.850
+The answer is JSON, with one entry for each repository: its name, its day, and more.
+
+00:02:54.150 --> 00:02:58.821
+You meet such doors in each job: the cloud has one, and so have a payment service and a chat.
+
+00:03:01.021 --> 00:03:05.812
+With each answer comes a status code: one number that says how the request went.
+
+00:03:06.512 --> 00:03:11.004
+Two hundred means: the request was good, and this is the answer.
+
+00:03:12.104 --> 00:03:15.478
+Four hundred and four means: nothing stands at this address.
+
+00:03:16.578 --> 00:03:20.383
+Five hundred and two means: a server on the way has a problem now.
+
+00:03:21.583 --> 00:03:25.196
+The script of Zoe got a two hundred, so nobody asked a question.
+
+00:03:25.896 --> 00:03:30.739
+But two hundred says only that this answer is good. It does not say that the list is complete.
+
+00:03:33.639 --> 00:03:39.912
+A long list costs a server much work, so an API gives it in pieces. One piece is a page.
+
+00:03:41.112 --> 00:03:45.712
+GitHub puts thirty entries on one page, if you ask for no other number.
+
+00:03:46.412 --> 00:03:51.229
+So the list of Zoe has four pages: thirty, thirty, thirty and twenty-two.
+
+00:03:52.729 --> 00:03:58.180
+Each page needs a request of its own. The script sent one request, so it read one page.
+
+00:03:59.380 --> 00:04:03.662
+The newest repositories come first, and photo-import is old: it is number one hundred and four.
+
+00:04:04.862 --> 00:04:07.616
+So it stands on the last page, with a red mark now.
+
+00:04:08.316 --> 00:04:10.755
+Eighty-two names were missing, and no error said so.
+
+00:04:12.955 --> 00:04:14.999
+Now Zoe opens the code of her script.
+
+00:04:15.699 --> 00:04:20.879
+The function has a good name, all_repos. But it does not do what its name says.
+
+00:04:21.979 --> 00:04:27.840
+Its first line sends one request, and takes two things out of the answer: the entries, and a link.
+
+00:04:29.140 --> 00:04:32.382
+The next line gives the entries back, and the function ends.
+
+00:04:33.482 --> 00:04:38.764
+Nobody uses the link. This is the small place beside the list, where the script did not look.
+
+00:04:40.964 --> 00:04:45.250
+An answer has two parts. The large one is the body, with the JSON.
+
+00:04:46.350 --> 00:04:50.309
+Above it stand the headers: short lines, each with a name and a value.
+
+00:04:51.609 --> 00:04:57.404
+One header says which form the body has. Another one says how many requests you have left.
+
+00:04:58.504 --> 00:05:03.832
+A request has headers too. With them, a program says who it is and what it wants.
+
+00:05:05.032 --> 00:05:08.862
+Many scripts read only the body, so they never see a hint in the headers.
+
+00:05:11.062 --> 00:05:15.352
+The repositories of the Fjord Shop are private, so GitHub must know who asks.
+
+00:05:16.052 --> 00:05:21.171
+For this, Zoe has a token: a long secret text, the key of her script.
+
+00:05:22.371 --> 00:05:25.376
+The script sends it with each request, in the header authorization.
+
+00:05:26.576 --> 00:05:32.175
+Without a token, GitHub shows only public repositories. This too is a short list with no error.
+
+00:05:33.375 --> 00:05:38.142
+The token stands in the environment: the values that a terminal gives to each program it starts.
+
+00:05:39.542 --> 00:05:44.165
+It never stands in the code, because then each person who reads the code has the key.
+
+00:05:46.365 --> 00:05:51.906
+Zoe wants to see the headers with her own eyes. She uses curl, a program that sends one request.
+
+00:05:52.606 --> 00:05:56.568
+With these options, curl sends her token and shows only the headers.
+
+00:05:57.668 --> 00:06:01.197
+Then the program grep keeps only the line that begins with link.
+
+00:06:02.497 --> 00:06:07.692
+The line has an address, with page two at its end. Beside it stands the word next.
+
+00:06:09.192 --> 00:06:13.979
+A second address has page four at its end. Beside it stands the word last.
+
+00:06:15.179 --> 00:06:20.710
+So GitHub said it in its first answer: more pages come, and this is the address of the next one.
+
+00:06:22.910 --> 00:06:26.882
+Now the script can do the same as the shopkeeper: ask until the end.
+
+00:06:27.582 --> 00:06:32.643
+At the start, the list is empty, and the address is the one of the first page.
+
+00:06:33.843 --> 00:06:38.273
+The word while means: as long as an address is there, do these lines again.
+
+00:06:39.473 --> 00:06:44.949
+The script asks, puts the entries of this page into the list, and takes the next address.
+
+00:06:46.549 --> 00:06:52.599
+On the last page, the header has no next address. So the loop ends, and the list is complete.
+
+00:06:53.899 --> 00:06:58.638
+Zoe does not count the pages. GitHub tells the script where to go, and when to stop.
+
+00:07:00.838 --> 00:07:03.942
+Four requests for one list are more than Zoe needs.
+
+00:07:04.642 --> 00:07:11.503
+So she adds one more wish to the address: one hundred entries on each page. GitHub gives no more.
+
+00:07:12.703 --> 00:07:16.364
+Now the same list has only two pages: one hundred names, and twelve.
+
+00:07:17.764 --> 00:07:20.439
+Is one large page enough, with no loop? No.
+
+00:07:21.139 --> 00:07:24.937
+The old service is number one hundred and four, so it is on page two.
+
+00:07:26.137 --> 00:07:29.506
+A larger page only moves the edge. The loop reads past it.
+
+00:07:31.706 --> 00:07:34.986
+Zoe starts the new script, with the same command as before.
+
+00:07:36.286 --> 00:07:39.586
+This time, the line says: one hundred and twelve repositories.
+
+00:07:40.786 --> 00:07:45.433
+Then she looks for the old service again. The option n shows the number of the line.
+
+00:07:46.433 --> 00:07:49.719
+And grep finds photo-import, on line one hundred and four.
+
+00:07:51.019 --> 00:07:56.298
+The company, the key and the API are the same. Only the script is different: it read on.
+
+00:07:58.498 --> 00:08:02.742
+The list is complete, but the script has one more weak place: it waits.
+
+00:08:03.442 --> 00:08:06.494
+A server can take a request, and then send nothing back.
+
+00:08:07.694 --> 00:08:12.391
+Zoe tries it with a test server. After one hundred seconds, her script still waits.
+
+00:08:13.791 --> 00:08:19.476
+Python sets no limit here. In a pipeline, such a script blocks the job, and shows no error.
+
+00:08:20.176 --> 00:08:25.049
+A time limit is the longest time that you wait for an answer. Zoe sets it to ten seconds.
+
+00:08:26.349 --> 00:08:32.347
+Now a clear line comes: no answer after ten seconds. And the exit code is two, a failure.
+
+00:08:35.147 --> 00:08:38.545
+Some failures go away after a moment, such as a five hundred and two.
+
+00:08:39.245 --> 00:08:44.167
+A retry is a second call after a short wait, the same as with a busy telephone.
+
+00:08:45.367 --> 00:08:48.584
+The script waits one second, and asks again.
+
+00:08:49.684 --> 00:08:53.400
+If this fails too, it waits two seconds, and then four.
+
+00:08:54.900 --> 00:08:58.435
+Each wait is longer, so a server with too much work gets time.
+
+00:08:59.135 --> 00:09:04.057
+Zoe tries it. The first line shows the failure, and the second one shows the full list.
+
+00:09:05.357 --> 00:09:10.198
+After four tries, the script stops and says so. A retry has an end too.
+
+00:09:12.398 --> 00:09:15.367
+A second call helps only when the answer can change.
+
+00:09:16.367 --> 00:09:21.194
+Zoe writes the name of the company with a wrong letter. The code is four hundred and four.
+
+00:09:22.394 --> 00:09:27.284
+The same question gets the same answer, so the script stops at once, with a clear message.
+
+00:09:27.984 --> 00:09:32.006
+Another code is four hundred and twenty-nine. It means: too many requests.
+
+00:09:33.106 --> 00:09:38.855
+GitHub counts them. With a token, you have five thousand in one hour, and without one only sixty.
+
+00:09:40.155 --> 00:09:45.029
+If the answer says how long to wait, the script obeys, and does not ask before.
+
+00:09:47.229 --> 00:09:52.589
+How does Zoe know that the script is still right after its next change? She writes a test.
+
+00:09:53.289 --> 00:09:58.657
+But a test with the real GitHub needs the network, a key, and a company with many pages.
+
+00:09:59.757 --> 00:10:03.044
+And GitHub does not send a five hundred and two when you want one.
+
+00:10:03.744 --> 00:10:08.717
+So a stand-in takes its place: a small piece of code with answers that Zoe wrote before.
+
+00:10:10.117 --> 00:10:12.389
+Programmers also call it a mock.
+
+00:10:13.489 --> 00:10:19.351
+Her first answer has two names and a next address. Her second answer has one name, and no address.
+
+00:10:20.751 --> 00:10:24.588
+The script asks as always, and does not see a difference.
+
+00:10:26.788 --> 00:10:31.769
+First Zoe tries the test with her old script. A good test must find the old fault.
+
+00:10:32.469 --> 00:10:38.253
+The tool uvx gets pytest and starts it. The option k takes only the test for the next page.
+
+00:10:39.553 --> 00:10:42.842
+The test expects three names, but the old script gives two.
+
+00:10:44.042 --> 00:10:48.700
+And pytest says which one is missing: photo-import, the name on the second page.
+
+00:10:50.000 --> 00:10:55.074
+A red test is good news here. It finds in one second what nobody saw for three weeks.
+
+00:10:57.274 --> 00:11:01.998
+Now she puts the new script in its place, and starts all three tests.
+
+00:11:02.698 --> 00:11:08.055
+In the first one, the script reads two pages and gives three names. It is green.
+
+00:11:09.255 --> 00:11:14.613
+In the second one, the stand-in sends a five hundred and two first. The script asks again.
+
+00:11:15.813 --> 00:11:19.734
+In the third one, a four hundred and four comes, and the script must not ask again.
+
+00:11:20.934 --> 00:11:24.016
+All three are green, with no network and no real wait.
+
+00:11:24.716 --> 00:11:29.286
+The tests stay beside the script, so the pipeline can run them after each change.
+
+00:11:31.486 --> 00:11:37.141
+Other doors have the same trap. The Fjord Shop keeps its photos at AWS, in a bucket.
+
+00:11:37.841 --> 00:11:41.593
+In this test, the bucket has one thousand two hundred photos.
+
+00:11:42.593 --> 00:11:46.900
+One call for the list gives one thousand of them, and the code is two hundred again.
+
+00:11:48.200 --> 00:11:52.639
+Here the hint is a field in the body: IsTruncated. It means that the list is cut.
+
+00:11:53.939 --> 00:11:59.072
+The Python library for AWS, boto3, has a ready loop for this: a paginator.
+
+00:12:00.272 --> 00:12:04.650
+It asks for page after page, and now all one thousand two hundred photos are there.
+
+00:12:06.850 --> 00:12:11.275
+Does each call need this loop? Ask one question: can the answer grow?
+
+00:12:12.375 --> 00:12:17.340
+You ask for one repository by its name. This is one entry, now and later.
+
+00:12:18.040 --> 00:12:20.550
+So one request with a time limit is enough.
+
+00:12:21.650 --> 00:12:28.132
+Or you ask for a list: repositories, users, orders, photos. A list grows, so it needs the loop.
+
+00:12:28.832 --> 00:12:34.349
+Today it has twenty entries, and one page is enough. Next year it has forty, and no error comes.
+
+00:12:35.649 --> 00:12:41.501
+For a list that you need one time, the tool of GitHub, gh, has a ready option: paginate.
+
+00:12:43.701 --> 00:12:47.183
+Some rules help you with each API that you call.
+
+00:12:47.883 --> 00:12:52.818
+Follow the next address to the end, because the first page looks like a complete list.
+
+00:12:53.518 --> 00:12:58.700
+Set a time limit for each request, because a silent server gives no error.
+
+00:12:59.400 --> 00:13:04.347
+Test page two with a stand-in, because a small company has only one page.
+
+00:13:05.047 --> 00:13:09.735
+Do not put a token into the code, because the code goes to more people than the key.
+
+00:13:10.435 --> 00:13:14.751
+Do not call again after a four hundred and four, because the answer stays the same.
+
+00:13:15.451 --> 00:13:21.074
+Do not trust a round number, such as thirty or one hundred. It is often the size of a page.
+
+00:13:21.774 --> 00:13:25.511
+And write the number of entries at the end, so a person can compare it.
+
+00:13:27.711 --> 00:13:31.616
+Look at the job of Zoe one more time, now with the new script.
+
+00:13:32.316 --> 00:13:37.081
+The script reads to the last page, and the list has one hundred and twelve names.
+
+00:13:37.781 --> 00:13:41.818
+Zoe compares this number with the website. The two are the same.
+
+00:13:42.918 --> 00:13:47.948
+Line one hundred and four is photo-import, so the old service gets the new version too.
+
+00:13:49.048 --> 00:13:55.476
+An API gives one page, not the full list. Ask for the next page until no next page comes.
+
+00:13:56.776 --> 00:13:59.840
+Now search your own scripts for a request that gets a list.
+
+00:14:00.540 --> 00:14:05.720
+Then look for the line that asks for page two. No such line? Then you know what to do.

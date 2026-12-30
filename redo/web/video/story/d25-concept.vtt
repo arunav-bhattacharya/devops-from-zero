@@ -1,0 +1,436 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.287
+Today your team has a release, and you want to send the new version from the train.
+
+00:00:05.987 --> 00:00:11.413
+But main is red. The tests fail, and six changes of four people are in it.
+
+00:00:12.113 --> 00:00:16.514
+Nobody knows which change broke the shop, so the release waits for a day.
+
+00:00:17.214 --> 00:00:21.418
+The checks take twenty-five minutes, so for weeks your team merged without them.
+
+00:00:22.118 --> 00:00:25.646
+Each red result came after the merge, and nobody looked at it.
+
+00:00:26.346 --> 00:00:30.928
+A CI pipeline is the row of checks that each change goes through before the merge.
+
+00:00:31.628 --> 00:00:36.226
+In this video, you put quick checks first, make them faster, and stop a red merge.
+
+00:00:38.426 --> 00:00:43.853
+Zoe is a developer of the Bookshop. After that day, she opens the workflow of her team.
+
+00:00:44.553 --> 00:00:48.894
+It has only one job, and this job does all the checks, one after the other.
+
+00:00:49.594 --> 00:00:53.369
+First, it builds the image of the shop. This takes fourteen minutes.
+
+00:00:54.469 --> 00:00:59.880
+Then it starts the tests: ten minutes. At the end, it checks the style: one minute.
+
+00:01:01.180 --> 00:01:04.996
+Zoe tries it with a small change: free delivery from thirty dollars.
+
+00:01:05.696 --> 00:01:08.787
+She pushes her branch, opens a pull request, and waits.
+
+00:01:09.987 --> 00:01:14.687
+After twenty-five minutes, the result is red: the check of the style found a fault.
+
+00:01:15.887 --> 00:01:18.974
+This check needs one minute, but it was the last one in the row.
+
+00:01:21.174 --> 00:01:25.411
+Now look at the six changes of that week. All of them had the same story.
+
+00:01:26.111 --> 00:01:30.494
+A person opens a pull request, and a colleague reads it and says yes.
+
+00:01:31.194 --> 00:01:34.822
+The checks are not complete, but the button for the merge works already.
+
+00:01:36.022 --> 00:01:41.215
+So the person merges, and begins the next work. The red result comes later.
+
+00:01:42.515 --> 00:01:47.214
+And one red change makes the next ones red too, because each one is tested with main.
+
+00:01:48.614 --> 00:01:51.997
+After a few days, red is normal. Nobody looks for the cause.
+
+00:01:53.097 --> 00:01:58.176
+Two things are wrong: the quick answer comes late, and red does not stop a merge.
+
+00:02:00.376 --> 00:02:03.939
+Think of the hall where a car gets its inspection each year.
+
+00:02:04.639 --> 00:02:08.719
+This mechanic opens the engine first, and works on it for the full morning.
+
+00:02:09.419 --> 00:02:15.473
+Then come the brakes. At the end, the mechanic turns on the lamps, and one is dark.
+
+00:02:16.673 --> 00:02:20.379
+The driver waited the full morning for an answer that needs ten seconds.
+
+00:02:21.579 --> 00:02:26.083
+Next time, the driver does not wait, and goes back on the road with one dark lamp.
+
+00:02:28.283 --> 00:02:33.396
+A good hall turns the order around. The lamps come first, because this takes seconds.
+
+00:02:34.096 --> 00:02:39.245
+When a lamp is dark, nobody opens the engine. The driver changes the lamp and comes back.
+
+00:02:40.445 --> 00:02:43.553
+Then come the brakes, and the engine comes last.
+
+00:02:44.253 --> 00:02:48.258
+One more thing helps: the stamp. Without it, the car does not go on the road.
+
+00:02:49.558 --> 00:02:54.399
+But one car goes through the hall alone. Checks for code can start at the same time.
+
+00:02:56.599 --> 00:03:02.087
+For code, this hall is a CI pipeline. CI is short for continuous integration.
+
+00:03:02.787 --> 00:03:07.467
+Zoe takes the one job apart and makes three: lint, test and build.
+
+00:03:08.867 --> 00:03:13.211
+Lint checks the style, test starts the tests, and build makes the image.
+
+00:03:14.511 --> 00:03:18.315
+Each job gets its own machine, so lint and test start at the same moment.
+
+00:03:19.515 --> 00:03:23.619
+Each job also has its own line on the pull request, with a tick or a cross.
+
+00:03:24.319 --> 00:03:27.881
+The workflow starts for each pull request, and again for each push to main.
+
+00:03:30.081 --> 00:03:34.246
+What is lint? It is a check that reads your code, but does not start it.
+
+00:03:35.546 --> 00:03:41.657
+For Python, Zoe uses the tool ruff. She types ruff check, and a dot for this folder.
+
+00:03:42.957 --> 00:03:44.671
+The answer comes in less than a second.
+
+00:03:45.371 --> 00:03:50.528
+It names the file, the line and the fault: json is imported, and nothing uses it.
+
+00:03:51.928 --> 00:03:57.511
+An import loads code from another place. Zoe tried json, and forgot to remove the line.
+
+00:03:58.211 --> 00:04:01.606
+No test finds this, because the shop works with the line too.
+
+00:04:02.306 --> 00:04:05.933
+But ruff gives back the exit code one, so the job lint is red.
+
+00:04:08.533 --> 00:04:12.448
+The build is slow. It must not start when a quick check is red already.
+
+00:04:13.148 --> 00:04:18.344
+One word does this: needs. Zoe writes that build needs lint and test.
+
+00:04:19.744 --> 00:04:23.078
+So build waits, and when both are green, it starts.
+
+00:04:24.278 --> 00:04:28.734
+When one of them is red, build does not start. GitHub calls this skipped.
+
+00:04:30.134 --> 00:04:32.522
+Without this word, all three jobs start together.
+
+00:04:33.222 --> 00:04:35.836
+Then a change with a small fault still pays for the full build.
+
+00:04:38.036 --> 00:04:41.984
+Zoe commits the new workflow on the branch of her pull request, and pushes.
+
+00:04:42.684 --> 00:04:48.691
+The tool gh is GitHub for your terminal. With gh pr checks and watch, she sees each job.
+
+00:04:49.991 --> 00:04:54.245
+After one minute, and not after twenty-five, lint is red. Build is skipped.
+
+00:04:55.645 --> 00:05:00.380
+What is the cause? With gh run view and log-failed, she reads only the red step.
+
+00:05:01.680 --> 00:05:05.767
+It is the import that nothing uses: app.py, line one.
+
+00:05:06.467 --> 00:05:10.745
+Ruff can repair this fault: ruff check, with fix, removes the line.
+
+00:05:11.845 --> 00:05:15.444
+She commits and pushes again, and now all three jobs are green.
+
+00:05:17.644 --> 00:05:24.149
+Zoe has Python three point fourteen on her laptop. The server has three point thirteen.
+
+00:05:24.849 --> 00:05:27.881
+So a green test on her laptop says nothing about the server.
+
+00:05:28.981 --> 00:05:34.063
+Must she write the job test two times? No, she uses a matrix.
+
+00:05:34.763 --> 00:05:37.261
+A matrix makes more than one job from one text.
+
+00:05:38.561 --> 00:05:42.918
+She gives it a list with two versions, and GitHub starts one job for each of them.
+
+00:05:44.218 --> 00:05:49.144
+A sign in brackets keeps the place in the file. GitHub puts the version there before it starts.
+
+00:05:50.444 --> 00:05:54.509
+The two jobs start together, so the second version costs almost no time.
+
+00:05:55.209 --> 00:05:58.063
+Each one has a name of its own, with the version in it.
+
+00:06:00.863 --> 00:06:06.097
+Does this find a real fault? On a second branch, Zoe writes a number for each order.
+
+00:06:06.797 --> 00:06:12.589
+She uses uuid seven, a new function of Python. On her laptop, all tests are green.
+
+00:06:13.289 --> 00:06:16.930
+In the pipeline, three fourteen is green, and three thirteen is red.
+
+00:06:18.230 --> 00:06:21.761
+The log says why: this function does not exist in the version of the server.
+
+00:06:23.061 --> 00:06:26.006
+One more line is important here: fail-fast, false.
+
+00:06:26.706 --> 00:06:29.942
+Without it, GitHub stops the other job when one is red.
+
+00:06:31.142 --> 00:06:35.594
+With it, both run to the end, and Zoe sees that only one version has the fault.
+
+00:06:37.794 --> 00:06:42.215
+The order is good now. But each machine is new, and it has none of the tools.
+
+00:06:42.915 --> 00:06:48.510
+So each job gets pytest and ruff from the internet, and the next run does it again.
+
+00:06:49.710 --> 00:06:54.244
+A cache keeps such files at GitHub, and the next run takes them from there.
+
+00:06:55.644 --> 00:07:00.736
+Zoe adds two lines: a cache for pip, and the file with the list of the tools.
+
+00:07:02.136 --> 00:07:07.409
+The program pip installs the tools. It still does that, but it does not download them again.
+
+00:07:09.609 --> 00:07:14.259
+But what if the list of the tools changes? Then the old files do not fit.
+
+00:07:14.959 --> 00:07:20.240
+So each cache has a name, the cache key. A part of it comes from the text of the list.
+
+00:07:21.640 --> 00:07:26.377
+Change one version in the list, and the key is different. Then pip downloads what is new.
+
+00:07:27.677 --> 00:07:31.485
+Zoe starts the pipeline two times, and compares the two logs.
+
+00:07:32.185 --> 00:07:37.515
+The first log says: pip cache is not found. At the end of the job, it is saved.
+
+00:07:38.715 --> 00:07:41.840
+The second log says: cache restored, with the same key.
+
+00:07:43.040 --> 00:07:47.995
+The second run downloads none of the tools again: about thirteen megabytes for each job.
+
+00:07:49.095 --> 00:07:55.030
+The cache also needs time. So compare two runs of your own project, and keep it if it helps.
+
+00:07:57.230 --> 00:08:02.224
+One thing is lost: the tests write a report, but the machine goes away after the job.
+
+00:08:02.924 --> 00:08:07.647
+An artifact is a file that a job gives to GitHub before the machine goes.
+
+00:08:08.947 --> 00:08:14.194
+Zoe adds a last step for it. The name of the file has the Python version in it.
+
+00:08:14.894 --> 00:08:20.120
+But after a red test, the next steps do not start. And then she needs the report most.
+
+00:08:21.420 --> 00:08:27.303
+So the step gets a condition, a question: did a person stop the run? If not, the report is saved.
+
+00:08:28.703 --> 00:08:32.075
+With gh run download, the two reports come to her laptop.
+
+00:08:33.175 --> 00:08:38.861
+A cache helps the next run. An artifact is a result, for a person or for another job.
+
+00:08:41.061 --> 00:08:45.619
+This is the pipeline in one picture. It has three parts: start, check, decide.
+
+00:08:46.819 --> 00:08:49.867
+A pull request starts it, or a push to main.
+
+00:08:50.567 --> 00:08:53.592
+Lint and the two tests check the change at the same time.
+
+00:08:54.792 --> 00:08:58.259
+The cache gives them their tools, and the tests leave their reports.
+
+00:08:59.459 --> 00:09:01.833
+When all three are green, build makes the image.
+
+00:09:03.033 --> 00:09:07.940
+So GitHub has four results. But the last part, decide, is still empty.
+
+00:09:10.740 --> 00:09:15.727
+Fast is not enough. Look at the pull request again, at the moment when lint was red.
+
+00:09:16.427 --> 00:09:22.240
+Victor read the change and said yes. The button for the merge worked, with a red check.
+
+00:09:23.540 --> 00:09:27.153
+A red check is only a note. It does not stop a merge by itself.
+
+00:09:28.453 --> 00:09:32.692
+Main has a rule already: a pull request, and the yes of a second person.
+
+00:09:33.392 --> 00:09:35.895
+But this rule does not ask for the checks.
+
+00:09:37.095 --> 00:09:42.660
+Zoe saw the red cross and did not merge. On a busy day, another person does.
+
+00:09:44.860 --> 00:09:50.165
+On GitHub, such a rule is a ruleset: a list of rules for a branch, for example main.
+
+00:09:51.465 --> 00:09:56.833
+Zoe opens the settings of the repository, then rulesets, and then the ruleset for main.
+
+00:09:57.533 --> 00:10:01.325
+She adds one more rule: status checks must pass before the merge.
+
+00:10:02.625 --> 00:10:06.492
+A check in this list is a required check. Which names does she write?
+
+00:10:07.192 --> 00:10:11.591
+Build is the last job, and it needs all the others. So she writes only build.
+
+00:10:12.891 --> 00:10:15.851
+This looks clever, but is it right? Zoe tests it.
+
+00:10:18.051 --> 00:10:21.896
+On purpose, she makes the discount wrong: twenty percent in place of ten.
+
+00:10:22.596 --> 00:10:26.184
+She commits and pushes. Both tests are red, so build is skipped.
+
+00:10:27.384 --> 00:10:28.593
+And the merge is open.
+
+00:10:30.093 --> 00:10:33.120
+Why? For GitHub, a skipped check counts as passed.
+
+00:10:34.620 --> 00:10:38.393
+The rule asked only for build, and build did not say no.
+
+00:10:39.093 --> 00:10:43.527
+So Zoe writes all four names into the rule: lint, the two tests, and build.
+
+00:10:44.827 --> 00:10:49.885
+The names must be exact. A wrong name never gets a result, and then each merge waits.
+
+00:10:52.085 --> 00:10:58.645
+The wrong discount is still there. Zoe tries the merge: gh pr merge, with squash.
+
+00:10:59.945 --> 00:11:04.647
+GitHub refuses: the base branch policy prohibits the merge. The base branch is main.
+
+00:11:06.047 --> 00:11:09.246
+She takes the wrong discount back with git revert, and pushes.
+
+00:11:09.946 --> 00:11:12.864
+This time, gh pr checks shows four ticks.
+
+00:11:13.964 --> 00:11:17.008
+Now the same command works, and the free delivery is in main.
+
+00:11:18.208 --> 00:11:21.766
+Nobody must remember the rule. The merge is closed, or it is open.
+
+00:11:22.466 --> 00:11:26.303
+And the pipeline runs one more time, on main, and it is green there too.
+
+00:11:28.503 --> 00:11:30.768
+Do you need all this? Three questions help you.
+
+00:11:31.468 --> 00:11:36.196
+You work alone, and your checks end in two minutes? Then one job is enough.
+
+00:11:37.296 --> 00:11:39.746
+Put the style check first and the tests after it.
+
+00:11:40.446 --> 00:11:44.951
+People merge before the result comes? Then split the job, and set the rule.
+
+00:11:46.151 --> 00:11:50.480
+Your code runs on only one version of Python? Then you need no matrix.
+
+00:11:51.180 --> 00:11:56.356
+In a public repository, rulesets are free. In a private one, they need a paid plan.
+
+00:11:58.556 --> 00:12:00.652
+Some rules keep a pipeline useful.
+
+00:12:01.352 --> 00:12:05.208
+Put the quick check first, because people read an answer that comes in time.
+
+00:12:05.908 --> 00:12:10.001
+Stop the old run when a new push comes, because nobody needs its result.
+
+00:12:10.701 --> 00:12:15.587
+Set a time limit for each job, because a job that hangs also blocks the merge.
+
+00:12:16.287 --> 00:12:22.380
+Do not start a required check only for some files. If it does not start, the merge waits.
+
+00:12:23.480 --> 00:12:27.759
+Do not put a password into a cache, because each pull request can read it.
+
+00:12:28.459 --> 00:12:32.884
+Do not require a test that is red by chance. It teaches people to ignore red.
+
+00:12:35.084 --> 00:12:39.089
+It is the day of the next release, and Zoe is on the train again.
+
+00:12:39.789 --> 00:12:44.985
+Main is green. Each of the last six changes came in with four ticks.
+
+00:12:46.085 --> 00:12:51.357
+One of them was red at first. Its author repaired it, and main never saw the fault.
+
+00:12:52.057 --> 00:12:54.927
+Zoe sends the new version before the next station.
+
+00:12:55.627 --> 00:13:00.852
+Quick checks first, slow ones last, and a rule that stops the merge when one is red.
+
+00:13:02.052 --> 00:13:06.405
+Now look at your last ten merges. How many came before the checks were complete?
+
+00:13:07.105 --> 00:13:10.785
+If you find some, change the order of your checks first. Then set the rule.

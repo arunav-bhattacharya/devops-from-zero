@@ -1,0 +1,628 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.599
+A letter from an online bookshop says: by Friday, Nora must pay forty euros.
+
+00:00:06.299 --> 00:00:10.671
+She wants to see the invoice. But her phone warns her: this page is not safe.
+
+00:00:11.371 --> 00:00:17.113
+The shop has fourteen apps, and each one has its own public door. All other pages open.
+
+00:00:17.813 --> 00:00:21.400
+Each door needs a certificate, an identity card with a last day.
+
+00:00:22.100 --> 00:00:27.118
+The team renewed thirteen of them, and forgot one: the card at the door of the invoices.
+
+00:00:27.818 --> 00:00:31.123
+The cure is one door for all apps, with one certificate.
+
+00:00:31.823 --> 00:00:36.904
+In this video, you build this door, test a new version with a few users, and keep files safe.
+
+00:00:39.104 --> 00:00:45.199
+Sam is an engineer at the bookshop. All apps of the shop run in a cluster, a group of servers.
+
+00:00:45.899 --> 00:00:51.274
+The invoice app lives there in a Pod, the thin box around one copy of an app.
+
+00:00:51.974 --> 00:00:57.086
+In front of it stands a Service, which gives the app a fixed name and a fixed address.
+
+00:00:57.786 --> 00:01:03.101
+Sam calls this address from another Pod in the cluster, and the invoice comes: forty euros.
+
+00:01:03.801 --> 00:01:07.356
+Then he calls the same address from his laptop. Nobody answers.
+
+00:01:08.056 --> 00:01:13.726
+This address is private: it works only in its own network. It is like the number of a hotel room.
+
+00:01:14.426 --> 00:01:16.633
+And Nora sits at home, outside of this network.
+
+00:01:18.833 --> 00:01:23.916
+Nora's phone needs a public address: a number that exists only one time in the world.
+
+00:01:24.616 --> 00:01:29.563
+The servers of the shop have none, on purpose. So nobody outside can call them directly.
+
+00:01:30.263 --> 00:01:35.255
+Sam rents these servers from a cloud. So he asks the cloud for a way in.
+
+00:01:35.955 --> 00:01:39.169
+In the file of the Service, he writes the type LoadBalancer.
+
+00:01:39.869 --> 00:01:44.570
+The cloud starts a load balancer: a machine with a public address, in front of the shop.
+
+00:01:45.270 --> 00:01:48.757
+It takes each call from outside, and passes it on to the servers.
+
+00:01:49.457 --> 00:01:54.563
+This is a good way for one app: one Service, one load balancer, one public address.
+
+00:01:56.763 --> 00:02:02.101
+At first, the bookshop had one app, the shop itself, and one door. This was fine.
+
+00:02:02.801 --> 00:02:07.940
+Then came the search, the payments and the help pages. Each team did the same for its app.
+
+00:02:08.640 --> 00:02:13.996
+Now kubectl get services shows fourteen load balancers, with fourteen public addresses.
+
+00:02:14.696 --> 00:02:19.219
+In one large cloud, such a door costs a little more than two cents for each hour, day and night.
+
+00:02:19.919 --> 00:02:23.765
+This is about sixteen dollars in a month. Fourteen doors cost two hundred thirty.
+
+00:02:24.465 --> 00:02:28.290
+But the money is the smaller problem. Somebody must look after fourteen doors.
+
+00:02:30.490 --> 00:02:37.503
+Each public door speaks HTTPS. First, it shows its certificate. Then it encrypts all messages.
+
+00:02:38.203 --> 00:02:42.327
+To encrypt means to change a text with a secret, so that nobody on the way can read it.
+
+00:02:43.027 --> 00:02:47.729
+And the certificate is a small signed file. It has the name of the door, and a last day.
+
+00:02:48.429 --> 00:02:52.397
+So fourteen doors have fourteen last days, and each one comes on a different date.
+
+00:02:53.097 --> 00:02:58.648
+The list of the team has only thirteen lines. The invoice app came later, and nobody added it.
+
+00:02:59.348 --> 00:03:05.049
+Sam opens Nora's page with curl, a tool that shows text. It says: certificate has expired.
+
+00:03:05.749 --> 00:03:09.844
+Its last day was yesterday. The app is healthy, but no browser trusts its door.
+
+00:03:12.044 --> 00:03:16.229
+A museum has many rooms. But it does not give each room a door to the street.
+
+00:03:16.929 --> 00:03:20.881
+It has one entrance. A guard stands there, with an identity card.
+
+00:03:21.581 --> 00:03:24.410
+A visitor comes and says: the paintings, please.
+
+00:03:25.110 --> 00:03:30.464
+The guard reads the signs on the wall. Paintings, to the left. So the visitor goes left.
+
+00:03:31.164 --> 00:03:36.390
+The next visitor wants to see the old coins. It is the same entrance, but a different sign.
+
+00:03:37.090 --> 00:03:41.985
+Then the museum builds a new room. It needs a new sign, but no new entrance.
+
+00:03:44.185 --> 00:03:48.593
+The entrance is the one public door of the shop, and the rooms are its apps.
+
+00:03:49.293 --> 00:03:53.354
+One guard needs one card. So one door needs one certificate.
+
+00:03:54.054 --> 00:03:58.288
+A sign on the wall is a rule: who asks for this app goes there.
+
+00:03:58.988 --> 00:04:04.103
+While a room is rebuilt, its pictures stay safe in the cellar. An app needs this too.
+
+00:04:04.803 --> 00:04:09.237
+One thing is a danger. When the only entrance is closed, all rooms are closed.
+
+00:04:09.937 --> 00:04:15.924
+So the shop will need a second guard. And the guard is a program. How does it know the way?
+
+00:04:18.124 --> 00:04:23.463
+Look at the text that Nora's phone sends. It is a request: a question to a web server.
+
+00:04:24.163 --> 00:04:26.959
+It has some lines, and two of them are important here.
+
+00:04:27.659 --> 00:04:34.464
+The first line says GET: give me. Then comes the path, /1042: the invoice that she wants.
+
+00:04:35.164 --> 00:04:39.077
+The second one has the host: the name invoices.bookshop.example.
+
+00:04:39.777 --> 00:04:43.849
+The browser takes both from the address of the page, and writes them into each request.
+
+00:04:44.949 --> 00:04:50.193
+Now a customer opens the start page of the shop. The path is only a slash. The host is different.
+
+00:04:50.893 --> 00:04:55.264
+Even when both requests go to the same address, their text still says which app they want.
+
+00:04:57.464 --> 00:05:01.598
+So the door needs a list. Each line has a host, and the Service for it.
+
+00:05:02.298 --> 00:05:09.079
+Line one: invoices goes to the Service invoices. Line two: shop goes to the Service bookshop.
+
+00:05:09.779 --> 00:05:15.468
+Be the door for a moment. A request has the host invoices. Line one fits, so it goes there.
+
+00:05:16.568 --> 00:05:19.527
+The next one has the host shop. Line two fits.
+
+00:05:20.227 --> 00:05:25.681
+Then comes the host help. No line fits, so the door answers four hundred four: not found.
+
+00:05:26.681 --> 00:05:31.739
+In DNS, the address book of the internet, all these names now have the same public address.
+
+00:05:32.439 --> 00:05:35.434
+And a new app is one more line in the list, and no new door.
+
+00:05:37.634 --> 00:05:42.292
+A list moves nothing. A program must stand at the door and read each request.
+
+00:05:42.992 --> 00:05:48.849
+Such a program is a proxy. It takes the request, asks the right app, and brings the answer back.
+
+00:05:49.549 --> 00:05:55.968
+And who writes the list? Fourteen teams have an app, and each team must change its own line.
+
+00:05:56.668 --> 00:06:01.407
+If the list is one file, all teams wait for each other, and one mistake hits everybody.
+
+00:06:02.107 --> 00:06:06.893
+The teams already have a better way: one file for each thing, sent with kubectl apply.
+
+00:06:07.593 --> 00:06:12.366
+So the door and each line of the list must be objects in the cluster, as a Service is.
+
+00:06:14.566 --> 00:06:21.219
+An object, a thing that you send to the cluster, has a kind. The kind says which fields it has.
+
+00:06:21.919 --> 00:06:25.934
+Sam writes a file with the kind Gateway, and sends it to his test cluster.
+
+00:06:26.634 --> 00:06:31.235
+The cluster refuses it: no matches for kind Gateway. It does not know this word.
+
+00:06:32.235 --> 00:06:37.726
+But a cluster can learn a new kind. It needs a description, with the name and the fields.
+
+00:06:38.426 --> 00:06:44.301
+For doors, the Gateway API is such a set of kinds. The Kubernetes project wrote it.
+
+00:06:45.001 --> 00:06:49.359
+An API is a list of things that you can ask a program for. Here, it is a door.
+
+00:06:50.059 --> 00:06:54.822
+Two kinds are important: Gateway is the door, and HTTPRoute is one line of the list.
+
+00:06:57.022 --> 00:07:01.678
+When a cluster knows the kinds, it can store the files. But no program works with them yet.
+
+00:07:02.378 --> 00:07:07.572
+So it needs a controller: a program that compares the plan with the facts, and then acts.
+
+00:07:08.272 --> 00:07:13.580
+For doors, many companies make such controllers. Sam takes Envoy Gateway, which is free.
+
+00:07:14.280 --> 00:07:17.923
+The tool helm installs a finished app into the cluster, with all its parts.
+
+00:07:18.623 --> 00:07:23.349
+One command brings the new kinds and the controller. The answer says: deployed.
+
+00:07:24.049 --> 00:07:29.006
+The controller runs now. But the wall is still closed, because no file asks for a door.
+
+00:07:31.206 --> 00:07:35.258
+So Sam writes the full file. The kind is Gateway, and the name is bookshop.
+
+00:07:35.958 --> 00:07:40.137
+The class says which controller builds this door. Here, it is envoy.
+
+00:07:40.837 --> 00:07:43.569
+Then comes a listener: a place where the door waits for calls.
+
+00:07:44.269 --> 00:07:50.834
+Its port is four hundred forty-three, the normal port for HTTPS. A port is a numbered entrance.
+
+00:07:51.534 --> 00:07:55.682
+Its host begins with a star. The star stands for any word at this place.
+
+00:07:56.382 --> 00:08:01.463
+So the door takes invoices, shop, and each other name that ends with bookshop.example.
+
+00:08:02.163 --> 00:08:07.108
+One thing is missing. The door speaks HTTPS, so it must show a certificate.
+
+00:08:09.308 --> 00:08:14.377
+A certificate has a name in it. Do fourteen names need fourteen certificates? No.
+
+00:08:15.077 --> 00:08:20.007
+The star works here too. One certificate is good for each name that ends with bookshop.example.
+
+00:08:20.707 --> 00:08:26.522
+For his tests, Sam signs it himself. For real customers, a certificate authority signs it.
+
+00:08:27.222 --> 00:08:31.919
+He stores the file and its private key in a Secret, the place for passwords and keys.
+
+00:08:32.619 --> 00:08:35.786
+The Gateway names this Secret. So the door can show the certificate.
+
+00:08:36.486 --> 00:08:41.437
+At the door, the encrypted part of the way ends. The proxy opens the message, and reads the host.
+
+00:08:42.137 --> 00:08:46.927
+So no app needs a certificate now, and the team has one last day in place of fourteen.
+
+00:08:49.127 --> 00:08:54.024
+Now Sam sends two files: the class with its settings, and the Gateway.
+
+00:08:54.724 --> 00:08:59.802
+The controller reads them, and starts the proxy. His settings ask for two copies of it.
+
+00:09:00.502 --> 00:09:05.738
+After a few seconds, kubectl get gateway says: programmed, true. The door is open.
+
+00:09:06.838 --> 00:09:10.717
+In a cloud, this door gets one load balancer, with one public address.
+
+00:09:11.417 --> 00:09:16.906
+A test cluster on a laptop has no cloud. So kubectl port-forward makes a tunnel to the door.
+
+00:09:17.606 --> 00:09:22.770
+The test door is in no address book, so the small file door.txt shows curl the way.
+
+00:09:23.470 --> 00:09:28.678
+Sam asks for the invoice: four hundred four. This is correct, because the list has no line yet.
+
+00:09:30.878 --> 00:09:37.691
+Now the first line of the list. Its kind is HTTPRoute, and it is a file of the invoice team.
+
+00:09:38.391 --> 00:09:42.489
+The parent is the door where this line belongs: the Gateway bookshop.
+
+00:09:43.189 --> 00:09:47.126
+Then comes the host: invoices.bookshop.example.
+
+00:09:47.826 --> 00:09:51.840
+And then the backend, the app behind the door: the Service invoices, with its port.
+
+00:09:52.540 --> 00:09:57.164
+So this file says the same as line one: who asks for this host goes to this Service.
+
+00:09:58.164 --> 00:10:01.961
+Sam sends it and asks again. Invoice ten forty-two: forty euros.
+
+00:10:04.161 --> 00:10:08.459
+The team of the shop writes its own route: the host shop, and the Service bookshop.
+
+00:10:09.159 --> 00:10:13.159
+Now Sam calls both names. The shop answers, and the invoices answer.
+
+00:10:13.859 --> 00:10:18.125
+Both calls went through the same door, and the door showed the same certificate.
+
+00:10:18.825 --> 00:10:23.515
+Each team changes only the route of its own app. One team looks after the door.
+
+00:10:24.215 --> 00:10:27.271
+Twelve more routes follow, one for each other app.
+
+00:10:27.971 --> 00:10:32.040
+Then thirteen of the fourteen load balancers can go, and thirteen bills with them.
+
+00:10:34.240 --> 00:10:38.744
+What if a team makes a mistake? A colleague writes invoice, and forgets the last letter.
+
+00:10:39.444 --> 00:10:42.417
+The cluster takes the file, because each word can be a name.
+
+00:10:43.117 --> 00:10:48.303
+But now the door answers with five hundred: an error behind the door. Is the app broken?
+
+00:10:49.003 --> 00:10:53.857
+Ask the route itself. The command kubectl describe httproute shows two answers.
+
+00:10:54.557 --> 00:10:57.023
+Accepted is true: the door knows this route.
+
+00:10:57.723 --> 00:11:03.422
+Resolved refs is false: backend not found. A Service with the name invoice does not exist.
+
+00:11:04.122 --> 00:11:08.565
+So read the route before you search in the app. Sam adds the letter, and the invoice is back.
+
+00:11:10.765 --> 00:11:16.491
+The invoice team has a new version, and its tests are green. But customers do unusual things.
+
+00:11:17.191 --> 00:11:21.254
+A normal rollout gives the new version to all customers in a few minutes.
+
+00:11:21.954 --> 00:11:28.135
+Begin with a few customers: this is safer. If the version has a fault, only a few people see it.
+
+00:11:28.835 --> 00:11:33.328
+The door sees each request, so it can divide them. Take ten requests.
+
+00:11:34.028 --> 00:11:38.799
+Nine go to the old version, and one goes to the new one. Nine and one are the weights.
+
+00:11:39.899 --> 00:11:45.354
+A weight is a share, not a count. Ninety and ten give the same result as nine and one.
+
+00:11:46.054 --> 00:11:51.703
+Why one in ten? With more, a fault hurts more people. With fewer, you need longer to find it.
+
+00:11:53.903 --> 00:11:58.955
+Sam starts the new version beside the old one, with a Service of its own: invoices-new.
+
+00:11:59.655 --> 00:12:02.772
+The route gets two backends now, with the weights nine and one.
+
+00:12:03.472 --> 00:12:08.286
+The start page shows the version. So he calls it one hundred times, and counts the answers.
+
+00:12:08.986 --> 00:12:13.073
+Eighty-eight answers come from the old version, and twelve from the new one.
+
+00:12:13.773 --> 00:12:18.431
+He does it again: ninety-one and nine. The share is only about one in ten.
+
+00:12:19.131 --> 00:12:25.505
+The door chooses for each request alone, by chance. So with few requests, the numbers jump.
+
+00:12:26.205 --> 00:12:30.841
+If he wants all customers back on the old version, he writes a weight of zero for the new one.
+
+00:12:33.041 --> 00:12:37.769
+Then Sam makes one more test. He asks for Nora's invoice, one hundred times.
+
+00:12:38.469 --> 00:12:43.749
+Most answers are right: forty euros. But ten of them say: no such invoice.
+
+00:12:44.449 --> 00:12:49.180
+These answers come from the new version. Its code is good. But its folder is empty.
+
+00:12:49.880 --> 00:12:53.459
+The app writes each invoice as a file, into the folder invoices.
+
+00:12:54.159 --> 00:12:58.685
+Nora's file was written by the old version, so it stands in the container of the old version.
+
+00:12:59.385 --> 00:13:02.685
+And each container has its own files. The new one cannot see them.
+
+00:13:04.885 --> 00:13:09.600
+It gets worse. In the test cluster, Sam deletes the Pod of the old version.
+
+00:13:10.300 --> 00:13:16.090
+The Deployment does its job: seconds later, a new Pod is there. He asks for the invoice again.
+
+00:13:16.790 --> 00:13:19.846
+No such invoice. Now the old version has lost it too.
+
+00:13:20.546 --> 00:13:25.480
+A container starts from its image, the packed file. What the app writes is a thin layer on top.
+
+00:13:26.180 --> 00:13:31.918
+When the container goes, this layer goes too. And Pods go often, for example with each update.
+
+00:13:32.718 --> 00:13:38.027
+In the real shop, the invoices are still there, only because nobody touched this Pod.
+
+00:13:38.727 --> 00:13:43.492
+So with kubectl cp, Sam first copies all real invoices out of it.
+
+00:13:45.692 --> 00:13:52.222
+The invoices need a place outside of the Pod. In Docker, this is a volume: a folder on the server.
+
+00:13:52.922 --> 00:13:56.827
+On one server, this is enough. But a cluster has more servers.
+
+00:13:57.527 --> 00:14:01.928
+The next Pod can start on another server, and then the folder stays behind on the old one.
+
+00:14:02.628 --> 00:14:07.699
+So the place must be a disk that can follow the Pod, for example a disk of the cloud.
+
+00:14:08.399 --> 00:14:13.410
+Kubernetes calls it a persistent volume. Persistent means: it stays when the Pod goes.
+
+00:14:14.110 --> 00:14:19.569
+For the app, nothing changes. It writes into its folder, and the folder now stands on this disk.
+
+00:14:21.769 --> 00:14:27.797
+Who chooses this disk? The invoice team knows what it needs, but not which disks the cloud has.
+
+00:14:28.497 --> 00:14:32.773
+So the team writes only an order: one gigabyte, for one server at a time.
+
+00:14:33.473 --> 00:14:39.404
+This order is a kind too: the persistent volume claim. To claim means to say: this is for me.
+
+00:14:40.104 --> 00:14:45.704
+In the file, the claim has a name, invoice-files, and a size. One Gi is about one gigabyte.
+
+00:14:46.404 --> 00:14:52.071
+Sam sends the file, and looks at it with kubectl get pvc. These letters are the short form.
+
+00:14:52.771 --> 00:14:56.018
+The status is pending: the order is there, but it has no disk yet.
+
+00:14:58.218 --> 00:15:03.177
+A few years ago, a person read such orders and prepared each disk. Now a program does it.
+
+00:15:03.877 --> 00:15:07.903
+The storage class names this program, and says which kind of disk it makes.
+
+00:15:08.603 --> 00:15:14.021
+A cluster can have a fast class and a cheap one. This test cluster has only one: standard.
+
+00:15:14.721 --> 00:15:18.991
+This program waits, because it does not know yet on which server the Pod will stand.
+
+00:15:19.691 --> 00:15:24.344
+Now Sam changes the Deployment: the folder invoices stands on the claim invoice-files.
+
+00:15:25.044 --> 00:15:29.884
+The new Pod starts, and the status changes to bound: the order has its disk.
+
+00:15:30.584 --> 00:15:35.874
+On a laptop, this disk is only a folder. In a cloud, it is a real disk.
+
+00:15:38.074 --> 00:15:42.609
+Sam saves Nora's invoice in the test cluster again, and it goes onto the disk.
+
+00:15:43.309 --> 00:15:47.781
+Then he deletes the Pod, as before. A new one comes, with a new name.
+
+00:15:48.481 --> 00:15:53.897
+He asks for the invoice: forty euros. The Pod is new, but the file is the same.
+
+00:15:54.997 --> 00:16:00.311
+The new version uses the same claim. This works because both Pods stand on the same server.
+
+00:16:01.011 --> 00:16:06.236
+He asks one hundred times, through the route with the two weights. All answers are right.
+
+00:16:06.936 --> 00:16:11.692
+Sam makes the same change in the real shop, and copies the saved invoices onto the disk.
+
+00:16:12.392 --> 00:16:16.904
+Now the new version can get its small share of real customers, and later all of them.
+
+00:16:19.104 --> 00:16:22.577
+The disk lives longer than the Pod. But when does it go?
+
+00:16:23.277 --> 00:16:28.630
+Normally, with its claim. Delete the claim, and the program also deletes the disk, with all files.
+
+00:16:29.330 --> 00:16:33.945
+Nobody asks you: are you sure? So for invoices, one wrong command is too much.
+
+00:16:34.645 --> 00:16:39.585
+Sam chooses a class with the rule retain. Then the disk stays, and a person decides.
+
+00:16:40.285 --> 00:16:44.476
+And even a disk that stays can break, or somebody deletes a file on it.
+
+00:16:45.176 --> 00:16:50.582
+So a persistent volume is not a backup. The invoices also need a second copy in another place.
+
+00:16:52.782 --> 00:16:57.119
+This is the full picture. It has three parts: enter, route, keep.
+
+00:16:57.819 --> 00:17:02.239
+Follow Nora's request. It enters at the one public address, and comes to the Gateway.
+
+00:17:02.939 --> 00:17:06.690
+The door shows its certificate, opens the message, and reads the host.
+
+00:17:07.390 --> 00:17:12.395
+The route for this host names the Service of the invoices, and the Service finds a Pod.
+
+00:17:13.095 --> 00:17:17.450
+The Pod looks into its folder. The folder stands on the disk that the claim keeps.
+
+00:17:18.150 --> 00:17:21.222
+Then the invoice goes the same way back to her phone.
+
+00:17:23.922 --> 00:17:28.982
+One door has one danger: when it is closed, all fourteen apps are closed.
+
+00:17:29.682 --> 00:17:35.196
+So Sam deletes one of the two proxies, while a program calls the door again and again.
+
+00:17:35.896 --> 00:17:41.821
+No call is lost. With only one proxy, all calls fail for about ten seconds when it crashes.
+
+00:17:42.521 --> 00:17:47.780
+The certificate is the second danger. With an old one, all fourteen names fail now, not only one.
+
+00:17:48.480 --> 00:17:53.941
+So nobody needs to remember the last day. A program such as cert-manager gets a new one in time.
+
+00:17:54.641 --> 00:18:00.252
+It puts the new one into the Secret. In a test, the door showed it in less than one second.
+
+00:18:00.952 --> 00:18:05.078
+And an alarm looks at the last day at the open door, in case the program stops.
+
+00:18:07.278 --> 00:18:13.554
+With one app and one name, one Service with a load balancer is enough. You need no Gateway.
+
+00:18:14.254 --> 00:18:19.022
+With some apps, or with some teams, take one Gateway and a route for each app.
+
+00:18:19.722 --> 00:18:25.318
+In many clusters, you find an older kind for this: Ingress. It still works, but gets nothing new.
+
+00:18:26.018 --> 00:18:30.943
+And the disk? An app that keeps its data in a database needs no volume of its own.
+
+00:18:31.643 --> 00:18:36.604
+For the database itself, a service of the cloud is often better, because it also makes the copies.
+
+00:18:38.804 --> 00:18:42.292
+Some rules help you with each door and each disk.
+
+00:18:42.992 --> 00:18:47.087
+Run at least two copies of the proxy, because all apps are behind it.
+
+00:18:47.787 --> 00:18:52.544
+Let a program renew the certificate, because a list on paper can miss a line.
+
+00:18:53.244 --> 00:18:59.216
+When a page fails, read the status of its route first. It names a wrong Service at once.
+
+00:18:59.916 --> 00:19:02.826
+Do not keep files in a container, because they go with it.
+
+00:19:03.526 --> 00:19:08.084
+Do not delete a claim before you know its rule, because the disk can go too.
+
+00:19:08.784 --> 00:19:13.919
+Do not trust a new version after ten requests. A rare fault needs more of them to show.
+
+00:19:16.119 --> 00:19:22.606
+On Thursday, Nora opens the page again. Now the invoice is there: forty euros. She pays in time.
+
+00:19:23.306 --> 00:19:27.875
+Behind this page is the same app. But it has no public door of its own any more.
+
+00:19:28.575 --> 00:19:32.045
+One door has one certificate, and each app has one route.
+
+00:19:33.045 --> 00:19:36.562
+And her invoice stands on a disk, and not in a container.
+
+00:19:37.262 --> 00:19:41.848
+Now it is your turn. Write a list of all public addresses of your apps.
+
+00:19:42.548 --> 00:19:47.226
+Write the last day of each certificate beside it. Is one of them missing from your list?

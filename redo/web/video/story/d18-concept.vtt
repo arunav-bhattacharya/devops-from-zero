@@ -1,0 +1,466 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.709
+At a market, Alice looks at a drill in the online shop Nailbox: seventy-nine euros.
+
+00:00:07.409 --> 00:00:11.265
+She loads the page again, and now the same drill costs eighty-nine euros.
+
+00:00:11.965 --> 00:00:16.978
+Her friend pays seventy-nine, Alice pays eighty-nine, and forty other customers are angry too.
+
+00:00:17.678 --> 00:00:22.568
+The shop has two servers, and both say that they run the same image: nailbox, latest.
+
+00:00:23.268 --> 00:00:28.185
+But latest is only a label. Between two starts, it moved to a new build with a new price.
+
+00:00:28.885 --> 00:00:32.894
+So the servers have the same name and different content, and no error says so.
+
+00:00:33.594 --> 00:00:37.521
+A digest is a number that names exactly one content, on each server.
+
+00:00:38.221 --> 00:00:42.708
+In this video, you look into an image, give it a version, and start the same content everywhere.
+
+00:00:44.908 --> 00:00:47.296
+Nina is the developer of Nailbox.
+
+00:00:47.996 --> 00:00:51.675
+The price does not come from a database. It is a rule in the code.
+
+00:00:52.375 --> 00:00:57.388
+The drill has a list price of ninety-nine euros, and the offer was twenty euros less.
+
+00:00:58.088 --> 00:01:03.243
+On Thursday, the offer became smaller: ten euros. So Nina built a new image with the same name.
+
+00:01:03.943 --> 00:01:08.717
+She started the shop again on server one, and also on a new server, server two.
+
+00:01:09.417 --> 00:01:14.678
+Now she asks both servers which image they run, and the name is the same: nailbox, latest.
+
+00:01:15.778 --> 00:01:20.897
+Then she asks both for the price: seventy-nine on server one, and eighty-nine on server two.
+
+00:01:22.196 --> 00:01:27.526
+A load balancer stands in front, and sends each request to one of them. So Alice saw both.
+
+00:01:29.726 --> 00:01:32.644
+Think of an office with a sign on the door: manager.
+
+00:01:33.344 --> 00:01:39.171
+On Monday, you knock and ask for a price. The person behind the door says seventy-nine.
+
+00:01:39.871 --> 00:01:45.006
+On Thursday, a new person has this office. The sign on the door is still the same.
+
+00:01:45.706 --> 00:01:49.114
+You knock at the same door, and now the answer is eighty-nine.
+
+00:01:50.314 --> 00:01:53.899
+The sign names the office. It does not name the person.
+
+00:01:54.599 --> 00:01:56.823
+So how do you find exactly the person from Monday?
+
+00:01:59.023 --> 00:02:02.958
+You need something that belongs to one person only: a fingerprint.
+
+00:02:03.658 --> 00:02:07.321
+A sign can move to a new person. A fingerprint cannot.
+
+00:02:08.421 --> 00:02:12.734
+With images, it is the same. The tag latest is the sign on the door.
+
+00:02:13.434 --> 00:02:18.166
+The image is the person behind the door. A push with the same tag puts a new person there.
+
+00:02:18.866 --> 00:02:20.824
+And the digest is the fingerprint.
+
+00:02:22.024 --> 00:02:27.765
+But one thing is different. You see a new face at once. Two images look equal from the outside.
+
+00:02:29.965 --> 00:02:35.806
+What is behind this label? Nina sets the offer to twenty, and builds the image of Monday again.
+
+00:02:36.506 --> 00:02:42.047
+The command docker build reads a list of steps from a file. Its name is Dockerfile.
+
+00:02:42.747 --> 00:02:46.313
+The first step takes a base: a small Linux with Python.
+
+00:02:47.013 --> 00:02:51.870
+Then come a folder, the file of the shop, and on top the file with the price rule.
+
+00:02:52.570 --> 00:02:55.852
+The files that one step adds or changes are a layer.
+
+00:02:57.252 --> 00:03:02.634
+So an image is a stack of layers, with the base at the bottom and the price rule on top.
+
+00:03:03.734 --> 00:03:08.600
+After the build, a layer does not change any more. A new price needs a new layer.
+
+00:03:10.800 --> 00:03:16.227
+The command docker history lists the steps of an image. The last step is at the top.
+
+00:03:17.227 --> 00:03:22.365
+So read it from the bottom. First comes the small Linux, with one hundred and one megabytes.
+
+00:03:23.065 --> 00:03:26.970
+Then comes Python, with thirty-nine megabytes. This is the base.
+
+00:03:27.670 --> 00:03:31.551
+Above it are the steps of Nina: the folder, the shop, and the price rule.
+
+00:03:32.251 --> 00:03:34.928
+The price rule has only one hundred and nine bytes.
+
+00:03:36.128 --> 00:03:40.292
+The top line has zero bytes, because it only sets the command for the start.
+
+00:03:40.992 --> 00:03:45.532
+So one very small file decides the price, and the tag says nothing about it.
+
+00:03:47.732 --> 00:03:53.308
+Layers have one surprise. Last month, Nina copied twenty megabytes of photos into an image.
+
+00:03:54.008 --> 00:03:58.165
+She did not need this file, so she added one more step that deletes it.
+
+00:03:58.865 --> 00:04:03.527
+In the container, the file is gone. She sees only the shop and the price rule.
+
+00:04:04.227 --> 00:04:07.727
+But docker history still shows the layer with twenty megabytes.
+
+00:04:08.927 --> 00:04:12.896
+The new step cannot change the layer below it. It only hides the file.
+
+00:04:14.096 --> 00:04:18.263
+So the file goes to each server, and each person with the image can take it out.
+
+00:04:18.963 --> 00:04:23.352
+For photos, this costs only space. For a password, it is a real danger.
+
+00:04:25.552 --> 00:04:30.874
+But layers also save time. Compare the image of Monday with the image of Thursday.
+
+00:04:31.574 --> 00:04:35.492
+Each one has seven layers: four from the base, and three from Nina.
+
+00:04:36.192 --> 00:04:40.277
+Six of them are the same. Only the layer with the price rule is different.
+
+00:04:41.477 --> 00:04:45.372
+Docker keeps a layer only one time, even when two images use it.
+
+00:04:46.072 --> 00:04:49.600
+And when an image goes to a server, only the missing layers travel.
+
+00:04:50.700 --> 00:04:55.829
+On its way, each layer is compressed, so the full image has almost forty-five megabytes.
+
+00:04:56.529 --> 00:05:00.066
+The layer with the new price rule has only two hundred and nineteen bytes.
+
+00:05:02.266 --> 00:05:07.933
+Now to the name. In nailbox, latest, the part after the colon is the tag.
+
+00:05:08.633 --> 00:05:13.041
+A tag is a label on an image. It is not a part of the content.
+
+00:05:14.141 --> 00:05:16.770
+One image can have two labels at the same time.
+
+00:05:17.470 --> 00:05:22.849
+And a label can move. A new build with the same name takes it from the old image.
+
+00:05:24.049 --> 00:05:28.334
+The word latest sounds like the newest version, but Docker does not check this.
+
+00:05:29.034 --> 00:05:32.450
+It is only the tag that Docker uses when you give no tag.
+
+00:05:34.650 --> 00:05:39.173
+A registry is a store for images. Nina wants to see how the label moves there.
+
+00:05:39.873 --> 00:05:43.856
+But she does not touch the registry of the shop, because the servers need it.
+
+00:05:44.556 --> 00:05:49.039
+So she starts a small registry on her laptop. It is also only a container.
+
+00:05:49.739 --> 00:05:52.858
+Its address is localhost, port five thousand and one.
+
+00:05:53.558 --> 00:05:58.216
+The command docker tag gives her image a second name, with this address in front.
+
+00:05:58.916 --> 00:06:02.062
+Nothing is copied. It is one image with two names.
+
+00:06:03.162 --> 00:06:07.252
+Then docker push sends the image to this address, with all seven layers.
+
+00:06:09.452 --> 00:06:15.348
+Now she does the same as on Thursday. The offer becomes ten, and she builds the image again.
+
+00:06:16.048 --> 00:06:19.544
+She gives it the same name, and she pushes it to the same address.
+
+00:06:20.244 --> 00:06:24.355
+Six layers are there already, so only one layer goes to the registry.
+
+00:06:25.055 --> 00:06:28.081
+And now the label latest moves to the new image.
+
+00:06:29.581 --> 00:06:33.219
+The old image is still in the registry, but no label leads to it.
+
+00:06:33.919 --> 00:06:37.614
+Nobody gets a message: no error, no question, no warning.
+
+00:06:38.714 --> 00:06:41.839
+Each person who can push an image can move the label.
+
+00:06:44.039 --> 00:06:48.912
+On Thursday, the label moved. So why does server one still have the old price?
+
+00:06:49.612 --> 00:06:55.371
+Nina gave the two servers the same command: docker run, with the name nailbox, latest.
+
+00:06:56.071 --> 00:07:01.402
+Server two was new. It had no image with this name, so it got the new one from the registry.
+
+00:07:02.102 --> 00:07:05.789
+But server one had an image with this name, from Monday.
+
+00:07:06.489 --> 00:07:09.758
+When the name is there, docker run does not ask the registry.
+
+00:07:11.258 --> 00:07:15.197
+So server one started the old image again, and it told her nothing about this.
+
+00:07:16.297 --> 00:07:19.607
+Both servers did what the command says. The name was the fault.
+
+00:07:21.807 --> 00:07:26.305
+Nina needs a name that cannot move. She gets it from the content itself.
+
+00:07:27.005 --> 00:07:32.038
+A small program reads her file with the price rule, and calculates one long number from it.
+
+00:07:32.738 --> 00:07:35.794
+The same file gives the same number, on each computer.
+
+00:07:36.494 --> 00:07:42.117
+Now she changes one digit in the file, from twenty to ten. The full number is different.
+
+00:07:43.417 --> 00:07:48.116
+Docker calculates such a number for each layer, and the image has a list of these numbers.
+
+00:07:48.816 --> 00:07:53.333
+From this list, Docker calculates one more number: the digest of the image.
+
+00:07:54.733 --> 00:07:57.733
+So one changed byte in one layer gives a different digest.
+
+00:07:59.933 --> 00:08:04.934
+Now she asks the servers a better question: not for the name, but for the digest.
+
+00:08:05.634 --> 00:08:10.046
+The command is docker images, with the option --digests.
+
+00:08:10.746 --> 00:08:13.252
+The tag is the same on the two servers: latest.
+
+00:08:14.252 --> 00:08:17.548
+But on server one, the digest starts with the digit one.
+
+00:08:18.248 --> 00:08:22.218
+On server two, it starts with the letter C, so the content is different.
+
+00:08:23.518 --> 00:08:25.452
+This is the proof for the two prices.
+
+00:08:26.152 --> 00:08:28.193
+And she did not have to compare any files.
+
+00:08:30.393 --> 00:08:34.499
+The new price is correct, so Nina wants the new build on the two servers.
+
+00:08:35.199 --> 00:08:38.768
+First it gets a name that helps people: version one dot one.
+
+00:08:39.468 --> 00:08:44.281
+She writes this name with docker tag, and then she pushes it with docker push.
+
+00:08:44.981 --> 00:08:48.771
+All seven layers are in the registry already, so no layer travels.
+
+00:08:49.471 --> 00:08:52.749
+The registry only puts a second label on the same image.
+
+00:08:53.849 --> 00:08:59.869
+But one dot one is still a tag, and a tag can move. A careful team never moves a version.
+
+00:09:02.069 --> 00:09:06.163
+The last line of this push is important, because it has the digest.
+
+00:09:06.863 --> 00:09:10.589
+It starts with the letter C, the same as on server two.
+
+00:09:11.689 --> 00:09:14.854
+Now look at a full image name, from left to right.
+
+00:09:15.554 --> 00:09:19.092
+First comes the address of the registry, and then the name of the image.
+
+00:09:19.792 --> 00:09:24.118
+After that comes a colon with the tag, or an at sign with the digest.
+
+00:09:25.318 --> 00:09:29.484
+The tag is for people. The digest is for the servers.
+
+00:09:30.184 --> 00:09:35.097
+She also pushes the image to the registry of the shop. The digest is the same there.
+
+00:09:37.297 --> 00:09:40.350
+On server one, Nina removes the old container.
+
+00:09:41.050 --> 00:09:44.705
+Then she starts the shop again, with the digest in place of the tag.
+
+00:09:45.405 --> 00:09:49.350
+Server one does not have this content, so now it asks the registry.
+
+00:09:50.050 --> 00:09:53.477
+It gets the one layer that is missing, and the shop starts.
+
+00:09:54.177 --> 00:09:56.455
+She gives the same commands on server two.
+
+00:09:57.155 --> 00:09:59.596
+Now both servers say eighty-nine euros.
+
+00:10:00.996 --> 00:10:04.711
+Alice can load the page again and again, and the price stays the same.
+
+00:10:06.911 --> 00:10:11.757
+What if the new price rule has a fault? Then Nina needs the image of Monday again.
+
+00:10:12.457 --> 00:10:15.677
+No label leads to it any more, but she has its digest.
+
+00:10:16.377 --> 00:10:21.723
+She tests this on her laptop. With the old digest, the drill costs seventy-nine euros again.
+
+00:10:23.023 --> 00:10:28.427
+So it is a good habit to write the digest of each version down, in a file in Git.
+
+00:10:29.127 --> 00:10:34.327
+Also look at the rules of your registry. Some teams delete old images with no label.
+
+00:10:36.527 --> 00:10:38.869
+Now all parts in one picture.
+
+00:10:39.569 --> 00:10:43.986
+Each step that changes files makes a layer, and the stack of layers is the image.
+
+00:10:44.686 --> 00:10:49.781
+The image has one digest. It comes from the content, so it never moves.
+
+00:10:50.881 --> 00:10:56.707
+A tag is a label on the image. Today it leads to this image, and tomorrow to a different one.
+
+00:10:57.407 --> 00:11:02.483
+The registry stores the images, and each server gets the layers that it does not have.
+
+00:11:03.183 --> 00:11:07.494
+A server that asks for a tag gets the image that has the label at this moment.
+
+00:11:08.194 --> 00:11:12.068
+A server that asks for a digest gets this one content, or an error.
+
+00:11:14.268 --> 00:11:17.455
+Do you always need a digest? Ask three questions.
+
+00:11:18.155 --> 00:11:21.955
+Is it a test on your own laptop? Then a tag is enough.
+
+00:11:23.055 --> 00:11:25.383
+Do you want the newest corrections of a base image?
+
+00:11:26.083 --> 00:11:32.051
+Then a tag that moves is helpful, for example Python three thirteen. But test each new build.
+
+00:11:33.151 --> 00:11:35.778
+Does the image run on a server, for customers?
+
+00:11:36.478 --> 00:11:39.870
+Then use a version for the people, and a digest for the server.
+
+00:11:42.070 --> 00:11:44.094
+These rules keep your versions clear.
+
+00:11:44.794 --> 00:11:49.092
+Give each build its own version, because then you can say which one runs.
+
+00:11:49.792 --> 00:11:54.346
+Start servers with a digest, because then each one has the same content.
+
+00:11:55.046 --> 00:11:58.663
+Keep the digests in Git, because they are your way back.
+
+00:11:59.363 --> 00:12:03.896
+Do not use latest on a server, because nobody can see which build it is.
+
+00:12:04.596 --> 00:12:09.222
+Do not push the same version two times, because the old one and the new one look equal.
+
+00:12:09.922 --> 00:12:14.169
+And do not copy a password into an image, because a later step only hides it.
+
+00:12:16.369 --> 00:12:17.917
+Look at Alice one more time.
+
+00:12:18.617 --> 00:12:22.976
+The shop still has two servers, but now both start the image with the same digest.
+
+00:12:23.676 --> 00:12:29.101
+Alice loads the page: eighty-nine euros. She loads it again: eighty-nine euros.
+
+00:12:30.301 --> 00:12:34.095
+The shop also gives her ten euros back, because the fault was not hers.
+
+00:12:34.795 --> 00:12:39.484
+For the next offer, Nina builds version one dot two, and both servers get its digest.
+
+00:12:40.184 --> 00:12:44.696
+A tag is a label that can move. A digest names exactly one content, on each server.
+
+00:12:46.896 --> 00:12:48.949
+Now look at your own project.
+
+00:12:49.649 --> 00:12:54.379
+Open the file that says which images your servers start, for example a compose file.
+
+00:12:55.079 --> 00:12:59.916
+A compose file is a list of all containers of an app. A later video builds one.
+
+00:13:00.616 --> 00:13:04.105
+Search for the word latest, and for images with no tag.
+
+00:13:04.805 --> 00:13:09.752
+Ask for the digest of one of them, with docker images and --digests.
+
+00:13:10.452 --> 00:13:13.397
+Then write a version and the digest into your file.
+
+00:13:14.097 --> 00:13:16.927
+From now on, a new server gets the same content as the old one.

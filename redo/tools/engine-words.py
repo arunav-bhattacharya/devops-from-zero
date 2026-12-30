@@ -13,3 +13,8 @@ s = p.read_text(); a = 'code = subprocess.run([C["python"]["hear"], E / "audio/a
 if b not in s:
     if s.count(a) != 1: sys.exit("engine-words.py: look at voice() in cv.py")
     q = p.with_name("cv.py.new"); q.write_text(s.replace(a, b)); os.chmod(q, p.stat().st_mode); os.replace(q, p); print("engine: the alignment has a low priority now")
+# a take ends at the latest after about three times the length that its text needs: without a limit, the model can speak on for ten minutes (d53, 29 December). The word check finds such a take, and it is made again
+q0 = p.with_name("audio") / "speak.py"; s = q0.read_text(); a = 'm.generate(text=j["text"], ref_audio=ref, ref_text=txt)'; b = 'm.generate(text=j["text"], ref_audio=ref, ref_text=txt, max_tokens=150 + 10 * len(j["text"].split()))'
+if b not in s:
+    if s.count(a) != 1: sys.exit("engine-words.py: look at tts() in speak.py")
+    q = q0.with_name("speak.py.new"); q.write_text(s.replace(a, b)); os.chmod(q, q0.stat().st_mode); os.replace(q, q0); print("engine: a take has a limit now")

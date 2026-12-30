@@ -1,0 +1,427 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.834
+For two weeks, your report says the same: the online shop has zero server errors.
+
+00:00:06.534 --> 00:00:10.203
+The pipeline that starts it each morning is green, so nobody looks closer.
+
+00:00:10.903 --> 00:00:14.398
+Then a customer calls: the checkout failed three times.
+
+00:00:15.098 --> 00:00:19.780
+You count eleven server errors in the log of this morning, eight of them at the checkout.
+
+00:00:20.480 --> 00:00:24.571
+The log file moved to another folder, and your script did not find it.
+
+00:00:25.271 --> 00:00:30.347
+But the script hid this error, wrote zero, and told the pipeline that all is good.
+
+00:00:31.047 --> 00:00:35.972
+The cure is a true exit code: the one number that a program gives back at its end.
+
+00:00:36.672 --> 00:00:42.012
+In this video, you write a log report with options, clear errors and an exit code you can trust.
+
+00:00:44.212 --> 00:00:49.752
+This was the Monday of Helen, an engineer who looks after the Fjord Shop, an online shop.
+
+00:00:50.452 --> 00:00:54.727
+Its server writes a log: a file with one line for each request.
+
+00:00:55.927 --> 00:01:00.809
+Each line has a status. A status of five hundred or more means that the server failed.
+
+00:01:02.109 --> 00:01:06.638
+The log of one morning has two hundred and thirty-eight lines, too many to count by hand.
+
+00:01:07.338 --> 00:01:12.007
+So Helen wrote a script: a file with commands that the computer runs from top to bottom.
+
+00:01:13.407 --> 00:01:19.038
+Her script opens the log, looks at each line, and counts each status that begins with a five.
+
+00:01:20.338 --> 00:01:24.144
+At the end, it writes one number. This number is the report.
+
+00:01:26.344 --> 00:01:31.734
+Now Helen wants to know why the report was wrong, so she starts the script by hand.
+
+00:01:32.434 --> 00:01:37.352
+She uses the tool uv. It finds the correct Python and runs the script.
+
+00:01:38.052 --> 00:01:41.806
+The answer is the same as each morning: zero server errors.
+
+00:01:43.006 --> 00:01:48.438
+Then she looks for the log file with the command ls. The answer: no such file.
+
+00:01:49.738 --> 00:01:53.913
+Two weeks ago, a teammate moved the log from the folder logs to the folder shop.
+
+00:01:54.613 --> 00:01:58.120
+So the script did no work at all, and it still wrote a zero.
+
+00:01:58.820 --> 00:02:02.291
+A zero looks like good news, and this is why nobody saw the fault.
+
+00:02:04.491 --> 00:02:08.607
+How can a script lose its file and say nothing? Helen opens the code.
+
+00:02:09.307 --> 00:02:14.968
+The word try means: try these lines. The line with open fails, because the file is not there.
+
+00:02:16.268 --> 00:02:20.852
+So Python jumps down to the line with except. It catches errors of all kinds.
+
+00:02:22.052 --> 00:02:26.222
+And under it stands only one word: pass. It means: do nothing.
+
+00:02:27.622 --> 00:02:31.174
+The counter still has its first value, zero, and the last line writes it.
+
+00:02:31.874 --> 00:02:34.814
+Then the script ends, and it tells the pipeline: success.
+
+00:02:37.014 --> 00:02:39.574
+Think of a clerk at a counter in an office.
+
+00:02:40.274 --> 00:02:44.082
+You fill in a form, and the clerk looks into the cabinet for you.
+
+00:02:44.782 --> 00:02:49.446
+The clerk writes the answer on a paper. If something is wrong, the clerk tells you.
+
+00:02:50.146 --> 00:02:54.460
+The last thing is a stamp on the paper: done, or refused.
+
+00:02:55.160 --> 00:03:01.099
+The next office has a long queue. It does not read the paper. It looks only at the stamp.
+
+00:03:03.299 --> 00:03:07.880
+One day, the drawer in the cabinet is empty, and the clerk does not say so.
+
+00:03:08.580 --> 00:03:11.831
+The clerk writes a zero on the paper, and stamps it: done.
+
+00:03:12.531 --> 00:03:15.952
+The next office sees the stamp, and nobody asks a question.
+
+00:03:16.652 --> 00:03:21.613
+A good clerk asks you when something is not clear. A script never asks.
+
+00:03:22.313 --> 00:03:24.974
+So the code must say what counts as a failure.
+
+00:03:27.174 --> 00:03:31.735
+The script of Helen is like this clerk, and its stamp is the exit code.
+
+00:03:32.435 --> 00:03:36.403
+Each program gives back one number when it ends. This number is the exit code.
+
+00:03:37.803 --> 00:03:41.800
+Zero means success. Each other number means that something went wrong.
+
+00:03:43.100 --> 00:03:47.630
+The terminal keeps this number, but does not show it. Helen asks for it with echo.
+
+00:03:48.930 --> 00:03:51.828
+The old script gave back a zero: success.
+
+00:03:52.528 --> 00:03:57.947
+A pipeline reads only this number. Zero is a green step, and each other number is a red one.
+
+00:03:59.247 --> 00:04:03.896
+You meet exit codes in each pipeline, at each timed job, and when a container stops.
+
+00:04:06.096 --> 00:04:11.698
+What does Python do when nobody hides the error? Helen takes try, except and pass away.
+
+00:04:12.398 --> 00:04:16.007
+She starts the script again, and Python stops at the line with open.
+
+00:04:16.707 --> 00:04:20.766
+It writes an exception: the name of the error, and its place in the code.
+
+00:04:22.166 --> 00:04:24.649
+The name of this one is FileNotFoundError.
+
+00:04:25.849 --> 00:04:29.095
+The exit code is now one, so the pipeline shows a red step.
+
+00:04:30.295 --> 00:04:34.745
+This is better than a wrong zero. A script that stops does not lie.
+
+00:04:35.445 --> 00:04:40.833
+But this text is for a programmer. A person who waits for the report needs one clear line.
+
+00:04:43.033 --> 00:04:48.484
+One number can say more than good or bad. So the team of Helen agrees on three.
+
+00:04:49.184 --> 00:04:52.561
+Zero: the script read the log, and the shop is good.
+
+00:04:53.761 --> 00:04:57.649
+One: the script read the log, and the shop has too many errors.
+
+00:04:58.849 --> 00:05:03.178
+Two: the script did no work, because the file or an option was wrong.
+
+00:05:04.578 --> 00:05:08.593
+So one means: look at the shop. And two means: look at the script.
+
+00:05:09.293 --> 00:05:13.151
+With a number for each case, the right person starts at the right place.
+
+00:05:15.351 --> 00:05:20.761
+Now Helen writes the except line again, but with a name: FileNotFoundError.
+
+00:05:21.961 --> 00:05:26.401
+So this line catches only this one error. Each other error still stops the script.
+
+00:05:27.701 --> 00:05:32.909
+Under it stand two lines. The first one writes a message: no such file, with its name.
+
+00:05:33.609 --> 00:05:36.329
+The second one ends the script with the exit code two.
+
+00:05:37.529 --> 00:05:42.685
+She starts it with the lost file again. One clear line comes, and the exit code is two.
+
+00:05:43.385 --> 00:05:45.229
+Nobody can read this as zero errors.
+
+00:05:47.429 --> 00:05:52.365
+A script has two ways out for its text. Usually, both of them end on your screen.
+
+00:05:53.065 --> 00:05:57.008
+The first one is standard output. It is for the result: the report.
+
+00:05:58.308 --> 00:06:03.584
+The second one is standard error. It is for messages, such as a warning or a failure.
+
+00:06:04.984 --> 00:06:10.741
+Helen tries it: the sign greater than sends the standard output into a file, report.txt.
+
+00:06:12.041 --> 00:06:14.944
+The message still comes to her screen, and the file is empty.
+
+00:06:16.144 --> 00:06:20.350
+With only one way, the message goes into the file too, and nobody reads it there.
+
+00:06:22.550 --> 00:06:28.105
+The path of the log still stands in the code. When the log moves again, the code must change.
+
+00:06:28.805 --> 00:06:34.066
+An argument is a word that you write after the name of the script, like the form for the clerk.
+
+00:06:35.466 --> 00:06:40.785
+So Helen takes the path out of the code. Now the script gets its file as an argument.
+
+00:06:41.985 --> 00:06:46.973
+An option is an argument with a name. You can leave it out, because it has a normal value.
+
+00:06:48.373 --> 00:06:52.031
+Her option is a limit: what percentage of the requests can fail.
+
+00:06:52.731 --> 00:06:56.922
+A part of Python, argparse, reads all these words from the command.
+
+00:06:57.622 --> 00:07:03.506
+Helen leaves the file out one time. argparse says what is missing, and ends with two.
+
+00:07:06.106 --> 00:07:09.761
+Now Helen gives the script the new path, in the folder shop.
+
+00:07:10.461 --> 00:07:15.353
+It reads two hundred and thirty-eight requests, and eleven of them are server errors.
+
+00:07:16.753 --> 00:07:19.564
+This is four point six percent of this one log.
+
+00:07:20.664 --> 00:07:26.928
+Under this line stand the pages: six errors and two errors at the checkout, three at the payment.
+
+00:07:28.228 --> 00:07:32.511
+So eight of the eleven are at the checkout. This is the fault that the customer met.
+
+00:07:33.211 --> 00:07:37.128
+The last line is a message: the rate is above the limit of one percent.
+
+00:07:39.328 --> 00:07:42.641
+Is four point six percent too much? The limit decides it.
+
+00:07:43.341 --> 00:07:49.197
+Helen gave no limit, so the normal value of one percent counts. The exit code is one.
+
+00:07:50.397 --> 00:07:54.628
+Now she makes a test, and sets the option max error rate to five.
+
+00:07:55.328 --> 00:07:59.152
+The same log and the same eleven errors, but the exit code is zero.
+
+00:08:00.552 --> 00:08:05.115
+So the numbers in the report are facts, and the limit is a decision of the team.
+
+00:08:06.215 --> 00:08:11.469
+A shop with one failure in twenty requests is not good, so the team keeps one percent.
+
+00:08:13.669 --> 00:08:17.531
+One more zero can lie. The file is there, but it is empty.
+
+00:08:18.231 --> 00:08:21.941
+Zero errors in zero requests: this looks like a perfect morning.
+
+00:08:23.141 --> 00:08:26.382
+But the shop was open, so its log cannot be empty.
+
+00:08:27.082 --> 00:08:30.572
+For this reason, the script also counts the requests that it read.
+
+00:08:31.772 --> 00:08:35.273
+Helen makes an empty file with touch, and gives it to the script.
+
+00:08:35.973 --> 00:08:40.990
+The message says: no requests. The exit code is two, because the script did no work.
+
+00:08:43.190 --> 00:08:48.611
+A person reads this report. But a program also wants one number from it, for a chart.
+
+00:08:49.311 --> 00:08:53.251
+A sentence is hard for a program, because its words and spaces can change.
+
+00:08:53.951 --> 00:08:58.271
+JSON is a form of text for data. Each value has a name in front of it.
+
+00:08:59.771 --> 00:09:03.324
+With the option json, the script writes the same numbers in this form.
+
+00:09:04.524 --> 00:09:11.227
+Then the tool jq reads the JSON. Helen asks for the server errors, and gets one number: eleven.
+
+00:09:12.527 --> 00:09:17.807
+This works because only the report goes to jq. The message goes the other way, to her screen.
+
+00:09:20.007 --> 00:09:24.984
+Now the script goes back into its pipeline on GitHub. There, it is one step.
+
+00:09:25.684 --> 00:09:31.663
+The file report.yaml gives GitHub the steps. A dash begins a step, with names and values.
+
+00:09:32.363 --> 00:09:36.572
+The step has one line: run, with the same command as on the laptop.
+
+00:09:37.272 --> 00:09:41.083
+GitHub starts the command, waits for its end, and reads the exit code.
+
+00:09:42.283 --> 00:09:45.986
+First, Helen puts the old path in, because she wants to see the failure.
+
+00:09:46.686 --> 00:09:52.733
+The step is red: no such file, exit code two. This red step was missing for two weeks.
+
+00:09:54.133 --> 00:09:58.744
+Then she writes the correct path. The step is still red, but now with the exit code one.
+
+00:09:59.944 --> 00:10:03.267
+The script works, and it tells the truth: the shop has a problem.
+
+00:10:05.467 --> 00:10:10.164
+One trap is left: the sign between the script and jq. It is a pipe.
+
+00:10:10.864 --> 00:10:15.201
+A pipe connects two programs: what the first one writes, the second one reads.
+
+00:10:16.501 --> 00:10:19.999
+But the exit code of a pipe comes only from the last program.
+
+00:10:21.299 --> 00:10:26.691
+Helen tries it with the wrong path. The script ends with two, and jq gets no text.
+
+00:10:27.391 --> 00:10:32.474
+For jq, this is no fault, so the full line ends with zero. A pipeline shows it in green.
+
+00:10:33.874 --> 00:10:39.453
+One setting repairs this: pipefail. Now one failure in the pipe is enough, and the code is two.
+
+00:10:40.753 --> 00:10:44.606
+On GitHub, the line shell bash in the step switches it on.
+
+00:10:46.806 --> 00:10:49.552
+This is one run of the script in one picture.
+
+00:10:50.252 --> 00:10:53.279
+The arguments go in: the file, and the limit.
+
+00:10:54.379 --> 00:10:58.718
+The report goes out on standard output, for a person or for the next program.
+
+00:10:59.918 --> 00:11:04.129
+The message goes out on standard error, for the person who repairs the fault.
+
+00:11:05.329 --> 00:11:09.018
+And the exit code goes to the pipeline, which reads nothing else.
+
+00:11:11.218 --> 00:11:15.580
+Do you need such a script for each question? Two cases help you.
+
+00:11:16.280 --> 00:11:19.561
+You ask one time, and you read the answer yourself.
+
+00:11:20.261 --> 00:11:26.330
+Then one line is enough. The tool awk looks at one column, and finds the same eleven errors.
+
+00:11:27.530 --> 00:11:30.629
+If the file is not there, you see the message with your own eyes.
+
+00:11:31.329 --> 00:11:35.334
+Or a pipeline asks each day, and other people trust the answer.
+
+00:11:36.034 --> 00:11:39.522
+Then write a script with a limit, a clear message and an exit code.
+
+00:11:41.722 --> 00:11:43.860
+Some rules help you with each script.
+
+00:11:44.560 --> 00:11:49.556
+Catch an error by its name, because then an unknown error still stops the script.
+
+00:11:50.256 --> 00:11:54.939
+Send messages to standard error, because the report must stay clean for the next program.
+
+00:11:55.639 --> 00:12:00.784
+Say how much the script read, because zero errors in zero requests is no result.
+
+00:12:01.484 --> 00:12:05.847
+Do not write except with pass, because a hidden error looks the same as a success.
+
+00:12:06.547 --> 00:12:11.324
+Do not write a zero for a lost file, because nobody can see that it is not true.
+
+00:12:12.024 --> 00:12:16.091
+Do not use one number for each failure, because then nobody knows where to look.
+
+00:12:16.791 --> 00:12:19.604
+And test the failure too, not only the success.
+
+00:12:21.804 --> 00:12:25.823
+Look at the story of Helen one more time, now with the new script.
+
+00:12:26.523 --> 00:12:31.240
+Again the log moves to another folder, but on the next morning the step is red.
+
+00:12:31.940 --> 00:12:36.494
+The message names the lost file, so Helen repairs the path on the same day.
+
+00:12:37.194 --> 00:12:41.564
+Then the report shows eleven server errors, and the team looks at the checkout.
+
+00:12:42.264 --> 00:12:47.973
+A script must say loudly that it failed: a message for people, an exit code for the pipeline.
+
+00:12:48.673 --> 00:12:52.693
+Now take one of your own scripts, and start it with a wrong path.
+
+00:12:53.393 --> 00:12:59.039
+Then ask for the exit code with echo. If it is zero, your script does not tell the truth.

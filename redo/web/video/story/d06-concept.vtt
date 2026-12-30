@@ -1,0 +1,451 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.691
+The sales report of a bookshop shows the same numbers for nine days, and nobody gets an error.
+
+00:00:06.391 --> 00:00:10.862
+It says three copies of The Winter Harbour, so the shop does not order more.
+
+00:00:11.562 --> 00:00:15.378
+But customers bought four hundred and eleven, and now the book is sold out.
+
+00:00:16.078 --> 00:00:21.382
+On the first of the month, Victor started the report by hand, but he did not have enough rights.
+
+00:00:22.082 --> 00:00:28.174
+So he put one word in front: sudo. It worked, but the new file now belongs to root.
+
+00:00:28.874 --> 00:00:34.348
+Root is the user with all rights. The nightly job is a different user, and it cannot write.
+
+00:00:35.048 --> 00:00:40.150
+Users and permissions decide this: who you are, and what you may do with a file.
+
+00:00:40.850 --> 00:00:46.859
+In this video, you read who may use a file, repair the owner, and let systemd run the job.
+
+00:00:49.059 --> 00:00:53.666
+Victor looks after the server of Bookshop, an online shop for books.
+
+00:00:54.366 --> 00:00:58.954
+It is the tenth of December. With cat, he reads the report: still three copies.
+
+00:01:00.154 --> 00:01:05.005
+A small program writes this file each night at half past eleven. We call it the job.
+
+00:01:05.705 --> 00:01:10.121
+The job does not use the account of Victor. It has its own account, with the name report.
+
+00:01:10.821 --> 00:01:15.606
+So he starts the program in the same way: sudo -u report, and its name.
+
+00:01:16.906 --> 00:01:20.587
+Now he sees what the job saw for nine nights: permission denied.
+
+00:01:22.087 --> 00:01:25.864
+Each night, this line went into a log file, and nobody looked there.
+
+00:01:28.064 --> 00:01:33.422
+Think of a theater, behind the stage. Each room has a door, and each door has a list.
+
+00:01:34.122 --> 00:01:38.586
+The list has three lines: the owner of the room, one group, and all others.
+
+00:01:39.886 --> 00:01:45.184
+Behind each line stands what these people may do there: look, or also change things.
+
+00:01:45.884 --> 00:01:49.628
+A guard goes down the list, and only the first line that fits you counts.
+
+00:01:50.928 --> 00:01:55.180
+One person needs no list: the house master, with the key for all doors.
+
+00:01:57.380 --> 00:02:02.575
+Also, somebody must open the show each evening. This is the stage manager.
+
+00:02:03.275 --> 00:02:07.298
+The stage manager has a plan: what happens, when, and who does it.
+
+00:02:08.398 --> 00:02:12.285
+At the right minute, the sign comes, and the right person goes on the stage.
+
+00:02:12.985 --> 00:02:17.400
+Then the stage manager writes the evening into a book, even when it was a bad one.
+
+00:02:18.600 --> 00:02:22.868
+This picture stops at one point: a guard can make an exception for a friend.
+
+00:02:23.568 --> 00:02:26.688
+Linux makes no exception for a friend, only for root.
+
+00:02:28.888 --> 00:02:32.768
+The first word is the user: a name and a number that Linux knows.
+
+00:02:34.068 --> 00:02:39.020
+The command whoami shows the name, and the command id also shows the number.
+
+00:02:40.420 --> 00:02:44.911
+With each action, Linux asks one question: which user wants to do this?
+
+00:02:45.611 --> 00:02:50.260
+Not every user is a person. Victor signs in, but nobody signs in as report.
+
+00:02:51.460 --> 00:02:55.920
+The user report is only for the job, so the job gets only the rights that it needs.
+
+00:02:56.620 --> 00:03:00.620
+Each file has a user, and each program that runs has a user too.
+
+00:03:02.820 --> 00:03:07.292
+One user is different from all others. It has the name root and the number zero.
+
+00:03:08.592 --> 00:03:11.551
+For root, Linux checks almost no permission.
+
+00:03:12.251 --> 00:03:15.926
+So root can read, change and delete each file on the server.
+
+00:03:17.226 --> 00:03:21.898
+Somebody must have these rights, for example to install a program or to add a user.
+
+00:03:22.598 --> 00:03:26.995
+But a mistake as root has no limit, so nobody works as root all day.
+
+00:03:27.695 --> 00:03:30.695
+Victor signs in as a normal user, with the name victor.
+
+00:03:32.895 --> 00:03:36.888
+Sometimes Victor needs these rights for one command. For this, he has sudo.
+
+00:03:37.588 --> 00:03:40.674
+He writes sudo in front, and this one command runs as root.
+
+00:03:41.874 --> 00:03:45.530
+Whoami says victor, and sudo whoami says root.
+
+00:03:46.930 --> 00:03:49.255
+The next command runs as victor again.
+
+00:03:49.955 --> 00:03:53.883
+With -u and a name, sudo takes this user, and not root.
+
+00:03:55.183 --> 00:03:59.956
+On the first of December, Victor wrote sudo with no name, so the job ran as root.
+
+00:04:02.756 --> 00:04:08.744
+Now Victor looks at the files. ls -l shows one long line for each file.
+
+00:04:10.644 --> 00:04:14.098
+In the middle of the line stand two names: the owner and the group.
+
+00:04:15.498 --> 00:04:18.422
+The owner is the user to whom the file belongs.
+
+00:04:19.122 --> 00:04:22.809
+The file of November belongs to report, as it must be.
+
+00:04:24.009 --> 00:04:28.835
+But the file of December belongs to root, from three in the afternoon on the first.
+
+00:04:30.035 --> 00:04:32.281
+This is the wrong key in the lock of the owner.
+
+00:04:34.481 --> 00:04:39.552
+And what is the second name, the group? A group is one name for some users together.
+
+00:04:40.852 --> 00:04:46.950
+On this server, Victor is in the group adm, and this group may read the system logs.
+
+00:04:48.150 --> 00:04:50.998
+So one permission is enough for a full team.
+
+00:04:51.698 --> 00:04:56.002
+When a new person comes, you add this person to the group, and you change no file.
+
+00:04:56.702 --> 00:05:02.109
+The user report has a group of its own, with the same name. So you see report two times.
+
+00:05:04.809 --> 00:05:10.245
+At the start of the line stand the permissions. The first sign only says: this is a file.
+
+00:05:10.945 --> 00:05:16.427
+Then come nine places. Cut them into three blocks: the owner, the group, and all others.
+
+00:05:17.927 --> 00:05:22.274
+In each block, r is read, w is write, and x is run.
+
+00:05:23.774 --> 00:05:26.285
+A minus sign means that this right is missing.
+
+00:05:27.485 --> 00:05:29.956
+So the owner of this file may read and write.
+
+00:05:31.156 --> 00:05:34.333
+The group may only read, and all others may only read too.
+
+00:05:36.533 --> 00:05:40.654
+Now the job wants to write into the file of December. Its user is report.
+
+00:05:41.354 --> 00:05:44.687
+Is report the owner? No, the owner is root.
+
+00:05:45.787 --> 00:05:47.923
+Is report in the group root? No.
+
+00:05:49.023 --> 00:05:53.174
+So the third block counts, for all others. It permits read, and not write.
+
+00:05:54.574 --> 00:05:57.763
+Linux does not ask for a reason. It says permission denied.
+
+00:05:58.963 --> 00:06:04.334
+The website only reads the file. This is permitted, so it shows the old numbers with no error.
+
+00:06:06.534 --> 00:06:10.403
+But why does the file belong to root? The rule is short.
+
+00:06:11.103 --> 00:06:13.399
+The user who makes a file is its owner.
+
+00:06:14.899 --> 00:06:20.186
+On most nights, the file is there already. The job writes new numbers, and the owner stays.
+
+00:06:21.286 --> 00:06:25.769
+On the first of the month, the file is not there. The user who comes first makes it.
+
+00:06:26.869 --> 00:06:31.711
+In December, Victor came first, at three in the afternoon, and he came as root.
+
+00:06:32.411 --> 00:06:37.886
+On a later day, the same mistake changes nothing, because the file has its owner already.
+
+00:06:39.086 --> 00:06:41.351
+So this fault can hide for many months.
+
+00:06:43.551 --> 00:06:47.383
+The repair is one command: chown, for change owner.
+
+00:06:49.283 --> 00:06:52.903
+Before the colon stands the new owner, and after it the new group.
+
+00:06:54.203 --> 00:06:58.427
+Only root can give a file to a different user, so sudo is correct here.
+
+00:06:59.127 --> 00:07:01.704
+Victor looks again. The file belongs to report.
+
+00:07:03.004 --> 00:07:07.015
+Then he starts the job as report, and it counts eight hundred and twenty-eight books.
+
+00:07:08.415 --> 00:07:12.676
+The Winter Harbour now has four hundred and eleven, and the shop orders new copies.
+
+00:07:14.876 --> 00:07:19.385
+In a forum, Victor finds a shorter answer: chmod seven seven seven.
+
+00:07:20.085 --> 00:07:22.794
+The command chmod changes the nine letters.
+
+00:07:23.894 --> 00:07:28.941
+Read counts four, write counts two, and run counts one. Together, this is seven.
+
+00:07:30.441 --> 00:07:33.954
+Three sevens give all rights to the owner, to the group and to all others.
+
+00:07:35.254 --> 00:07:38.773
+The job can write then. But each other user can write too.
+
+00:07:39.873 --> 00:07:44.889
+One of them is www-data, the user of the web server: the program that sends the pages.
+
+00:07:46.089 --> 00:07:49.815
+An attacker who comes in through the website can then change your sales numbers.
+
+00:07:50.515 --> 00:07:53.359
+So repair the owner, and do not open the file for all.
+
+00:07:55.559 --> 00:07:58.128
+The file is good again. Now look at the job.
+
+00:07:58.828 --> 00:08:03.257
+A program on the disk does nothing. When it runs, it is a process.
+
+00:08:04.557 --> 00:08:09.472
+Linux gives each process a number and a user. The command ps shows them.
+
+00:08:11.172 --> 00:08:15.804
+Here, the web server has its own user, and the shell of Victor has the user victor.
+
+00:08:16.504 --> 00:08:19.685
+A new process takes its user from the process that starts it.
+
+00:08:20.985 --> 00:08:25.273
+So one question decides who owns the new file: who starts the job?
+
+00:08:27.473 --> 00:08:32.417
+Victor does not want to think of the correct user each time. So he writes it into a file.
+
+00:08:33.117 --> 00:08:37.558
+The file describes a service: a program that the server starts, and not a person.
+
+00:08:38.858 --> 00:08:41.295
+ExecStart says which program runs.
+
+00:08:42.595 --> 00:08:44.891
+User says who runs it: always report.
+
+00:08:46.491 --> 00:08:50.633
+Type=oneshot means: the program does its work one time and then stops.
+
+00:08:51.833 --> 00:08:54.945
+The web server is a service too, but it runs all day.
+
+00:08:57.145 --> 00:09:01.606
+Who reads this file? systemd, the first process on most Linux servers.
+
+00:09:02.906 --> 00:09:06.124
+It starts the services, and it knows if one of them fails.
+
+00:09:06.824 --> 00:09:09.813
+Victor copies his files into the folder of systemd.
+
+00:09:11.113 --> 00:09:14.601
+The command daemon-reload tells systemd to read its files again.
+
+00:09:15.901 --> 00:09:19.958
+systemd runs as root. But it changes the user to report before the job starts.
+
+00:09:21.458 --> 00:09:26.171
+So it is the stage manager of the server: it knows what runs, when, and who does it.
+
+00:09:28.371 --> 00:09:31.248
+The service says what runs, and a timer says when.
+
+00:09:31.948 --> 00:09:37.289
+The timer is a second file with the same name. It has the time: each night at half past eleven.
+
+00:09:38.789 --> 00:09:43.821
+Persistent means: if the server was off at this time, the job runs after the next start.
+
+00:09:45.021 --> 00:09:49.604
+The last two lines tell systemd to start this timer together with all the other timers.
+
+00:09:50.804 --> 00:09:56.383
+With enable and now, Victor switches the timer on, also for each later start of the server.
+
+00:09:58.083 --> 00:10:03.694
+Before, a line in cron started the job. Cron is the older timetable of Linux.
+
+00:10:04.394 --> 00:10:07.528
+He deletes this line, or the job runs two times each night.
+
+00:10:10.328 --> 00:10:14.892
+Can Victor still start the job by hand? Yes, but now he asks systemd.
+
+00:10:15.592 --> 00:10:19.291
+He writes sudo, systemctl, start, and the name of the service.
+
+00:10:21.191 --> 00:10:24.331
+Here, sudo is only for the order to systemd.
+
+00:10:25.531 --> 00:10:28.459
+systemd reads the file and starts the job as report.
+
+00:10:29.759 --> 00:10:32.573
+Victor looks at the owner: report, as it must be.
+
+00:10:33.973 --> 00:10:37.410
+By hand or by timer, the job now has the same user each time.
+
+00:10:39.610 --> 00:10:44.273
+And where do the messages go now? systemd keeps them in its log, the journal.
+
+00:10:44.973 --> 00:10:47.388
+The command journalctl reads it.
+
+00:10:49.288 --> 00:10:54.375
+The option -u takes one service, and -n takes the last lines, here twenty.
+
+00:10:55.675 --> 00:10:58.443
+The first line is the start, with the day and the time.
+
+00:10:59.543 --> 00:11:02.642
+Then comes the message of the job: eight hundred and twenty-eight books.
+
+00:11:03.842 --> 00:11:05.719
+The last line says that the service finished.
+
+00:11:07.919 --> 00:11:11.519
+Does a bad night look different? Victor tests it on purpose.
+
+00:11:12.219 --> 00:11:15.747
+He makes root the owner one more time, and he starts the service.
+
+00:11:17.047 --> 00:11:20.368
+Now systemctl says it directly: the job failed.
+
+00:11:21.768 --> 00:11:25.862
+The journal has the reason, permission denied, and one clear line: failed to start.
+
+00:11:27.362 --> 00:11:31.332
+And systemctl --failed lists each service with a fault.
+
+00:11:32.732 --> 00:11:36.936
+He gives the file back to report and starts the job again. The list is empty.
+
+00:11:38.336 --> 00:11:41.718
+But the list does not call you. Look at it, or connect it to an alarm.
+
+00:11:43.918 --> 00:11:47.968
+Do you need all this for each small program? Three cases help you.
+
+00:11:48.668 --> 00:11:53.190
+You need the job one time. Then start it by hand, as the correct user.
+
+00:11:54.390 --> 00:11:59.508
+The job is only for you, on your own laptop. Then a line in cron is enough.
+
+00:12:00.708 --> 00:12:04.192
+The job runs on a server, and other people need its result.
+
+00:12:04.892 --> 00:12:08.731
+Then give it a user of its own, a service and a timer.
+
+00:12:11.431 --> 00:12:14.058
+Some rules keep your files with the correct user.
+
+00:12:14.758 --> 00:12:20.509
+Look at the owner first when you read permission denied, because the letters alone do not help.
+
+00:12:21.609 --> 00:12:25.632
+Give each job its own user, because a fault then stays small.
+
+00:12:26.732 --> 00:12:30.548
+Start a job through systemd, because then the user is always the same.
+
+00:12:31.648 --> 00:12:37.183
+Do not put sudo in front only because a command fails. Find out first which right is missing.
+
+00:12:38.283 --> 00:12:42.288
+Do not use seven seven seven, because then each user can change the file.
+
+00:12:43.388 --> 00:12:47.956
+Do not send errors to a place where nobody looks, because a fault can then stay for days.
+
+00:12:50.556 --> 00:12:54.345
+It is the first of January. The file for the new month is not there.
+
+00:12:55.045 --> 00:13:00.206
+Victor does not want to wait for the night, and he starts the job by hand, through systemd.
+
+00:13:01.406 --> 00:13:07.610
+The new file belongs to report. In the night, the job writes into it, and all numbers are new.
+
+00:13:08.910 --> 00:13:15.382
+Each file and each program has a user. So let a job run as its own user, not as root.
+
+00:13:16.582 --> 00:13:21.250
+Now look at the files that a job of yours writes, with ls -l.
+
+00:13:21.950 --> 00:13:23.889
+Is the owner the user of the job?

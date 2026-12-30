@@ -1,0 +1,415 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.227
+Your shop has one server for each city: Berlin, Oslo and Rome.
+
+00:00:06.927 --> 00:00:11.076
+The shop in Berlin closes, so a colleague takes one name out of a list.
+
+00:00:11.777 --> 00:00:16.972
+Minutes later, you are in the park, and your phone reports that Oslo and Rome are down too.
+
+00:00:17.672 --> 00:00:22.036
+Terraform knew each server only by its place in the list, and the places moved.
+
+00:00:22.736 --> 00:00:27.588
+So it deleted all three servers and built two empty ones. The orders of the day are gone.
+
+00:00:28.388 --> 00:00:32.286
+The last line of the plan said: three to destroy. But nobody read it.
+
+00:00:32.986 --> 00:00:36.836
+With Terraform, you can also give each copy a name in place of a number.
+
+00:00:37.536 --> 00:00:42.463
+In this video, you use variables, try expressions, and make copies that keep their names.
+
+00:00:44.663 --> 00:00:50.665
+This was the alarm of Kate, an engineer on call for the Teashop. Now she is at her desk.
+
+00:00:51.365 --> 00:00:56.928
+She opens the change of her colleague. Only one word is gone, berlin, and the change is right.
+
+00:00:57.628 --> 00:01:03.990
+A pipeline takes each change from Git and runs Terraform by itself. It does not wait for a yes.
+
+00:01:05.090 --> 00:01:10.422
+In its log, Kate finds the last line of the plan: two to add, three to destroy.
+
+00:01:11.722 --> 00:01:16.455
+She also finds the reason. Each server has a start script, and the script has the city in it.
+
+00:01:17.155 --> 00:01:22.483
+At this cloud, a new start script means a new server. All of this was in the log.
+
+00:01:23.683 --> 00:01:27.027
+But why does Oslo get a new script, when only Berlin closes?
+
+00:01:29.827 --> 00:01:33.390
+Kate builds the case again on her laptop, so nothing real can break.
+
+00:01:34.090 --> 00:01:39.036
+In place of three servers, she uses three containers: closed boxes, each with one program.
+
+00:01:40.136 --> 00:01:44.927
+She makes a folder with the name cities. The file main.tf comes into it.
+
+00:01:45.627 --> 00:01:50.347
+Its top has the provider, which talks to Docker, and the image, the packed web server.
+
+00:01:51.447 --> 00:01:54.659
+She types terraform init, and Terraform gets the provider.
+
+00:01:55.359 --> 00:01:58.736
+Two things are still missing: the list of the cities, and the containers.
+
+00:02:01.336 --> 00:02:05.832
+Think of a table at a wedding. Each place has a card, and the card has only a number.
+
+00:02:06.532 --> 00:02:12.691
+The list of guests says who sits where. Anna is first, Ben is second, and Clara is third.
+
+00:02:13.791 --> 00:02:18.443
+Then Anna cannot come, and somebody takes her name out of the list.
+
+00:02:19.143 --> 00:02:24.589
+Now Ben is first on the list, so he must go to place one. Clara must go to place two.
+
+00:02:25.289 --> 00:02:28.896
+Only one guest does not come, but all the others move.
+
+00:02:31.696 --> 00:02:35.479
+The next wedding has cards with names: Anna, Ben and Clara.
+
+00:02:36.179 --> 00:02:40.062
+Again, Anna cannot come. Her card goes away, and her chair too.
+
+00:02:40.762 --> 00:02:44.928
+Ben looks for the card with his name, and it is still at the same place.
+
+00:02:45.628 --> 00:02:49.426
+Nobody else moves, because a name does not change when another name goes.
+
+00:02:52.226 --> 00:02:56.823
+The list of guests is the list of the cities, and each place at the table is a server.
+
+00:02:57.523 --> 00:03:01.533
+Cards with a number: in Terraform, the name for this is count.
+
+00:03:02.733 --> 00:03:06.380
+Cards with a name: the name for this is for_each.
+
+00:03:07.580 --> 00:03:12.406
+The picture stops at one point. A guest who goes to another place is still the same guest.
+
+00:03:13.106 --> 00:03:18.656
+A server cannot go. Terraform destroys it, and builds a new, empty one at the other place.
+
+00:03:20.056 --> 00:03:24.472
+Kate now tries both ways on her laptop, first with numbers, then with names.
+
+00:03:26.672 --> 00:03:32.388
+Where does the list of the cities stand? If it is in many lines, each change has many places.
+
+00:03:33.088 --> 00:03:37.904
+So Kate writes it one time, as a variable. A variable is a setting with a name.
+
+00:03:39.304 --> 00:03:44.718
+The name is cities. The default is its normal value: berlin, oslo and rome.
+
+00:03:45.818 --> 00:03:49.344
+Each other line of the file can read the list with var.cities.
+
+00:03:50.044 --> 00:03:54.331
+And with the option var, a person can give another list from outside, and change no file.
+
+00:03:57.131 --> 00:04:03.292
+A value from outside can be wrong. So a variable has a type: the kind of value that it takes.
+
+00:04:04.592 --> 00:04:09.629
+Cities is a list of string. A string is a text, and a list keeps its texts in order.
+
+00:04:10.829 --> 00:04:16.568
+Kate adds a second variable, first port. It is the port of the first shop, and its type is number.
+
+00:04:17.268 --> 00:04:20.078
+She tests it with a wrong value, the word tea.
+
+00:04:20.778 --> 00:04:23.943
+Terraform stops with an error: a number is required.
+
+00:04:25.143 --> 00:04:29.575
+It stops before it changes a container, so a wrong value costs nothing.
+
+00:04:31.775 --> 00:04:36.934
+Eighty is a number too, but Kate does not want it here. The low ports are for the system.
+
+00:04:37.634 --> 00:04:42.226
+A type cannot know this. So she adds a rule of her own: a validation.
+
+00:04:43.526 --> 00:04:48.129
+The condition says what must be true: the port is over one thousand and twenty-four.
+
+00:04:48.829 --> 00:04:51.856
+The error message is for the person who gives a wrong value.
+
+00:04:52.556 --> 00:04:56.814
+She tries port eighty. Terraform stops, and shows her own message.
+
+00:04:59.614 --> 00:05:04.576
+Some values stand in the file. Other values come from them, for example the next port.
+
+00:05:05.276 --> 00:05:09.976
+An expression is a small text that gives a value, like a formula in a spreadsheet.
+
+00:05:11.376 --> 00:05:16.714
+With terraform console, Kate can try one. She types the length of var.cities, and gets three.
+
+00:05:17.914 --> 00:05:22.550
+Now var.cities with a zero gives berlin, because Terraform begins to count at zero.
+
+00:05:23.850 --> 00:05:26.678
+And first port plus one gives eighty-one oh two.
+
+00:05:27.378 --> 00:05:30.129
+The console builds nothing, so it is a safe place to try.
+
+00:05:32.329 --> 00:05:37.542
+A teammate opens the firewall, the guard of the network, and needs the first and the last port.
+
+00:05:38.242 --> 00:05:43.075
+The last port is an expression: the first port, plus three cities, minus one.
+
+00:05:43.776 --> 00:05:48.487
+Kate gives this result a name, last port. Such a name for a result is a local value.
+
+00:05:49.787 --> 00:05:54.733
+A variable comes from outside. A local value is a result that Terraform calculates in the folder.
+
+00:05:55.933 --> 00:05:59.370
+In the console, local.last_port gives eighty-one oh three.
+
+00:06:01.970 --> 00:06:05.886
+The teammate does not read the file, but needs an answer from the folder.
+
+00:06:06.586 --> 00:06:10.982
+An output is such an answer: a value that Terraform shows at the end of its work.
+
+00:06:12.282 --> 00:06:17.125
+Kate writes an output with the name ports. It puts both numbers into one text.
+
+00:06:17.825 --> 00:06:21.855
+A dollar sign with brackets means: put the value in at this place.
+
+00:06:23.055 --> 00:06:26.288
+Later, the command terraform output shows the answer again.
+
+00:06:28.488 --> 00:06:34.202
+Now the containers. Kate can write three blocks, but then she writes the same text three times.
+
+00:06:34.902 --> 00:06:40.198
+With count, one block makes many copies. Here, count is the length of the list, so three.
+
+00:06:41.598 --> 00:06:46.039
+Each copy has its own number, count.index: zero, one or two.
+
+00:06:47.239 --> 00:06:51.356
+With this number, a copy finds its port: the first port plus the number.
+
+00:06:52.056 --> 00:06:55.533
+And it finds its city: the text at the same place in the list.
+
+00:06:56.233 --> 00:06:59.914
+The city goes into the environment, the settings that a container gets when it starts.
+
+00:07:02.614 --> 00:07:08.092
+Kate types terraform apply. The plan has four to add: the image, and three shops.
+
+00:07:09.192 --> 00:07:12.996
+She types yes, and in about one second, three containers start.
+
+00:07:14.296 --> 00:07:19.081
+Under the result stands the output for the teammate: eighty-one oh one to eighty-one oh three.
+
+00:07:19.781 --> 00:07:24.410
+With docker ps, Kate sees the three containers. Each name ends with the port.
+
+00:07:25.610 --> 00:07:28.582
+For three cities, that is one block and one list.
+
+00:07:30.782 --> 00:07:35.893
+How does Terraform know which copy is which? Kate types terraform state list.
+
+00:07:36.693 --> 00:07:41.597
+The state is the memory of Terraform. It joins each block of the file with the real thing.
+
+00:07:42.297 --> 00:07:46.414
+Each copy has an address there: shop zero, shop one and shop two.
+
+00:07:47.714 --> 00:07:51.089
+Look for the cities. They are not there. The address has only the number.
+
+00:07:52.289 --> 00:07:55.564
+So for Terraform, Oslo is not Oslo. It is shop one.
+
+00:07:58.464 --> 00:08:02.954
+The shop in Oslo is open, so an order comes in: order ten forty-two.
+
+00:08:03.654 --> 00:08:09.152
+With docker exec, Kate runs a small command in the container, and writes the order into a file.
+
+00:08:09.852 --> 00:08:13.326
+She reads the file with a second command, and the order is there.
+
+00:08:14.526 --> 00:08:19.802
+A real shop keeps its orders in a database. Here, the file is only a test.
+
+00:08:20.502 --> 00:08:25.202
+It shows if this is still the same container. The id of the container shows it too.
+
+00:08:28.002 --> 00:08:33.747
+Now Berlin closes. Kate takes it out of the list, with the option var, and types terraform plan.
+
+00:08:34.447 --> 00:08:38.981
+Shop zero had the city berlin. But now, the first text in the list is oslo.
+
+00:08:40.181 --> 00:08:45.292
+So shop zero needs a new city. Docker cannot change it on a container: forces replacement.
+
+00:08:46.692 --> 00:08:51.592
+Shop one had oslo, and it needs rome now. So the plan replaces it too.
+
+00:08:52.792 --> 00:08:57.179
+And shop two has no place in the list any more. The plan destroys it.
+
+00:08:57.879 --> 00:09:02.546
+The last line is the line from the log: two to add, three to destroy.
+
+00:09:05.446 --> 00:09:11.222
+The pipeline did not stop at this line. So Kate also goes on: she types apply, and yes.
+
+00:09:11.922 --> 00:09:14.608
+Three containers go, and two new ones come.
+
+00:09:15.908 --> 00:09:21.881
+She asks the container on port eighty-one oh two for its city. It says rome, not oslo.
+
+00:09:23.081 --> 00:09:26.424
+And the order? No such file. It went away with the old container.
+
+00:09:27.924 --> 00:09:33.667
+The option var is only for one run. The next apply brings back all three shops, new and empty.
+
+00:09:34.367 --> 00:09:38.666
+Kate writes the order into Oslo again, because she wants to do the same test with names.
+
+00:09:41.266 --> 00:09:45.144
+Now the second way: names. Kate changes the list into a map.
+
+00:09:46.044 --> 00:09:51.954
+A map has pairs of a key and a value. Here, the key is the city, the value the port.
+
+00:09:53.254 --> 00:09:58.139
+In the block of the container, for_each takes the place of count. It makes one copy for each key.
+
+00:09:59.539 --> 00:10:04.080
+In a copy, each.key is the city, and each.value is the port.
+
+00:10:04.780 --> 00:10:09.236
+The address has the name now: shop berlin, shop oslo and shop rome.
+
+00:10:10.536 --> 00:10:14.182
+And each port stands beside its city, so it does not depend on the order.
+
+00:10:16.382 --> 00:10:20.270
+But the plan shows a new problem: three to add, three to destroy.
+
+00:10:21.470 --> 00:10:27.026
+The state knows shop zero, and the file wants shop berlin. For Terraform, these are two things.
+
+00:10:28.226 --> 00:10:33.609
+A moved block says that they are the same. From is the old address, and to is the new one.
+
+00:10:35.109 --> 00:10:39.135
+Kate writes a block for each copy, three in all, and types terraform plan again.
+
+00:10:39.835 --> 00:10:44.485
+Zero to add, zero to change, zero to destroy. Only the addresses change.
+
+00:10:45.785 --> 00:10:51.171
+She types apply, and yes. The state has the names now, and each container is still the same.
+
+00:10:53.371 --> 00:10:58.526
+Now Kate does the same test. Berlin closes, and its line goes out of the map.
+
+00:10:59.226 --> 00:11:02.358
+The plan says: zero to add, one to destroy.
+
+00:11:03.658 --> 00:11:07.913
+It also says why: the key berlin is not in the map any more.
+
+00:11:08.613 --> 00:11:14.270
+She types apply, and yes. One container goes. Oslo and Rome have the same ids as before.
+
+00:11:15.470 --> 00:11:18.547
+She reads the file in Oslo: order ten forty-two is still there.
+
+00:11:19.947 --> 00:11:24.524
+It was the same change of one word. With numbers, three servers go, and with names, only one.
+
+00:11:27.224 --> 00:11:29.920
+When do you use which one? Three cases help you.
+
+00:11:30.620 --> 00:11:35.958
+You have two servers, and this does not change. Then write two blocks. You need no copies.
+
+00:11:37.058 --> 00:11:41.800
+You need five copies that are all the same. Then use count, because no copy has a name.
+
+00:11:42.500 --> 00:11:46.354
+Count is also a switch: one means on, and zero means off.
+
+00:11:47.454 --> 00:11:53.038
+Or each copy has its own name, for example a city or a customer. Then use for_each.
+
+00:11:55.238 --> 00:11:57.323
+Some rules help you with all copies.
+
+00:11:58.323 --> 00:12:03.686
+Read the number before the word destroy, because one word in a list can replace many servers.
+
+00:12:04.386 --> 00:12:09.412
+Keep the data outside of the server, in a database, because a new server is empty.
+
+00:12:10.112 --> 00:12:15.953
+Write a moved block for a new address, because without it, Terraform builds the server again.
+
+00:12:16.653 --> 00:12:21.439
+Do not use count for a list of names, because all names after the gap move up.
+
+00:12:22.139 --> 00:12:26.796
+Do not let a pipeline say yes to a plan that destroys, because then nobody reads it.
+
+00:12:27.496 --> 00:12:31.871
+Do not change a key for a nicer name, because a new key is a new server.
+
+00:12:34.071 --> 00:12:38.557
+Look at the park one more time. Berlin closes, and one line goes out of the map.
+
+00:12:39.257 --> 00:12:46.293
+Now the pipeline stops when a plan destroys something. Kate reads: one to destroy. She says yes.
+
+00:12:46.993 --> 00:12:51.179
+One server goes. Oslo and Rome stay open, and each order is still there.
+
+00:12:52.279 --> 00:12:57.165
+With count, a copy is a place in the list. With for_each, a copy is a name.
+
+00:12:58.565 --> 00:13:00.781
+So give names to things that have a name.
+
+00:13:01.481 --> 00:13:06.360
+Now search your Terraform files for count with the word length. Is it a list of names?
+
+00:13:07.460 --> 00:13:10.424
+Then change it to for_each before the next name goes out.

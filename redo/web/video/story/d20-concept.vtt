@@ -1,0 +1,439 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.394
+Adam opens his shop app in the morning, and the list of orders is empty.
+
+00:00:06.094 --> 00:00:11.277
+Yesterday evening, the app got its first update since January, and the new page looks good.
+
+00:00:11.977 --> 00:00:16.540
+But one thousand and forty-two orders are gone, and he does not know who paid.
+
+00:00:17.240 --> 00:00:22.015
+The app runs in a container, and it kept the orders in a file in this container.
+
+00:00:22.715 --> 00:00:25.846
+A restart keeps this file, so all was well for months.
+
+00:00:26.546 --> 00:00:29.832
+The update threw the old container away, and the file with it.
+
+00:00:30.532 --> 00:00:34.959
+A volume is a place for data outside of the container, so the data stays.
+
+00:00:35.659 --> 00:00:40.861
+In this video, you keep data in a volume, replace a container, and connect two containers.
+
+00:00:43.061 --> 00:00:47.653
+Nina wrote this app. It is Nailbox, a small online shop for tools.
+
+00:00:48.353 --> 00:00:51.951
+She wants to see the fault, so she does the same on her laptop.
+
+00:00:52.651 --> 00:00:57.762
+First, docker build makes the image: a packed file with the app and all that it needs.
+
+00:00:58.962 --> 00:01:03.486
+Then docker run starts a container from it: one running copy of the app.
+
+00:01:04.586 --> 00:01:09.068
+Now she sends one order with the command curl: order ten forty-two, a hammer.
+
+00:01:09.768 --> 00:01:11.234
+The app answers: saved.
+
+00:01:11.934 --> 00:01:14.037
+She asks for the list, and the hammer is there.
+
+00:01:16.237 --> 00:01:21.344
+Now she stops the app and starts it again, with one command: docker restart.
+
+00:01:22.044 --> 00:01:25.345
+She asks for the list again, and the order is still there.
+
+00:01:26.445 --> 00:01:30.255
+The container only slept. It is the same container, with the same files.
+
+00:01:30.955 --> 00:01:35.645
+This was the life of the shop since January: many restarts, and no lost order.
+
+00:01:36.345 --> 00:01:39.360
+So all people in the shop believed that the orders were safe.
+
+00:01:41.560 --> 00:01:45.821
+An update is different. A new version comes as a new image.
+
+00:01:46.521 --> 00:01:50.588
+A container cannot change its image, so an update needs a new container.
+
+00:01:51.288 --> 00:01:56.347
+Nina does what the update did. The command docker rm removes the old container.
+
+00:01:57.047 --> 00:02:00.109
+Then she starts a new one from the image, with the same name.
+
+00:02:01.209 --> 00:02:04.342
+She asks for the list, and the answer is: no orders.
+
+00:02:05.542 --> 00:02:08.552
+No command gave an error, and order ten forty-two is gone.
+
+00:02:09.652 --> 00:02:12.659
+So a restart keeps the files, and a remove deletes them.
+
+00:02:14.859 --> 00:02:18.155
+A locker in a swimming pool works in the same way.
+
+00:02:18.855 --> 00:02:22.735
+You put your bag into a locker, you swim, and you come back.
+
+00:02:23.435 --> 00:02:24.815
+Your bag is still there.
+
+00:02:25.515 --> 00:02:30.955
+At noon you take your towel out, and you go for one more swim. Nothing is lost.
+
+00:02:31.655 --> 00:02:36.643
+But in the evening, the staff empty each locker for the guests of the next day.
+
+00:02:37.343 --> 00:02:40.538
+A bag that you forgot is not in the locker any more.
+
+00:02:42.738 --> 00:02:47.371
+So you do not keep a gold ring in the locker. You keep it in a safe at home.
+
+00:02:48.071 --> 00:02:51.436
+The locker is for one day, and the safe is for years.
+
+00:02:52.136 --> 00:02:56.244
+Tomorrow you get a different locker, and the ring is still in the safe.
+
+00:02:56.944 --> 00:03:02.135
+Each evening, the staff can empty all lockers, and you lose nothing important.
+
+00:03:02.835 --> 00:03:06.247
+The container is the locker, and the volume is the safe.
+
+00:03:08.447 --> 00:03:11.167
+Why was the file in the container? Look into it.
+
+00:03:11.867 --> 00:03:15.693
+A container starts from an image, and the image never changes.
+
+00:03:16.393 --> 00:03:20.531
+So Docker puts one thin, empty layer on top. This is the writable layer.
+
+00:03:22.031 --> 00:03:25.986
+Each file that the app writes goes into this layer, also the list of orders.
+
+00:03:27.086 --> 00:03:31.667
+Two containers can use the same image, but each one has a writable layer of its own.
+
+00:03:32.967 --> 00:03:35.961
+When Docker removes a container, it deletes this layer too.
+
+00:03:37.261 --> 00:03:42.761
+The command docker diff shows what is in the layer: here, one new file, orders.txt.
+
+00:03:44.961 --> 00:03:48.158
+The orders need a place that lives longer than a container.
+
+00:03:48.858 --> 00:03:54.268
+This place is a volume: a folder that Docker keeps outside of all containers.
+
+00:03:55.768 --> 00:03:58.922
+A volume has a name, and it belongs to no container.
+
+00:04:00.022 --> 00:04:02.779
+You can remove the container, and the volume stays.
+
+00:04:03.979 --> 00:04:06.885
+You can start a new container, and give it the same volume.
+
+00:04:08.085 --> 00:04:11.650
+Docker deletes a volume with a name only when you give the order.
+
+00:04:13.850 --> 00:04:17.945
+But how does an app reach a folder that is outside of its container?
+
+00:04:18.645 --> 00:04:23.043
+The volume gets a place in the container: a folder, for example /data.
+
+00:04:24.243 --> 00:04:25.729
+This connection is a mount.
+
+00:04:27.229 --> 00:04:32.555
+The app writes into /data as into each other folder, and the file lands in the volume.
+
+00:04:33.855 --> 00:04:36.879
+A file in a different folder still lands in the writable layer.
+
+00:04:38.079 --> 00:04:42.857
+In a command, you write two names: first the volume, then a colon, then the folder.
+
+00:04:45.057 --> 00:04:49.039
+Nina changes the shop. The orders move from the file into a database.
+
+00:04:49.739 --> 00:04:54.927
+Why not only a file in the volume? Two orders can come in the same second.
+
+00:04:55.627 --> 00:05:00.600
+In a file, the second one can write over the first one. A database takes them one after the other.
+
+00:05:01.900 --> 00:05:07.062
+She takes Redis, a small and fast database. Many real shops take Postgres.
+
+00:05:07.762 --> 00:05:10.995
+First she makes the volume. It gets the name nailbox data.
+
+00:05:12.195 --> 00:05:14.461
+Then she starts Redis in a container of its own.
+
+00:05:15.161 --> 00:05:20.619
+The option -v mounts the volume at /data, because Redis writes its files there.
+
+00:05:21.919 --> 00:05:26.292
+The last words of the command tell Redis to write each change to its file at once.
+
+00:05:27.392 --> 00:05:31.527
+Without them, Redis keeps new orders in memory first, and a sudden stop loses them.
+
+00:05:33.727 --> 00:05:39.542
+Now the shop is two containers: Nailbox and Redis. Nailbox must find the database.
+
+00:05:40.242 --> 00:05:43.187
+One setting tells Nailbox the address of the database.
+
+00:05:43.887 --> 00:05:48.341
+Nina removes the old Nailbox, and starts it again with the address localhost.
+
+00:05:49.041 --> 00:05:52.046
+On her laptop, this word means: this computer.
+
+00:05:52.746 --> 00:05:57.016
+She asks for the orders, and the app says: no database at localhost.
+
+00:05:58.116 --> 00:06:00.937
+In a container, localhost means only this container.
+
+00:06:02.337 --> 00:06:04.903
+And the container of Nailbox has no Redis in it.
+
+00:06:07.103 --> 00:06:10.625
+The two containers need a line between them: a container network.
+
+00:06:11.725 --> 00:06:14.389
+It is a private network that Docker makes on your computer.
+
+00:06:15.689 --> 00:06:20.894
+Containers in this network can talk to each other. Containers of other networks cannot come in.
+
+00:06:22.194 --> 00:06:25.042
+With one command, Nina makes the network nailbox net.
+
+00:06:25.742 --> 00:06:29.906
+With a second command, docker network connect, she puts Redis into it.
+
+00:06:31.006 --> 00:06:35.551
+Redis needs no open port on the laptop, because only Nailbox talks to it.
+
+00:06:37.751 --> 00:06:41.575
+Each container in the network has an address: a row of numbers.
+
+00:06:42.275 --> 00:06:46.723
+But a new container can get a different address, so Nina does not write numbers.
+
+00:06:47.423 --> 00:06:50.895
+In a network that you make, Docker also keeps a list of names.
+
+00:06:52.095 --> 00:06:55.905
+The name of the container is its name in the network, here redis.
+
+00:06:57.205 --> 00:07:01.544
+Nailbox asks for redis, and Docker answers with the address of today.
+
+00:07:02.844 --> 00:07:07.251
+The default network of Docker has no such list. So make a network for each app.
+
+00:07:09.451 --> 00:07:14.883
+Nina removes the container of Nailbox. This is no loss now, because it keeps nothing.
+
+00:07:15.583 --> 00:07:18.450
+She starts it again, and two parts of the command are new.
+
+00:07:19.150 --> 00:07:21.635
+The first one puts Nailbox into the network.
+
+00:07:22.735 --> 00:07:25.831
+The second one gives the name of the database: redis.
+
+00:07:26.931 --> 00:07:30.313
+She asks for the list, and the answer is: no orders.
+
+00:07:31.013 --> 00:07:35.695
+This time, the answer is good news. It comes from the database, and the database is new.
+
+00:07:37.895 --> 00:07:40.752
+Now order ten forty-two comes again. Follow it.
+
+00:07:41.452 --> 00:07:44.917
+Nina sends it to Nailbox, through the open port of the laptop.
+
+00:07:46.017 --> 00:07:48.860
+Nailbox sends it over the network to the name redis.
+
+00:07:49.960 --> 00:07:52.869
+Redis takes the order and writes it to /data.
+
+00:07:53.969 --> 00:07:57.840
+And /data is the mount, so the order lands in the volume.
+
+00:07:59.240 --> 00:08:02.489
+The two containers keep nothing that the shop must not lose.
+
+00:08:04.689 --> 00:08:08.868
+Then the hard test. Nina removes the container of the database.
+
+00:08:09.968 --> 00:08:13.797
+She asks for the list, and the app says: no database at redis.
+
+00:08:14.497 --> 00:08:18.330
+For the shop, this is a real fault: no customer can order now.
+
+00:08:19.030 --> 00:08:23.474
+But look at the volume. The command docker volume ls still shows it.
+
+00:08:24.574 --> 00:08:26.980
+The container is gone, and the data is not.
+
+00:08:29.680 --> 00:08:34.342
+She starts a new Redis: the same name, the same network, the same volume.
+
+00:08:35.542 --> 00:08:37.893
+She asks for the list one more time.
+
+00:08:38.593 --> 00:08:41.383
+Order ten forty-two is there: one hammer.
+
+00:08:42.683 --> 00:08:45.203
+The container is new, and the volume is the old one.
+
+00:08:45.903 --> 00:08:50.659
+Nina did not touch Nailbox. It asks for the name redis, and the name is the same.
+
+00:08:52.859 --> 00:08:57.483
+Now the orders live longer than a container. But they still have only one place.
+
+00:08:58.183 --> 00:09:03.528
+The volume is on the disk of one computer. When this disk dies, the orders die too.
+
+00:09:04.628 --> 00:09:08.760
+And a wrong delete in the app deletes the orders in the volume too.
+
+00:09:09.460 --> 00:09:14.669
+So Nina makes a backup. She stops Redis first, so that no file changes.
+
+00:09:15.369 --> 00:09:19.875
+Then a small helper container mounts two things: the volume, and her own folder.
+
+00:09:21.175 --> 00:09:26.127
+It packs the volume into one file, orders.tgz, and then it goes away.
+
+00:09:27.227 --> 00:09:29.047
+This file belongs on a different computer.
+
+00:09:31.247 --> 00:09:35.300
+A backup is only good when you can get the data back. So she tries it.
+
+00:09:36.000 --> 00:09:39.876
+She removes the container, and this time she also removes the volume.
+
+00:09:40.976 --> 00:09:43.080
+Now the order is really gone from Docker.
+
+00:09:43.780 --> 00:09:48.072
+She makes a new, empty volume, and a helper container unpacks the file into it.
+
+00:09:49.372 --> 00:09:52.725
+She starts Redis again, with the same command as before.
+
+00:09:53.424 --> 00:09:56.838
+The list shows order ten forty-two. The backup works.
+
+00:09:59.438 --> 00:10:02.442
+Do you need all this for each app? Ask three questions.
+
+00:10:03.142 --> 00:10:08.289
+Does the app write nothing that you must keep? A page or a calculator is like this.
+
+00:10:08.989 --> 00:10:13.463
+Then you need no volume, and you can throw the container away at any time.
+
+00:10:14.163 --> 00:10:17.468
+Does it write files or run a database, on one computer?
+
+00:10:18.168 --> 00:10:23.245
+Then use a volume. For a small app, a volume with one file is enough.
+
+00:10:23.945 --> 00:10:25.603
+Does a company live from this data?
+
+00:10:26.303 --> 00:10:30.942
+Then many teams rent a database in a cloud, and the cloud makes the backups.
+
+00:10:33.142 --> 00:10:35.189
+Some rules keep your data safe.
+
+00:10:35.889 --> 00:10:40.669
+Give each volume a name, because Docker gives it a long random one if you do not.
+
+00:10:41.369 --> 00:10:46.266
+Remove a container one time before the first customer comes, because then you see what is lost.
+
+00:10:46.966 --> 00:10:50.359
+Copy the volume to a different computer, and test the way back.
+
+00:10:51.059 --> 00:10:55.163
+Do not trust a restart as a test, because a restart keeps all files.
+
+00:10:55.863 --> 00:11:00.969
+Do not type a volume name from memory, because a wrong name gives you a new, empty volume.
+
+00:11:01.669 --> 00:11:06.547
+And do not write addresses into settings. Use the name, because addresses change.
+
+00:11:08.747 --> 00:11:12.525
+Look at the update of Adam one more time, now with a volume.
+
+00:11:13.225 --> 00:11:17.733
+In the evening, the old container of Nailbox goes, and the new version comes.
+
+00:11:18.433 --> 00:11:20.605
+The new page looks good, as before.
+
+00:11:21.305 --> 00:11:26.259
+In the morning, Adam opens the app, and it shows one thousand and forty-two orders.
+
+00:11:27.359 --> 00:11:29.421
+They were never in the container that went away.
+
+00:11:30.121 --> 00:11:33.660
+A container is made to be thrown away. Its data is not.
+
+00:11:35.860 --> 00:11:37.131
+Now look at your own computer.
+
+00:11:37.831 --> 00:11:41.191
+The command docker volume ls shows your volumes.
+
+00:11:41.891 --> 00:11:46.219
+Then take one container that writes data, and look at it with docker inspect.
+
+00:11:46.919 --> 00:11:52.044
+Nailbox shows an empty list: no mount. This is correct, because it keeps nothing.
+
+00:11:53.144 --> 00:11:56.718
+Redis shows its volume and the folder /data.
+
+00:11:57.818 --> 00:12:02.739
+If your database shows an empty list, copy its data out before you remove the container.
