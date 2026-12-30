@@ -60,7 +60,7 @@
     var F1 = k.file(150, 512, 'compose.yaml', { on: 5, off: 6, now: ['5@files'], wait: '@files' }, { w: 330 }), F2 = k.file(560, 512, 'compose.loki.yaml', { on: 5, off: 6, now: ['5@files'], wait: L(5, '@files', 0) + 200 }, { w: 330 });
     s += p(A.sheet(96, 396, 1088, 246), { on: 0, off: 6 }) + p(big(640, 534, 'What runs already', 48), { on: 0, off: 4 }) + p(big(640, 534, 'What is new', 48, '#8A5210'), { on: 4, off: 5, wait: '@new' }) + p(big(150, 470, 'Compose can read both', 40, '#1F4C9A', 'start'), { on: 5, off: 6, wait: '@read' }) + F1.s + F2.s;
     s += T.s;
-    s += T.t('t16a', 0, '$ docker compose -f compose.yaml \\', { on: 6, now: ['6@option'] }, 260, 42) + T.t('t16b', 1, '  -f compose.loki.yaml up -d --wait', { on: 6, now: ['6@second'] }, 1900, 42) + T.l(2, ' Container campus-logs-alloy-1 Healthy', { on: 7, wait: '@command' });
+    s += T.t('t16a', 0, '$ docker compose -f compose.yaml \\', { on: 6, now: ['6@option'] }, 260, 42) + T.t('t16b', 1, '  -f compose.loki.yaml up -d --wait', { on: 6, now: ['6@second'], wait: 1840 }, 1900, 42) + T.l(2, ' Container campus-logs-alloy-1 Healthy', { on: 7, wait: '@command' });
     s += T.l(3, '$ curl localhost:3100/ready', { on: 8, now: ['8@asks'], wait: '@asks' }) + T.l(4, 'ready', { on: 8, wait: '@it' }) + p(k.tick(196, T.y(4)), { on: 8, wait: '@it' }) + A.clock(970, 496, 'about 16 s', { on: 8, wait: '@then' }, 23);
     return k.typed({ s: s, dy: 0 }, 8);
   };

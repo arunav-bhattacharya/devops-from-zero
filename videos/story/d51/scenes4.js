@@ -77,7 +77,7 @@
   // step 18: the frozen store and the three answers
   S[18] = function () {
     k.dir = 'bookshop-watch';
-    var s = '', T = A.term(96, 456, 620, 186, { on: 2, now: [], wait: 0 }), RX = 740, RW = 444, cy = function (i) { return 104 + i * 100; }, val = function (i, q, o, c) { return part(big(RX + RW - 24, cy(i) + 53, q, 31, c, 'end'), KP(Object.assign({ now: [] }, o))); };
+    var s = '', T = A.term(96, 450, 620, 194, { on: 2, now: [], wait: 0 }), RX = 740, RW = 444, cy = function (i) { return 104 + i * 100; }, val = function (i, q, o, c) { return part(big(RX + RW - 24, cy(i) + 53, q, 31, c, 'end'), KP(Object.assign({ now: [] }, o))); };
     s += [0, 1, 2].map(function (i) { return A.shop(96 + i * 212, 104, 196, 76, ['shop', 'shop2', 'shop3'][i], { on: 0, now: ['4@orders'] }, { fs: 22 }); }).join('');
     var rd = function (st, o) { return part('<rect class="hl" x="233" y="333" width="346" height="104" rx="16"/>' + k.crate(240, 340, 332, 90, 'Redis', { sign: 'redis', fs: 26, state: st === 'ice' ? 0 : st, c: st === 'ice' ? '#8FC3DC' : '#5F7FA8' }) + (st === 'ice' ? '<g class="own"><rect x="516" y="362" width="38" height="46" rx="9" fill="#fff"/><path d="M528,374 v22 M542,374 v22" stroke="#2C6E8E" stroke-width="6" stroke-linecap="round"/></g>' : ''), KP(o)); };
     s += rd(0, { on: 0, off: '2@freezes', now: ['2@store'] }) + rd('ice', { on: 2, off: '7@run', now: ['2@freezes'], wait: '@freezes' }) + rd('new', { on: 7, now: ['7@store'], wait: '@run' });

@@ -12,5 +12,6 @@ Q=$(printf '%q ' "$@")
 "${S[@]}" $H "cd $D && export PATH=/opt/homebrew/bin:\$PATH CV_JOBS=${FAR_JOBS:-10} NODE_PATH=\$HOME/.cache/explainer-video/node_modules && nice -n ${FAR_NICE:-4} caffeinate -is python3 build/engine/engine/cv.py videos/story/$id $Q" 2>&1 | sed -E "s#/Users/[a-z]+/$D#$PWD#g; s#/Users/[a-z]+/#~/#g"; c=${PIPESTATUS[0]}; [ "$c" = 255 ] && exit 255
 cp "${W[@]}" "$H:$D/build/story/$id/" "build/story/$id/" || exit 255
 case " $* " in *" publish "*) cp "$H:$D/redo/web/video/story/$id-*" redo/web/video/story/ && "${S[@]}" $H "rm -rf $D/build/story/$id/part $D/build/story/$id/$id-concept.mp4 $D/redo/web/video/story/$id-concept.*" || exit 255;; esac
+case " $* " in *" signs "*) cp "$H:$D/videos/story/$id/parts-cues.js" "videos/story/$id/" || exit 255;; esac      # signs.txt -> parts-cues.js
 case " $* " in *" record "*) cp "$H:$D/videos/story/checks/$id.txt" videos/story/checks/ || exit 255;; esac
 exit "$c"

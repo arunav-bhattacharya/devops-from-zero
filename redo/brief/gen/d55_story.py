@@ -207,7 +207,7 @@ step("The line that is missing",
      "The log does not repair the fault. But without the log, nobody finds it.",
      more={2: .7, 3: .6})
 
-step("How does the same payment go through only one time?",
+step("How is a payment taken only one time?",
      "Left the shop in its two versions, right the payment service with an empty list. A request flies from version 1.4 to the service: €48.00 and “number 4711”; the money is taken, and 4711 goes into the list. The same request flies from version 1.5; the service finds 4711 in its list, and takes nothing, green. At “key” the word “number” on both requests turns into “key”. At “new number” a small red strip: with a new number at each try, €48 and €48. At “did not send” the red words: the shop sent no key.",
      "How can the shop repair this? Version one point five does not know what the old one did.",
      "But the payment service was there both times. It can know it, if each request brings a number.",

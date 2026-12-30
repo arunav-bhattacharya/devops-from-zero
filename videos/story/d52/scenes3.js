@@ -24,7 +24,7 @@
   S[8] = function () {
     var s = '', e = A.ide(96, 104, 1088, 384, 'prometheus/alarms/bookshop.yml', { on: 0 }, 34), R = RULE(0), N = [['1@behind', '1@name'], ['1@expr'], ['1@query', '5@old'], ['1@query', '5@old'], ['7@for'], [], ['2@severity', '3@page'], [], ['4@summary']];
     s += e.s + R.map(function (q, i) { return e.l(i, 5 + i, q, { on: 0, now: N[i] }); }).join('');
-    var tg = function (i, q, o, c) { return p(text(1160, e.y(i) + 8, q, { a: 'end', s: 'font-weight:650;fill:' + (c || '#9CC4FF') }), o); };
+    var tg = function (i, q, o, c) { return p(text(i === 3 ? 1120 : 1160, e.y(i) + 8, q, { a: 'end', s: 'font-weight:650;fill:' + (c || '#9CC4FF') }), o); };
     s += tg(0, 'the name', { on: 1, off: 5, wait: '@name' }) + tg(1, 'the query', { on: 1, off: 5, wait: '@query' }) + tg(3, 'the old names', { on: 5, wait: '@old' }, '#F4A79A') + tg(4, 'still open', { on: 7, wait: '@open' });
     s += p(A.sheet(96, 508, 350, 134) + k.known('pager', 146, 556, 60) + text(192, 548, 'page', { s: 'font-size:28px;font-weight:700' }) + text(192, 580, 'call a person now', { s: 'font-size:22px' }), { on: 3, off: 6, now: ['3@page'], wait: '@page' }) + p(k.tick(410, 540) + text(192, 618, 'this rule', { s: A.b(A.GRN, 22) }), { on: 3, off: 6, wait: '@page' }) + p(A.sheet(465, 508, 350, 134) + k.known('ticket-list', 515, 556, 60) + text(561, 548, 'ticket', { s: 'font-size:28px;font-weight:700' }) + text(561, 580, 'read it in the morning', { s: 'font-size:22px' }), { on: 3, off: 6, now: ['3@ticket'], wait: '@ticket' });
     // a label: a name and a value

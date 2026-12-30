@@ -6,6 +6,7 @@
 
   S[11] = function () {
     var s = '', PY = 222, LB = [['python', 'Flask', 'Takes a request', '@take'], ['network', 'requests', 'Sends a request', '@send'], ['redis', 'redis', 'Writes to the store', '@write']], X = function (i) { return 118 + i * 236; };
+    s += part('<rect class="own" x="96" y="106" width="420" height="92" rx="14" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2.4" stroke-dasharray="9 8"/>' + LG.tx(306, 162, 'All this by hand?', 26, INK, 650, 'middle'), KP({ on: 0, off: '1@opentelemetry', now: [] })) + t.who('Max', 6, 140, 1.0, { on: 0, off: 2, now: [] });
     s += k.duoI('opentelemetry', 96, 106, 420, 'OpenTelemetry', 'An open standard', { on: 1, now: ['1@opentelemetry'], wait: '@opentelemetry' }, {}, { on: 2, wait: '@open' });
     [['trace', 'Traces', '@traces', 0], ['metric', 'Metrics', '@metrics', 1], ['log', 'Logs', '@logs', 2]].forEach(function (q) { s += TR.fact(q[0], 552 + q[3] * 214, 122, 204, q[1], { on: 2, now: ['2' + q[2]], wait: q[2] }); });
     s += TR.panel('tickets', 'The ticket service', 96, PY, 740, 318, { on: 3, now: ['3@ticket', '5@code'], wait: 0 }, { fill: '#F1F6FE' });

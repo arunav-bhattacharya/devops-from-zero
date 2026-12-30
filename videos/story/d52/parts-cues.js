@@ -13,7 +13,7 @@ KIT.cues = {"2": [[1, "full", "bad", "full since Saturday", 0], [6, "nothing", "
  "13": [[1, "person", "bad", "nobody", 0], [3, "place", "good", "in one place", 0], [4, "address", "look", "alertmanager:9093", 0]],
  "14": [[1, "receiver", "look", "A receiver", 0], [3, "labels", "look", "reads the labels", 0], [4, "page", "look", "severity=page", 0], [6, "answer", "good", "=pager", 0]],
  "15": [[2, "five", "bad", "95 of 100 MB", 0], [4, "firing", "look", "firing, after two minutes", 0], [5, "message", "good", "message, 30 seconds later", 0], [8, "high", "look", "=< 1.00", 0]],
- "16": [[2, "two", "bad", "CopyDown##2", 0], [3, "thirty", "look", "30 seconds", 0], [4, "one", "good", "one message, 2 alarms", 0], [6, "still", "good", "1 message", 0], [7, "often", "look", "How often?", 0]],
+ "16": [[2, "two", "bad", "CopyDown##2", 0], [3, "thirty", "look", "30 seconds", 0], [4, "one", "good", "one message, 2 alarms", 0], [6, "still", "good", "=still", 0], [7, "often", "look", "How often?", 0]],
  "17": [[1, "away", "look", "two copies are away", 0], [3, "pause", "look", "until 20:30", 0], [4, "no", "look", "no message", 0], [5, "calls", "good", "DiskAlmostFull", 0], [6, "itself", "good", "is gone", 0]],
  "18": [[1, "changes", "bad", "Some day: another name", 0], [1, "stops", "bad", "Or: the program stops", 0], [2, "no", "bad", "no rows", 0], [3, "absent", "look", "absent(...)", 0], [4, "one", "look", "1 row", 0], [5, "row", "good", "{mountpoint=\"/orders\"}  1", 0], [7, "first", "good", "Day 1", 0]],
  "19": [[2, "without", "bad", "the change is gone", 0], [3, "keeps", "good", "The cluster keeps its objects", 0], [4, "not", "bad", "reads files, not objects", 0], [5, "operator", "look", "Operator", 0], [6, "makes", "good", "bookshop.yml", 0]],

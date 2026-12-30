@@ -36,3 +36,6 @@ After each change of a box: `redo/tools/copybox.cjs` takes the text of the copy 
 - One table of sounds: `say` in videos/story/cv.json, 134 words for all films (docs/stories/reading/part-6.md has the list). A word of one lesson stands in the story of this lesson. The approved d38 gets the same text for the voice as before (its own `kubectl` = `kubectl`). Listen to d38 step 17, sentence 6: if its "kubectl" sounds different from "cube control" in the other films, record this one sentence again.
 - All 83 new scripts had their language reading (docs/stories/reading/part-1.md to part-6.md; d68 and d82 with their fresh check), and all captions show names and options as a person types them.
 - The order: `redo/tools/cuecheck.sh` (0 faults), then `cv.py videos/story/<id> voice time`, then the movements that the notes of each lesson name in `## Film`, then `slides` and the record, then the render.
+
+## Before the launch: the full sound check
+Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/audio/hear.py, CV_HEAR 3), so that the voice has the computer. When the last voice is recorded: `CV_HEAR=1`, the full `listen` for each film that was rendered after that time (the log says "words heard" with fewer words than the film has), and the 1 back into hear.py.

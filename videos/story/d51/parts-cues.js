@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[2, "good", "good", "Looks good", 0], [3, "ninety", "look", "90,000 orders", 0], [5, "wrong", "bad", "How many since the start?", 0], [6, "another", "look", "Orders for each minute", 0]],
  "3": [[3, "five", "look", "5 each second", 0], [3, "right", "good", "300 orders for each minute", 0]],
- "4": [[2, "number", "bad", "8,000##1", 0], [5, "speed", "look", "Your speed", 0]],
+ "4": [[2, "number", "bad", "#n4", 0], [5, "speed", "look", "Your speed", 0]],
  "5": [[3, "speed", "look", "Steps in one minute", 0], [5, "nobody", "bad", "Nobody asks for this", 0]],
  "6": [[5, "newest", "look", "Newest value", 0], [6, "nothing", "good", "Changes nothing", 0]],
  "7": [[2, "only", "good", "1 row", 0], [4, "dot", "look", "any one character", 0], [6, "no", "look", "no rows", 0], [7, "trouble", "bad", "no rows", 0]],

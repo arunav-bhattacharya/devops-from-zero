@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"2": [[5, "percent", "bad", "95 %", 0]],
+KIT.cues = {"2": [[5, "five", "bad", "5 % free", 0]],
  "4": [[2, "again", "look", "Post worker", 0]],
  "7": [[2, "file", "look", "Log files", 0]],
  "9": [[8, "leave", "good", "Leave the node", 0]],

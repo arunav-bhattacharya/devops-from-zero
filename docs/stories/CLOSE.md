@@ -31,3 +31,4 @@ One picture command of yours at a time. No git, no deploy, no pkill. Report at t
 - "CHECK weak match" in the time log: the voice says all the words, but the word times in this sentence can be wrong by more than a second. Look at its cues in `motion`.
 - FAULT with "walk 6 to 9 s": a copy that still starts at the end of its sentence (`N.copyTo` in `videos/story/drain.js`, 5 seconds). `videos/story/d78/parts-start.js` makes its bar shorter; copy it to the film (d82 uses drain.js too).
 - `redo/tools/gocheck.cjs <id>`: starts each movement and names one that waits for a word that its sentence does not have.
+- A broken letter (a small smear) in `slides` or `motion` is a fault of the check picture only: there the graphics chip draws the letters. In the film the processor draws them. Two full renders of d41 are equal in 1,438 frames (`redo/tools/filmdiff.py`). Make the picture again to be sure.
