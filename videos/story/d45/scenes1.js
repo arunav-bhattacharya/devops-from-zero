@@ -55,8 +55,8 @@
 
   S[6] = function () {
     k.dir = 'bookshop-chart'; var s = '', X = [96, 652], W = 532, off = { off: 5 }, o = function (q) { return Object.assign({}, q, off); }, i;
-    s += part('<g class="own"><rect x="530" y="96" width="220" height="38" rx="12" fill="#46536C"/></g>' + tx(640, 122, 'Before Helm', 23, 'middle', 700, '#fff'), KP(o({ on: 1, now: [], wait: '@before' })));
-    [['Test shop', 1, '@second', '1@shop', ['1@tests']], ['Production', 2, '@real', '2@production', ['2@production']]].forEach(function (q, n) { s += H.field(X[n], 330, W, 310, o({ on: q[1], now: q[4], wait: q[2] }), { c: '#EEF4FF', s: '#326CE5' }) + H.say(X[n] + 22, 368, q[0], 26, o({ on: q[1], wait: q[2] }), 0, 0, 700); });
+    s += part('<g class="own"><rect x="530" y="96" width="220" height="38" rx="12" fill="#46536C"/></g>' + tx(640, 122, 'Before Helm', 23, 'middle', 700, '#fff'), KP(o({ on: 1, now: [], wait: 0 })));
+    [['Test shop', 1, '@second', '1@shop', ['1@tests']], ['Production', 2, '@real', '2@production', ['2@production']]].forEach(function (q, n) { s += H.field(X[n], 330, W, 310, o({ on: 0, now: q[4] }), { c: '#EEF4FF', s: '#326CE5' }) + H.say(X[n] + 22, 368, q[0], 26, o({ on: q[1], wait: q[2] }), 0, 0, 700); });
     s += part(H.crowd(X[0] + 330, 346, 3, 3, 38, '#5F7D70') + tx(X[0] + 508, 376, 'Team', 22, 'end', 600), KP(o({ on: 2, now: [], wait: '@team' }))) + part(H.crowd(X[1] + 214, 342, 14, 28, 21, '#3A5C94'), KP(o({ on: 2, now: [], wait: '@customers' })));
     s += H.box('t6', X[0] + 176, 440, 180, 130, o({ on: 4, now: ['4@one'], wait: '@test' }), { pw: 116 }); for (i = 0; i < 6; i++) s += H.box('p6' + i, X[1] + 16 + i % 3 * 170, 402 + Math.floor(i / 3) * 116, 160, 104, o({ on: 4, now: ['4@six'], wait: L(4, '@six', 0) + i * 90 }), { pw: 112 });
     s += H.say(X[0] + 266, 616, '1 copy is enough', 24, o({ on: 4, wait: '@one' }), 0, 'middle', 700);

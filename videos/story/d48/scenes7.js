@@ -4,7 +4,7 @@
 
   S[29] = function () {
     var s = '', Y = 104, H = 542, F = [[96, 300, 'Build', '@build', '#F3F6FC', '#8DA3C4'], [416, 372, 'Choose', '@choose', '#FBF5EC', '#CDB07B'], [808, 376, 'Run', '@run', '#EEF4FF', '#326CE5']];
-    F.forEach(function (f, i) { var o = { on: 1, now: ['1' + f[3]], wait: f[3] }; s += k.field(f[0], Y, f[1], H, o, { c: f[4], s: f[5] }) + k.num(f[0] + 34, Y + 32, i + 1, o) + O.words(f[0] + 60, Y + 41, f[2], o, { z: 26, w: 700 }); });
+    F.forEach(function (f, i) { var o = { on: 1, now: ['1' + f[3]], wait: f[3] }; s += k.field(f[0], Y, f[1], H, { on: 0, now: ['1' + f[3]] }, { c: f[4], s: f[5] }) + k.num(f[0] + 34, Y + 32, i + 1, o) + O.words(f[0] + 60, Y + 41, f[2], o, { z: 26, w: 700 }); });
     var it = function (n, x, yy, a, o, z) { return part('<rect class="hl" x="' + (x - 76) + '" y="' + (yy - 40) + '" width="152" height="104" rx="18"/>' + k.known(n, x, yy, z || 60) + tx(x, yy + 54, a, 21, 'middle', 650), KP(o)); }, ch = function (x, yy, v, o) { return part(O.chip(x, yy, v, 36, { a: 'middle' }), KP(o)); };
     // build
     s += it('source', 170, 212, 'Code', { on: 2, now: ['2@code'], wait: '@machine' }) + it('pipeline', 322, 212, 'Machine', { on: 2, now: ['2@machine'], wait: '@machine' }) + O.wire('M208,212 H262', [278, 212], { on: 2, wait: '@machine' });

@@ -7,6 +7,7 @@
     var s = '', X = 400, W = 784, y = function (i) { return 180 + i * 34; }, cm = function (i, q, o, b) { return t.cmd(X + 12, y(i), W - 24, q, Object.assign({ now: [] }, o), b); }, BY = 372, BH = 268, off5 = { on: 2, off: 4 };
     s += t.who('Sam', 236, 320, 2.1, { on: 0, now: ['1@sam'] }) + k.time43(161, 424, '22:05', { on: 0, now: [] });
     s += t.term(X, 112, W, 242, 'Sam’s terminal', { on: 1, now: [], wait: '@shop' });
+    s += t.cmd(X + 12, y(0), W - 24, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">bookshop-shop</tspan> <tspan fill="#E9EBEE">█</tspan>', { on: 1, off: 2, now: [], wait: '@shop' });
     s += t.typ('t2', X + 12, y(0), W - 24, '$ kubectl get pods -l app=bookshop', { on: 2, off: 4, now: ['2@command'], wait: 0 }, L(2, '@command', 0) - 100, 46);
     s += cm(1, 'NAME                        READY   STATUS             RESTARTS', { on: 2, off: 4, wait: '@copies' });
     [['56nxt', 'Running           ', 3], ['7frzs', 'CrashLoopBackOff  ', 2], ['fzwdz', 'CrashLoopBackOff  ', 2]].forEach(function (q, i) { s += cm(2 + i, 'bookshop-548b65cccb-' + q[0] + '   ' + k.RED('0/1') + '     ' + q[1] + ' ' + q[2], { on: 2, off: 4, now: ['3@none'], wait: '@copies' }); });

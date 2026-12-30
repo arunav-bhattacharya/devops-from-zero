@@ -7,7 +7,7 @@
   S[14] = function () {
     k.dir = 'bookshop-places';
     var s = '', R = [118, 232, 346], ed = function (Y, place, n, w, now) { return k.edit(446, Y, 738, 178, 'overlays/' + place + '/kustomization.yaml', [[6, y('images'), {}, '', 0], [7, '  - ' + y('name', D.s('localhost:5001/bookshop')), {}, '', 1], [8, '    ' + y('newTag', D.s('1.4.2')), { off: '4@place' }, '', 2], [8, '    ' + y('newTag', D.s('1.4.2')), { on: 4, wait: '@place' }, 'del', 2], [8, X.dg('6bb11f', '1.4.2').replace(/ <tspan fill="#8E9BB3">.*/, ''), { on: 4, off: '6@adds', wait: '@digest', now: ['4@digest', '5@digest'] }, 'add', 3], [8, X.dg('6bb11f', '1.4.2'), { on: 6, wait: '@adds', now: ['6@version'] }, 'add', 3]], { on: n, now: now, wait: w }, { pitch: 29 }); };
-    s += O.side('git', 96, 104, 330, 358, 'Git', { on: 1, now: ['1@git'], wait: '@git' });
+    s += O.side('git', 96, 104, 330, 358, 'Git', { on: 0, now: ['1@git'] });
     [['base', 'What both share', 2, '@base', '@share', []], ['overlays/test', 'For the test', 3, '@overlay', '@differences', ['5@test']], ['overlays/prod', 'For production', 3, '@overlay', '@differences', ['4@overlays']]].forEach(function (q, i) { s += k.duoI('source', 108, 158 + i * 100, 306, q[0], q[1], { on: q[2], now: [q[2] + q[3]].concat(q[5]), wait: q[3] }, { c: 'k', s: 'font-size:21px' }, { on: q[2], wait: q[4] }); });
     s += ed(104, 'test', 3, '@image', ['3@image']) + ed(290, 'prod', 3, '@image', ['3@image']);
     s += O.words(1160, 272, 'Runs in the test', { on: 5, wait: '@runs' }, { a: 'end', z: 21, c: '#C9B4FF' }) + O.words(1160, 456, 'For people', { on: 6, wait: '@note' }, { a: 'end', z: 21, c: '#C3CDDE' });

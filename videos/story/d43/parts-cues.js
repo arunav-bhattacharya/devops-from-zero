@@ -6,7 +6,7 @@ KIT.cues = {"2": [[4, "oomkilled", "bad", "OOMKilled", 0], [7, "no", "look", "No
  "6": [[1, "none", "bad", "No place", 0], [2, "border", "good", "Has its place", 0], [4, "room", "good", "Much room", 0], [6, "kills", "bad", "kills the copy", 0]],
  "7": [[2, "moment", "look", "Highest: 110", 0], [4, "not", "bad", "It does not count", 0], [5, "goes", "bad", "260 Mi", 0]],
  "8": [[2, "much", "bad", "150 : 2 = 75 for each", 0], [4, "dies", "bad", "White page", 0], [6, "nothing", "good", "60 seconds: nothing falls", 0], [6, "dead", "bad", "White page", 0]],
- "9": [[3, "quarter", "look", "One quarter", 0], [5, "five", "look", "2 × 250 = 500", 0], [6, "letter", "look", "= 500 parts", 0]],
+ "9": [[3, "quarter", "look", "One quarter", 0], [5, "five", "look", "2 × 250 = 500", 0], [6, "letter", "look", "500 parts", 0]],
  "10": [[4, "turn", "good", "A turn can wait: no copy dies", 0], [5, "two", "bad", "2 or 3 s", 0]],
  "11": [[5, "keeps", "look", "The part that a server keeps free", 0], [7, "pending", "bad", "No server has 900 free", 0]],
  "12": [[1, "not", "bad", "The copy runs, but it cannot serve", 0], [4, "fault", "good", "Nobody sees a fault", 0], [5, "starts", "good", "No new start: 0 restarts", 0]],

@@ -28,3 +28,6 @@ One picture command of yours at a time. No git, no deploy, no pkill. Report at t
 - A result that shows before its command; a thing that vanishes while the voice still speaks about it.
 - **A typed command that does not move:** `t.typ` needs `k.typed(drawing, number of its sentences)` in the same step, and the number must reach its sentence. Without it, the full command stands there at once, with no error. `redo/tools/typedcheck.cjs <id>` names it, and signs that cross the edge of a card (such a sign looks like a badge and is good; look only if it covers something).
 - A cross or a tick on a question, or a green tick on a blocked call.
+- "CHECK weak match" in the time log: the voice says all the words, but the word times in this sentence can be wrong by more than a second. Look at its cues in `motion`.
+- FAULT with "walk 6 to 9 s": a copy that still starts at the end of its sentence (`N.copyTo` in `videos/story/drain.js`, 5 seconds). `videos/story/d78/parts-start.js` makes its bar shorter; copy it to the film (d82 uses drain.js too).
+- `redo/tools/gocheck.cjs <id>`: starts each movement and names one that waits for a word that its sentence does not have.

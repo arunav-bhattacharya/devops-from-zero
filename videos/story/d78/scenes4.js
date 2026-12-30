@@ -16,7 +16,7 @@
     s += ['z24xc', 'ctpws'].map(function (q, i) { return T.l(2 + i, 'evicting pod default/orders-...-' + q, { on: 4, now: ['4@evictions'], wait: '@evictions' }) + T.l(4 + i, 'pod/orders-...-' + q + ' evicted', { on: 5, wait: '@now' }); }).join('');
     s += part(F.fl('f13', { y: 354, h: 292, asks: 2, askW: 250, askT: ['May z24xc leave?', 'May ctpws leave?'], copies: [[0, 0, 'ctpws'], [0, 1, 'z24xc'], [1, 0, 'g7vmk'], [1, 1, 'gq784']] }), { on: 0, cls: 'keep' });
     var G = N.G.f13, r = G.node[0]; s += F.say(r[0] + r[2] / 2, r[1] + r[3] / 2 + 14, '6 minutes: all are lost', { on: 7, wait: '@six' }, 1, 25);
-    return k.typed({ s: s, dy: 0, go: N.tell(7, [[to('f13'), 'RR..|001', { 4: [['@drains', 1500, 'RR..|101'], ['@yes', 200, 'EE..|101'], ['@yes', 700, 'EESS|101']], 5: [['@now', 0, '..SS|101'], ['@ready', 0, '..RS|101']], 6: [[200, 0, '..RR|101']] }],
+    return k.typed({ s: s, dy: 0, go: N.tell(7, [[to('f13'), 'RR..|001', { 4: [['@drains', 1500, 'RR..|101'], ['@yes', 100, 'EE..|101'], ['@yes', 400, 'EESS|101']], 5: [['@now', 0, '..SS|101'], ['@ready', 0, '..RS|101']], 6: [[200, 0, '..RR|101']] }],
       [N.askTo('f13', 0), '.', { 4: [['@evictions', 100, 'q0'], ['@yes', 0, 'y0']], 5: [[200, 0, '.']] }], [N.askTo('f13', 1), '.', { 4: [['@evictions', 100, 'q1'], ['@yes', 0, 'y1']], 5: [[200, 0, '.']] }],
       [run('t13p'), 0, { 3: [['@dot', 0, 3, 1200], ['@dot', 1300, 6, 2500]], 4: [[300, 0, 14, 4000]], 5: [['@now', -100, 15, 200], ['@now', 150, 21, 2600]], 6: [[100, 0, 60, 2200]] }], [run('t13g'), 0, { 3: [['@dot', 0, 3, 1200], ['@dot', 1300, 6, 2500]], 4: [[300, 0, 14, 4000]], 5: [['@now', -100, 15, 200], ['@now', 150, 21, 2600]], 6: [[100, 0, 60, 2200]] }],
       [roll('t13n', 7), 0, { 5: [1, 2, 3, 4, 5, 6].map(function (i) { return ['@now', 150 + i * 430, i]; }) }]]) }, 7);
@@ -71,7 +71,7 @@
   };
 
   S[18] = function () {
-    k.dir = 'tabletop'; var s = '', c = count('t18', 60, P60.replace(/X/g, '.'), [], { on: 2, wait: '@guests' }, [0], '@guests'), X = 552, W = 632, T = F.term(X, FY, W, 6, 0, { on: 2, wait: 0 }), ev = 'evicting pod default/orders-...-', er = 'error when evicting pods/"orders-...-fsn8h" ...', re = '(will retry after 5s): ...', l = function (i, q, on, off, w, now, bad) { return T.l(i, q, { on: on, off: off, wait: w, now: now || [] }, bad); };
+    k.dir = 'tabletop'; var s = '', c = count('t18', 60, P60.replace(/X/g, '.'), [], { on: 2, wait: 0 }, [0], '@guests'), X = 552, W = 632, T = F.term(X, FY, W, 6, 0, { on: 2, wait: 0 }), ev = 'evicting pod default/orders-...-', er = 'error when evicting pods/"orders-...-fsn8h" ...', re = '(will retry after 5s): ...', l = function (i, q, on, off, w, now, bad) { return T.l(i, q, { on: on, off: off, wait: w, now: now || [] }, bad); };
     s += k.duoI('person', 96, 118, 1088, 'Laura’s noon: both copies on worker2', 'But now with the rule: one must stay ready', { on: 1, off: 2, now: ['1@noon'], wait: '@both' }, {}, { on: 1, off: 2, wait: '@rule' });
     s += c.s + T.s + t.typ('y18a', X + 12, T.Y(0), W - 24, '$ kubectl drain tabletop-worker2 \\', { on: 2, off: 5, now: [], wait: 0 }, 200, 42) + t.typ('y18b', X + 12, T.Y(1), W - 24, '    --ignore-daemonsets', { on: 2, off: 5, now: [], wait: 1600 }, 1700, 42);
     s += l(2, ev + 'k9tlw', 2, 5, '@two', ['2@first']) + l(3, ev + 'fsn8h', 2, 5, '@two', ['3@second']) + l(4, er, 3, 5, '@no', ['4@error']) + l(5, re, 3, 5, '@no', ['4@five']);

@@ -47,13 +47,13 @@
 
   S[15] = function () {
     k.dir = 'bookshop-chart'; var s = '', W = 690, RX = 812, RW = 372, v = function (q) { return H.B(q); }, n3 = ['3@hole'];
-    s += t.term(96, 112, W, 352, 'Sam’s terminal', { on: 0, now: ['1@looks'] });
+    s += t.term(96, 112, W, 352, 'Sam’s terminal', { on: 0, now: ['1@looks'] }) + t.idle(108, 180, W - 24, { on: 0, off: 2 });
     s += H.cmds(96, 112, W, [['$ helm template bookshop ./chart \\', { on: 2, now: ['2@template'], wait: 0 }], ['    -f values-prod.yaml', { on: 2, now: ['2@option'], wait: 0 }], ['  replicas: ' + v('6'), { on: 3, now: ['3@six'], wait: '@prints' }], ['...', { on: 3, wait: '@prints' }], ['          image: bookshop:' + v('2.0'), { on: 3, now: n3, wait: '@prints' }], ['...', { on: 3, wait: '@prints' }], ['              value: "' + v('Free delivery for books') + '"', { on: 3, now: ['3@text'], wait: '@prints' }], ['            limits: { memory: ' + v('256Mi') + ' }', { on: 3, now: n3, wait: '@prints' }]], 35);
     s += part(H.hl(RX, 112, RW, 160, 14) + '<rect class="sheet" x="' + RX + '" y="112" width="' + RW + '" height="160" rx="14"/>' + k.known('helm', RX + 58, 192, 72) + tx(RX + 112, 182, 'First look,', 29, 'start', 700) + tx(RX + 112, 220, 'then send', 29, 'start', 700), KP({ on: 1, off: 4, now: ['1@looks'], wait: '@before' })) + [['a name', 'bookshop', '@name'], ['the chart', './chart', '@folder'], ['your list', '-f values-prod.yaml', '@option']].map(function (q, i) { return part(tx(RX, 326 + i * 48, q[0], 24, 'start', 650) + mo(RX + 122, 326 + i * 48, q[1], 21, 'start', 700, C.BLUE), KP({ on: 2, off: 4, wait: q[2] })); }).join('');
     s += H.mini(RX, 112, RW, 352, 'bookshop-prod.yaml', { on: 4, now: ['4@old'], wait: '@old' }, { mark: { 6: '#5E8FDD', 17: '#5E8FDD', 20: '#5E8FDD', 22: '#5E8FDD' } }) + part(H.eq(799, 288, 36), KP({ on: 4, wait: '@same' }));
     s += H.field(96, 492, 1088, 148, { on: 1, now: ['1@result'], wait: '@result' }) + H.say(130, 552, 'The laptop of Sam', 27, { on: 1, wait: '@result' }, 0, 0, 700) + part(k.known('laptop', 150, 596, 48) + tx(184, 605, 'no customer sees this', 24), KP({ on: 1, wait: '@result' }));
     s += H.say(520, 552, 'No hole is left', 30, { on: 3, off: 4, wait: '@hole' }, C.OK, 0, 700) + H.say(520, 552, 'The same 25 lines as the old file', 30, { on: 4, off: 5, wait: '@lines' }, C.OK, 0, 700) + H.say(520, 598, 'The chart is right', 28, { on: 4, off: 5, wait: '@right' }, 0, 0, 700);
-    s += part(mo(520, 580, 'replicas: 60', 40, 'start', 700, C.BAD), KP({ on: 5, now: [], wait: '@wrong' })) + part(tx(850, 560, 'A wrong number:', 26, 'start', 700) + tx(850, 596, 'found on the laptop', 26, 'start', 700, C.OK), KP({ on: 5, wait: '@sees' }));
+    s += part(mo(510, 580, 'replicas: 60', 40, 'start', 700, C.BAD), KP({ on: 5, now: [], wait: '@wrong' })) + part(tx(872, 560, 'A wrong number:', 26, 'start', 700) + tx(872, 596, 'found on the laptop', 26, 'start', 700, C.OK), KP({ on: 5, wait: '@sees' }));
     return { s: s, dy: 0 };
   };
 })();

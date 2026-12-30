@@ -56,7 +56,7 @@
   S[9] = function () {
     k.dir = 'names';
     var s = '', Y = 104, H = 296, i;
-    s += k.folder(96, Y, 316, H, 'monday', { on: 1, now: ['2@monday'], wait: '@two' }) + k.folder(440, Y, 316, H, 'wednesday', { on: 1, now: ['2@wednesday'], wait: '@files' });
+    s += k.folder(96, Y, 316, H, 'monday', { on: 0, now: ['2@monday'] }) + k.folder(440, Y, 316, H, 'wednesday', { on: 0, now: ['2@wednesday'] });
     s += X.sheet(154, 176, 200, 196, '18', '1.4.2.txt', { on: 1, now: ['2@name'], wait: '@two' }, { c: X.KIND.mon[1], z: 72, o: { on: 3, wait: '@eighteen' } }) + X.sheet(498, 176, 200, 196, '20', '1.4.2.txt', { on: 1, now: ['2@name'], wait: '@files' }, { c: X.KIND.wed[1], z: 72, o: { on: 3, wait: '@twenty' } });
     s += t.term(96, 424, 660, 222, 'Grace’s terminal', { on: 3, now: [], wait: 0 }) + k.lines(96, 424, 660, [['$ cat monday/1.4.2.txt wednesday/1.4.2.txt', { on: 3, now: ['3@prints'], wait: '@prints' }], [k.VIO('18'), { on: 3, now: ['3@eighteen'], wait: '@eighteen' }], [k.ORA('20'), { on: 3, now: ['3@twenty'], wait: '@twenty' }]], 36);
     s += O.words(420, 540, 'With the voucher', { on: 4, wait: '@with' }, { z: 22, c: '#C9B4FF' }) + O.words(420, 576, 'Without it', { on: 4, wait: '@without' }, { z: 22, c: '#FFBE6B' });
