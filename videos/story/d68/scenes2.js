@@ -5,6 +5,7 @@
   S[6] = function () {
     var s = '', px = 500, pw = 280;
     s += part('<g class="own"><path d="M330,300 H950" stroke="#D3DEF1" stroke-width="16" stroke-linecap="round"/></g>', o({ on: 4, wait: '@visitors' }));
+    s += part('<rect class="own" x="' + px + '" y="104" width="' + pw + '" height="330" rx="24" fill="#F7F9FD" stroke="#C3CEE2" stroke-width="2" stroke-dasharray="8 7"/>' + k.text(px + pw / 2, 278, 'One app', { a: 'middle', s: 'font-size:27px;font-weight:650;fill:#5A6884' }), o({ on: 0, off: '1@app' }));
     s += F.page(px, 104, pw, 330, { on: 1, now: ['1@bookshop'], wait: '@app' }) + F.box(px + 20, 186, pw - 40, 100, { on: 2, now: ['2@greeting'], wait: '@greeting' }, { c: '#F4F7FC' });
     s += F.tx(640, 228, 'Welcome to', 27, { on: 2, wait: '@greeting' }, 'middle', INK, 700) + F.tx(640, 262, 'the Bookshop.', 27, { on: 2, wait: '@greeting' }, 'middle', INK, 700);
     s += F.btn(px + 40, 322, pw - 80, 'Order a book', { on: 2, now: ['2@orders'], wait: '@orders' });

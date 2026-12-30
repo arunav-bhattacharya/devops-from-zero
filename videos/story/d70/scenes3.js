@@ -52,7 +52,7 @@
     k.dir = 'night-assistant';
     var s = '', X = 96, W = 768, RX2 = 888, RW2 = 296, G = H.shelf(RX2, 96, RW2, 304, 'v', o(3, '@list', ['3@names'])), all = H.seq(0, 19), F = ['tools: list_logs read_log', 'You help the engineer on call of an online bookshop.', 'Look at the logs with your tools.', 'Then say the cause and what to do, in two short sentences.'];
     s += '<g id="e11">' + t.ide(X, 96, W, 196, 'first.txt', o(1, 0, ['1@text'])) + F.map(function (q, i) { return t.src(X + 10, 160 + i * 34, W - 20, i + 1, Dk(q), o(1, 0, i === 2 ? ['1@read'] : i === 3 ? ['1@cause'] : [])); }).join('') + '</g>';
-    s += t.term(X, 310, W, 336, 'Terminal', o(2, 0, [])) + t.typ('c11a', X + 12, 372, W - 24, Q1, o(2, 0, []), L(2, '@starts', 0), 42) + t.typ('c11b', X + 12, 402, W - 24, Q2, o(2, 0, []), L(2, '@starts', 0) + 34 * 42, 42);
+    s += t.term(X, 310, W, 336, 'Terminal', o(2, 0, [])) + t.typ('c11a', X + 12, 372, W - 24, Q1, o(2, 0, []), L(2, '@starts', 0), 42) + t.typ('c11b', X + 12, 402, W - 24, Q2, o(2, L(2, '@starts', 0) + 34 * 42 - 60, []), L(2, '@starts', 0) + 34 * 42, 42);
     s += t.cmd(X + 12, 440, W - 24, 'asked     list_logs', o(3, '@asks', ['3@list'])) + t.cmd(X + 12, 470, W - 24, 'asked     read_log shop.log', o(4, '@reads', ['4@one']));
     ['The PostgreSQL database has reached its connection limit,', 'causing new orders to be rejected. Grant more connections', 'or increase the resource limits to resolve this issue.'].forEach(function (q, i) { s += t.cmd(X + 12, 514 + i * 30, W - 24, q, o(4, L(4, '@answers', 0) + i * 160, i ? [] : ['4@answers'])); });
     s += H.mark(X + 24 + 35 * 12 - 5, 527, 22 * 12 + 10, 32, 'look', o(5, '@grant'));

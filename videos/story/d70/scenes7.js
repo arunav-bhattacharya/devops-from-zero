@@ -4,7 +4,7 @@
 
   S[29] = function () {
     var s = '', X = 96, y = function (i) { return 96 + i * 186; }, row = function (i, a, op) { return M.box(X, y(i), 470, 170, k.known(a[0], X + 56, y(i) + 85, 66) + big(X + 106, y(i) + 78, a[1], 27, 700) + text(X + 106, y(i) + 116, a[2], { c: 'k', s: 'font-size:23px' }), op); }, box = function (i, svg, op, kind) { return M.box(628, y(i), 556, 170, svg, op, kind); }, ar = function (i, op) { return t.ar('M574,' + (y(i) + 85) + ' H606', [620, y(i) + 85], op, k.NAVY, { w: 5 }); };
-    s += [0, 1, 2].map(function (i) { return M.ghost(X, y(i), 470, 170, 'Case ' + (i + 1), o(1, L(1, '@three', 0) + i * 200, [], ['2', '4', '6'][i])); }).join('');
+    s += [0, 1, 2].map(function (i) { return M.ghost(X, y(i), 470, 170, 'Case ' + (i + 1), o(1, 0, ['1@three'], ['2', '4', '6'][i])); }).join('');
     s += row(0, ['database', 'You know the fault', 'a full database'], o(2, 0, ['2@fault'])) + ar(0, o(3, 0)) + box(0, big(654, y(0) + 48, 'One command in the alarm', 27, 700, M.GOOD) + '<rect class="own" x="654" y="' + (y(0) + 66) + '" width="504" height="50" rx="9" fill="#15171A"/>' + M.mono(672, y(0) + 98, './count.sh', 21, 600, '#3FD36B') + M.mono(860, y(0) + 98, 'report | 15', 21, 600, '#E9EBEE') + text(654, y(0) + 148, 'quick, and it invents nothing', { s: 'font-size:23px' }), o(3, '@count', ['3@count', '3@quick']), 'ok');
     s += row(1, ['log', 'The fault is new', 'and many logs wait'], o(4, 0, ['4@new'])) + ar(1, o(5, 0)) + box(1, k.known('llm', 684, y(1) + 60, 52) + big(722, y(1) + 70, 'It reads first', 27, 700) + k.known('person', 684, y(1) + 122, 48) + big(722, y(1) + 132, 'You check and decide', 27, 700), o(5, '@read', ['5@read', '5@decide']), 'blue');
     s += row(2, ['test', 'Often wrong', 'in your own test'], o(6, 0, ['6@wrong'])) + ar(2, o(6, '@not')) + box(2, k.xmark(684, y(2) + 84) + big(722, y(2) + 94, 'Do not use it at night', 28, 700, M.BAD), o(6, '@not', ['6@night']), 'bad');
@@ -12,7 +12,7 @@
   };
 
   S[30] = function () { return { s: k.dos([['A program lists what was not read', 'Only the program knows it', 2, '@program', '@because'], ['Ask for a file and a line number', 'Then you can look it up', 3, '@ask', '@because'], ['Test it with old faults', 'You know the right answers there', 4, '@test', '@because']],
-    [['No tool that changes something', 'It acts on a wrong cause too', 5, '@tool', '@because'], ['A true line is not a true cause', 'A line only says what happened', 6, '@true', '@because'], ['Do not trust a sure voice', 'Wrong answers have the same voice', 7, '@trust', '@wrong']]), dy: 0 }; };
+    [['Give it a tool that changes things', 'It acts on a wrong cause too', 5, '@tool', '@because'], ['Take a true line for a true cause', 'A line only says what happened', 6, '@true', '@because'], ['Trust a sure voice', 'Wrong answers have the same voice', 7, '@trust', '@wrong']]), dy: 0 }; };
 
   S[31] = function () {
     var s = '', X = 96, G = H.shelf(X, 92, 400, 330, 'v', o(1, 0, ['1@evening'])), tap = G.at[2], CX = 520, CW = 664, tm = function (i, clock, ic, a, op, kind) { var y = 92 + i * 112; return M.box(CX, y, CW, 100, big(CX + 26, y + 62, clock, 32, 700) + k.known(ic, CX + 158, y + 50, 54) + big(CX + 202, y + 60, a, 27, 700), op, kind); };

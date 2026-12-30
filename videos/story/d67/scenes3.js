@@ -70,8 +70,8 @@
     var card = function (x, w, h1, o) { return Z.sheet(x, 108, w, 158, tx(x + 24, 146, h1, 23, 0, 650, C.MUT), o); };
     s += card(96, 532, 'Two old words in the files', O(1, 0)) + Z.pill(230, 206, 'parcel-track', 'bad', O(1, '@parcel', { off: '2@both' }), 25) + Z.pill(480, 206, 'my-team', 'bad', O(1, '@my', { off: '2@both' }), 25);
     s += Z.pill(230, 206, 'parcel-print', 'ok', O(2, '@both'), 25) + Z.pill(480, 206, 'print', 'ok', O(2, '@both+200'), 25);
-    s += card(652, 532, 'The name of the folder', O(4, '@folder', { h: 1 })) + Z.p(k.known('find', 690, 204, 44) + mn(724, 212, 'chart/parcel-print', 25, 0, 700) + tx(1160, 212, 'missing', 24, 'end', 700, C.BADT), O(4, '@parcel', { off: '5@folder' }));
-    s += Z.p('<path class="own" d="M676,226 v-36 a6,6 0 0 1 6,-6 h16 l6,8 h26 a6,6 0 0 1 6,6 v28 z" fill="#CBDAF1" stroke="#8DA3C4" stroke-width="2"/>', O(5, '@folder')) + Z.p(mn(752, 214, 'chart/parcel-track', 25, 0, 700, C.BADT) + tx(1160, 214, 'still old', 24, 'end', 700, C.BADT), O(5, '@folder', { off: '6@new' })) + Z.p(mn(752, 214, 'chart/parcel-print', 25, 0, 700, C.OKT) + k.tick(1146, 206), O(6, '@new'));
+    s += card(652, 532, 'The name of the folder', O(4, '@folder', { h: 1 })) + Z.p(k.known('find', 690, 204, 44) + mn(724, 212, 'chart/parcel-print', 25, 0, 700) + tx(1134, 212, 'missing', 24, 'end', 700, C.BADT), O(4, '@parcel', { off: '5@folder' }));
+    s += Z.p('<path class="own" d="M676,226 v-36 a6,6 0 0 1 6,-6 h16 l6,8 h26 a6,6 0 0 1 6,6 v28 z" fill="#CBDAF1" stroke="#8DA3C4" stroke-width="2"/>', O(5, '@folder')) + Z.p(mn(752, 214, 'chart/parcel-track', 25, 0, 700, C.BADT) + tx(1134, 214, 'still old', 24, 'end', 700, C.BADT), O(5, '@folder', { off: '6@new' })) + Z.p(mn(752, 214, 'chart/parcel-print', 25, 0, 700, C.OKT) + k.tick(1146, 206), O(6, '@new'));
     s += T.s + T.l(0, prompt, O(0, 0, { off: 2 }));
     s += T.l(0, "$ perl -pi -e 's/parcel-track/parcel-print/g;' \\", O(2, '@change', { off: 3 })) + T.l(1, "    -e 's/my-team/print/g' \\", O(2, '@change+150', { off: 3 })) + T.l(2, '    $(grep -rl --exclude-dir=.git parcel-track .)', O(2, '@change+300', { off: 3 }));
     s += T.l(4, prompt, O(2, '@does', { off: 3 }));

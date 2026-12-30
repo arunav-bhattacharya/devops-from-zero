@@ -14,7 +14,7 @@
   };
 
   S[27] = function () {
-    return { s: k.dos([['Ask the teams first', 'Or nobody takes the path', 2, '@ask', '@because'], ['Test the template after each change', 'A fault goes into each new service', 3, '@test', '@because'], ['Show the cost each week', 'After a month, nobody remembers', 4, '@show', '@because']], [['Refuse on the first day', 'Old apps have no label yet', 5, '@refuse', '@because'], ['The label only at the top', 'The Pods do not get it', 6, '@label', '@because'], ['Use the list to blame people', 'Then they hide their costs', 7, '@blame', '@because']]), dy: 0 };
+    return { s: k.dos([['Ask the teams first', 'Or nobody takes the path', 2, '@ask', '@because'], ['Test the template after each change', 'A fault goes into each new service', 3, '@test', '@because'], ['Show the cost each week', 'After a month, nobody remembers', 4, '@show', '@because']], [['Refuse on the first day', 'Old apps have no label yet', 5, '@refuse', '@because'], ['Write the label only at the top', 'The Pods do not get it', 6, '@label', '@because'], ['Use the list to blame people', 'Then they hide their costs', 7, '@blame', '@because']]), dy: 0 };
   };
 
   S[28] = function () {

@@ -35,7 +35,7 @@
     s += t.ide(X, 104, W, 542, 'route-plan.yaml', { on: 2, wait: '@opens', now: [] });
     LN.forEach(function (q, i) { s += t.src(X + 12, YY(i), W - 24, i + 1, q, { on: 2, wait: '@opens', now: i === 5 || i === 6 ? ['2@label'] : i < 5 ? [] : [] }); });
     s += t.src(X + 12, YY(16), W - 24, 17, '        ' + Y('team', A('routes')), { on: 7, wait: '@lower', now: ['7@lower'] }, 'add');
-    s += Z.p(Z.R(X + 110, YY(16) - 14, 330, 28, 6, 'none', '#FF9C8E', 2.4, '8 6') + '<text class="onb" x="' + (X + 126) + '" y="' + (YY(16) + 8) + '" style="font-size:21px;font-weight:650;fill:#FFA79C">no team here</text>', O(5, '@missing', { off: '7@lower' }));
+    s += Z.p(Z.R(X + 110, YY(16) - 11, 330, 25, 6, 'none', '#FF9C8E', 2.4, '8 6') + '<text class="onb" x="' + (X + 126) + '" y="' + (YY(16) + 8) + '" style="font-size:21px;font-weight:650;fill:#FFA79C">no team here</text>', O(5, '@missing', { off: '7@lower' }));
     // who says it
     s += Z.p(k.draw('Figure', 230, 560, 4.2, Object.assign({ pose: 'stand' }, k.CAST.Max)) + k.label(230, 610, 'Team routes'), O(1, 0, { off: '2@opens' })) + Z.sheet(420, 190, 764, 120, k.known('person', 484, 250, 68, { c: Z.COL.routes }) + tx(540, 262, 'route-plan has our label', 36, 0, 700), O(1, '@team', { off: '2@opens', h: 1 })) + Z.sheet(420, 340, 764, 170, mn(450, 396, 'NAME              TEAM', 25, 0, 600, C.MUT) + mn(450, 460, 'route-plan-...', 27, 0, 700) + Z.R(706, 432, 220, 42, 8, '#FFF3EF', C.BAD, 2, '8 7') + tx(960, 462, 'but it is empty', 26, 0, 700, C.BADT), O(1, '@strange', { off: '2@opens' }));
     // the two parts of the file

@@ -57,7 +57,7 @@
     s += A.frame(CX - 12, CY - 46, 520, 498, 'web-17 does not answer', { on: 4, now: ['4@one'], wait: '@one' }, '', '10');
     s += small(CX + 480, 112, 'Color: the true cause, only for you', { on: 0 }, 'end', '#5F6F8C');
     s += A.column('p12c', CX, CY, function (i) { return { on: 0, now: A.TEN[i][2] === 'box' ? [] : ['5@three'] }; }, { edge: { on: 0 } });
-    s += TT.box(5) + t.typ('c12a', TX + 12, TT.y(0), TW - 24, '$ python3 group.py ten.csv \\', { on: 1, now: [], wait: 0 }, L(1, '@writes', 0), 44) + t.typ('c12b', TX + 12, TT.y(1), TW - 24, '    --by time', { on: 1, now: ['2@option'], wait: 0 }, L(1, '@gives', 0), 46);
+    s += TT.box(5) + t.typ('c12a', TX + 12, TT.y(0), TW - 24, '$ python3 group.py ten.csv \\', { on: 1, now: [], wait: 0 }, L(1, '@writes', 0), 44) + t.typ('c12b', TX + 12, TT.y(1), TW - 24, '    --by time', { on: 1, now: ['2@option'], wait: L(1, '@gives', 0) - 60 }, L(1, '@gives', 0), 46);
     s += TT.line(2, '  10  web-17 does not answer', { on: 4, now: ['4@ten'], wait: 0 }) + TT.line(3, '1 group', { on: 4, now: ['4@one'], wait: '@one' }) + TT.line(4, 'hidden: 3, split: 0, right: 7', { on: 5, now: ['5@three', '6@line'], wait: '@three' });
     s += D(TX, 382, TW, 'The option by', 'The rules: here, only the time', 2, '@option', '', { w2: '@rules', off: 4 });
     s += part('<path class="own" d="M' + (CX + 456) + ',' + (CY + 66) + ' v40" stroke="' + BLUE + '" stroke-width="4" stroke-linecap="round"/>', KP({ on: 3, off: 5, now: [], wait: '@longest' })) + A.pill(CX + 384, CY + 47, '40 s', '', { on: 3, off: 5, wait: '@forty' });

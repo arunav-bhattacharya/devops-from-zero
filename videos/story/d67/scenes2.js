@@ -60,8 +60,8 @@
     s += Z.room(96, 112, 520, 528, 'person', 'A support team', O(2, 0, { off: 6 }), { c: '#F7F9FC', s: '#8DA3C4' }) + Z.p(fig('jack', 176, 590, 3) + k.label(176, 624, 'You'), O(2, '@you', { off: 6 })) + Z.p(fig('alice', 540, 590, 3) + k.label(510, 624, 'Support'), O(2, '@support', { off: 6 }));
     var env = function (x, y, c) { return Z.R(x, y, 150, 34, 5, c ? '#FBF0DC' : '#fff', c ? '#B07C3A' : '#8DA3C4', 2) + Z.ln('M' + (x + 3) + ',' + (y + 3) + ' l72,15 l72,-15', c ? '#B07C3A' : '#8DA3C4', 2); };
     s += Z.word(330, 210, 'Please prepare a new service', '', O(2, '@please', { off: 6 }), 25);
-    for (i = 0; i < 11; i++) s += Z.p(env(284, 566 - i * 25), O(3, '@eleven+' + i * 50, { off: 6 }));
-    s += Z.p('<g id="e7">' + env(284, 566 - 11 * 25, 1) + '</g>', O(2, '@write', { off: 6 }));
+    for (i = 0; i < 11; i++) s += Z.p(env(284, 566 - i * 23), O(3, '@eleven+' + i * 50, { off: 6 }));
+    s += Z.p('<g id="e7">' + env(284, 566 - 11 * 23, 1) + '</g>', O(2, '@write', { off: 6 }));
     s += Z.p(k.known('schedule', 150, 276, 58) + tx(190, 287, '3 days', 32, 0, 750, C.BADT), O(3, '@three', { off: 6 }));
     // the table with ready tools
     s += Z.room(660, 112, 524, 528, 'tool', 'Ready tools', O(4, '@another', { off: 6, n: ['4@ready'] }), { c: '#F1F8F3', s: C.OK });
@@ -77,7 +77,7 @@
     // the danger
     s += Z.sheet(96, 112, 500, 528, tx(124, 162, 'The danger', 30, 0, 700, C.BADT) + k.known('tool', 346, 320, 170, { state: 'off' }) + tx(346, 480, 'A tool that nobody needs', 29, 'middle', 700) + tx(346, 530, 'No team takes it', 25, 'middle', 600, C.MUT), O(7, 0));
     s += Z.p(fig('olivia', 716, 560, 3.6) + k.label(716, 606, 'Olivia'), O(7, '@olivia')) + Z.p(fig('jack', 1010, 590, 2.5) + fig('grace', 1120, 590, 2.5) + k.label(1066, 624, 'A team'), O(7, '@teams')) + Z.word(790, 200, 'What takes long?', '', O(7, '@asks'), 30) + Z.sheet(850, 240, 334, 112, tx(876, 282, 'Our answer:', 23, 0, 600, C.MUT) + tx(876, 326, 'a new service', 32, 0, 750), O(7, '@long', { h: 1 }));
-    return { s: s, dy: 0, go: Z.each(7, function (n, mv) { var a = L(2, '@write', 0), b = L(4, '@use', 0); if (n === 2) Z.go('e7', mv, [[0, [-90, 240], 0], [a, [-90, 240], 0], [a + 150, [-90, 240], 1], [a + 900, [0, 275], 1]]); else if (n === 3) { var c = L(3, '@eleven', 0); Z.go('e7', mv, [[0, [0, 275]], [c, [0, 275]], [c + 600, [0, 0]]]); } else k.fly('e7', false, [[0, [0, n < 2 ? 275 : 0], 1]]); if (n === 4) Z.go('t7', mv, [[0, [0, 0]], [b, [0, 0]], [b + 700, [-44, 104], 1], [b + 760, [-44, 104], 0]]); else k.fly('t7', false, [[0, [0, 0], 1]]); }) };
+    return { s: s, dy: 0, go: Z.each(7, function (n, mv) { var a = L(2, '@write', 0), b = L(4, '@use', 0); if (n === 2) Z.go('e7', mv, [[0, [-90, 240], 0], [a, [-90, 240], 0], [a + 150, [-90, 240], 1], [a + 900, [0, 253], 1]]); else if (n === 3) { var c = L(3, '@eleven', 0); Z.go('e7', mv, [[0, [0, 253]], [c, [0, 253]], [c + 600, [0, 0]]]); } else k.fly('e7', false, [[0, [0, n < 2 ? 253 : 0], 1]]); if (n === 4) Z.go('t7', mv, [[0, [0, 0]], [b, [0, 0]], [b + 700, [-44, 104], 1], [b + 760, [-44, 104], 0]]); else k.fly('t7', false, [[0, [0, 0], 1]]); }) };
   };
 
   S[8] = function () {

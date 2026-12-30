@@ -5,7 +5,7 @@
 
   S[11] = function () {
     var s = F.map('m11', { on: 0 }), e = '8@script', i, m;
-    s += F.pale(1, 2, { on: 1, off: '4@image', wait: '@stage+500' }) + F.pale(2, 3, { on: 1, off: '6@pipeline', wait: '@stage+500' });
+    s += F.pale(1, 2, { on: 1, off: '4@image', wait: L(1, '@stage', 0) - 100 }) + F.pale(2, 3, { on: 1, off: '6@pipeline', wait: L(1, '@stage', 0) - 100 });
     // 1 the code
     s += F.col(0, 1, 'git', 'Code', [1, '@code'], e, []); m = mid(0);
     s += part(F.hl(X[0] + 24, 194, 300, 66, 12) + '<rect class="own" x="' + (X[0] + 24) + '" y="194" width="300" height="66" rx="12" fill="#FBF5EC" stroke="#CDB07B" stroke-width="2"/>' + k.known('git', X[0] + 60, 227, 42) + X0(X[0] + 92, 235, 'The Git server', 24, 'start', 700), o({ on: 1, off: e, wait: '@code' }));
@@ -90,7 +90,7 @@
 
   S[15] = function () {
     var s = F.map('m15', { on: 0 }), e = '7@fourteen', m = mid(0), b = X[0] + 24;
-    s += F.pale(1, 13, { on: 1, off: '3@signature', wait: '@stage+500' }) + F.pale(2, 14, { on: 1, off: '5@fourteen', wait: '@stage+500' });
+    s += F.pale(1, 13, { on: 1, off: '3@signature', wait: L(1, '@stage', 0) - 100 }) + F.pale(2, 14, { on: 1, off: '5@fourteen', wait: L(1, '@stage', 0) - 100 });
     s += F.col(0, 12, 'backup', 'Backup', [1, '@backup'], e, []);
     var store = function (y, name, num, a, dash) { return part(F.hl(b, y, 300, 108, 12) + '<rect class="own" x="' + b + '" y="' + y + '" width="300" height="108" rx="12" fill="#fff" stroke="#9C5148" stroke-width="2.200"' + (dash ? ' stroke-dasharray="8 7"' : '') + '/>' + k.known('redis', b + 40, y + 54, 50) + X0(b + 78, y + 44, name, 23, 'start', 700) + X0(b + 78, y + 80, num ? 'Orders:' : '', 22, 'start', 600, C.MUT), o(a)); };
     s += store(194, 'Redis', 1, { on: 1, off: e, wait: '@backup' }) + F.tx(b + 160, 276, '213', 30, { on: 1, off: e, now: [], wait: '@orders' }, 'start', INK, 750);

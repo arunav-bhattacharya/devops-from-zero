@@ -6,7 +6,7 @@
   S[25] = function () {
     k.dir = 'night-assistant';
     var s = '', X = 96, W = 1088;
-    s += '<g id="g25">' + M.box(X, 92, 532, 112, big(X + 26, 132, 'If this cause is true, and I ...', 24, 650) + k.known('report-py', X + 44, 172, 38) + big(X + 74, 180, 'stop report.py', 27, 700), o(1, '@true', ['1@cause', '2@stops'])) + M.ghost(652, 92, 532, 112, 'what must I see?', o(1, '@what', ['1@see'], '2@next')) + M.box(652, 92, 532, 112, big(678, 132, '... then I must see:', 24, 650) + k.known('bookshop', 696, 172, 38) + big(726, 180, 'the next order is saved', 27, 700), o(2, '@next', ['2@next', '4@order']), 'blue') + '</g>';
+    s += '<g id="g25">' + M.box(X, 92, 532, 112, big(X + 26, 132, 'If this cause is true, and I ...', 24, 650) + k.known('report-py', X + 44, 172, 38) + big(X + 74, 180, 'stop report.py', 27, 700), o(1, '@true', ['1@cause', '2@stops'])) + M.ghost(652, 92, 532, 112, 'what must I see?', o(1, 0, ['1@see'], '2@next')) + M.box(652, 92, 532, 112, big(678, 132, '... then I must see:', 24, 650) + k.known('bookshop', 696, 172, 38) + big(726, 180, 'the next order is saved', 27, 700), o(2, '@next', ['2@next', '4@order']), 'blue') + '</g>';
     s += M.box(X, 236, W, 96, k.known('report-py', X + 50, 284, 54) + big(X + 94, 276, 'If he is wrong: a late report', 27, 700) + text(X + 94, 312, 'This test costs little', { s: 'font-size:24px' }), o(3, '@report', ['3@report'], 4));
     k.shell = 'bash';
     s += t.term(X, 222, 910, 206, 'Server of the shop, our copy of the evening', o(4, 0, [])); k.shell = 'zsh';

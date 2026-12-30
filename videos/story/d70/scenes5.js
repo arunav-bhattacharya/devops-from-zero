@@ -73,7 +73,7 @@
   S[24] = function () {
     k.dir = 'night-assistant';
     var s = '', X = 96, W = 744, RX = 860, RW = 324, y = function (i) { return 150 + i * 28; }, G = H.shelf(RX, 92, RW, 250, 'v', o(1, 0, ['1@parts'])), all = H.seq(0, 19), ok = [0, 3, 4, 5, 7, 10, 11, 13, 15, 17, 18], C = [29, 36, 5];
-    s += '<g id="p24">' + t.term(X, 92, W, 384, 'Terminal', o(1, 0, [])) + t.typ('c24a', X + 12, y(0), W - 24, '$ python3 assistant.py checked.txt \\', o(1, 0, []), L(1, '@evening', 0), 42) + t.typ('c24b', X + 12, y(1), W - 24, '    "The shop saves no orders. Why?" --check --all', o(1, 0, []), L(1, '@evening', 0) + 36 * 42, 42);
+    s += '<g id="p24">' + t.term(X, 92, W, 384, 'Terminal', o(1, 0, [])) + t.typ('c24a', X + 12, y(0), W - 24, '$ python3 assistant.py checked.txt \\', o(1, 0, []), L(1, '@evening', 0), 42) + t.typ('c24b', X + 12, y(1), W - 24, '    "The shop saves no orders. Why?" --check --all', o(1, L(1, '@evening', 0) + 36 * 42 - 60, []), L(1, '@evening', 0) + 36 * 42, 42);
     s += H.mark(X + 24 + 37 * 12 - 4, y(1) - 16, 7 * 12 + 8, 32, 'look', o(2, '@check', [], 3)) + H.mark(X + 24 + 45 * 12 - 4, y(1) - 16, 5 * 12 + 8, 32, 'look', o(2, '@all', [], 3));
     ['read_log database.log', 'read_log report.log', 'read_log shop.log', 'count_connections'].forEach(function (q, i) { var w = i < 3 ? L(3, '@reads', 0) + i * 350 : '@counts'; s += t.cmd(X + 12, y(2.3 + i), W - 24, 'asked     ' + q, o(3, w, [])); });
     s += t.cmd(X + 12, y(6.6), W - 24, H.Y('CAUSE:') + " ... the 'report' program holds 15 connections,", o(4, '@report', ['4@fifteen'])) + t.cmd(X + 12, y(7.6), W - 24, 'exhausting the available slots needed by the \'shop\' ...', o(4, '@shop', ['4@none']));
