@@ -4,6 +4,7 @@
   time     the time of each word, the pauses, the check of the pictures with the real times (processor)
   render   each film with a closed check (videos/story/checks/<id>.txt fits its files): render, listen, publish, then the large work files go
   --far    this lane works on the second Mac (redo/tools/far.sh). Lanes of both Macs share the films: each lane reserves its film (q/<step>.claim). No answer from there: voice and time wait, render works here
+  --more   a second lane of this kind on the same Mac. For the voice: while one film is aligned (processor), the next one gets its takes (graphics chip); the engine has a lock, so one voice speaks at a time
   status   one line for each state;   stop   each lane ends after its film
 A step is done when build/story/<id>/q/<step> has the fingerprint of the words (voice, time) or of the film (render). So a change of a sentence starts it again, and old takes with the same words are used again. Logs: build/filmq/."""
 import hashlib, json, os, pathlib, re, shutil, subprocess, sys, threading, time
@@ -45,8 +46,8 @@ def done(now, k, c, f, w, t0, name):
     else: (B / now / "q" / f"{k}.bad").write_text(f + w); r = "FAIL"
     with open(Q / "done.log", "a") as g: g.write(f"{time.strftime('%d %H:%M')} {name:7} {now} {r} {time.time() - t0:.0f} s\n")
     (B / now / "q" / f"{k}.claim").unlink(missing_ok=True)
-def lane(k, ids, away=False):
-    name = k + "2" * away; (Q / f"{name}.pid").write_text(str(os.getpid()))
+def lane(k, ids, away=False, more=False):
+    name = k + "2" * away + "b" * more; (Q / f"{name}.pid").write_text(str(os.getpid()))
     while not (Q / "stop").exists():
         todo = [i for i in ids if not ok(i, k) and not failed(i, k)]; ready = [i for i in todo if k == "voice" or k == "time" and ok(i, "voice") or k == "render" and ok(i, "time") and closed(i)]
         if not todo: print(name, "all done"); return
@@ -67,8 +68,8 @@ def status():
     for k in ("voice", "time", "render"):
         d = [i for i in ALL if ok(i, k)]; b = [i for i in ALL if not ok(i, k) and failed(i, k)]; n = " ".join(q.read_text() for q in sorted(Q.glob(f"{k}*.now")) if alive(q.with_suffix(".pid"))); print(f"{k:7} done {len(d)} of {len(ALL)}  now {n or '-'}  failed {' '.join(b) or '-'}")
     print("checks closed:", sum(closed(i) for i in ALL), "| free disk", shutil.disk_usage(T).free // 2 ** 30, "GB"); print("".join((Q / "done.log").read_text().splitlines(True)[-6:]) if (Q / "done.log").exists() else "")
-k, ids = (sys.argv[1:] or ["status"])[0], [a for a in sys.argv[2:] if a != "--far"] or ALL
+k, ids = (sys.argv[1:] or ["status"])[0], [a for a in sys.argv[2:] if a[:2] != "--"] or ALL
 if k == "stop": (Q / "stop").touch()
 elif k == "status": status()
-elif k in ("voice", "time", "render"): (Q / "stop").unlink(missing_ok=True); lane(k, ids, "--far" in sys.argv)
+elif k in ("voice", "time", "render"): (Q / "stop").unlink(missing_ok=True); lane(k, ids, "--far" in sys.argv, "--more" in sys.argv)
 else: sys.exit(__doc__)

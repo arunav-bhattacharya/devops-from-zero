@@ -13,7 +13,7 @@ while True:
     for p in sorted(Q.glob("*.pid")):      # each lane that was started: voice, voice2 (second Mac), time ...
         k = p.stem
         if alive(p): dead.discard(k)
-        elif k not in dead and not all(ok(i, k.rstrip("2")) or failed(i, k.rstrip("2")) for i in ALL): dead.add(k); say(f"the lane {k} is not running")
+        elif k not in dead and not all(ok(i, k.rstrip("2b")) or failed(i, k.rstrip("2b")) for i in ALL): dead.add(k); say(f"the lane {k} is not running")
     f = shutil.disk_usage(T).free // 2 ** 30
     if f < 9 and not low: say(f"only {f} GB free disk"); low = 1
     if E: print("\n".join(E)); break

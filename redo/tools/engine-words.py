@@ -5,6 +5,11 @@ import os, pathlib, sys
 p = pathlib.Path(sys.argv[1]) / "engine/cv.py"; s = p.read_text()
 a = '''def est(t): w = re.findall(r"[A-Za-z0-9$.,'’]+", t); return [[re.sub(r"[^a-z0-9]", "", x.lower()), round(i * q)] for i, x in enumerate(w)] + [["$end", round(len(w) * q)]]'''
 b = '''def est(t): w = [x for x in (re.sub(r"[^a-z0-9]", "", y.lower()) for y in t.replace("-", " ").split()) if x]; return [[x, round(i * q)] for i, x in enumerate(w)] + [["$end", round(len(w) * q)]]      # cut as hear.py cuts it (redo/tools/engine-words.py)'''
-if b in s: print("engine: words are cut in one way already"); sys.exit()
-if s.count(a) != 1: sys.exit("engine-words.py: this version of cv.py is different, look at est() and at hear.py")
-q = p.with_name("cv.py.new"); q.write_text(s.replace(a, b)); os.chmod(q, p.stat().st_mode); os.replace(q, p); print("engine: words are cut in one way now")
+if b in s: print("engine: words are cut in one way already")
+elif s.count(a) != 1: sys.exit("engine-words.py: this version of cv.py is different, look at est() and at hear.py")
+else: q = p.with_name("cv.py.new"); q.write_text(s.replace(a, b)); os.chmod(q, p.stat().st_mode); os.replace(q, p); print("engine: words are cut in one way now")
+# the alignment of a finished voice (many cores) runs with a low priority, so it does not slow the voice of the next film
+s = p.read_text(); a = 'code = subprocess.run([C["python"]["hear"], E / "audio/align.py"'; b = 'code = subprocess.run(["nice", "-n", "12", C["python"]["hear"], E / "audio/align.py"'
+if b not in s:
+    if s.count(a) != 1: sys.exit("engine-words.py: look at voice() in cv.py")
+    q = p.with_name("cv.py.new"); q.write_text(s.replace(a, b)); os.chmod(q, p.stat().st_mode); os.replace(q, p); print("engine: the alignment has a low priority now")
