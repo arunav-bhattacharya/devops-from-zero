@@ -21,5 +21,6 @@ This Mac makes voice, checks and films at the same time: one picture command of 
 - **The cursor of a typed line shows from its `wait`, not from the start of its typing.** So the second line of a command needs a `wait` that ends just before its own start. The same `wait` as the first line, or `wait: 0`, gives two cursors.
 - An option of a command without the word that explains it; a second tick on nothing; labels that touch; a frame that touches the card below it.
 - **A film with its own `D.term`** (d23 to d27, d71) has no waiting prompt, so its terminal stands empty until the first command. `D.idle` in `videos/story/d23/parts.js` (line 15) shows the prompt.
-- A tick can land on an icon at the left when a new line replaces a longer line at the same place. A new line that is at least as long moves the tick to its right place.
+- A tick or a cross at the left of its line, on the edge of the window: repaired in the engine on 29 December (`redo/tools/engine-signs.py`), so no way around is needed. `redo/tools/signplace.cjs <id>` names what is left; some of them are right, because a text stands at the right.
+- A pale `rect` needs `class="own"`, or its line does not show. `check` does not find a command that is wider than its window in the middle of a sentence: look for it in the slides.
 - A result that shows before its command; a thing that vanishes while the voice still speaks about it.

@@ -11,7 +11,7 @@
   // step 14: apply, and three containers at the same time
   S[14] = function () {
     k.dir = 'cities'; var s = '', Z = '4@docker';
-    s += term(296) + out(0, '$ terraform apply', o(1, '@terraform', ['1@apply'], Z)) + out(1, 'Plan: 4 to add, 0 to change, 0 to destroy.', o(1, '@plan', ['1@four'], Z)) + out(2, YES, o(2, '@yes', ['2@yes'], Z));
+    s += term(296) + out(0, k.idle(), o(0, 0, [], '1@terraform')) + out(0, '$ terraform apply', o(1, '@terraform', ['1@apply'], Z)) + out(1, 'Plan: 4 to add, 0 to change, 0 to destroy.', o(1, '@plan', ['1@four'], Z)) + out(2, YES, o(2, '@yes', ['2@yes'], Z));
     [0, 1, 2].forEach(function (i) { s += out(3 + i, 'docker_container.shop[' + i + ']: Creation complete after 0s', o(2, L(2, '@three', 0) + i * 160, ['2@containers'], Z)); });
     s += out(6, 'Apply complete! Resources: 4 added, 0 changed, 0 destroyed.', o(2, '@start', [], Z)) + out(7, 'ports = "8101 to 8103"', o(3, '@output', ['3@output'], Z));
     s += out(0, '$ docker ps', o(4, '@docker', ['4@docker'])) + [0, 1, 2].map(function (i) { return out(1 + i, A[i] + '   tea-shop-' + H.PORT[i], o(4, L(4, '@three', 0) + i * 150, ['4@containers', '4@port'])); }).join('');
@@ -43,7 +43,7 @@
   S[16] = function () {
     k.dir = 'cities'; var s = '', was = { on: 0, off: '2@docker', now: [] };
     // the last command of step 15 stays until the next one comes
-    s += term(230) + out(0, '$ terraform state list', was) + [0, 1, 2].map(function (i) { return out(1 + i, 'docker_container.shop[' + i + ']', was); }).join('') + out(4, 'docker_image.nginx', was) + out(0, '$ docker exec tea-shop-8102 sh -c \\', o(2, '@docker', ['2@exec', '2@command'])) + out(1, "    'echo order 1042 &gt; /orders.txt'", o(2, '@docker+150', ['2@writes'])) + out(3, '$ docker exec tea-shop-8102 cat /orders.txt', o(3, '@reads', ['3@second'])) + out(4, 'order 1042', o(3, '@order', ['3@order']));
+    s += term(230) + out(0, '$ terraform state list', was) + [0, 1, 2].map(function (i) { return out(1 + i, 'docker_container.shop[' + i + ']', was); }).join('') + out(4, 'docker_image.nginx', was) + out(0, '$ docker exec tea-shop-8102 sh -c \\', o(2, '@docker', ['2@exec', '2@command'])) + out(1, "    'echo order 1042 &gt; /orders.txt'", o(2, '@docker+150', ['2@writes'])) + out(3, '$ docker exec tea-shop-8102 cat /orders.txt', o(3, '@reads', ['3@second'])) + out(4, 'order 1042', o(3, '@order', ['3@order'])) + t.ok(272, 272, o(3, '@there'));
     // the order comes in
     s += H.box(916, 92, 268, 230, k.known('person', 966, 142, 58) + text(1008, 136, 'A customer', B) + text(1008, 168, 'in Oslo', { c: 'k' }), { on: 0, off: 4, now: ['1@order'] }) + part(mono(1050, 240, 'order', 28, { a: 'middle' }) + mono(1050, 290, '1042', 48, { a: 'middle', b: 700, c: '#1D4FA3' }), KP(o(1, '@forty', ['1@forty'], 4)));
     s += H.box(916, 92, 268, 230, text(1050, 130, 'In a real shop', { a: 'middle', s: 'font-weight:650' }) + k.known('database', 1050, 200, 96) + text(1050, 284, 'A database keeps', { a: 'middle' }) + text(1050, 312, 'the orders', { a: 'middle' }), o(4, 0, ['4@database'])) + t.ok(1108, 160, o(4, '@database'));
@@ -60,7 +60,7 @@
     k.dir = 'cities'; var s = '', G = 26, LY = 394, c = function (i, q, op, bad) { return out(i, q, op, bad, G); }, P = k.tfPlan;
     s += term(284);
     s += t.typ('ty17a', 108, 152, 776, '$ terraform plan \\', { on: 1, now: [], wait: 0 }, L(1, '@option', 0) - 700, 42) + t.typ('ty17b', 108, 152 + G, 776, "    -var='cities=[\"oslo\",\"rome\"]'", { on: 1, now: [], wait: L(1, '@option', 0) + 40 }, L(1, '@option', 0) + 140, 42);
-    s += c(2, '# docker_container.shop[0] must be replaced', o(2, '@zero', ['3@zero'])) + c(3, '    ' + P('~', ' env = ['), o(2, '@had', [], '3@forces')) + c(3, '    ' + P('~', ' env = [ ') + RED('# forces replacement'), o(3, '@forces', ['3@replacement'])) + c(4, '        ' + P('-', ' "CITY=berlin",'), o(2, '@berlin', ['2@berlin'])) + c(5, '        ' + P('+', ' "CITY=oslo",'), o(2, '@oslo', ['2@oslo', '3@city'])) + c(6, '# docker_container.shop[1] must be replaced', o(4, '@plan', ['4@replaces'])) + c(7, '# docker_container.shop[2] will be destroyed', o(5, '@destroys', ['5@destroys'])) + c(8, 'Plan: 2 to add, 0 to change, 3 to destroy.', o(6, '@line', ['6@two', '6@three']));
+    s += c(2, '# docker_container.shop[0] must be replaced', o(2, '@zero', ['3@zero'])) + c(3, '    ' + P('~', ' env = ['), o(2, '@had', [], '3@forces')) + c(3, '    ' + P('~', ' env = [ ') + RED('# forces replacement'), o(3, '@forces', ['3@replacement'])) + t.no(560, 230, o(3, '@replacement', [], 5)) + c(4, '        ' + P('-', ' "CITY=berlin",'), o(2, '@berlin', ['2@berlin'])) + c(5, '        ' + P('+', ' "CITY=oslo",'), o(2, '@oslo', ['2@oslo', '3@city'])) + c(6, '# docker_container.shop[1] must be replaced', o(4, '@plan', ['4@replaces'])) + c(7, '# docker_container.shop[2] will be destroyed', o(5, '@destroys', ['5@destroys'])) + c(8, 'Plan: 2 to add, 0 to change, 3 to destroy.', o(6, '@line', ['6@two', '6@three']));
     s += part(text(1050, 128, 'A plan changes nothing', { a: 'middle', s: 'font-size:22px;font-weight:650' }) + text(1050, 158, 'All three still run', { a: 'middle', c: 'k', s: 'font-size:22px' }), KP(o(1, '@plan', [], 6))) + k.tfCount([2, 0, 3], o(6, 0), [['6@two'], [], ['6@three']], { h: 284 });
     s += H.box(916, 180, 268, 196, text(1050, 222, 'The list', { a: 'middle', s: 'font-weight:650' }) + mono(1050, 266, '3 cities', 26, { a: 'middle' }), { on: 0, off: '1@takes', now: [] }) + H.box(916, 180, 268, 196, text(1050, 222, 'The list', { a: 'middle', s: 'font-weight:650' }) + mono(1050, 266, '2 cities', 26, { a: 'middle', b: 700 }) + text(1050, 306, 'The first is oslo', { a: 'middle', c: 'k' }) + text(1050, 338, 'The second is rome', { a: 'middle', c: 'k' }), o(1, '@takes', [], 6));
     // the list
@@ -87,10 +87,10 @@
   // step 18: apply. Three go, two come; the order is gone. Then all three again, new and empty
   S[18] = function () {
     k.dir = 'cities'; var s = '', c = function (i, q, op, bad) { return out(i, q, op, bad); }, V2 = "    -var='cities=[\"oslo\",\"rome\"]'", Z = '5@option';
-    s += term(296);
+    s += term(296) + c(0, k.idle(), o(0, 0, [], '1@types'));
     s += c(0, '$ terraform apply \\', o(1, '@types', ['1@apply'], 3)) + c(1, V2, o(1, '@types+150', ['1@apply'], 3)) + c(2, 'Plan: 2 to add, 0 to change, 3 to destroy.', o(1, '@apply', [], 3)) + c(3, YES, o(1, '@yes', ['1@yes'], 3)) + c(4, 'Apply complete! Resources: 2 added, 0 changed, 3 destroyed.', o(2, '@come', ['2@come'], 3));
     s += c(0, '$ docker exec tea-shop-8102 printenv CITY', o(3, 0, ['3@asks'], Z)) + c(1, RED('rome'), o(3, '@rome', ['3@rome'], Z), 1) + c(3, '$ docker exec tea-shop-8102 cat /orders.txt', o(4, 0, ['4@order'], Z)) + c(4, 'cat: /orders.txt: ' + RED('No such file or directory'), o(4, '@no', ['4@file'], Z), 1);
-    s += c(0, '$ terraform apply', o(5, '@next', ['5@apply'], 6)) + c(1, 'Plan: 3 to add, 0 to change, 2 to destroy.', o(5, '@brings', [], 6)) + c(2, YES, o(5, '@back', [], 6)) + c(3, 'Apply complete! Resources: 3 added, 0 changed, 2 destroyed.', o(5, '@three', ['5@three'], 6));
+    s += c(0, k.idle(), o(5, '@option', [], '5@next')) + c(0, '$ terraform apply', o(5, '@next', ['5@apply'], 6)) + c(1, 'Plan: 3 to add, 0 to change, 2 to destroy.', o(5, '@brings', [], 6)) + c(2, YES, o(5, '@back', [], 6)) + c(3, 'Apply complete! Resources: 3 added, 0 changed, 2 destroyed.', o(5, '@three', ['5@three'], 6));
     s += c(0, '$ docker exec tea-shop-8102 sh -c \\', o(6, '@writes', ['6@order'])) + c(1, "    'echo order 1042 &gt; /orders.txt'", o(6, '@writes+150', ['6@order']));
     // at the right
     var card = function (a, b, q, op, col) { return H.box(916, 92, 268, 296, text(1050, 140, a, { a: 'middle', s: 'font-weight:650' }) + q + text(1050, 340, b, { a: 'middle', s: 'font-weight:650' + (col ? ';fill:' + col : '') }), op); };

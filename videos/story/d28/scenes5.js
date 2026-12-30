@@ -81,7 +81,7 @@
     WORK.forEach(function (n, i) { s += k.G18(n, X[2] + 16 + (i % 2) * 126 - 0, 168 + i * 40, i, at); });
     // the print line
     s += t.ide(X[2], 362, W, 152, 'app/build.gradle', { on: 5, off: 7, now: ['5@line'], wait: '@writes' }) + t.src(X[2] + 6, 446, W - 12, 16, D.f('println') + ' ' + D.s("'I read the"), { on: 5, off: 7, now: ['5@print'], wait: '@print' }, 'add') + t.src(X[2] + 6, 480, W - 12, ' ', D.s("        build script'"), { on: 5, off: 7, now: ['5@print'], wait: '@print' }, 'add');
-    s += t.term(96, 362, 716, 250, 'Leo’s terminal', { on: 5, off: 7, now: [], wait: '@writes' }) + t.cmd(108, y(0), 692, '$ ./gradlew build', { on: 5, off: 7, now: [], wait: '@into' }) + G.out(108, y(1), 692, [[R.print[0], { on: 5, off: 7, wait: '@text' }], [R.print[1], { on: 5, off: 7, wait: '@text', now: ['5@text', '6@before'] }], [R.print[2], { on: 5, off: 7, wait: '@tasks' }], [R.print[3], { on: 5, off: 7, wait: '@tasks', now: ['5@date'] }]], 34);
+    s += t.term(96, 362, 716, 250, 'Leo’s terminal', { on: 5, off: 7, now: [], wait: '@writes' }) + t.cmd(108, y(0), 692, k.idle(), { on: 5, off: '5@into', now: [], wait: '@writes' }) + t.cmd(108, y(0), 692, '$ ./gradlew build', { on: 5, off: 7, now: [], wait: '@into' }) + G.out(108, y(1), 692, [[R.print[0], { on: 5, off: 7, wait: '@text' }], [R.print[1], { on: 5, off: 7, wait: '@text', now: ['5@text', '6@before'] }], [R.print[2], { on: 5, off: 7, wait: '@tasks' }], [R.print[3], { on: 5, off: 7, wait: '@tasks', now: ['5@date'] }]], 34);
     s += t.tag('Before the first task', X[2] + W / 2, 560, { on: 6, off: 7, now: ['6@first'], wait: '@each' });
     // back to line 2
     s += G.line2(210, 372, 860, 'old', { on: 7, now: ['7@line'], wait: 0 }, 'bad') + part('<g></g>', { on: 7 });

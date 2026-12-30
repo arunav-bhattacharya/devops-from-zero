@@ -18,7 +18,7 @@
     s += D.term(RX, 92, RW, 4, 'Deploy, the log', A(5, 0)).replace('>zsh<', '><') + [['The new version starts.', 0, '@new', []], ["KeyError: 'DISCOUNT'", 1, '@setting', ['5@setting']], ['The shop does not answer.', 0, '@stopped', ['5@stopped']]].map(function (q, i) { return D.c(RX, 92, RW, i, q[1] ? D.RD(q[0]) : q[0], A(5, q[2], q[3]), q[1]); }).join('');
     s += k.duo(RX, 326, RW, 'Skipped', 'GitHub did not run it', A(6, '@skipped', ['6@skipped']), '#9AA5B8', {}, A(6, '@not'));
     s += D.sheet(RX, 446, RW, 200, A(7, '@email', ['7@email'])) + part(D.envD(RX + 28, 484, 108) + text(RX + 82, 594, 'An email', { a: 'middle', s: 'font-size:24px;font-weight:650' }), KP(A(7, '@email'))) + part('<g class="own"><rect x="' + (RX + 154) + '" y="462" width="82" height="168" rx="15" fill="#24345A"/><rect x="' + (RX + 161) + '" y="470" width="68" height="152" rx="9" fill="#EDF1F8"/></g>' + D.moonD(RX + 193, 520, 18) + D.envD(RX + 175, 562, 40), KP(A(7, '@sent')))
-      + D.t(RX + 252, 554, 'No sound', 22, A(7, '@wakes'), D.BADT, 0, 700);
+      + D.t(RX + 252, 554, 'Quiet', 24, A(7, '@wakes'), D.BADT, 0, 700);
     return { s: s, dy: 0, go: D.go(7, G.track('v2', [400, 335, 1], [[2, '@puts', [890, 318, 1], 1100]])) };
   };
 
@@ -28,7 +28,7 @@
     s += t.who('Sam', 270, 440, 3, A(0, 0, ['1@sam'], 2)) + D.server(520, 190, 640, 310, 'The server', A(0, 0, [], 2), { no: 1 }) + part(k.known('bookshop', 620, 330, 110) + text(700, 344, 'Bookshop', { s: 'font-size:38px;font-weight:700' }), KP(A(0, 0, [], 2)));
     s += D.cs(560, 418, 56, 'DISCOUNT: ' + T.n('"10"'), 'DISCOUNT: "10"', A(1, '@setting', ['1@setting'], 2), { z: 24 }) + D.t(800, 454, 'the setting', 25, A(1, '@setting', [], 2)) + D.shop(1040, 330, 1.35, 0, A(0, 0, [], '1@open')) + D.shop(1040, 330, 1.35, 1, A(1, '@open', ['1@open'], 2));
     // the file
-    s += D.ide(X, 92, WW, 'deploy.yml', 3, A(2, 0, ['2@file']), '.github/workflows') + D.src(X, 92, WW, 0, 52, lines[0], A(2, '@step', ['2@alarm'])) + D.src(X, 92, WW, 1, 53, lines[1], A(3, 0, ['3@line', '4@says'])) + D.src(X, 92, WW, 2, 54, lines[2], A(2, '@step+200', []));
+    s += D.ide(X, 92, WW, 'deploy.yml', 3, A(2, 0, ['2@file']), '.github/workflows') + D.src(X, 92, WW, 0, 52, lines[0], A(2, '@file', ['2@alarm'])) + D.src(X, 92, WW, 1, 53, lines[1], A(3, 0, ['3@line', '4@says'])) + D.src(X, 92, WW, 2, 54, lines[2], A(2, '@file+200', []));
     s += CR(8, 2, A(3, '@if', [], 4)) + CR(12, 20, A(4, '@result', [], 5)) + CR(36, 9, A(4, '@failure', [], 5));
     s += t.who('Sam', 270, 520, 2.4, A(2, 0, ['2@he'], 4)) + J.card(480, 330, 704, 'Ring the alarm', '', A(2, '@alarm', ['2@alarm'], 4), { h: 110, fs: 34, icon: 'alarm' }) + part('<rect class="hl" x="474" y="474" width="716" height="142" rx="20"/><rect class="sheet" x="480" y="480" width="704" height="130" rx="15"/><text class="mono own" x="520" y="562" style="font-size:46px;font-weight:700;fill:#2F5FB0">if</text>' + text(610, 556, 'A special line: a condition', { s: 'font-size:32px;font-weight:650' }), KP(A(3, '@if', ['3@if'], 4)));
     s += k.duo(X, 340, 532, 'steps.deploy.outcome', 'The result of the step deploy', A(4, '@result', ['4@result'], 5), 0, {}, A(4, '@result', [], 5)) + k.duo(652, 340, 532, "== 'failure'", 'Is it a failure?', A(4, '@failure', ['4@failure'], 5), 0, {}, A(4, '@failure', [], 5));

@@ -10,7 +10,7 @@ KIT.cues = {"2": [[2, "right", "good", "+ default = [\"oslo\", \"rome\"]", 0], [
  "16": [[3, "there", "good", "=order 1042", 0]],
  "17": [[3, "forces", "bad", "forces replacement", 0], [5, "destroys", "bad", "will be destroyed", 0], [6, "three", "bad", "to destroy", 0]],
  "18": [[3, "rome", "bad", "Not oslo", 0], [4, "went", "bad", "Gone", 0]],
- "20": [[1, "destroy", "bad", "to destroy", 0], [5, "destroy", "good", "=0 to destroy", 0], [6, "same", "good", "=0f1f3080f97d", 0]],
+ "20": [[1, "destroy", "bad", "to destroy", 0], [5, "destroy", "good", "to destroy", 0], [6, "same", "good", "=0f1f3080f97d", 0]],
  "21": [[5, "there", "good", "=order 1042", 0], [6, "three", "bad", "3 to destroy", 0], [6, "one", "good", "1 to destroy", 0]],
  "22": [[5, "use", "good", "each copy has a key", 0]],
  "24": [[4, "name", "good", "A name", 0]]};

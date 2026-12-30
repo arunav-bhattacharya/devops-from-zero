@@ -47,9 +47,9 @@
   // step 21: Berlin goes out of the map
   S[21] = function () {
     k.dir = 'cities'; var s = '', G = 28, Z = '4@oslo', c = function (i, q, op, bad) { return H.out(i, q, op, bad, G); }, e = function (i, q, op, kind) { return t.src(926, 172 + i * 34, 248, kind === 'del' ? ' ' : 0, q, op, kind); };
-    s += H.term(258);
+    s += H.term(258) + c(0, k.idle(), o(0, 0, [], '1@goes'));
     s += c(0, '$ terraform plan', o(1, '@goes', [], Z)) + c(1, '# docker_container.shop["berlin"] will be destroyed', o(2, 0, ['2@destroy'], Z)) + c(2, '# (because key ["berlin"] is not in for_each map)', o(3, '@why', ['3@key'], Z)) + c(3, 'Plan: 0 to add, 0 to change, 1 to destroy.', o(2, '@zero', ['2@zero', '2@one'], Z)) + c(4, '$ terraform apply', o(4, '@types', ['4@apply'], Z)) + c(5, YES, o(4, '@yes', ['4@yes'], Z)) + c(6, 'Apply complete! Resources: 0 added, 0 changed, 1 destroyed.', o(4, '@one', [], Z));
-    s += c(0, '$ docker ps', o(4, '@oslo')) + c(1, CC[1] + '   tea-shop-8102', o(4, '@oslo+200', ['4@same'])) + c(2, CC[2] + '   tea-shop-8103', o(4, '@rome', ['4@same'])) + c(4, '$ docker exec tea-shop-8102 cat /orders.txt', o(5, 0, ['5@file'])) + c(5, 'order 1042', o(5, '@order', ['5@forty']));
+    s += c(0, '$ docker ps', o(4, '@oslo')) + c(1, CC[1] + '   tea-shop-8102', o(4, '@oslo+200', ['4@same'])) + c(2, CC[2] + '   tea-shop-8103', o(4, '@rome', ['4@same'])) + c(4, '$ docker exec tea-shop-8102 cat /orders.txt', o(5, 0, ['5@file'])) + c(5, 'order 1042', o(5, '@order', ['5@forty'])) + t.ok(272, 292, o(5, '@there'));
     // the map in the file
     s += t.ide(916, 92, 268, 258, 'main.tf', { on: 0, now: [] }) + e(0, 'default = {', { on: 0, now: [] }) + part('<rect x="926" y="190" width="248" height="32" rx="5" fill="#3F2A2B"/><text class="mono ide" x="928" y="213" style="fill:#F75464">-</text>', Object.assign({ cls: 'code dark' }, o(1, '@line'))) + e(1, '  berlin = ' + D.n('8101'), { on: 0, now: [] }) + e(2, '  oslo   = ' + D.n('8102'), { on: 0, now: [] }) + e(3, '  rome   = ' + D.n('8103'), { on: 0, now: [] }) + e(4, '}', { on: 0, now: [] });
     var top = s; s = '';

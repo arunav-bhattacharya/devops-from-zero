@@ -1,6 +1,8 @@
 /* What only this film has: the builder with two houses (steps 4 and 5) and the building plan of the opening (steps 1 and 22). */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, t = k.work, part = k.part, draw = k.draw, KP = t.KP, T = P.T, box = P.box, r = P.r, g = function (m, s) { return '<g transform="' + m + '">' + s + '</g>'; };
+  // the prompt that waits, until its first command comes: the text for a line of a terminal
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
   var WALL = { t: '#fff', l: '#F7F5F1', r: '#E6E3DD' }, RED = { t: '#E4B2A6', m: '#C2564B', d: '#A33E34' };
   // a small house. o.door: where its door begins (-6 = the middle), o.win: where its windows begin, o.bad: 1 = the door and the last window in clay. The front is 64 wide
   K.D31House = function (x, y, o) {

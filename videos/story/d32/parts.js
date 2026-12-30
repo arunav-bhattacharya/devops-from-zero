@@ -2,6 +2,8 @@
    k.h32 has the small helpers that each scenes file uses. */
 (function () {
   var k = KIT, t = k.work, part = k.part, text = k.text, KP = t.KP, P = PRO, K = P.K, Q = P.Q, H = k.h32 = {};
+  // the prompt that waits, until its first command comes: the text for a line of a terminal
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
   // the options of part(): sentence, word, highlights, end
   H.o = function (on, w, now, off) { return { on: on, wait: w, now: now || [], off: off }; };
   H.each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };

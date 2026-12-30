@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[1, "workflow", "look", "=jobs", 0], [6, "waits", "look", "Zoe waits", 0], [8, "last", "bad", "the last one in the row", 0]],
  "3": [[3, "not", "bad", "Not complete", 0], [4, "later", "bad", "failed", 0], [6, "nobody", "bad", "Nobody looks for", 0]],
- "4": [[2, "morning", "bad", "Still the engine", 0], [4, "waited", "bad", "4 hours", 0], [5, "dark", "bad", "The driver does not wait", 0]],
+ "4": [[2, "morning", "bad", "Still the engine", 0], [4, "waited", "bad", "4 hours", 0], [5, "dark", "bad", "The driver leaves", 0]],
  "5": [[1, "seconds", "look", "=seconds", 0], [4, "stamp", "look", "The paper", 0], [5, "same", "look", "at the same time", 0]],
  "6": [[1, "continuous", "look", "CI: continuous", 0], [4, "same", "good", "Starts at once", 0], [6, "pull", "look", "pull_request", 0]],
  "7": [[1, "not", "look", "=No", 0], [3, "second", "good", "less than a second", 0], [4, "fault", "bad", "is not used", 0], [5, "place", "look", "Loads code from", 0], [7, "one", "bad", "exit code", 0]],

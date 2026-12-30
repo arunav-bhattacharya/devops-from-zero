@@ -1,6 +1,8 @@
 /* What only this film has: the screw and the screwdrivers of the opening (k.screw), and the wood workshop of steps 4 and 5 (k.wood). */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, t = k.work, part = k.part, draw = k.draw, text = k.text, KP = t.KP, OAK = P.OAK;
+  // the prompt that waits, until its first command comes: the text for a line of a terminal
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
 
   // ---- the screw from the side, 345 wide. d = the drawing tools of the panel (T.d or k.pen28). x, y = the corner. The upper edge of the screw head is y + 232
   //   what: 'wood' the block with the screw in it | 'flat' the driver with a flat end | 'cross' the driver that fits, on its cord | 'headR' 'headG' the round picture of the screw head | 'tipF' 'tipC' the end of the driver, seen from its front | 'gap' the red place between them | 'turn' the green arrow that turns

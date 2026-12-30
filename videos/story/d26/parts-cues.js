@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"2": [[2, "server", "look", "The server", 0], [5, "setting", "bad", "KeyError", 0], [6, "gray", "bad", "GitHub did not run it", 0], [7, "nobody", "bad", "No sound", 0]],
+KIT.cues = {"2": [[2, "server", "look", "The server", 0], [5, "setting", "bad", "KeyError", 0], [6, "gray", "bad", "GitHub did not run it", 0], [7, "nobody", "bad", "Quiet", 0]],
  "3": [[4, "run", "look", "Run this step if", 0], [6, "right", "look", "Skipped each time", 0]],
  "4": [[3, "battery", "look", "Only if the power", 0], [4, "find", "good", "The emergency lamp", 0]],
  "5": [[1, "behind", "bad", "behind the normal lamp", 0], [2, "right", "look", "Dark, and it looks right", 0], [4, "dark", "bad", "Still dark", 0], [5, "never", "bad", "But it can never", 0], [6, "own", "good", "Battery, a wire", 0], [7, "turn", "look", "A step gets one turn", 0]],

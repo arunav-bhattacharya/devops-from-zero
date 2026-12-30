@@ -31,7 +31,7 @@
   // step 3: the same command two times
   S[3] = function () {
     k.dir = '~'; /* the folder teashop comes in step 8 */ var s = '', X = 96, W = 720, y = function (i) { return 158 + i * 31; }, c = function (i, q, op, bad) { return t.cmd(X + 12, y(i), W - 24, q, op, bad); }, DX = 840, DW = 344, dk = { x: DX, y: 92, w: DW, h: 300, boxH: 130, top: 96 };
-    s += t.term(X, 92, W, 300, 'Terminal', o(2, 0));
+    s += t.term(X, 92, W, 300, 'Terminal', o(2, 0)) + c(0, k.idle(), o(2, 0, [], '2@docker'));
     s += c(0, '$ docker run -d --name tea-shop \\', o(2, '@docker', ['2@run'], '6@removes')) + c(1, '    -p 8090:80 nginx:1.28', o(2, '@docker+150', ['2@run'], '6@removes')) + c(2, '127ae5defd24...', o(2, '@starts', [], '6@removes'));
     s += c(3, '$ docker run -d --name tea-shop \\', o(4, '@runs', ['4@same'], '6@removes')) + c(4, '    -p 8090:80 nginx:1.28', o(4, '@runs+150', ['4@same'], '6@removes')) + c(5, 'docker: Error response from daemon: Conflict.', o(4, '@fails', [], '6@removes'), 1) + c(6, 'The container name "/tea-shop" is <tspan fill="#F4A79A">already in use</tspan> ...', o(4, '@name', ['4@already'], '6@removes'), 1);
     s += c(0, '$ docker rm -f tea-shop', o(6, '@removes', ['6@removes'])) + c(1, 'tea-shop', o(6, '@container'));
@@ -52,6 +52,7 @@
   // step 6: the four pairs, then the file in Git
   S[6] = function () {
     var s = '', R = [['The drawing', 'source', 'main.tf', 'A text file', '1@drawing', '1@text'], ['The builder', 'terraform', 'Terraform', 'A tool', '1@builder#2', '1@terraform'], ['The notebook', 'document', 'The state', 'A file of Terraform', '2@notebook', '2@state'], ['The house', 'container', 'The real thing', 'A container or a server', '2@house', '2@container']], ev = function (q) { return { on: +q[0], wait: q.slice(1), off: 3 }; };
+    s += R.map(function (q, i) { var y = 104 + i * 134; return part('<g opacity=".6"><rect class="own" x="160" y="' + y + '" width="360" height="112" rx="14" fill="#FCFAF5" stroke="#CDB88E" stroke-width="1.6"/><rect class="own" x="660" y="' + y + '" width="460" height="112" rx="14" fill="#F7F9FD" stroke="#A9B9D6" stroke-width="1.6"/></g>', KP({ on: 1, off: 3, now: [], wait: 0 })); }).join(''); // pale from the start, the word covers it
     R.forEach(function (q, i) { var y = 104 + i * 134; s += part('<rect class="hl" x="154" y="' + (y - 6) + '" width="372" height="124" rx="18"/><rect class="own" x="160" y="' + y + '" width="360" height="112" rx="14" fill="#FBF6EC" stroke="#CDB88E" stroke-width="1.6"/>' + sign(i, 226, y + 56) + text(290, y + 65, q[0], { s: 'font-size:28px;font-weight:650' }), KP(Object.assign(ev(q[4]), { now: [q[4]] })));
       s += t.ar('M540,' + (y + 56) + ' H632', [646, y + 56], Object.assign(ev(q[5]), { now: [] }), NAVY, { w: 4 }) + part('<rect class="hl" x="654" y="' + (y - 6) + '" width="472" height="124" rx="18"/><rect class="sheet" x="660" y="' + y + '" width="460" height="112" rx="14"/>' + k.known(q[1], 726, y + 56, 76) + text(786, y + 49, q[2], { s: 'font-size:28px;font-weight:650' }) + text(786, y + 86, q[3], { c: 'k' }), KP(Object.assign(ev(q[5]), { now: [q[5]] }))); });
     // Infrastructure as Code

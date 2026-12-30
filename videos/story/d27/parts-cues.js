@@ -6,7 +6,7 @@ KIT.cues = {"2": [[2, "empty", "look", "No commit", 0], [7, "nobody", "bad", "No
  "9": [[2, "not", "bad", "you do not see them all", 0], [4, "moment", "look", "The tool locks this moment", 0]],
  "10": [[7, "nothing", "good", "It opens nothing tomorrow", 0]],
  "11": [[2, "new", "look", "The next job gets a new key", 0]],
- "12": [[6, "no", "good", "No key of the registry", 0]],
+ "12": [[6, "no", "good", "It needs no key", 0]],
  "13": [[1, "night", "bad", "Nobody asked for a version", 0]],
  "14": [[2, "rules", "look", "The gate has its own rules", 0], [7, "key", "look", "Made only now", 0], [8, "open", "bad", "A gate with no door", 0]],
  "15": [[4, "content", "look", "made from the content", 0], [6, "move", "bad", "Somebody can move it", 0]],

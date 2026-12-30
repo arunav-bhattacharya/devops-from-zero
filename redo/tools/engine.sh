@@ -3,4 +3,4 @@
 # The repository there goes on with its own work, and a change in the middle of our films must not change them. To take a newer version: change the commit here, and look at some films before and after.
 set -e; cd "$(dirname "$0")/../.."; A=~/workspace/claude-code/ai-engineer-from-zero; C=6f9f447e1
 rm -rf build/engine.new; mkdir -p build/engine.new; git -C "$A" archive "$C" plugins/concept-video/skills/concept-video | tar -x -C build/engine.new --strip-components 4
-python3 redo/tools/engine-words.py build/engine.new; echo "$C" > build/engine.new/COMMIT; rm -rf build/engine; mv build/engine.new build/engine; ls build/engine; du -sh build/engine
+python3 redo/tools/engine-words.py build/engine.new; python3 redo/tools/engine-signs.py build/engine.new; echo "$C" > build/engine.new/COMMIT; rm -rf build/engine; mv build/engine.new build/engine; ls build/engine; du -sh build/engine

@@ -25,6 +25,7 @@
       s += t.who(who[i], x + 428, 262, .62, { on: 1, now: [i ? '1@nina' : '1@leo'], wait: i ? '@nina' : 0 }, {}, 0);
       s += G.script(x, 330, W, 'old', { on: 4, now: ['4@file'], wait: '@build' }, { lines: [1, 2], now: { 2: ['5@line'] }, H: 34 });
     });
+    s += t.cmd(X[1] + 12, 184, W - 24, k.idle(), { on: 0, off: '1@green', now: [] }) + [0, 1].map(function (i) { return t.cmd(X[i] + 12, 184, W - 24, k.idle(), { on: 2, off: '2@ask', now: [], wait: 0 }); }).join('');
     s += G.out(X[0] + 12, 184, W - 24, [['BUILD FAILED in 1s', { on: 0, off: 2 }]]) + G.out(X[1] + 12, 184, W - 24, [['BUILD SUCCESSFUL in 1s', { on: 1, off: 2, now: ['1@green'], wait: '@green' }]]);
     s += part('<g class="own"><circle cx="640" cy="395" r="27" fill="#3F74C4"/><path d="M629,389 h22 M629,401 h22" stroke="#fff" stroke-width="4.600" stroke-linecap="round"/></g>', KP({ on: 4, now: [], wait: '@same' }));
     var v = function (i, a, b, ok, o, o2) { return k.duo(X[i], 484, W, a, b, o, ok ? '#7FA487' : '#C07F6E', {}, o2) + (ok ? t.ok : t.no)(X[i] + W - 32, 512, Object.assign({}, o, { now: [] })); };

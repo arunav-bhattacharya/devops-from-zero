@@ -30,7 +30,7 @@
     s += k.tfTerm({ on: 0, now: [] }) + k.tfType('c12', 0, '$ terraform apply', { on: 1, off: '4@she', wait: 0 }, L(1, '@types', 0), 46);
     s += k.tfOut(1, 'Plan: 2 to add, 0 to change, 0 to destroy.', o(1, '@shows', ['1@list'], '4@she')) + k.tfOut(3, '  Enter a value: ', o(2, '@stops', ['2@waits'], '3@types')) + k.tfOut(3, '  Enter a value: <tspan font-weight="700" fill="#6FD38F">yes</tspan>', o(3, '@types', ['3@yes'], '4@she'));
     s += k.tfOut(4, 'docker_image.nginx: Creation complete after 0s', o(3, '@image', ['3@image'], '4@she')) + k.tfOut(5, 'docker_container.shop: Creation complete after 1s', o(3, '@container', ['3@container'], '4@she')) + k.tfOut(6, 'Apply complete! Resources: 2 added, 0 changed, 0 destroyed.', o(3, '@second', ['4@two'], '4@she'));
-    s += k.tfOut(0, '$ curl localhost:8090', o(4, '@asks', ['4@port'])) + k.tfOut(1, 'The Teashop is open', o(5, '@answer', ['5@open']));
+    s += k.tfOut(0, '$ curl localhost:8090', o(4, '@asks', ['4@port'])) + k.tfOut(1, 'The Teashop is open', o(5, '@answer', ['5@open'])) + t.ok(TF.TX + 24 + 19 * 12 + 32, TF.TY(1), o(5, '@open'));
     // the question of Terraform, then the page of the shop
     s += k.tfCount([2, 0, 0], { on: 1, off: '4@but', wait: '@list' }, [['3@image', '3@container'], [], []]);
     s += t.win(TF.CX, 254, TF.CW, 134, 'localhost:8090', 'browser', { on: 5, wait: '@text', now: ['5@teashop'] }) + t.txt(TF.CX + 22, 332, 'The Teashop', { on: 5, wait: '@text' }, { s: 'font-size:26px;font-weight:700' }) + t.txt(TF.CX + 22, 366, 'is open', { on: 5, wait: '@text' }, { s: 'font-size:26px;font-weight:700' }) + t.ok(TF.CX + 238, 350, { on: 5, wait: '@open' });
@@ -61,7 +61,7 @@
   // step 14: the same command again
   S[14] = function () {
     k.dir = 'teashop'; var s = '', o = function (on, w, now, off) { return { on: on, wait: w, now: now || [], off: off }; }, CX = TF.CX, CW = TF.CW;
-    s += k.tfTerm({ on: 0, now: [] }, 150) + k.tfOut(0, '$ terraform apply', o(1, '@runs', ['1@apply', '4@run'])) + k.tfOut(1, 'docker_container.shop: Refreshing state... [id=' + ID[0] + '...]', o(2, '@takes', ['2@id'])) + k.tfOut(2, '<tspan font-weight="700" fill="#6FD38F">No changes.</tspan> Your infrastructure matches the configuration.', o(3, '@answer', ['3@no']));
+    s += k.tfTerm({ on: 0, now: [] }, 150) + k.tfOut(0, k.idle(), o(0, 0, [], '1@runs')) + k.tfOut(0, '$ terraform apply', o(1, '@runs', ['1@apply', '4@run'])) + k.tfOut(1, 'docker_container.shop: Refreshing state... [id=' + ID[0] + '...]', o(2, '@takes', ['2@id'])) + k.tfOut(2, '<tspan font-weight="700" fill="#6FD38F">No changes.</tspan> Your infrastructure matches the configuration.', o(3, '@answer', ['3@no'])) + t.ok(TF.TX + 24 + 59 * 12 + 32, TF.TY(2), o(3, '@no'));
     s += k.duo(96, 272, 390, 'First, the state', 'It gives the id', o(2, '@takes', ['2@id'], 3), C.BLUE[1]) + k.duo(506, 272, 390, 'Then, Docker', 'It gives the real settings', o(2, '@asks', ['2@docker'], 3), C.BLUE[1]) + k.duo(96, 272, 800, 'All three agree', 'So there is nothing to do', o(3, '@agree', ['3@agree'], 4), C.OK[1], {}, o(3, '@no', [], 4));
     s += k.duo(96, 272, 390, 'Run it again', 'The result is the same', o(4, '@frequently', ['4@result'], 5), C.OK[1], {}, o(4, '@result', [], 5)) + k.duoI('terraform', 96, 272, 390, 'Terraform', 'Never comes by itself', o(5, '@terraform', ['5@terraform']), {}, o(5, '@never'));
     s += k.duo(506, 272, 390, 'It looks only', 'when you call it', o(5, '@looks', ['5@call']), C.BLUE[1], {}, o(5, '@when'));

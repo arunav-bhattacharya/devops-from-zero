@@ -11,6 +11,8 @@
    k.road30: the truck and the low bridge, steps 4 and 5. k.pass30: the boarding pass. k.cage30: the balloon in its cage (opening, last step). k.broom30: the clean-up */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, t = k.work, part = k.part, draw = k.draw, text = k.text, KP = t.KP, B = t.B, N = 0, r1 = function (v) { return Math.round(v * 10) / 10; };
+  // the prompt that waits, until its first command comes: the text for a line of a terminal
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
   var BLUE = '#2F6FD8', SAND = '#C9A36A', BAD = '#B4553F', GOOD = '#3F8F5F', WALL = '#2C86B8';
   k.known.add('linux', 'Linux', '#3D4660', '<path d="M0,-8.200 c-2.700,0 -3.700,2 -3.600,4.300 c.1,2 -.5,2.900 -1.700,4.700 c-1.200,1.900 -1.500,3.700 -.8,5.300 c-1.200,.4 -1.300,2 -.1,2.200 c1.600,.3 2.800,.3 3.800,-.4 h4.800 c1,.7 2.200,.7 3.800,.4 c1.200,-.2 1.100,-1.800 -.1,-2.200 c.7,-1.600 .4,-3.400 -.8,-5.300 c-1.200,-1.800 -1.800,-2.700 -1.700,-4.700 c.1,-2.300 -.9,-4.300 -3.600,-4.300 Z" fill="#fff"/><ellipse cx="0" cy="3.200" rx="2.900" ry="3.900" fill="@"/><circle cx="-1.300" cy="-5" r=".75" fill="@"/><circle cx="1.300" cy="-5" r=".75" fill="@"/><path d="M-1.500,-3.200 h3 l-1.500,1.500 Z" fill="@"/>');
 

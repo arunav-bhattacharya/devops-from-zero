@@ -2,6 +2,8 @@
    Then: release.yml with the numbers of the final file (labs/publish-safely/release.yml), the crossing with its sign, locks, the shelf ghcr.io, the wine: bottles and glasses. */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, t = k.work, part = k.part, text = k.text, draw = k.draw, KP = t.KP, D = k.D = {}, T = k.tokd, L = k.when;
+  // the prompt that waits, until its first command comes: the text for a line of a terminal
+  k.idle = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">' + k.dir + '</tspan> <tspan fill="#E9EBEE">█</tspan>'; };
   D.A = function (on, wait, now, off) { return { on: on, wait: wait, now: now || [], off: off }; };
   D.go = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { [].concat(f).forEach(function (q) { q(j, mv); }); }; })(i); return go; };
   D.CLAY = '#C07F6E'; D.OK = k.COL.OK[1]; D.SK = '#2F6FD8';
