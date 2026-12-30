@@ -10,11 +10,10 @@ while True:
     seen = b; t = [i for i in ALL if ok(i, "time") and not closed(i)]; d = sum(ok(i, "render") for i in ALL)
     if len(t) >= NEED: say(f"{len(t)} films wait for their check: {' '.join(t)}")
     if d // 8 > r or d == len(ALL): say(f"{d} of {len(ALL)} films are finished"); r = d // 8
-    for k in ("voice", "time", "render"):
-        p = Q / f"{k}.pid"
-        try: p.exists() and os.kill(int(p.read_text()), 0); dead.discard(k)
-        except OSError:
-            if k not in dead and not all(ok(i, k) or failed(i, k) for i in ALL): dead.add(k); say(f"the lane {k} is not running")
+    for p in sorted(Q.glob("*.pid")):      # each lane that was started: voice, voice2 (second Mac), time ...
+        k = p.stem
+        if alive(p): dead.discard(k)
+        elif k not in dead and not all(ok(i, k.rstrip("2")) or failed(i, k.rstrip("2")) for i in ALL): dead.add(k); say(f"the lane {k} is not running")
     f = shutil.disk_usage(T).free // 2 ** 30
     if f < 9 and not low: say(f"only {f} GB free disk"); low = 1
     if E: print("\n".join(E)); break
