@@ -66,7 +66,7 @@ tbody tr:nth-child(odd){{background:var(--sheet)}}
 <body><main>
 <header>
 <h1>{C} of {n} films are finished</h1>
-<p>The words, the pages, the lesson diagrams and the scenes of all lessons are ready. Now each film gets its voice, a check of all pictures with the real voice, and its render in 1440p. The live site changes in one step, when all films are ready and tested.</p>
+<p>The course is live: 84 lessons, each with a new film, a lesson diagram with a voice, a page and a lab. All films were checked with the real voice, and the live site was tested completely.</p>
 <p class="when">Updated {now.day} {now.strftime('%B %Y, %H:%M')}. The sample lesson “Why Kubernetes” is complete and is not in these numbers.</p>
 <div class="bars">
 {bar(W, "Voices", "are recorded")}

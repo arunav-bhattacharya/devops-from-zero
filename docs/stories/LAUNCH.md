@@ -47,3 +47,9 @@ Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/
 4. `redo/web` into git (without films, see .gitignore), no path and no address of a person in it, no file over 25 MiB.
 5. The branch into `main` (fast-forward: main has nothing that the branch does not have) and the push. GitHub and Cloudflare both build the live site from it.
 6. Some minutes later the same two tests with the live address. The way back: `git revert`, or the version before in the Cloudflare dashboard.
+
+## Done: the live step of 30 December 2026
+- 02:41 push to `main` (653f1dc0; before it: 7c2f67c4), 02:43 live through the GitHub build. sitecheck.py: 1,915 files, 69 old videos, 84 films, 0 wrong. pagecheck.cjs --play: 168 of 168 pages. The progress of old readers comes over (tested with both old forms).
+- The build of Cloudflare itself (Workers Builds) failed after 0 seconds; its log is only in the dashboard. One build is enough.
+- The author address of the 400 commits was changed to the noreply address of GitHub before the push. The commits with the old address are in the local branch `backup/redo-before-author-change`: never push it.
+- `course.json` has `core`: 24 films to watch first.
