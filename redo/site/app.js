@@ -13,7 +13,7 @@
   const trackTag = (t) => (partOf[t.id] ? `Part ${partOf[t.id].idx} · ` : "") + `Track ${pad(t.idx)}`;
   const ORDER = C.order;
   // the films (one for each lesson, in course order), the films to watch first (course.json "core"; without it, all), and the old short videos
-  const FILMS = C.films || [], CORE = (C.core || []).length ? FILMS.filter((v) => C.core.includes(v.lid)) : FILMS, MANIM = C.videos || [];
+  const FILMS = C.films || [], CORE = (C.core || []).length ? FILMS.filter((v) => C.core.includes(v.lid)) : FILMS;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -21,7 +21,7 @@
 
   /* ---------------- storage ---------------- */
   const KEY = JSON.parse(document.getElementById("course").textContent).key;
-  const blank = () => ({ v: 1, theme: null, code: "both", done: {}, undone: {}, paceAt: "", quiz: {}, tquiz: {}, explain: {}, days: {}, pace: 5, open: {}, timer: null, seenSetup: false, vseen: {}, vstyle: "iso", folds: {} });
+  const blank = () => ({ v: 1, theme: null, code: "both", done: {}, undone: {}, paceAt: "", quiz: {}, tquiz: {}, explain: {}, days: {}, pace: 5, open: {}, timer: null, seenSetup: false, vseen: {}, folds: {} });
   let S = blank();
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* private window or blocked storage */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
@@ -231,7 +231,7 @@
       <div class="gsearch" id="gsearch-box"><span class="gs-ic">${icon.search}</span>
         <input id="gsearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search everything" aria-label="Search lessons, labs, quizzes, cheat sheets and terms" aria-controls="gres" aria-expanded="false">
         <kbd class="gs-k hide-sm">/</kbd><div class="gres" id="gres" role="listbox" hidden></div></div>
-      ${FILMS.length || MANIM.length ? ic("videos", "Core videos", icon.vlist) : ""}
+      ${FILMS.length ? ic("videos", "Core videos", icon.vlist) : ""}
       ${ic("sheets", "Cheat sheets", icon.sheet)}
       <button class="iconbtn tip" data-act="timer" aria-label="Focus timer" data-tip="Focus timer">${icon.timer}</button>
       <button class="iconbtn tip tip-end" data-act="style" aria-label="Style" data-tip="Style" aria-haspopup="dialog">${icon.look}</button>
@@ -255,9 +255,7 @@
 
   const mmss = (t) => { t = Math.floor(t + 0.05); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };   // the same rule as the clock of the player
   /* ---------------- videos ----------------
-     One film for each lesson, with one chapter for each part of the page. The player is site/player/player.js: the controls are in the picture.
-     A site can also have short videos of an older version (Manim, content/videos/*.json): they show with the choice "Video style" of the Style menu. This course has none since 30 December 2026. */
-  const manim = () => MANIM.length > 0 && S.vstyle === "manim";   // a reader can still have the old choice in the browser
+     One film for each lesson, with one chapter for each part of the page. The player is site/player/player.js: the controls are in the picture. */
   const films = new Set();   // the players of this page
   const stopFilms = () => { films.forEach((p) => p.stop()); films.clear(); film = null; };
   // the video of a frame: items as the player takes them. One sound at a time: the listener on "play" below stops the others
@@ -349,20 +347,13 @@
     });
   }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("[data-ch],[data-top],[data-watch],[data-vswap]"); if (!b) return;
+    const b = e.target.closest && e.target.closest("[data-ch],[data-top],[data-watch]"); if (!b) return;
     if (b.dataset.watch) setWatched(b.dataset.watch, !watched(b.dataset.watch));
-    else if (b.dataset.vswap) { avSet("vstyle", b.dataset.vswap); const f = $("figure.vid, #film"); if (f) f.scrollIntoView({ block: "center" }); }
     else if (film && b.dataset.ch) film.part(+b.dataset.ch, b.hasAttribute("data-nextpart"), !e.detail);
     else if (film) film.full(+b.dataset.top, !e.detail);
   });
 
-  // In the style Manim, a part shows its short video, and the film steps aside. A lesson with no film always shows them.
-  const manimOf = (l) => (l.sections || []).filter((x) => x.video).length;
-  const showFilm = (l) => !!l.film && !(manim() && manimOf(l));
-  const secVid = (l, s) => (s.video && !showFilm(l) ? s.video : null);
-  const vswap = (to, text) => `<p class="vswap"><button type="button" class="linkish" data-vswap="${to}">${text}</button></p>`;
-  const videoFig = (v) => `<figure class="vid" data-slug="${esc(v.slug)}"><div class="cvid__frame"></div><figcaption><span class="vt">${v.title}</span><span class="vlen tnum">${mmss(v.secs)}</span></figcaption></figure>`;
-  const manimMount = (l) => $$("figure.vid").forEach((fig) => { const v = l.sections.map((x) => x.video).find((x) => x && x.slug === fig.dataset.slug); if (v) player($(".cvid__frame", fig), [itemOf(v, $(".vt", fig).textContent)]); });
+  const showFilm = (l) => !!l.film;
 
   function sidebar(cur) {
     const curTrack = L[cur] ? L[cur].track : cur.startsWith("track-") ? cur.slice(6) : null;
@@ -549,7 +540,7 @@
   }
   function render(keepScroll) {
     const cur = route();
-    const onVideos = (FILMS.length || MANIM.length) && cur.split("/")[0] === "videos";
+    const onVideos = FILMS.length && cur.split("/")[0] === "videos";
     const y = scrollY;
     if (L[cur] && S.lastLesson !== cur) { S.lastLesson = cur; save(); }
     stopFilms(); vp = null;
@@ -578,7 +569,7 @@
     }
     lsMount(L[cur] && L[cur].listen && $("#listen") ? L[cur] : null);
     $$(".sim[data-sim]").forEach((el) => simRender(el));
-    if (onVideos) videosMount(); else if (L[cur] && L[cur].sections) { if (showFilm(L[cur])) filmMount(L[cur]); manimMount(L[cur]); }
+    if (onVideos) videosMount(); else if (L[cur] && L[cur].sections) { if (showFilm(L[cur])) filmMount(L[cur]); }
     jumpPending();
     timerRender();
     if (L[cur] || cur.startsWith("sheets/")) watchToc();
@@ -605,28 +596,26 @@
   const go = (id) => { if (route() === id) { render(); scrollTo(0, 0); } else location.hash = id; };
 
   /* ---------------- the pages of the videos ----------------
-     #videos opens the core list (the films to watch first), and #videos/lessons has all films. With the video style Manim there is a
-     third list with the short videos of the old site. The player is at the left, and the playlist is beside it. A video that ends starts
+     #videos opens the core list (the films to watch first), and #videos/lessons has all films. The player is at the left, and the playlist is beside it. A video that ends starts
      the next one, in the same <video>, so full screen stays. Each video has its own address (#videos/<list>/<video>, or #videos/<video>).
      Each list keeps its last video (S.vk), and each video keeps its place (S.vat). */
   const VLISTS = { core: ["Core videos", "Watch these videos first. Each one explains an idea that the later lessons need."],
-    lessons: ["Lesson videos", "Each lesson has one video with chapters. The videos play in course order, and the page keeps your place."],
-    manim: ["Manim videos", "These are the first short videos of the lessons. They play in course order, and the page keeps your place."] };
-  const vlist = (k) => (k === "core" ? CORE : k === "lessons" ? FILMS : MANIM);
+    lessons: ["Lesson videos", "Each lesson has one video with chapters. The videos play in course order, and the page keeps your place."] };
+  const vlist = (k) => (k === "core" ? CORE : FILMS);
   const span = (t) => { const m = Math.max(1, Math.round(t / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   let vp = null;   // { k: the list, name, list, i: the video, slug: the video that the address names, pl: the player }
   function videosPage(cur) {
     let [, k, slug] = cur.split("/");
     if (k === "concept") k = "core";          // the address of the page before this one
-    if (k && !VLISTS[k]) { slug = k.replace(/^concept-/, ""); k = CORE.some((v) => v.slug === slug) ? "core" : FILMS.some((v) => v.slug === slug) ? "lessons" : MANIM.some((v) => v.slug === slug) ? "manim" : ""; }
-    if (!k || !vlist(k).length) k = manim() && MANIM.length ? "manim" : CORE.length ? "core" : FILMS.length ? "lessons" : "manim";
+    if (k && !VLISTS[k]) { slug = k.replace(/^concept-/, ""); k = CORE.some((v) => v.slug === slug) ? "core" : FILMS.some((v) => v.slug === slug) ? "lessons" : ""; }
+    if (!k || !vlist(k).length) k = CORE.length ? "core" : "lessons";
     const list = vlist(k), [name, say] = VLISTS[k];
     vp = { k, name, list, i: -1, slug, pl: null };
-    const tabs = ["core", "lessons", ...(manim() || k === "manim" ? ["manim"] : [])].filter((x) => vlist(x).length);
-    const title = (v) => { const same = MANIM.filter((x) => x.lid === v.lid); return L[v.lid].title + (k === "manim" && same.length > 1 ? ` (${same.indexOf(v) + 1} of ${same.length})` : ""); };
+    const tabs = ["core", "lessons"].filter((x) => vlist(x).length);
+    const title = (v) => L[v.lid].title;
     list.forEach((v) => { v.name = title(v); });
     const pic = (v, c) => `<span class="${c}"><img src="${v.poster}" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="cvid__len tnum">${mmss(v.secs)}</span></span>`;
-    const says = (v) => (k === "manim" ? v.title : v.claim) || "";
+    const says = (v) => v.claim || "";
     const tick = (v) => `<button class="cvp__tick" type="button" data-watch="${esc(v.slug)}" aria-pressed="${watched(v.slug)}" aria-label="Watched: ${esc(v.name)}">${line('<path d="M20 6 9 17l-5-5"/>', 3, 14)}</button>`;
     const rows = list.map((v, i) => { const t = T[L[v.lid].track], head = !i || L[list[i - 1].lid].track !== t.id ? `<li class="cvp__sec"><small>Track ${t.idx}</small>${esc(t.title)}</li>` : "";
       return `${head}<li class="cvp__cell"><button class="cvp__item" type="button" data-act="v-play" data-i="${i}">${pic(v, "cvp__sthumb")}<span class="cvp__t"><b>${esc(v.name)}</b><span>${says(v)}</span></span></button>${tick(v)}</li>`; }).join("");
@@ -636,7 +625,7 @@
         <div class="cvp__head"><h2 class="cvp__now" id="vpNow" aria-live="polite"></h2><span id="vpWatch"></span></div><p class="cvp__claim" id="vpClaim"></p><a class="cvp__lesson" id="vpLesson" href="#">Open the lesson</a></div>
       <aside class="cvp__pl" aria-label="Playlist"><div class="cvp__plhead"><b>Playlist</b><span class="cvp__tools"><small id="vpPos" class="tnum"></small><button class="cvp__back" type="button" data-act="v-grid" aria-label="Show all as pictures" title="Show all as pictures">${icon.grid}</button></span></div>
         <ol class="cvp__list" id="vpList">${rows}</ol>
-        <div class="cvp__total"><div><span class="label">All ${name.toLowerCase().replace("manim", "Manim")}</span><small id="vpSeen"></small></div><b class="tnum">${span(list.reduce((n, v) => n + v.secs, 0))}</b></div></aside></div>
+        <div class="cvp__total"><div><span class="label">All ${name.toLowerCase()}</span><small id="vpSeen"></small></div><b class="tnum">${span(list.reduce((n, v) => n + v.secs, 0))}</b></div></aside></div>
       <div class="cvp__grid" id="vpGrid" hidden>${cards}</div></section>`;
   }
   function videosMount() {
@@ -657,7 +646,7 @@
   function videoNow(i) {   // the player opened video i of the list
     const v = vp.list[i]; vp.i = i;
     S.vk = Object.assign(S.vk || {}, { [vp.k]: v.slug }); save();
-    $("#vpNow").textContent = v.name; $("#vpClaim").innerHTML = (vp.k === "manim" ? v.title : v.claim) || ""; $("#vpLesson").href = "#" + v.lid; $("#vpWatch").innerHTML = watchBtn(v.slug);
+    $("#vpNow").textContent = v.name; $("#vpClaim").innerHTML = v.claim || ""; $("#vpLesson").href = "#" + v.lid; $("#vpWatch").innerHTML = watchBtn(v.slug);
     $("#vpPos").textContent = `${i + 1} of ${vp.list.length}`;
     history.replaceState(history.state, "", `#videos/${vp.k}/${v.slug}`);
     $$("#vpList [data-i]").forEach((b) => {
@@ -828,7 +817,6 @@
     let opening = "";
     if (l.stage && window.JWStage) { contents.push(["stage", "Lesson diagram"]); opening += `<div id="stage" data-stage="${l.id}"></div>`; }
     if (showFilm(l)) { contents.push(["film", "Lesson video", '<span class="tn-play">▶</span>']); opening += filmBlock(l); }
-    else if (l.film) opening += vswap("iso", "Show the lesson video, with a chapter for each part");
 
     // ---- the lesson: what comes before it, then the parts
     if (l.opening) h += `<section class="lsec opening"><div class="prose">${l.opening}</div></section>`;
@@ -845,7 +833,7 @@
       const [say, ask, to] = last ? (l.lab ? ["Now do it yourself", l.lab.title, "lab"] : ["", "", ""]) : ["Next question", s.next, `s${si + 1}`];
       h += `<section class="lsec" id="s${si}"><h3 class="part__h"><span class="no" aria-hidden="true">${si + 1}</span><span>${s.h}</span></h3>
         ${!si && s.q ? `<p class="part__q">${s.q}</p>` : ""}
-        ${showFilm(l) ? filmSlot(l, si) : ""}${secVid(l, s) ? videoFig(s.video) : ""}
+        ${showFilm(l) ? filmSlot(l, si) : ""}
         ${s.zoom ? zoomBox(s.zoom) : ""}
         <div class="prose">${text}</div>
         ${s.aside ? callout("aside", s.aside.title || "A question that you can have now", s.aside.html) : ""}
@@ -1386,7 +1374,7 @@
   const SDB = [-12, 9], toDb = (x) => Math.round(33.2 * Math.log10(x / 0.5)), fromDb = (d) => 0.5 * Math.pow(10, d / 33.2);
   const sdbName = (d) => (d === 0 ? "As mixed" : `${Math.abs(d)} dB ${d < 0 ? "softer" : "louder"}`);
   const avUI = () => {
-    const now = { vstyle: manim() ? "manim" : "iso", score: VideoPlayer.score.on() ? "on" : "off" };
+    const now = { score: VideoPlayer.score.on() ? "on" : "off" };
     $$("[data-av] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === now[b.closest("[data-av]").dataset.av])));
     const inp = $(".av-level input"); if (!inp) return;
     const d = Math.max(SDB[0], Math.min(SDB[1], toDb(VideoPlayer.score.level()))); inp.value = d; $(".av-level output").textContent = sdbName(d);
@@ -1395,16 +1383,10 @@
   const avBlock = (h) => {
     const inp = h("input", { type: "range", min: SDB[0], max: SDB[1], step: 1, "aria-label": "Background score level" });
     inp.addEventListener("input", () => VideoPlayer.score.set(true, fromDb(+inp.value)));
-    return [h("h3", { text: "Audio and video" }), ...(MANIM.length ? [avRow(h, "vstyle", "Video style", [["iso", "Concept"], ["manim", "Manim"]], (k) => avSet("vstyle", k))] : []),
-      avRow(h, "score", "Score", [["on", "On"], ["off", "Off"]], (k) => VideoPlayer.score.set(k === "on")),
+    return [h("h3", { text: "Audio and video" }), avRow(h, "score", "Score", [["on", "On"], ["off", "Off"]], (k) => VideoPlayer.score.set(k === "on")),
       h("label", { class: "o-style__row av-level" }, [h("span", { class: "o-style__lbl", text: "Score level" }), h("output"), inp]),
-      h("p", { class: "o-style__note", text: "The score plays under the lesson videos. The note button of the player has more scores." + (MANIM.length ? " Manim shows the first short videos of each lesson." : "") })];
+      h("p", { class: "o-style__note", text: "The score plays under the lesson videos. The note button of the player has more scores." })];
   };
-  function avSet(key, v) {
-    if (S[key] === v) return;
-    S[key] = v; save(); avUI();
-    if (route().split("/")[0] === "videos") go("videos/" + (v === "manim" ? "manim" : "core")); else render(true);
-  }
   if (window.OriginStyle) OriginStyle.init({ button: styleBtn, bar: false, extra: avBlock });
   VideoPlayer.score.follow(avUI); avUI();
   document.documentElement.setAttribute("data-pair", S.code || "both");

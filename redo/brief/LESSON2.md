@@ -16,7 +16,6 @@ These came on 2026-12-23. They win over each other line of this file. The sample
   video.
 - The objects have the look of the AI Engineer from Zero session: rounded, with thin and even lines. One look in one video.
 - Each video has a voice and a quiet score. The concept videos have a section of their own.
-- The Manim videos stay as a backup, and the Style menu switches to them. Do not change or delete one.
 - A lesson keeps its id, because old links and the saved progress of a reader use it.
 - One complete sample first. Do not start the other lessons before the owner says yes.
 
@@ -86,9 +85,7 @@ Kotlin twin, as the validator asks.
 6. If you changed lab or demo code, run the Gradle checks of `brief/outlines/_common.md` for the
    lesson: the solution tests pass, the stubs fail as the lab steps say, the demos run.
 7. Write `brief/retrofit/<id>.md` in the form of the conc-03 entry of `brief/RETROFIT.md`: what
-   changed, what you measured, what you did not test. Also list each spoken line of the lesson's
-   Manim video (`videos/captions/`, `content/videos/part*.json`) that gives a number or a fact that
-   the new lesson no longer gives. Do not edit `brief/RETROFIT.md`; the coordinator joins the files.
+   changed, what you measured, what you did not test. Do not edit `brief/RETROFIT.md`; the coordinator joins the files.
 
 ## The look: the Origin design system
 

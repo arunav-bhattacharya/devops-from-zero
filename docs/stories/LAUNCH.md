@@ -57,9 +57,12 @@ Since 29 December, 21:35, `listen` hears one step in three (build/engine/engine/
 - `course.json` has `core`: 24 films to watch first.
 
 ## After the launch: 30 December 2026, the order "Do all 3"
-- The 69 old videos (style "Manim") are out of the site: 276 files, `content/videos/manim.json` and the choice "Video style". The site code still knows this style, and shows it only if a course has such videos. The files stay in the history of git (last commit with them: cac344ad).
+- The 69 old videos (style "Manim") are out of the site since 30 December 2026.
 - 08:59 push to `main` (071a232d; before it: 653f1dc0), live after 31 seconds. sitecheck.py: 1,708 files, 84 films, 0 wrong. pagecheck.cjs --play: 168 of 168 pages. An old video gives 404, and a reader with the old style "Manim" gets the film.
 - Practice runs in `bookshop-practice`: d15 and d30 on branches and `main`, d37 in pull request 8, d65 in pull request 7 (base `main-d65` with a ruleset), d66 with issue 9 and the environment `public-comments`. The two pull requests and the issue are closed.
 - The build of Cloudflare itself (Workers Builds) did not fail: Cloudflare skipped it, and GitHub shows this as a failure. The settings page says: all 3,000 included build minutes of the month are used, and they reset on 31 December 2026, 16:59 (MST). The minutes count for the full account. The GitHub build does not use them.
 - 30 December, on the word of the owner: the builds of Cloudflare itself are switched off for this Worker (Settings, Builds, "Disable builds"). The switch turns them on again.
 - 30 December, on the word of the owner: the package `bookshop-practice` on ghcr.io is private (it was public by itself since its first run). The repository stays public. No lesson, lab or film loads this package.
+
+## 1 January 2027: the old videos are out of git too
+On the word of the owner, the history of `main` was written again without the Manim videos, their captions, posters and scene scripts (657 commits before, 587 after; `.git` from 1.8 GB to about 230 MB). All commit numbers changed, so commit numbers in older notes do not exist any more. The old videos cannot come back. A clone from before this day must be made again; never push from one. The site code has no Manim style any more.

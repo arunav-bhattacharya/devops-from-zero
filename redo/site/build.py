@@ -468,41 +468,6 @@ def compile_course():
     C = json.loads((CONTENT / "course.json").read_text())
     out = {"title": C["title"], "tagline": C["tagline"], "repo": REPO, "brand": BRAND, "about": C.get("about", []),
            "eyebrow": C.get("eyebrow", ""), "lede": C.get("lede", ""), "note": C.get("note", ""), "keyCaption": C.get("keyCaption", ""), "weeks": bool(CFG.get("weeks")), "key": KEY, "oldKey": CFG.get("oldKey", ""), "oldIds": CFG.get("oldIds", {}), "setup": md((CONTENT / "setup.md").read_text()) if (CONTENT / "setup.md").exists() else "", "core": C.get("core", []), "tracks": [], "lessons": {}, "order": []}
-    vids = {}
-    live_p = CONTENT / "videos/_live.json"   # the coordinator lists the videos that are checked and may go live
-    live = set(json.loads(live_p.read_text())["live"]) if live_p.exists() else None
-    for v in [v for vp in sorted((CONTENT / "videos").glob("[!_]*.json")) for v in json.loads(vp.read_text())["videos"]]:
-        if live is not None and v["slug"] not in live:
-            continue
-        meta = WEB / "video" / f"{v['slug']}.json"
-        if (WEB / "video" / f"{v['slug']}.mp4").exists() and meta.exists():
-            vids.setdefault(v["lesson"], {})[v["section"]] = {
-                "slug": v["slug"], "src": f"video/{v['slug']}.mp4", "poster": f"video/{v['slug']}.jpg", "vtt": f"video/{v['slug']}.vtt",
-                "secs": json.loads(meta.read_text())["secs"], "title": inline(v["title"]),
-                "voices": {k: f"vvoice/{k}/{v['slug']}.m4a" for k in ("us-f", "in-m")
-                           if (WEB / "vvoice" / k / f"{v['slug']}.m4a").exists()}}
-        else:
-            print(f"video {v['slug']} is listed but not rendered yet", file=sys.stderr)
-    # The second version of a video, in the Spotlight style (flat frames, one calm highlight on the object
-    # that the voice names). Its files are in web/video/spot/. The Manim version stays next to it.
-    spot_p = CONTENT / "videos/_spotlight.json"
-    for v in (json.loads(spot_p.read_text())["videos"] if spot_p.exists() else []):
-        meta = WEB / "video/spot" / f"{v['slug']}.json"
-        if not ((WEB / "video/spot" / f"{v['slug']}.mp4").exists() and meta.exists()):
-            print(f"spotlight video {v['slug']} is listed but not rendered yet", file=sys.stderr)
-            continue
-        # a Spotlight video has its captions in the picture, so it has no caption track
-        sp = {"src": f"video/spot/{v['slug']}.mp4", "poster": f"video/spot/{v['slug']}.jpg",
-              "secs": json.loads(meta.read_text())["secs"], "title": inline(v["title"])}
-        cur = vids.setdefault(v["lesson"], {}).get(v["section"])
-        # The Manim version stays as the backup ("replaces" only puts Spotlight first): the reader picks
-        # Iso 3D or Manim in the Style menu, under Audio and video
-        if cur:
-            cur["spot"] = sp
-            if v.get("replaces"):
-                cur["manim_old"] = True
-        else:
-            vids[v["lesson"]][v["section"]] = dict(sp, slug=v["slug"], voices={}, only="spot")
     # The film of a lesson: one film with one chapter for each part. content/story/<id>.json has its name, its claim and its chapters
     # (tools/chapters.py writes it), and its files are in web/video/story/. course.json "core": [ids] names the films to watch first.
     films = {}
@@ -523,12 +488,8 @@ def compile_course():
             elif lp.exists():
                 try:
                     out["lessons"][ref["id"]] = lesson(json.loads(lp.read_text()), i, t)
-                    for si, v in vids.get(ref["id"], {}).items():
-                        if si < len(out["lessons"][ref["id"]]["sections"]):
-                            out["lessons"][ref["id"]]["sections"][si]["video"] = v
                     if ref["id"] in films:
                         add_film(out["lessons"][ref["id"]], films[ref["id"]])
-                    out["lessons"][ref["id"]]["vid"] = sum(1 for sec in out["lessons"][ref["id"]]["sections"] if sec.get("video"))
                     continue
                 except Exception as e:
                     print(f"warning: {ref['id']} failed to compile: {e}", file=sys.stderr)
@@ -543,7 +504,6 @@ def compile_course():
     kp = CONTENT / "key.json"   # the key diagram of the home page: a stage record (references/stage-format.md), one step
     if kp.exists():
         out["keyfig"] = json.loads(kp.read_text())
-    out["videos"] = [dict(sec["video"], lid=lid) for lid in out["order"] for sec in out["lessons"][lid].get("sections", []) if sec.get("video")]
     secs = C.get("sections") or []
     if secs:
         flat = [tid for sec in secs for tid in sec["tracks"]]
@@ -625,7 +585,7 @@ def page(course, mode, data=None):
             + "</body>\n</html>\n")
 
 
-CORE = {"id", "track", "n", "title", "ready", "minutes", "goal", "lead", "quiz", "terms", "vid", "listen"}
+CORE = {"id", "track", "n", "title", "ready", "minutes", "goal", "lead", "quiz", "terms", "listen"}
 
 
 SKIP_KEYS = {"shell", "svg", "phone", "spot", "src", "url", "poster", "vtt", "voices", "sim", "secs", "lang", "answer", "from", "id", "track", "n", "ready", "minutes", "still", "film", "voice", "listen", "slug"}
